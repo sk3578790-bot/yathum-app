@@ -1,0 +1,423 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  LayoutDashboard, FileText, Calculator, Wrench, ShieldAlert, 
+  Share2, UserCheck, Calendar, Sparkles, Building, Upload, Printer
+} from 'lucide-react';
+
+// Main Application Component
+export default function YathumConstructionApp() {
+  const [role, setRole] = useState('MD'); // 'MD' | 'ENGINEER'
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [customLogo, setCustomLogo] = useState(null);
+  
+  // Project State
+  const [projects, setProjects] = useState([
+    {
+      id: 'proj-1',
+      name: '27\'x41\' Ground Floor Residence',
+      clientName: 'Murugan S.',
+      clientPhone: '919876543210',
+      location: 'Devakottai',
+      structureType: 'Ground Floor Only + Parapet Wall',
+      agreementAmount: 2500000,
+      extraWorkAmount: 150000,
+      receivedAmount: 1200000,
+      monthlyExpense: 35000,
+      dailyLogs: [
+        {
+          id: 'log-1',
+          date: '2026-12-08',
+          engineerName: 'Karthik (Site Eng)',
+          workDone: 'Column centering and footing excavation in progress.',
+          masonCount: 4,
+          helperCount: 6,
+          materialUsedNote: 'Cement 10 bags used',
+          paymentReceivedToday: 0,
+          paymentMode: '-',
+          photos: []
+        }
+      ],
+      materials: [
+        { id: 'mat-1', name: 'Cement (Bags)', stockIn: 200, used: 120, minBuffer: 25 },
+        { id: 'mat-2', name: 'Steel (TMT Kg)', stockIn: 3000, used: 1800, minBuffer: 300 },
+        { id: 'mat-3', name: 'M-Sand (Units)', stockIn: 15, used: 8, minBuffer: 2 }
+      ],
+      documents: [
+        { id: 'doc-1', title: 'Structural Drawing', type: 'Plan', date: '2026-12-01' }
+      ]
+    }
+  ]);
+
+  const [activeProjectId, setActiveProjectId] = useState('proj-1');
+  const currentProject = projects.find(p => p.id === activeProjectId) || projects[0];
+
+  // Financial Calculations
+  const totalContractValue = currentProject.agreementAmount + currentProject.extraWorkAmount;
+  const pendingBalance = totalContractValue - currentProject.receivedAmount;
+  const totalMaterialCost = currentProject.materials.reduce((acc, m) => acc + (m.used * 410), 0); // Approx rate
+  const estimatedNetProfit = currentProject.receivedAmount - (totalMaterialCost + currentProject.monthlyExpense);
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setCustomLogo(URL.createObjectURL(file));
+    }
+  };
+
+  const addDailyLog = (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const newLog = {
+      id: 'log-' + Date.now(),
+      date: form.date.value,
+      engineerName: form.engineerName.value,
+      workDone: form.workDone.value,
+      masonCount: parseInt(form.masonCount.value),
+      helperCount: parseInt(form.helperCount.value),
+      materialUsedNote: form.materialUsedNote.value,
+      paymentReceivedToday: parseFloat(form.paymentReceived.value) || 0,
+      paymentMode: form.paymentMode?.value || '-',
+      photos: []
+    };
+
+    setProjects(projects.map(p => {
+      if (p.id === currentProject.id) {
+        const updatedReceived = p.receivedAmount + newLog.paymentReceivedToday;
+        return {
+          ...p,
+          receivedAmount: updatedReceived,
+          dailyLogs: [newLog, ...p.dailyLogs]
+        };
+      }
+      return p;
+    }));
+    form.reset();
+  };
+
+  const shareOnWhatsApp = (text) => {
+    const encodedText = encodeURIComponent(text);
+    window.open(`https://wa.me/${currentProject.clientPhone}?text=${encodedText}`, '_blank');
+  };
+
+  return (
+    <div className="flex h-screen bg-slate-50 text-slate-900 font-sans">
+      {/* Sidebar for Desktop */}
+      <aside className="w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
+        <div className="p-4 border-b border-slate-800 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center font-bold text-slate-950">
+            {customLogo ? <img src={customLogo} className="w-full h-full object-cover rounded-lg" /> : 'YC'}
+          </div>
+          <div>
+            <h1 className="font-bold text-sm leading-tight">YATHUM CONSTRUCTIONS</h1>
+            <p className="text-[10px] text-slate-400">Devakottai</p>
+          </div>
+        </div>
+
+        {/* Role Switcher */}
+        <div className="p-3 bg-slate-800 m-3 rounded-lg flex items-center justify-between text-xs">
+          <span className="text-slate-400">Role:</span>
+          <select 
+            value={role} 
+            onChange={(e) => setRole(e.target.value)}
+            className="bg-slate-900 text-amber-400 font-bold px-2 py-1 rounded border border-slate-700"
+          >
+            <option value="MD">MD / Owner</option>
+            <option value="ENGINEER">Site Engineer</option>
+          </select>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 p-3 space-y-1 overflow-y-auto text-sm">
+          <button 
+            onClick={() => setActiveTab('dashboard')}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'dashboard' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
+          >
+            <LayoutDashboard size={18} /> Dashboard
+          </button>
+          <button 
+            onClick={() => setActiveTab('daily')}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'daily' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
+          >
+            <FileText size={18} /> Daily Progress & Billing
+          </button>
+          <button 
+            onClick={() => setActiveTab('materials')}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'materials' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
+          >
+            <Wrench size={18} /> Material Stock
+          </button>
+          <button 
+            onClick={() => setActiveTab('estimation')}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'estimation' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
+          >
+            <Calculator size={18} /> Estimation & Struct.
+          </button>
+          <button 
+            onClick={() => setActiveTab('ai_studio')}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'ai_studio' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
+          >
+            <Sparkles size={18} /> AI Design Studio
+          </button>
+          <button 
+            onClick={() => setActiveTab('vasthu')}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'vasthu' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
+          >
+            <Calendar size={18} /> Vasthu Calendar
+          </button>
+        </nav>
+
+        <div className="p-4 border-t border-slate-800 text-xs text-slate-500">
+          Logged in as: <span className="text-amber-400 font-semibold">{role === 'MD' ? 'Sathish Kumar (MD)' : 'Site Engineer'}</span>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Top Header */}
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
+          <div className="flex items-center gap-4">
+            <h2 className="text-lg font-bold text-slate-800">{currentProject.name}</h2>
+            <select 
+              value={activeProjectId}
+              onChange={(e) => setActiveProjectId(e.target.value)}
+              className="text-xs bg-slate-100 border border-slate-300 rounded px-2 py-1 font-medium"
+            >
+              {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border">
+              <Upload size={14} /> Logo
+              <input type="file" onChange={handleLogoUpload} className="hidden" accept="image/*" />
+            </label>
+          </div>
+        </header>
+
+        {/* Dynamic Tab Content */}
+        <main className="flex-1 overflow-y-auto p-6">
+          {activeTab === 'dashboard' && (
+            <div className="space-y-6">
+              {/* KPI Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                  <p className="text-xs text-slate-500 font-medium">Agreement Value</p>
+                  <h3 className="text-xl font-bold text-slate-800 mt-1">₹{currentProject.agreementAmount.toLocaleString()}</h3>
+                </div>
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                  <p className="text-xs text-slate-500 font-medium">Payment Received</p>
+                  <h3 className="text-xl font-bold text-emerald-600 mt-1">₹{currentProject.receivedAmount.toLocaleString()}</h3>
+                </div>
+                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                  <p className="text-xs text-slate-500 font-medium">Pending Balance</p>
+                  <h3 className="text-xl font-bold text-rose-600 mt-1">₹{pendingBalance.toLocaleString()}</h3>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                  <p className="text-xs text-slate-500 font-medium">Est. Net Profit</p>
+                  <h3 className="text-xl font-bold text-amber-600 mt-1">₹{estimatedNetProfit.toLocaleString()}</h3>
+                </div>
+              </div>
+
+              {/* Quick Status */}
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h3 className="font-bold text-slate-800 mb-4">Project Overview & Quick Actions</h3>
+                <div className="flex flex-wrap gap-4">
+                  <button 
+                    onClick={() => shareOnWhatsApp(`Update for ${currentProject.name}: Total Agreement is ₹${totalContractValue.toLocaleString()}, Received so far is ₹${currentProject.receivedAmount.toLocaleString()}, Balance Pending is ₹${pendingBalance.toLocaleString()}.`)}
+                    className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-emerald-700"
+                  >
+                    <Share2 size={16} /> Send Payment Status to Client
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'daily' && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Daily Entry Form */}
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h3 className="font-bold text-slate-800 mb-4">Add Daily Progress Report</h3>
+                <form onSubmit={addDailyLog} className="space-y-4 text-xs">
+                  <div>
+                    <label className="block text-slate-600 font-medium mb-1">Date</label>
+                    <input name="date" type="date" defaultValue={new Date().toISOString().split('T')[0]} required className="w-full border rounded p-2" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-600 font-medium mb-1">Updated By</label>
+                    <input name="engineerName" type="text" defaultValue={role === 'ENGINEER' ? 'Site Engineer' : 'Sathish Kumar'} required className="w-full border rounded p-2" />
+                  </div>
+                  <div>
+                    <label className="block text-slate-600 font-medium mb-1">Work Done Today</label>
+                    <textarea name="workDone" rows="3" placeholder="எ.கா: அஸ்திவாரம் தோண்டுதல், சூப்பர்ஸ்ட்ரக்சர்..." required className="w-full border rounded p-2"></textarea>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-slate-600 font-medium mb-1">Masons Count</label>
+                      <input name="masonCount" type="number" defaultValue="0" min="0" required className="w-full border rounded p-2" />
+                    </div>
+                    <div>
+                      <label className="block text-slate-600 font-medium mb-1">Helpers Count</label>
+                      <input name="helperCount" type="number" defaultValue="0" min="0" required className="w-full border rounded p-2" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-slate-600 font-medium mb-1">Materials Used Note</label>
+                    <input name="materialUsedNote" type="text" placeholder="எ.கா: 10 Bags Cement" className="w-full border rounded p-2" />
+                  </div>
+
+                  {role === 'MD' && (
+                    <div className="border-t pt-4 mt-4 bg-amber-50 p-3 rounded">
+                      <label className="block text-amber-900 font-bold mb-1">Payment Received Today (₹)</label>
+                      <input name="paymentReceived" type="number" defaultValue="0" min="0" className="w-full border rounded p-2 mb-2" />
+                      <select name="paymentMode" className="w-full border rounded p-2">
+                        <option value="UPI">UPI / GPay</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Cash">Cash</option>
+                      </select>
+                    </div>
+                  )}
+
+                  <button type="submit" className="w-full bg-slate-900 text-white font-bold py-2 rounded hover:bg-slate-800">
+                    Save Daily Report
+                  </button>
+                </form>
+              </div>
+
+              {/* Logs Timeline */}
+              <div className="lg:col-span-2 space-y-4">
+                <h3 className="font-bold text-slate-800">Recent Activity Timeline</h3>
+                {currentProject.dailyLogs.map(log => (
+                  <div key={log.id} className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <span className="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">{log.date}</span>
+                        <h4 className="font-bold text-slate-800 mt-1">Updated by: {log.engineerName}</h4>
+                      </div>
+                      <span className="text-xs font-bold text-emerald-600">
+                        {log.paymentReceivedToday > 0 ? `+ Received ₹${log.paymentReceivedToday}` : ''}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded border">{log.workDone}</p>
+                    <div className="flex gap-4 text-xs text-slate-500">
+                      <span>👷 Masons: {log.masonCount}</span>
+                      <span>🧑‍🤝‍🧑 Helpers: {log.helperCount}</span>
+                      <span>🧱 {log.materialUsedNote}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'materials' && (
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <h3 className="font-bold text-slate-800 mb-4">Material Stock Inventory</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b bg-slate-50 text-slate-600">
+                      <th className="p-3">Material Name</th>
+                      <th className="p-3">Total Stock In</th>
+                      <th className="p-3">Total Used</th>
+                      <th className="p-3">Balance Stock</th>
+                      <th className="p-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentProject.materials.map(mat => {
+                      const balance = mat.stockIn - mat.used;
+                      const isLow = balance <= mat.minBuffer;
+                      return (
+                        <tr key={mat.id} className="border-b">
+                          <td className="p-3 font-semibold">{mat.name}</td>
+                          <td className="p-3">{mat.stockIn}</td>
+                          <td className="p-3">{mat.used}</td>
+                          <td className="p-3 font-bold">{balance}</td>
+                          <td className="p-3">
+                            <span className={`px-2 py-1 rounded text-xs font-bold ${isLow ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                              {isLow ? 'Low Stock' : 'Adequate'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'estimation' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <h3 className="font-bold text-slate-800">Quotation & Cost Estimator</h3>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Built-up Area (Sq.Ft)</label>
+                  <input type="number" defaultValue="1200" className="w-full border rounded p-2 text-sm" id="calcSqft" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">Specification Level</label>
+                  <select className="w-full border rounded p-2 text-sm" id="calcLevel">
+                    <option value="2000">Standard (₹2,000 / sq.ft)</option>
+                    <option value="2500">Premium (₹2,500 / sq.ft)</option>
+                  </select>
+                </div>
+                <button 
+                  onClick={() => {
+                    const sqft = document.getElementById('calcSqft').value;
+                    const rate = document.getElementById('calcLevel').value;
+                    alert(`Estimated Total Cost: ₹${(sqft * rate).toLocaleString()}`);
+                  }}
+                  className="bg-amber-500 text-slate-950 font-bold px-4 py-2 rounded text-xs w-full"
+                >
+                  Generate Estimate
+                </button>
+              </div>
+
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                <h3 className="font-bold text-slate-800">Structural Design Guide</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  For Ground + 1 Floor residential structures in Devakottai region, ensure minimum 
+                  M20 grade concrete for columns and adhere to Fe550D TMT steel specifications.
+                </p>
+                <div className="p-4 bg-slate-50 border rounded text-xs space-y-2">
+                  <p>• <strong>Foundation:</strong> Isolated Footing (Min depth 5 ft)</p>
+                  <p>• <strong>Colums:</strong> 9" x 12" with 4 bars of 12mm + 2 bars of 16mm</p>
+                  <p>• <strong>Slab Thickness:</strong> 5 inches</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'ai_studio' && (
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <h3 className="font-bold text-slate-800">AI Elevation & Interior Studio</h3>
+              <p className="text-xs text-slate-500">Upload your floor plan to generate AI design concepts.</p>
+              <div className="border-2 border-dashed border-slate-300 rounded-xl p-12 text-center">
+                <Upload className="mx-auto text-slate-400 mb-2" size={32} />
+                <p className="text-xs font-semibold text-slate-600">Click or Drag Plan here to generate 3D View</p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'vasthu' && (
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+              <h3 className="font-bold text-slate-800">Vasthu & Valarpirai Auspicious Days</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 border rounded-lg bg-amber-50/50">
+                  <h4 className="font-bold text-amber-900 text-sm">பூமி பூஜை (Bhoomi Pooja)</h4>
+                  <p className="text-xs text-slate-600 mt-1">Date: 12-Dec-2026 • Time: 09:15 AM</p>
+                </div>
+                <div className="p-4 border rounded-lg bg-amber-50/50">
+                  <h4 className="font-bold text-amber-900 text-sm">வாஸ்து நாள் / கான்கிரீட்</h4>
+                  <p className="text-xs text-slate-600 mt-1">Date: 18-Dec-2026 • Time: 10:30 AM</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}savaass
