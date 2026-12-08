@@ -1,1094 +1,519 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; }
-    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
-    .brand-row { display: flex; align-items: center; gap: 10px; }
-    .brand-logo { width: 36px; height: 36px; border-radius: 6px; object-fit: contain; background: #fff; padding: 2px; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .nav { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .nav-btn { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .nav-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
-    .layout { display: flex; min-height: calc(100vh - 96px); }
-    .side { width: 250px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; flex-shrink: 0; }
-    .side-btn { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .side-btn.active { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
-    .main { flex: 1; padding: 16px; max-width: 1180px; width: 100%; }
-    .box { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 760px) {
-      .layout { flex-direction: column; }
-      .side { width: 100%; border-right: none; border-bottom: 1px solid #cbd5e1; }
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    }
-    label { display: block; font-size: 12px; font-weight: bold; color: #334155; margin-top: 6px; }
-    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; margin-top: 4px; margin-bottom: 8px; background: #fff; color: #0f172a; }
-    .btn { padding: 8px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn-blue { background: #4f46e5; color: #fff; }
-    .btn-green { background: #059669; color: #fff; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-red { background: #dc2626; color: #fff; }
-    .btn-gray { background: #e2e8f0; color: #0f172a; }
-    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .ok { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .err { background: #fee2e2; color: #991b1b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .badge { font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 999px; background: #e0e7ff; color: #312e81; }
-    .sheet { border: 2px solid #1e293b; border-radius: 8px; padding: 14px; background: #fff; margin-top: 10px; font-size: 12px; line-height: 1.7; }
-    .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; padding-top: 10px; border-top: 1px dashed #94a3b8; }
-    .sign-line { border-top: 1px solid #334155; margin-top: 32px; padding-top: 4px; font-weight: bold; font-size: 12px; }
-    img.thumb { max-width: 100%; max-height: 160px; margin-top: 6px; border-radius: 6px; border: 1px solid #cbd5e1; display: block; }
+    .nav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .nav button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .wrap { display: flex; min-height: 85vh; }
+    .side { width: 240px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .side button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .side button.on { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
+    .main { flex: 1; padding: 16px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 760px) { .wrap { display: block; } .side { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; } .row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: bold; margin-top: 6px; color: #334155; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; margin-top: 4px; margin-bottom: 8px; font-size: 13px; }
+    .btn { padding: 8px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .b1 { background: #4f46e5; color: #fff; }
+    .b2 { background: #059669; color: #fff; }
+    .b3 { background: #d97706; color: #fff; }
+    .b4 { background: #dc2626; color: #fff; }
+    .b5 { background: #e2e8f0; color: #0f172a; }
+    .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .logo { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="app">Loading...</div>
 
   <script>
-    (function () {
-      var KEY = 'yathum_clean_v24';
-
-      var vasthuList = [
-        { date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Margazhi - Plot marking and foundation prep' },
-        { date: '2026-12-14', day: 'Monday', title: 'Muhurtham Day', note: 'Favorable morning muhurtham window' },
-        { date: '2026-12-18', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Concrete, lintel and site milestone day' },
-        { date: '2026-12-24', day: 'Thursday', title: 'Vasthu Day', note: 'Monthly Vasthu day' },
-        { date: '2027-01-18', day: 'Monday', title: 'Thai Muhurtham', note: 'Thai auspicious muhurtham day' },
-        { date: '2027-01-22', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Thai Vasthu and bhoomi/griha milestone day' },
-        { date: '2027-02-05', day: 'Friday', title: 'Maasi Muhurtham', note: 'Maasi auspicious construction day' },
-        { date: '2027-02-19', day: 'Friday', title: 'Vasthu Day', note: 'February Vasthu day' },
-        { date: '2027-03-19', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Panguni Vasthu and muhurtham day' }
-      ];
-
-      var appData = {
-        userId: '',
-        tab: 'projects',
-        siteId: '',
-        siteTab: 'overview',
-        showAddSite: false,
-        editingUserId: '',
-        msg: '',
-        loginErr: '',
-        companyName: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
-        companyGst: '33ABCDE1234F1Z5',
-        companyPlace: 'Devakottai, Tamil Nadu',
-        companyLogo: '',
-        gstRate: 18,
-        draftFile: { name: '', url: '', isImg: false },
-        draftPhoto: '',
-        quotation: null,
-        billFilter: 'supplier',
-        users: [
-          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', salary: 0, active: true, canEditSite: true, canManageAccess: true },
-          { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, active: true, canEditSite: false, canManageAccess: false },
-          { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', salary: 12000, active: true, canEditSite: false, canManageAccess: false }
-        ],
-        staff: [
-          { id: 'st1', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, paid: 0 },
-          { id: 'st2', name: 'Murugan', role: 'Office / Purchase', phone: '9000000003', salary: 12000, paid: 0 }
-        ],
-        officeExpenses: [
-          { id: 'oe1', date: '2026-12-09', category: 'Petrol', detail: 'Site inspection and material trip', amt: 350 },
-          { id: 'oe2', date: '2026-12-09', category: 'Workshop / Puncture', detail: 'Vehicle tyre puncture and minor check', amt: 180 }
-        ],
-        sites: [
-          {
-            id: 's1',
-            name: '1,277 Sq.Ft House - Royal Garden, Puduvayal',
-            location: 'ROYAL GARDEN, PUDUVAYAL (SAKKOTTAI TP)',
-            client: 'Ganesan S/o Vadivelu',
-            phone: '',
-            contract: 3300000,
-            received: 0,
-            transferredOut: 0,
-            transferredIn: 0,
-            progress: 15,
-            dprs: [],
-            purchases: [],
-            expenses: [],
-            transfers: [],
-            labours: [{ id: 'l1', date: '2026-12-09', team: 'Foundation Mason Team', workers: 4, wage: 900 }],
-            subcontractors: [
-              { id: 'sub1', name: 'Velmurugan Electrical & Plumbing', work: 'Concealed conduit and plumbing', agreed: 220000, paid: 50000, docName: '', docUrl: '' }
-            ],
-            docs: [
-              { id: 'doc1', category: 'Agreement', title: 'Construction Agreement Draft', fileName: 'agreement-note.txt', url: '', by: 'Sathish Kumar' }
-            ],
-            tasks: [
-              { id: 'tk1', title: 'Plot marking and footing excavation check', assignee: 'Karthik', status: 'Pending' }
-            ],
-            gstBills: []
-          },
-          {
-            id: 's2',
-            name: "27'x41' Residential Project",
-            location: 'DEVAKOTTAI',
-            client: 'Murugan S.',
-            phone: '9876543210',
-            contract: 2500000,
-            received: 1200000,
-            transferredOut: 0,
-            transferredIn: 0,
-            progress: 35,
-            dprs: [{ id: 'd1', date: '2026-12-09', work: 'Footing work in progress', by: 'Sathish Kumar', photo: '' }],
-            purchases: [{ id: 'p1', date: '2026-12-09', item: 'Hammer and Chisel', amt: 650, shop: 'Sri Amman Hardware', gstNo: '' }],
-            expenses: [],
-            transfers: [],
-            labours: [{ id: 'l2', date: '2026-12-08', team: 'Selvam Mason Team', workers: 3, wage: 900 }],
-            subcontractors: [],
-            docs: [],
-            tasks: [],
-            gstBills: []
-          }
-        ]
-      };
-
-      try {
-        var raw = localStorage.getItem(KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            if (Array.isArray(parsed.users) && parsed.users.length) appData.users = parsed.users;
-            if (Array.isArray(parsed.staff)) appData.staff = parsed.staff;
-            if (Array.isArray(parsed.officeExpenses)) appData.officeExpenses = parsed.officeExpenses;
-            if (Array.isArray(parsed.sites) && parsed.sites.length) appData.sites = parsed.sites;
-            if (parsed.companyName) appData.companyName = parsed.companyName;
-            if (parsed.companyGst) appData.companyGst = parsed.companyGst;
-            if (parsed.companyPlace) appData.companyPlace = parsed.companyPlace;
-            if (parsed.companyLogo) appData.companyLogo = parsed.companyLogo;
-            if (parsed.gstRate) appData.gstRate = parsed.gstRate;
-            if (parsed.userId) appData.userId = parsed.userId;
-            if (parsed.tab) appData.tab = parsed.tab;
-            if (parsed.siteId) appData.siteId = parsed.siteId;
-            if (parsed.siteTab) appData.siteTab = parsed.siteTab;
-          }
+    var db = {
+      uid: '',
+      tab: 'projects',
+      sid: '',
+      stab: 'overview',
+      msg: '',
+      company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
+      place: 'Devakottai, Tamil Nadu',
+      gst: '33ABCDE1234F1Z5',
+      logo: '',
+      users: [
+        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', edit: true },
+        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', edit: false },
+        { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', edit: false }
+      ],
+      officeExp: [
+        { date: '2026-12-09', cat: 'Petrol', note: 'Site visit', amt: 300 },
+        { date: '2026-12-09', cat: 'Workshop / Puncture', note: 'Tyre check', amt: 150 }
+      ],
+      sites: [
+        {
+          id: 's1',
+          name: '1,277 Sq.Ft House - Royal Garden, Puduvayal',
+          client: 'Ganesan S/o Vadivelu',
+          place: 'ROYAL GARDEN, PUDUVAYAL',
+          contract: 3300000,
+          received: 0,
+          trOut: 0,
+          trIn: 0,
+          progress: 15,
+          pur: [],
+          lab: [],
+          sub: [],
+          exp: [],
+          docs: []
+        },
+        {
+          id: 's2',
+          name: "27'x41' Residential Project",
+          client: 'Murugan S.',
+          place: 'DEVAKOTTAI',
+          contract: 2500000,
+          received: 1200000,
+          trOut: 0,
+          trIn: 0,
+          progress: 35,
+          pur: [{ item: 'Hammer and Chisel', amt: 650, party: 'Hardware Shop' }],
+          lab: [{ team: 'Mason Team', workers: 3, wage: 900 }],
+          sub: [{ name: 'Electrical Sub', agreed: 150000, paid: 40000 }],
+          exp: [],
+          docs: []
         }
-      } catch (e) {}
+      ]
+    };
 
-      function save() {
-        try {
-          localStorage.setItem(KEY, JSON.stringify({
-            userId: appData.userId,
-            tab: appData.tab,
-            siteId: appData.siteId,
-            siteTab: appData.siteTab,
-            companyName: appData.companyName,
-            companyGst: appData.companyGst,
-            companyPlace: appData.companyPlace,
-            companyLogo: appData.companyLogo,
-            gstRate: appData.gstRate,
-            users: appData.users,
-            staff: appData.staff,
-            officeExpenses: appData.officeExpenses,
-            sites: appData.sites
-          }));
-        } catch (e) {}
+    try {
+      var saved = localStorage.getItem('yathum_v25');
+      if (saved) {
+        var p = JSON.parse(saved);
+        if (p && p.sites) db = p;
       }
+    } catch (e) {}
 
-      function digits(v) {
-        var s = String(v || '').replace(/\D/g, '');
-        if (s.length === 12 && s.indexOf('91') === 0) s = s.slice(2);
-        return s;
+    function saveDb() {
+      try { localStorage.setItem('yathum_v25', JSON.stringify(db)); } catch (e) {}
+    }
+
+    function rs(n) {
+      return 'Rs. ' + (Number(n) || 0).toLocaleString('en-IN');
+    }
+
+    function clean(s) {
+      return String(s || '').replace(/\D/g, '');
+    }
+
+    function me() {
+      for (var i = 0; i < db.users.length; i++) {
+        if (db.users[i].id === db.uid) return db.users[i];
       }
+      return null;
+    }
 
-      function money(n) {
-        return 'Rs. ' + (Number(n) || 0).toLocaleString('en-IN');
+    function curSite() {
+      for (var i = 0; i < db.sites.length; i++) {
+        if (db.sites[i].id === db.sid) return db.sites[i];
       }
+      return null;
+    }
 
-      function esc(v) {
-        return String(v == null ? '' : v)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
+    function draw() {
+      saveDb();
+      var app = document.getElementById('app');
+      var u = me();
 
-      function openWA(text, phone) {
-        var c = String(phone || '').replace(/\D/g, '');
-        var num = c.length === 10 ? '91' + c : c;
-        window.open((num ? 'https://wa.me/' + num : 'https://wa.me/') + '?text=' + encodeURIComponent(text), '_blank');
-      }
-
-      function getUser() {
-        for (var i = 0; i < appData.users.length; i++) {
-          if (appData.users[i].id === appData.userId) return appData.users[i];
-        }
-        return null;
-      }
-
-      function getSite() {
-        for (var i = 0; i < appData.sites.length; i++) {
-          if (appData.sites[i].id === appData.siteId) return appData.sites[i];
-        }
-        return null;
-      }
-
-      function siteSummary(s) {
-        var pur = 0, lab = 0, subAgreed = 0, subPaid = 0, exp = 0;
-        for (var i = 0; i < (s.purchases || []).length; i++) pur += Number(s.purchases[i].amt) || 0;
-        for (var j = 0; j < (s.labours || []).length; j++) lab += (Number(s.labours[j].workers) || 0) * (Number(s.labours[j].wage) || 0);
-        for (var k = 0; k < (s.subcontractors || []).length; k++) {
-          subAgreed += Number(s.subcontractors[k].agreed) || 0;
-          subPaid += Number(s.subcontractors[k].paid) || 0;
-        }
-        for (var e = 0; e < (s.expenses || []).length; e++) exp += Number(s.expenses[e].amt) || 0;
-
-        var contract = Number(s.contract) || 0;
-        var received = Number(s.received) || 0;
-        var trOut = Number(s.transferredOut) || 0;
-        var trIn = Number(s.transferredIn) || 0;
-        var netReceived = received + trIn - trOut;
-        var clientBalance = contract - received;
-        var totalOut = pur + lab + subPaid + exp;
-        var profitLoss = netReceived - totalOut;
-        var subBalance = subAgreed - subPaid;
-        var progress = Number(s.progress) || 0;
-        var expectedRecvByProgress = Math.round((contract * progress) / 100);
-        var paymentGapAlert = (received < expectedRecvByProgress) || (totalOut > received && progress >= 15);
-
-        return {
-          pur: pur,
-          lab: lab,
-          subAgreed: subAgreed,
-          subPaid: subPaid,
-          subBalance: subBalance,
-          exp: exp,
-          contract: contract,
-          received: received,
-          trOut: trOut,
-          trIn: trIn,
-          netReceived: netReceived,
-          clientBalance: clientBalance,
-          totalOut: totalOut,
-          profitLoss: profitLoss,
-          progress: progress,
-          expectedRecvByProgress: expectedRecvByProgress,
-          paymentGapAlert: paymentGapAlert
-        };
-      }
-
-      function logoHtml() {
-        return appData.companyLogo ? '<img class="brand-logo" src="' + appData.companyLogo + '" alt="Logo" />' : '';
-      }
-
-      function render() {
-        try {
-          save();
-          var root = document.getElementById('root');
-          if (!root) return;
-
-          var me = getUser();
-          if (!me) {
-            root.innerHTML =
-              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
-                '<div class="box" style="max-width:410px;width:100%;">' +
-                  '<div class="brand-row" style="margin-bottom:8px;">' + logoHtml() + '<h3 style="color:#312e81;">' + esc(appData.companyName) + '</h3></div>' +
-                  '<p style="font-size:12px;color:#475569;margin-bottom:10px;">Login with registered mobile number.</p>' +
-                  (appData.loginErr ? '<div class="err">' + esc(appData.loginErr) + '</div>' : '') +
-                  '<label>Registered Mobile Number</label>' +
-                  '<input id="inLoginPhone" type="text" value="9500203764" />' +
-                  '<button id="btnLogin" type="button" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
-                  '<p style="font-size:11px;color:#64748b;margin-top:10px;">Owner: 9500203764 | Engineer: 9000000002 | Office: 9000000003</p>' +
-                '</div>' +
-              '</div>';
-
-            document.getElementById('btnLogin').onclick = function () {
-              var ph = digits(document.getElementById('inLoginPhone').value);
-              var match = null;
-              for (var i = 0; i < appData.users.length; i++) {
-                if (digits(appData.users[i].phone) === ph) match = appData.users[i];
-              }
-              if (!match) {
-                appData.loginErr = 'Mobile number not authorized. Add in Access & Logo.';
-                render();
-                return;
-              }
-              if (match.active === false) {
-                appData.loginErr = 'This user access is currently on Hold.';
-                render();
-                return;
-              }
-              appData.loginErr = '';
-              appData.msg = 'Welcome ' + match.name + ' (' + match.role + ')';
-              appData.userId = match.id;
-              render();
-            };
-            return;
-          }
-
-          var isOwner = me.role === 'MD / Owner';
-          var canEditSite = isOwner || me.canEditSite === true;
-          var canManageAccess = isOwner || me.canManageAccess === true;
-          var site = getSite();
-
-          var sideHtml = '';
-          if (site) {
-            sideHtml += '<button id="btnBackProjects" type="button" class="side-btn">&lt;- All Projects</button>';
-            sideHtml += '<div style="font-size:12px;font-weight:bold;color:#312e81;margin-bottom:8px;">' + esc(site.name) + '</div>';
-            var stabs = [
-              ['overview', 'Overview, Edit & Transfer'],
-              ['docs', 'Plan / Elevation / Design (' + (site.docs || []).length + ')'],
-              ['sub', 'Sub-Contractor File (' + (site.subcontractors || []).length + ')'],
-              ['labour', 'Site Labour (' + (site.labours || []).length + ')'],
-              ['dpr', 'Daily Progress (' + (site.dprs || []).length + ')'],
-              ['purchase', 'Purchase & Extra Expense'],
-              ['reports', 'Weekly Bill & Sign Sheet'],
-              ['tasks', 'Target & Task (' + (site.tasks || []).length + ')'],
-              ['gst', 'GST Bill (' + (site.gstBills || []).length + ')']
-            ];
-            for (var i = 0; i < stabs.length; i++) {
-              sideHtml += '<button type="button" class="side-btn ' + (appData.siteTab === stabs[i][0] ? 'active' : '') + '" data-stab="' + stabs[i][0] + '">' + stabs[i][1] + '</button>';
-            }
-          } else {
-            var mtabs = [
-              ['projects', 'All Projects (' + appData.sites.length + ')'],
-              ['office_exp', 'Office & Vehicle Expense (' + appData.officeExpenses.length + ')'],
-              ['staff', 'Staff File & Salary'],
-              ['estimate', 'AI Estimate & Quotation'],
-              ['settings', 'Access Role, Logo & Settings'],
-              ['vasthu', 'Vasthu & Muhurtham']
-            ];
-            for (var m = 0; m < mtabs.length; m++) {
-              sideHtml += '<button type="button" class="side-btn ' + (appData.tab === mtabs[m][0] ? 'active' : '') + '" data-mtab="' + mtabs[m][0] + '">' + mtabs[m][1] + '</button>';
-            }
-          }
-
-          var body = appData.msg ? '<div class="ok">' + esc(appData.msg) + '</div>' : '';
-
-          if (site) {
-            var sm = siteSummary(site);
-
-            if (sm.paymentGapAlert) {
-              body +=
-                '<div class="warn">' +
-                  'ALERT: Progress ' + sm.progress + '% | Outflow ' + money(sm.totalOut) +
-                  ' | Received ' + money(sm.received) +
-                  ' (Expected ~' + money(sm.expectedRecvByProgress) + ') | Client Balance: ' + money(sm.clientBalance) +
-                '</div>';
-            }
-
-            if (appData.siteTab === 'overview') {
-              var otherOptions = '';
-              for (var os = 0; os < appData.sites.length; os++) {
-                if (appData.sites[os].id !== site.id) {
-                  otherOptions += '<option value="' + esc(appData.sites[os].id) + '">' + esc(appData.sites[os].name) + '</option>';
-                }
-              }
-
-              var trCards = '';
-              for (var tri = 0; tri < (site.transfers || []).length; tri++) {
-                var tr0 = site.transfers[tri];
-                trCards += '<div class="card"><div><strong>' + esc(tr0.type) + '</strong> - ' + esc(tr0.otherSite) + ' (' + esc(tr0.date) + ')</div><strong>' + money(tr0.amt) + '</strong></div>';
-              }
-
-              body +=
-                '<div class="box">' +
-                  '<h3>Project Overview - ' + esc(site.name) + ' <span class="badge">' + (isOwner ? 'Owner Full Control' : (canEditSite ? 'Edit Enabled' : 'View Only')) + '</span></h3>' +
-                  '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: <strong>' + esc(site.client) + '</strong> | Location: ' + esc(site.location) + ' | Progress: <strong>' + sm.progress + '%</strong></p>' +
-                  '<div class="grid-3" style="margin-top:10px;">' +
-                    '<div class="card"><div>Contract Value</div><strong>' + money(sm.contract) + '</strong></div>' +
-                    '<div class="card"><div>Client Received</div><strong style="color:#059669;">' + money(sm.received) + '</strong></div>' +
-                    '<div class="card"><div>Client Balance</div><strong style="color:#d97706;">' + money(sm.clientBalance) + '</strong></div>' +
-                    '<div class="card"><div>Transferred Out / In</div><strong>-' + money(sm.trOut) + ' / +' + money(sm.trIn) + '</strong></div>' +
-                    '<div class="card"><div>Total Expense Out</div><strong style="color:#dc2626;">' + money(sm.totalOut) + '</strong></div>' +
-                    '<div class="card"><div>Net Position (In - Out)</div><strong style="color:' + (sm.profitLoss >= 0 ? '#059669' : '#dc2626') + ';">' + money(sm.profitLoss) + '</strong></div>' +
-                  '</div>' +
-                '</div>';
-
-              if (canEditSite) {
-                body +=
-                  '<div class="box">' +
-                    '<h4>Edit Project Naming, Details & Payment (Owner Role)</h4>' +
-                    '<div class="grid-2">' +
-                      '<div><label>Project Name</label><input id="edSiteName" type="text" value="' + esc(site.name) + '" /></div>' +
-                      '<div><label>Location</label><input id="edSiteLoc" type="text" value="' + esc(site.location) + '" /></div>' +
-                      '<div><label>Client Name</label><input id="edSiteClient" type="text" value="' + esc(site.client) + '" /></div>' +
-                      '<div><label>Client Phone</label><input id="edSitePhone" type="text" value="' + esc(site.phone || '') + '" /></div>' +
-                      '<div><label>Contract Amount</label><input id="edSiteContract" type="number" value="' + sm.contract + '" /></div>' +
-                      '<div><label>Received Amount</label><input id="edSiteRecv" type="number" value="' + sm.received + '" /></div>' +
-                      '<div><label>Work Progress (%)</label><input id="edSiteProg" type="number" min="0" max="100" value="' + sm.progress + '" /></div>' +
-                    '</div>' +
-                    '<button id="btnSaveSiteEdit" type="button" class="btn btn-blue">Update Project & Amount</button> ' +
-                    (isOwner ? '<button id="btnDeleteSite" type="button" class="btn btn-red">Delete Project</button>' : '') +
-                  '</div>';
-
-                if (otherOptions) {
-                  body +=
-                    '<div class="box">' +
-                      '<h4>Cross-Site Fund Transfer</h4>' +
-                      '<div class="grid-2">' +
-                        '<div><label>Transfer To Site</label><select id="inTrTarget">' + otherOptions + '</select></div>' +
-                        '<div><label>Transfer Amount</label><input id="inTrAmt" type="number" value="50000" /></div>' +
-                      '</div>' +
-                      '<button id="btnDoTransfer" type="button" class="btn btn-amber">Transfer Fund to Selected Site</button>' +
-                      (trCards || '') +
-                    '</div>';
-                }
-              }
-            } else if (appData.siteTab === 'docs') {
-              var docCards = '';
-              for (var dc = 0; dc < (site.docs || []).length; dc++) {
-                var d0 = site.docs[dc];
-                docCards +=
-                  '<div class="card">' +
-                    '<div>' +
-                      '<span class="badge">' + esc(d0.category || 'File') + '</span> <strong>' + esc(d0.title) + '</strong>' +
-                      '<div style="font-size:11px;color:#64748b;">File: ' + esc(d0.fileName || 'saved') + ' | By: ' + esc(d0.by || '') + '</div>' +
-                      (d0.url && d0.url.indexOf('data:image/') === 0 ? '<img class="thumb" src="' + d0.url + '" />' : '') +
-                    '</div>' +
-                    '<div style="display:flex;gap:6px;">' +
-                      (d0.url ? '<a class="btn btn-green" href="' + d0.url + '" download="' + esc(d0.fileName || 'drawing') + '">Download</a>' : '') +
-                      (isOwner ? '<button type="button" class="btn btn-red" data-deldoc="' + esc(d0.id) + '">Delete</button>' : '') +
-                    '</div>' +
-                  '</div>';
-              }
-              body +=
-                '<div class="box">' +
-                  '<h4>Individual Plan, Elevation, Design & Correction Drawing File</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>File Category</label><select id="inDocCat"><option>Floor Plan</option><option>Elevation</option><option>Design</option><option>Correction / Revised Drawing</option><option>Agreement</option></select></div>' +
-                    '<div><label>Drawing / Document Title</label><input id="inDocTitle" type="text" placeholder="Ground Floor Plan / Rev-2 Drawing" /></div>' +
-                  '</div>' +
-                  '<label>Attach File (PDF / Image / CAD / Doc)</label>' +
-                  '<input id="inDocFile" type="file" />' +
-                  (appData.draftFile.isImg && appData.draftFile.url ? '<img class="thumb" src="' + appData.draftFile.url + '" />' : '') +
-                  '<button id="btnSaveDoc" type="button" class="btn btn-blue">Save Drawing / File</button>' +
-                  (docCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No drawings/files uploaded yet.</p>') +
-                '</div>';
-            } else if (appData.siteTab === 'sub') {
-              var subCards = '';
-              for (var sbi = 0; sbi < (site.subcontractors || []).length; sbi++) {
-                var sb0 = site.subcontractors[sbi];
-                var sbal = (Number(sb0.agreed) || 0) - (Number(sb0.paid) || 0);
-                subCards +=
-                  '<div class="card">' +
-                    '<div>' +
-                      '<strong>' + esc(sb0.name) + '</strong> - ' + esc(sb0.work) +
-                      '<div style="font-size:12px;color:#334155;margin-top:3px;">Agreed: <strong>' + money(sb0.agreed) + '</strong> | Advance/Paid: <strong style="color:#059669;">' + money(sb0.paid) + '</strong> | Balance: <strong style="color:#d97706;">' + money(sbal) + '</strong></div>' +
-                    '</div>' +
-                    '<div style="display:flex;gap:6px;">' +
-                      '<button type="button" class="btn btn-green" data-wasub="' + esc(sb0.id) + '">Share WA</button>' +
-                      (sb0.docUrl ? '<a class="btn btn-blue" href="' + sb0.docUrl + '" download="' + esc(sb0.docName || 'subcontractor-file') + '">File</a>' : '') +
-                    '</div>' +
-                  '</div>';
-              }
-              body +=
-                '<div class="box">' +
-                  '<h4>Sub-Contractor Separate File (Advance & Balance)</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>Sub-Contractor Name</label><input id="inSubName" type="text" placeholder="Name / Agency" /></div>' +
-                    '<div><label>Work / Paint / Trade</label><input id="inSubWork" type="text" placeholder="Painting / Electrical / Tiles / Plumbing" /></div>' +
-                    '<div><label>Agreed Amount</label><input id="inSubAgreed" type="number" value="150000" /></div>' +
-                    '<div><label>Advance / Paid So Far</label><input id="inSubPaid" type="number" value="0" /></div>' +
-                  '</div>' +
-                  '<label>Sub-Contractor Bill / Agreement File</label>' +
-                  '<input id="inSubFile" type="file" />' +
-                  '<button id="btnAddSub" type="button" class="btn btn-amber">+ Save Sub-Contractor</button>' +
-                  (subCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No sub-contractors added yet.</p>') +
-                '</div>';
-            } else if (appData.siteTab === 'labour') {
-              var labCards = '';
-              for (var li = 0; li < (site.labours || []).length; li++) {
-                var l0 = site.labours[li];
-                var ltot = (Number(l0.workers) || 0) * (Number(l0.wage) || 0);
-                labCards += '<div class="card"><div><strong>' + esc(l0.date) + '</strong> - ' + esc(l0.team) + ' (' + esc(l0.workers) + ' x ' + money(l0.wage) + ')</div><strong>' + money(ltot) + '</strong></div>';
-              }
-              body +=
-                '<div class="box">' +
-                  '<h4>Site Labour Separate File</h4>' +
-                  '<div class="grid-3">' +
-                    '<div><label>Mason / Labour Team</label><input id="inLabTeam" type="text" placeholder="Mason / Helper / Painter" /></div>' +
-                    '<div><label>Workers Count</label><input id="inLabCnt" type="number" value="2" /></div>' +
-                    '<div><label>Day Wage</label><input id="inLabWage" type="number" value="850" /></div>' +
-                  '</div>' +
-                  '<button id="btnAddLab" type="button" class="btn btn-blue">+ Add Labour</button> ' +
-                  '<button id="btnWaLabour" type="button" class="btn btn-green">Share Labour Summary WA</button>' +
-                  (labCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No labour entries yet.</p>') +
-                '</div>';
-            } else if (appData.siteTab === 'dpr') {
-              var dprCards = '';
-              for (var di = 0; di < (site.dprs || []).length; di++) {
-                var dp0 = site.dprs[di];
-                dprCards +=
-                  '<div class="card">' +
-                    '<div>' +
-                      '<strong>' + esc(dp0.date) + '</strong> - ' + esc(dp0.work) +
-                      '<div style="font-size:11px;color:#64748b;">By: ' + esc(dp0.by) + '</div>' +
-                      (dp0.photo ? '<img class="thumb" src="' + dp0.photo + '" />' : '') +
-                    '</div>' +
-                  '</div>';
-              }
-              body +=
-                '<div class="box">' +
-                  '<h4>Daily Progress Report (DPR)</h4>' +
-                  '<label>Work Done Today</label>' +
-                  '<textarea id="inDprText" rows="2" placeholder="Today work update..."></textarea>' +
-                  '<label>Site Photo</label>' +
-                  '<input id="inDprPhoto" type="file" accept="image/*" />' +
-                  (appData.draftPhoto ? '<img class="thumb" src="' + appData.draftPhoto + '" />' : '') +
-                  '<button id="btnAddDpr" type="button" class="btn btn-amber">+ Save DPR</button>' +
-                  (dprCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No DPR yet.</p>') +
-                '</div>';
-            } else if (appData.siteTab === 'purchase') {
-              var purCards = '';
-              for (var pri = 0; pri < (site.purchases || []).length; pri++) {
-                var pr0 = site.purchases[pri];
-                purCards += '<div class="card"><div><strong>' + esc(pr0.date) + '</strong> - ' + esc(pr0.item) + (pr0.shop ? ' (' + esc(pr0.shop) + ')' : '') + '</div><strong>' + money(pr0.amt) + '</strong></div>';
-              }
-              var expCards = '';
-              for (var exi = 0; exi < (site.expenses || []).length; exi++) {
-                var ex0 = site.expenses[exi];
-                expCards += '<div class="card"><div><strong>' + esc(ex0.date) + '</strong> - ' + esc(ex0.note) + ' <span class="badge">Extra Expense</span></div><strong style="color:#dc2626;">' + money(ex0.amt) + '</strong></div>';
-              }
-              body +=
-                '<div class="box">' +
-                  '<h4>Supplier / Material Purchase Entry</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>Item / Material</label><input id="inPurItem" type="text" placeholder="Cement / Steel / Sand" /></div>' +
-                    '<div><label>Amount</label><input id="inPurAmt" type="number" value="500" /></div>' +
-                    '<div><label>Supplier / Shop Name</label><input id="inPurShop" type="text" placeholder="Supplier name" /></div>' +
-                    '<div><label>Supplier GSTIN</label><input id="inPurGst" type="text" placeholder="Optional GSTIN" /></div>' +
-                  '</div>' +
-                  '<button id="btnAddPur" type="button" class="btn btn-green">+ Add Purchase</button>' +
-                  (purCards || '') +
-                '</div>' +
-                '<div class="box">' +
-                  '<h4>Extra Expense Note</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>Extra Expense Details</label><input id="inExpNote" type="text" placeholder="Transport / Loading / Extra expense" /></div>' +
-                    '<div><label>Expense Amount</label><input id="inExpAmt" type="number" value="0" /></div>' +
-                  '</div>' +
-                  '<button id="btnAddExp" type="button" class="btn btn-amber">+ Save Extra Expense</button>' +
-                  (expCards || '') +
-                '</div>';
-            } else if (appData.siteTab === 'reports') {
-              var isSupBill = appData.billFilter === 'supplier';
-              var billItemsHtml = '';
-              var billTotal = 0;
-
-              if (isSupBill) {
-                for (var bp = 0; bp < (site.purchases || []).length; bp++) {
-                  var pItem = site.purchases[bp];
-                  var pAmt = Number(pItem.amt) || 0;
-                  billTotal += pAmt;
-                  billItemsHtml += '<div class="card"><div><strong>' + esc(pItem.date) + '</strong> | ' + esc(pItem.shop || 'Supplier') + ' - ' + esc(pItem.item) + '</div><strong>' + money(pAmt) + '</strong></div>';
-                }
-              } else {
-                for (var bs = 0; bs < (site.subcontractors || []).length; bs++) {
-                  var sItem = site.subcontractors[bs];
-                  var sPaid = Number(sItem.paid) || 0;
-                  billTotal += sPaid;
-                  billItemsHtml += '<div class="card"><div><strong>Sub-Contractor:</strong> ' + esc(sItem.name) + ' (' + esc(sItem.work) + ') - Agreed: ' + money(sItem.agreed) + ' | Paid: ' + money(sPaid) + '</div><strong>Paid: ' + money(sPaid) + '</strong></div>';
-                }
-                for (var bl = 0; bl < (site.labours || []).length; bl++) {
-                  var lItem = site.labours[bl];
-                  var lCost = (Number(lItem.workers) || 0) * (Number(lItem.wage) || 0);
-                  billTotal += lCost;
-                  billItemsHtml += '<div class="card"><div><strong>Labour:</strong> ' + esc(lItem.date) + ' | ' + esc(lItem.team) + ' (' + lItem.workers + ' x ' + money(lItem.wage) + ')</div><strong>' + money(lCost) + '</strong></div>';
-                }
-              }
-
-              body +=
-                '<div class="box">' +
-                  '<h4>Weekly Billing Sheet & Signature</h4>' +
-                  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-                    '<button id="btnBillSup" type="button" class="btn ' + (isSupBill ? 'btn-blue' : 'btn-gray') + '">Supplier Weekly Bill</button>' +
-                    '<button id="btnBillCon" type="button" class="btn ' + (!isSupBill ? 'btn-blue' : 'btn-gray') + '">Contractor & Labour Weekly Bill</button>' +
-                  '</div>' +
-                  '<div class="sheet">' +
-                    '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> | GSTIN: ' + esc(appData.companyGst) + '<div>Project: ' + esc(site.name) + ' | Client: ' + esc(site.client) + '</div></div></div>' +
-                    '<div style="margin-top:8px;"><strong>Weekly Billing (' + (isSupBill ? 'Supplier Statement' : 'Sub-Contractor & Labour Statement') + '):</strong></div>' +
-                    (billItemsHtml || '<p style="color:#64748b;margin-top:6px;">No entries in this weekly bill.</p>') +
-                    '<div style="margin-top:10px;font-size:13px;"><strong>Total Weekly Bill Amount: ' + money(billTotal) + '</strong></div>' +
-                    '<div class="sign-grid">' +
-                      '<div><div class="sign-line">Company / Authorized Sign (' + esc(me.name) + ')</div></div>' +
-                      '<div><div class="sign-line">' + (isSupBill ? 'Supplier Signature & Seal' : 'Contractor / Labour Signature') + '</div></div>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
-                    '<button id="btnShareBillWA" type="button" class="btn btn-green">Share Weekly Bill WA</button>' +
-                    '<button id="btnShareClientWA" type="button" class="btn btn-amber">Share Client Balance WA</button>' +
-                    '<button id="btnPrintSheet" type="button" class="btn btn-gray">Print Sign Sheet</button>' +
-                  '</div>' +
-                '</div>';
-            } else if (appData.siteTab === 'tasks') {
-              var taskCards = '';
-              for (var tki = 0; tki < (site.tasks || []).length; tki++) {
-                var tk0 = site.tasks[tki];
-                taskCards +=
-                  '<div class="card">' +
-                    '<div>' +
-                      '<strong>' + esc(tk0.title) + '</strong> <span class="badge">' + esc(tk0.status || 'Pending') + '</span>' +
-                      '<div style="font-size:11px;color:#64748b;">Assigned to: ' + esc(tk0.assignee || 'Site Team') + '</div>' +
-                    '</div>' +
-                    '<button type="button" class="btn btn-green" data-toggletask="' + esc(tk0.id) + '">' + (tk0.status === 'Completed' ? 'Mark Pending' : 'Mark Completed') + '</button>' +
-                  '</div>';
-              }
-              body +=
-                '<div class="box">' +
-                  '<h4>Target & Task Management</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>Target / Task Description</label><input id="inTaskTitle" type="text" placeholder="Complete column casting / Send bill" /></div>' +
-                    '<div><label>Assign To</label><input id="inTaskAssign" type="text" value="Karthik" /></div>' +
-                  '</div>' +
-                  '<button id="btnAddTask" type="button" class="btn btn-blue">+ Assign Target / Task</button>' +
-                  (taskCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No tasks assigned yet.</p>') +
-                '</div>';
-            } else if (appData.siteTab === 'gst') {
-              var gstCards = '';
-              for (var gi = 0; gi < (site.gstBills || []).length; gi++) {
-                var gb0 = site.gstBills[gi];
-                gstCards +=
-                  '<div class="card">' +
-                    '<div>' +
-                      '<strong>' + esc(gb0.invNo) + '</strong> | ' + esc(gb0.date) +
-                      '<div style="font-size:12px;color:#334155;">GSTIN: ' + esc(gb0.gstin) + ' | Taxable: ' + money(gb0.taxable) + ' + GST (' + gb0.rate + '%): ' + money(gb0.gstAmt) + ' = <strong>' + money(gb0.total) + '</strong></div>' +
-                    '</div>' +
-                  '</div>';
-              }
-              body +=
-                '<div class="box">' +
-                  '<h4>GST Bill Generator (GSTIN: ' + esc(appData.companyGst) + ')</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>Invoice No</label><input id="inGstInv" type="text" value="YTH-' + ((site.gstBills || []).length + 101) + '" /></div>' +
-                    '<div><label>Taxable Amount</label><input id="inGstTax" type="number" value="500000" /></div>' +
-                    '<div><label>GST %</label><select id="inGstPct"><option value="18">18%</option><option value="12">12%</option><option value="5">5%</option></select></div>' +
-                    '<div><label>Milestone / Note</label><input id="inGstNote" type="text" value="Stage Billing" /></div>' +
-                  '</div>' +
-                  '<button id="btnGenGst" type="button" class="btn btn-blue">Generate GST Bill</button>' +
-                  (gstCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No GST bills yet.</p>') +
-                '</div>';
-            }
-          } else if (appData.tab === 'projects') {
-            body +=
-              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">' +
-                '<h3>All Projects (' + appData.sites.length + ')</h3>' +
-                (canEditSite ? '<button id="btnToggleNewSite" type="button" class="btn btn-blue">+ New Project</button>' : '') +
-              '</div>';
-
-            if (appData.showAddSite && canEditSite) {
-              body +=
-                '<div class="box">' +
-                  '<h4>Create New Project</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>Project Name</label><input id="newSiteName" type="text" placeholder="Site Name" /></div>' +
-                    '<div><label>Location</label><input id="newSiteLoc" type="text" placeholder="Devakottai / Puduvayal" /></div>' +
-                    '<div><label>Client Name</label><input id="newSiteClient" type="text" placeholder="Client Name" /></div>' +
-                    '<div><label>Contract Value</label><input id="newSiteContract" type="number" value="3000000" /></div>' +
-                  '</div>' +
-                  '<button id="btnCreateSite" type="button" class="btn btn-green">Save New Project</button>' +
-                '</div>';
-            }
-
-            for (var s = 0; s < appData.sites.length; s++) {
-              var sp = appData.sites[s];
-              var ssm = siteSummary(sp);
-              body +=
-                '<div class="box" style="cursor:pointer;" data-opensite="' + esc(sp.id) + '">' +
-                  (ssm.paymentGapAlert ? '<div class="warn" style="margin-bottom:8px;">ALERT: Progress ' + ssm.progress + '% | Received ' + money(ssm.received) + ' vs Balance ' + money(ssm.clientBalance) + '</div>' : '') +
-                  '<h4>' + esc(sp.name) + '</h4>' +
-                  '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(sp.client) + ' | Location: ' + esc(sp.location) + '</p>' +
-                  '<p style="font-size:12px;font-weight:bold;margin-top:8px;">Contract: ' + money(ssm.contract) + ' | Received: <span style="color:#059669;">' + money(ssm.received) + '</span> | Balance: <span style="color:#d97706;">' + money(ssm.clientBalance) + '</span></p>' +
-                '</div>';
-            }
-          } else if (appData.tab === 'office_exp') {
-            var oeTotal = 0;
-            var oeCards = '';
-            for (var oei = 0; oei < appData.officeExpenses.length; oei++) {
-              var oe0 = appData.officeExpenses[oei];
-              oeTotal += Number(oe0.amt) || 0;
-              oeCards += '<div class="card"><div><strong>' + esc(oe0.date) + '</strong> | <span class="badge">' + esc(oe0.category) + '</span> - ' + esc(oe0.detail) + '</div><strong style="color:#dc2626;">' + money(oe0.amt) + '</strong></div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Office & Vehicle Expense (Petrol, Food, Garland, Workshop, Puncture) - Total: ' + money(oeTotal) + '</h4>' +
-                '<div class="grid-3">' +
-                  '<div><label>Expense Category</label><select id="inOeCat"><option>Petrol</option><option>Food / Tea</option><option>Garland / Pooja</option><option>Workshop / Puncture</option><option>Office Misc</option></select></div>' +
-                  '<div><label>Details</label><input id="inOeDetail" type="text" placeholder="Petrol / Food / Garland / Puncture note" /></div>' +
-                  '<div><label>Amount</label><input id="inOeAmt" type="number" value="100" /></div>' +
-                '</div>' +
-                '<button id="btnAddOe" type="button" class="btn btn-blue">+ Add Office / Vehicle Expense</button>' +
-                (oeCards || '') +
-              '</div>';
-          } else if (appData.tab === 'staff') {
-            var stCards = '';
-            for (var sti = 0; sti < appData.staff.length; sti++) {
-              var sf = appData.staff[sti];
-              var sdue = (Number(sf.salary) || 0) - (Number(sf.paid) || 0);
-              stCards +=
-                '<div class="card">' +
-                  '<div>' +
-                    '<strong>' + esc(sf.name) + '</strong> (' + esc(sf.role) + ') | Mob: ' + esc(sf.phone) +
-                    '<div style="font-size:12px;color:#334155;">Salary: <strong>' + money(sf.salary) + '</strong> | Paid: ' + money(sf.paid) + ' | Due: <strong>' + money(sdue) + '</strong></div>' +
-                  '</div>' +
-                '</div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Staff File & Salary Register</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Staff Name</label><input id="inStName" type="text" placeholder="Name" /></div>' +
-                  '<div><label>Role</label><input id="inStRole" type="text" value="Site Engineer" /></div>' +
-                  '<div><label>Mobile</label><input id="inStPhone" type="text" placeholder="9876543210" /></div>' +
-                  '<div><label>Monthly Salary</label><input id="inStSal" type="number" value="15000" /></div>' +
-                '</div>' +
-                '<button id="btnAddStaff" type="button" class="btn btn-blue">+ Add Staff</button>' +
-                (stCards || '') +
-              '</div>';
-          } else if (appData.tab === 'estimate') {
-            var q = appData.quotation;
-            body +=
-              '<div class="box">' +
-                '<h4>AI Estimate & Quotation Generator</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Client / Work Title</label><input id="inQTitle" type="text" value="Residential Construction Estimate" /></div>' +
-                  '<div><label>Area (Sq.Ft)</label><input id="inQArea" type="number" value="1277" /></div>' +
-                  '<div><label>Rate per Sq.Ft</label><input id="inQRate" type="number" value="2584" /></div>' +
-                  '<div><label>GST %</label><input id="inQGst" type="number" value="' + (Number(appData.gstRate) || 18) + '" /></div>' +
-                '</div>' +
-                '<button id="btnMakeQuote" type="button" class="btn btn-blue">Generate Estimate & Quotation</button>' +
-                (q ?
-                  '<div class="sheet">' +
-                    '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> (' + esc(appData.companyPlace) + ')</div></div>' +
-                    '<div style="margin-top:8px;"><strong>Quotation:</strong> ' + esc(q.title) + ' | Area: ' + q.area + ' Sq.Ft @ ' + money(q.rate) + '/Sq.Ft</div>' +
-                    '<div>Base Estimate: <strong>' + money(q.baseAmt) + '</strong> | GST (' + q.gstPct + '%): <strong>' + money(q.gstAmt) + '</strong> | <strong>Grand Total: ' + money(q.grandTotal) + '</strong></div>' +
-                    '<div style="margin-top:8px;"><button id="btnShareQuote" type="button" class="btn btn-green">Share Quotation WA</button> <button id="btnPrintQuote" type="button" class="btn btn-gray">Print</button></div>' +
-                  '</div>' : '') +
-              '</div>';
-          } else if (appData.tab === 'settings') {
-            var usrCards = '';
-            for (var ui = 0; ui < appData.users.length; ui++) {
-              var u = appData.users[ui];
-              var uIsOwner = u.role === 'MD / Owner';
-              var isEditingThis = appData.editingUserId === u.id;
-
-              usrCards +=
-                '<div class="card">' +
-                  '<div style="flex:1;">' +
-                    '<strong>' + esc(u.name) + '</strong> (' + esc(u.role) + ') | Mobile: <strong>' + esc(u.phone) + '</strong>' +
-                    '<div style="font-size:11px;color:#64748b;">Status: ' + (u.active !== false ? 'Active' : 'Hold') + ' | Edit: ' + (uIsOwner || u.canEditSite ? 'Allowed' : 'No Delete/Edit') + '</div>' +
-                    (isEditingThis ?
-                      '<div class="grid-2" style="margin-top:8px;">' +
-                        '<div><label>New Name (Replace / Edit)</label><input id="edUsrName" type="text" value="' + esc(u.name) + '" /></div>' +
-                        '<div><label>New Mobile Number</label><input id="edUsrPhone" type="text" value="' + esc(u.phone) + '" /></div>' +
-                      '</div>' +
-                      '<button type="button" class="btn btn-green" data-saveusr="' + esc(u.id) + '">Save Name & Mobile</button> ' +
-                      '<button type="button" class="btn btn-gray" id="btnCancelUsrEdit">Cancel</button>' : '') +
-                  '</div>' +
-                  (canManageAccess && !isEditingThis ?
-                    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                      '<button type="button" class="btn btn-blue" data-editusr="' + esc(u.id) + '">Replace / Edit</button>' +
-                      (!uIsOwner ? '<button type="button" class="btn btn-amber" data-editrole="' + esc(u.id) + '">' + (u.canEditSite ? 'Revoke Edit' : 'Allow Edit') + '</button>' : '') +
-                      (!uIsOwner ? '<button type="button" class="btn btn-gray" data-toggleusr="' + esc(u.id) + '">' + (u.active !== false ? 'Hold' : 'Approve') + '</button>' : '') +
-                    '</div>' : '') +
-                '</div>';
-            }
-
-            body +=
-              '<div class="box">' +
-                '<h4>Company Logo, Settings & Owner Profile</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Company Name</label><input id="inCompName" type="text" value="' + esc(appData.companyName) + '" /></div>' +
-                  '<div><label>Company GSTIN</label><input id="inCompGst" type="text" value="' + esc(appData.companyGst) + '" /></div>' +
-                  '<div><label>Location / Address</label><input id="inCompPlace" type="text" value="' + esc(appData.companyPlace) + '" /></div>' +
-                  '<div><label>Company Logo (Upload Image)</label><input id="inCompLogo" type="file" accept="image/*" />' + (appData.companyLogo ? '<img class="thumb" src="' + appData.companyLogo + '" />' : '') + '</div>' +
-                  '<div><label>Your Name</label><input id="inProfName" type="text" value="' + esc(me.name) + '" /></div>' +
-                  '<div><label>Your Login Mobile</label><input id="inProfPhone" type="text" value="' + esc(me.phone) + '" /></div>' +
-                '</div>' +
-                '<button id="btnSaveSettings" type="button" class="btn btn-green">Save Company Logo & Profile Settings</button>' +
-              '</div>';
-
-            if (canManageAccess) {
-              body +=
-                '<div class="box">' +
-                  '<h4>Add New User & Role Permission</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>User Name</label><input id="inNewUsrName" type="text" placeholder="Name" /></div>' +
-                    '<div><label>Role</label><select id="inNewUsrRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>' +
-                    '<div><label>10-Digit Mobile</label><input id="inNewUsrPhone" type="text" placeholder="9876543210" /></div>' +
-                    '<div style="padding-top:22px;"><label><input id="inNewUsrEdit" type="checkbox" style="width:auto;" /> Allow Site Edit (Keep unchecked for safe engineer mode)</label></div>' +
-                  '</div>' +
-                  '<button id="btnAddUsr" type="button" class="btn btn-blue">+ Add User Access</button>' +
-                '</div>';
-            }
-
-            body += '<div class="box"><h4>Authorized Users - Replace Name/Mobile When Staff Leaves</h4>' + usrCards + '</div>';
-          } else {
-            var vCards = '';
-            for (var vi = 0; vi < vasthuList.length; vi++) {
-              var v0 = vasthuList[vi];
-              vCards += '<div class="card"><div><strong>' + esc(v0.date) + ' (' + esc(v0.day) + ') - ' + esc(v0.title) + '</strong><div style="font-size:12px;color:#475569;">' + esc(v0.note) + '</div></div></div>';
-            }
-            body += '<div class="box"><h4>Vasthu & Muhurtham Calendar (2026-2027)</h4>' + vCards + '</div>';
-          }
-
-          root.innerHTML =
-            '<div class="top">' +
-              '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> <span style="font-size:12px;">(' + esc(me.name) + ' | ' + esc(me.role) + ')</span></div></div>' +
-              '<button id="btnLock" type="button" class="btn btn-gray">Lock</button>' +
+      if (!u) {
+        app.innerHTML =
+          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
+            '<div class="card" style="max-width:380px;width:100%;">' +
+              '<h3>' + db.company + '</h3>' +
+              '<label>Mobile Number</label>' +
+              '<input id="lph" value="9500203764" />' +
+              '<button class="btn b1" style="width:100%;" onclick="doLogin()">Open App</button>' +
+              '<p style="font-size:11px;color:#64748b;margin-top:8px;">Owner: 9500203764 | Engineer: 9000000002 | Office: 9000000003</p>' +
             '</div>' +
-            '<div class="nav">' +
-              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'projects' ? 'active' : '') + '" data-mtab="projects">Projects</button>' +
-              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'office_exp' ? 'active' : '') + '" data-mtab="office_exp">Office & Vehicle</button>' +
-              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'staff' ? 'active' : '') + '" data-mtab="staff">Staff File</button>' +
-              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'estimate' ? 'active' : '') + '" data-mtab="estimate">AI Estimate</button>' +
-              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'settings' ? 'active' : '') + '" data-mtab="settings">Access & Logo</button>' +
-              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'vasthu' ? 'active' : '') + '" data-mtab="vasthu">Vasthu</button>' +
-            '</div>' +
-            '<div class="layout">' +
-              '<div class="side">' + sideHtml + '</div>' +
-              '<div class="main">' + body + '</div>' +
+          '</div>';
+        return;
+      }
+
+      var isOwner = u.role === 'MD / Owner';
+      var s = curSite();
+      var side = '';
+      var body = db.msg ? '<div class="msg">' + db.msg + '</div>' : '';
+
+      if (s) {
+        side =
+          '<button onclick="goBack()">&lt;- All Projects</button>' +
+          '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="setStab(\'overview\')">Overview, Edit & Transfer</button>' +
+          '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Plan / Elevation / Design</button>' +
+          '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Purchase, Sub, Labour & Exp</button>' +
+          '<button class="' + (db.stab === 'bill' ? 'on' : '') + '" onclick="setStab(\'bill\')">Weekly Bill & Sign</button>';
+
+        var purSum = 0, labSum = 0, subPaid = 0, expSum = 0;
+        for (var i = 0; i < s.pur.length; i++) purSum += Number(s.pur[i].amt) || 0;
+        for (var j = 0; j < s.lab.length; j++) labSum += (Number(s.lab[j].workers) || 0) * (Number(s.lab[j].wage) || 0);
+        for (var k = 0; k < s.sub.length; k++) subPaid += Number(s.sub[k].paid) || 0;
+        for (var e = 0; e < s.exp.length; e++) expSum += Number(s.exp[e].amt) || 0;
+
+        var outSum = purSum + labSum + subPaid + expSum;
+        var bal = (Number(s.contract) || 0) - (Number(s.received) || 0);
+        var expRecv = Math.round(((Number(s.contract) || 0) * (Number(s.progress) || 0)) / 100);
+
+        if ((Number(s.received) || 0) < expRecv || outSum > (Number(s.received) || 0)) {
+          body += '<div class="warn">Payment Alert: Progress ' + s.progress + '% | Outflow ' + rs(outSum) + ' | Received ' + rs(s.received) + ' | Balance ' + rs(bal) + '</div>';
+        }
+
+        if (db.stab === 'overview') {
+          var opts = '';
+          for (var x = 0; x < db.sites.length; x++) {
+            if (db.sites[x].id !== s.id) opts += '<option value="' + db.sites[x].id + '">' + db.sites[x].name + '</option>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h3>' + s.name + '</h3>' +
+              '<p>Client: ' + s.client + ' | Contract: ' + rs(s.contract) + ' | Received: ' + rs(s.received) + ' | Balance: ' + rs(bal) + '</p>' +
+              '<p>Transferred Out: ' + rs(s.trOut) + ' | Transferred In: ' + rs(s.trIn) + ' | Total Expense: ' + rs(outSum) + '</p>' +
             '</div>';
 
-          bindEvents(me, site, isOwner, canEditSite, canManageAccess);
-        } catch (err) {
-          var r = document.getElementById('root');
-          if (r) {
-            r.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;"><h3>Error</h3><p>' + esc(err && err.message ? err.message : String(err)) + '</p></div>';
+          if (isOwner) {
+            body +=
+              '<div class="card">' +
+                '<h4>Edit Project (Owner Only)</h4>' +
+                '<div class="row">' +
+                  '<div><label>Project Name</label><input id="epName" value="' + s.name + '" /></div>' +
+                  '<div><label>Client</label><input id="epClient" value="' + s.client + '" /></div>' +
+                  '<div><label>Contract</label><input id="epCon" type="number" value="' + s.contract + '" /></div>' +
+                  '<div><label>Received</label><input id="epRec" type="number" value="' + s.received + '" /></div>' +
+                  '<div><label>Progress %</label><input id="epPrg" type="number" value="' + s.progress + '" /></div>' +
+                '</div>' +
+                '<button class="btn b1" onclick="saveSiteEdit()">Update Project</button>' +
+              '</div>' +
+              '<div class="card">' +
+                '<h4>Transfer Fund to Another Site</h4>' +
+                '<div class="row">' +
+                  '<div><label>Target Site</label><select id="trTo">' + opts + '</select></div>' +
+                  '<div><label>Amount</label><input id="trAmt" type="number" value="25000" /></div>' +
+                '</div>' +
+                '<button class="btn b3" onclick="doTransfer()">Transfer Amount</button>' +
+              '</div>';
           }
+        } else if (db.stab === 'files') {
+          var fl = '';
+          for (var f = 0; f < s.docs.length; f++) {
+            fl += '<div class="item"><strong>[' + s.docs[f].cat + ']</strong> ' + s.docs[f].title + ' (' + s.docs[f].fname + ')</div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>Plan / Elevation / Design / Correction File</h4>' +
+              '<div class="row">' +
+                '<div><label>Type</label><select id="fCat"><option>Plan</option><option>Elevation</option><option>Design</option><option>Correction Drawing</option></select></div>' +
+                '<div><label>Title</label><input id="fTitle" placeholder="Drawing name" /></div>' +
+              '</div>' +
+              '<label>File</label><input id="fFile" type="file" />' +
+              '<button class="btn b1" onclick="addDoc()">Save File</button>' +
+              fl +
+            '</div>';
+        } else if (db.stab === 'money') {
+          body +=
+            '<div class="card">' +
+              '<h4>Add Purchase</h4>' +
+              '<div class="row">' +
+                '<div><label>Supplier / Shop</label><input id="pSup" placeholder="Supplier name" /></div>' +
+                '<div><label>Item</label><input id="pItm" placeholder="Cement / Steel" /></div>' +
+                '<div><label>Amount</label><input id="pAmt" type="number" value="1000" /></div>' +
+              '</div>' +
+              '<button class="btn b2" onclick="addPur()">Save Purchase</button>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h4>Add Sub-Contractor</h4>' +
+              '<div class="row">' +
+                '<div><label>Contractor Name</label><input id="sNm" placeholder="Name" /></div>' +
+                '<div><label>Agreed</label><input id="sAgr" type="number" value="100000" /></div>' +
+                '<div><label>Paid</label><input id="sPd" type="number" value="20000" /></div>' +
+              '</div>' +
+              '<button class="btn b3" onclick="addSub()">Save Contractor</button>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h4>Add Labour & Extra Expense</h4>' +
+              '<div class="row">' +
+                '<div><label>Labour Team</label><input id="lTm" placeholder="Mason / Helper" /></div>' +
+                '<div><label>Workers x Wage</label><input id="lWk" type="number" value="2" /></div>' +
+                '<div><label>Wage</label><input id="lWg" type="number" value="850" /></div>' +
+                '<div><label>Extra Expense Note</label><input id="eNt" placeholder="Extra expense" /></div>' +
+                '<div><label>Extra Amount</label><input id="eAm" type="number" value="0" /></div>' +
+              '</div>' +
+              '<button class="btn b1" onclick="addLab()">Save Labour</button> ' +
+              '<button class="btn b4" onclick="addExp()">Save Extra Expense</button>' +
+            '</div>';
+        } else if (db.stab === 'bill') {
+          var pList = '';
+          for (var a = 0; a < s.pur.length; a++) pList += '<div class="item">' + s.pur[a].party + ' - ' + s.pur[a].item + ': ' + rs(s.pur[a].amt) + '</div>';
+          var cList = '';
+          for (var b = 0; b < s.sub.length; b++) cList += '<div class="item">Contractor ' + s.sub[b].name + ': Paid ' + rs(s.sub[b].paid) + '</div>';
+          for (var c = 0; c < s.lab.length; c++) cList += '<div class="item">Labour ' + s.lab[c].team + ': ' + rs((Number(s.lab[c].workers) || 0) * (Number(s.lab[c].wage) || 0)) + '</div>';
+          body +=
+            '<div class="card">' +
+              '<h4>Weekly Billing Sheet & Signatures</h4>' +
+              '<div class="item"><strong>Supplier Bill</strong>' + (pList || '<div>No supplier items</div>') + '</div>' +
+              '<div class="item"><strong>Contractor & Labour Bill</strong>' + (cList || '<div>No contractor/labour items</div>') + '</div>' +
+              '<div class="row" style="margin-top:20px;">' +
+                '<div style="border-top:1px solid #334155;padding-top:4px;">Company Sign (' + u.name + ')</div>' +
+                '<div style="border-top:1px solid #334155;padding-top:4px;">Party / Contractor Sign</div>' +
+              '</div>' +
+              '<button class="btn b5" style="margin-top:12px;" onclick="window.print()">Print Sheet</button>' +
+            '</div>';
+        }
+      } else {
+        side =
+          '<button class="' + (db.tab === 'projects' ? 'on' : '') + '" onclick="setTab(\'projects\')">Projects (' + db.sites.length + ')</button>' +
+          '<button class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle Expense</button>' +
+          '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Users, Logo & Settings</button>';
+
+        if (db.tab === 'projects') {
+          if (isOwner) {
+            body +=
+              '<div class="card">' +
+                '<h4>New Project</h4>' +
+                '<div class="row">' +
+                  '<div><label>Name</label><input id="nName" placeholder="Project name" /></div>' +
+                  '<div><label>Client</label><input id="nCli" placeholder="Client name" /></div>' +
+                  '<div><label>Contract</label><input id="nCon" type="number" value="2500000" /></div>' +
+                '</div>' +
+                '<button class="btn b2" onclick="addSite()">Create Project</button>' +
+              '</div>';
+          }
+          for (var sIdx = 0; sIdx < db.sites.length; sIdx++) {
+            var sp = db.sites[sIdx];
+            body +=
+              '<div class="card" style="cursor:pointer;" onclick="openSite(\'' + sp.id + '\')">' +
+                '<h4>' + sp.name + '</h4>' +
+                '<p>Client: ' + sp.client + ' | Contract: ' + rs(sp.contract) + ' | Received: ' + rs(sp.received) + '</p>' +
+              '</div>';
+          }
+        } else if (db.tab === 'office') {
+          var oHtml = '';
+          for (var o = 0; o < db.officeExp.length; o++) {
+            oHtml += '<div class="item">[' + db.officeExp[o].cat + '] ' + db.officeExp[o].note + ' - ' + rs(db.officeExp[o].amt) + '</div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>Office & Vehicle Expense (Petrol, Food, Garland, Workshop, Puncture)</h4>' +
+              '<div class="row">' +
+                '<div><label>Category</label><select id="oCat"><option>Petrol</option><option>Food</option><option>Garland</option><option>Workshop</option><option>Puncture</option></select></div>' +
+                '<div><label>Note</label><input id="oNote" placeholder="Details" /></div>' +
+                '<div><label>Amount</label><input id="oAmt" type="number" value="100" /></div>' +
+              '</div>' +
+              '<button class="btn b1" onclick="addOfficeExp()">Save Expense</button>' +
+              oHtml +
+            '</div>';
+        } else if (db.tab === 'users') {
+          var uHtml = '';
+          for (var k2 = 0; k2 < db.users.length; k2++) {
+            var xUser = db.users[k2];
+            uHtml +=
+              '<div class="item">' +
+                '<strong>' + xUser.name + '</strong> (' + xUser.role + ') - ' + xUser.phone +
+                (isOwner ? ' <button class="btn b5" onclick="replaceUser(\'' + xUser.id + '\')">Replace Name/Phone</button>' : '') +
+              '</div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>Company Logo & Profile</h4>' +
+              '<div class="row">' +
+                '<div><label>Company Name</label><input id="cName" value="' + db.company + '" /></div>' +
+                '<div><label>Place</label><input id="cPlace" value="' + db.place + '" /></div>' +
+                '<div><label>Logo Image</label><input id="cLogo" type="file" accept="image/*" onchange="setLogo(this)" /></div>' +
+              '</div>' +
+              '<button class="btn b2" onclick="saveComp()">Save Company</button>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h4>Handover / Replace Staff Access</h4>' +
+              uHtml +
+            '</div>';
         }
       }
 
-      function bindEvents(me, site, isOwner, canEditSite, canManageAccess) {
-        var lockBtn = document.getElementById('btnLock');
-        if (lockBtn) lockBtn.onclick = function () { appData.userId = ''; appData.msg = ''; render(); };
+      app.innerHTML =
+        '<div class="top">' +
+          '<div>' + (db.logo ? '<img class="logo" src="' + db.logo + '" />' : '') + '<strong>' + db.company + '</strong> (' + u.name + ' - ' + u.role + ')</div>' +
+          '<button class="btn b5" onclick="doLock()">Lock</button>' +
+        '</div>' +
+        '<div class="nav">' +
+          '<button class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="setTab(\'projects\')">Projects</button>' +
+          '<button class="' + (!s && db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle</button>' +
+          '<button class="' + (!s && db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Users & Logo</button>' +
+        '</div>' +
+        '<div class="wrap">' +
+          '<div class="side">' + side + '</div>' +
+          '<div class="main">' + body + '</div>' +
+        '</div>';
+    }
 
-        var backBtn = document.getElementById('btnBackProjects');
-        if (backBtn) backBtn.onclick = function () { appData.siteId = ''; appData.msg = ''; render(); };
-
-        var mtabs = document.querySelectorAll('[data-mtab]');
-        for (var i = 0; i < mtabs.length; i++) {
-          mtabs[i].onclick = function () {
-            appData.siteId = '';
-            appData.editingUserId = '';
-            appData.tab = this.getAttribute('data-mtab');
-            appData.msg = '';
-            render();
-          };
+    window.doLogin = function () {
+      var ph = clean(document.getElementById('lph').value);
+      for (var i = 0; i < db.users.length; i++) {
+        if (clean(db.users[i].phone) === ph) {
+          db.uid = db.users[i].id;
+          db.msg = 'Logged in as ' + db.users[i].name;
+          draw();
+          return;
         }
+      }
+      alert('Mobile not found');
+    };
 
-        var stabs = document.querySelectorAll('[data-stab]');
-        for (var j = 0; j < stabs.length; j++) {
-          stabs[j].onclick = function () {
-            appData.siteTab = this.getAttribute('data-stab');
-            appData.msg = '';
-            render();
-          };
+    window.doLock = function () { db.uid = ''; db.msg = ''; draw(); };
+    window.setTab = function (t) { db.sid = ''; db.tab = t; db.msg = ''; draw(); };
+    window.setStab = function (t) { db.stab = t; db.msg = ''; draw(); };
+    window.openSite = function (id) { db.sid = id; db.stab = 'overview'; db.msg = ''; draw(); };
+    window.goBack = function () { db.sid = ''; db.msg = ''; draw(); };
+
+    window.addSite = function () {
+      var nm = document.getElementById('nName').value.trim();
+      if (!nm) return;
+      db.sites.unshift({
+        id: 's' + Date.now(),
+        name: nm,
+        client: document.getElementById('nCli').value.trim() || 'Client',
+        place: 'DEVAKOTTAI',
+        contract: Number(document.getElementById('nCon').value) || 0,
+        received: 0, trOut: 0, trIn: 0, progress: 0,
+        pur: [], lab: [], sub: [], exp: [], docs: []
+      });
+      db.msg = 'Project added';
+      draw();
+    };
+
+    window.saveSiteEdit = function () {
+      var s = curSite();
+      if (!s) return;
+      s.name = document.getElementById('epName').value.trim() || s.name;
+      s.client = document.getElementById('epClient').value.trim() || s.client;
+      s.contract = Number(document.getElementById('epCon').value) || 0;
+      s.received = Number(document.getElementById('epRec').value) || 0;
+      s.progress = Number(document.getElementById('epPrg').value) || 0;
+      db.msg = 'Project updated';
+      draw();
+    };
+
+    window.doTransfer = function () {
+      var s = curSite();
+      var toId = document.getElementById('trTo').value;
+      var amt = Number(document.getElementById('trAmt').value) || 0;
+      if (!s || !toId || amt <= 0) return;
+      for (var i = 0; i < db.sites.length; i++) {
+        if (db.sites[i].id === toId) {
+          s.trOut = (Number(s.trOut) || 0) + amt;
+          db.sites[i].trIn = (Number(db.sites[i].trIn) || 0) + amt;
+          db.msg = rs(amt) + ' transferred to ' + db.sites[i].name;
+          draw();
+          return;
         }
+      }
+    };
 
-        var openSites = document.querySelectorAll('[data-opensite]');
-        for (var k = 0; k < openSites.length; k++) {
-          openSites[k].onclick = function () {
-            appData.siteId = this.getAttribute('data-opensite');
-            appData.siteTab = 'overview';
-            appData.msg = '';
-            render();
-          };
+    window.addDoc = function () {
+      var s = curSite();
+      var inp = document.getElementById('fFile');
+      var fn = (inp && inp.files && inp.files[0]) ? inp.files[0].name : 'drawing-file';
+      var tt = document.getElementById('fTitle').value.trim() || fn;
+      s.docs.unshift({ cat: document.getElementById('fCat').value, title: tt, fname: fn });
+      db.msg = 'File saved';
+      draw();
+    };
+
+    window.addPur = function () {
+      var s = curSite();
+      s.pur.unshift({
+        party: document.getElementById('pSup').value.trim() || 'Supplier',
+        item: document.getElementById('pItm').value.trim() || 'Material',
+        amt: Number(document.getElementById('pAmt').value) || 0
+      });
+      db.msg = 'Purchase saved';
+      draw();
+    };
+
+    window.addSub = function () {
+      var s = curSite();
+      s.sub.unshift({
+        name: document.getElementById('sNm').value.trim() || 'Contractor',
+        agreed: Number(document.getElementById('sAgr').value) || 0,
+        paid: Number(document.getElementById('sPd').value) || 0
+      });
+      db.msg = 'Contractor saved';
+      draw();
+    };
+
+    window.addLab = function () {
+      var s = curSite();
+      s.lab.unshift({
+        team: document.getElementById('lTm').value.trim() || 'Labour',
+        workers: Number(document.getElementById('lWk').value) || 1,
+        wage: Number(document.getElementById('lWg').value) || 0
+      });
+      db.msg = 'Labour saved';
+      draw();
+    };
+
+    window.addExp = function () {
+      var s = curSite();
+      s.exp.unshift({
+        note: document.getElementById('eNt').value.trim() || 'Extra expense',
+        amt: Number(document.getElementById('eAm').value) || 0
+      });
+      db.msg = 'Extra expense saved';
+      draw();
+    };
+
+    window.addOfficeExp = function () {
+      db.officeExp.unshift({
+        date: '2026-12-09',
+        cat: document.getElementById('oCat').value,
+        note: document.getElementById('oNote').value.trim() || 'Expense',
+        amt: Number(document.getElementById('oAmt').value) || 0
+      });
+      db.msg = 'Office/Vehicle expense saved';
+      draw();
+    };
+
+    window.setLogo = function (inp) {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () { db.logo = String(r.result || ''); draw(); };
+      r.readAsDataURL(f);
+    };
+
+    window.saveComp = function () {
+      db.company = document.getElementById('cName').value.trim() || db.company;
+      db.place = document.getElementById('cPlace').value.trim() || db.place;
+      db.msg = 'Company updated';
+      draw();
+    };
+
+    window.replaceUser = function (id) {
+      for (var i = 0; i < db.users.length; i++) {
+        if (db.users[i].id === id) {
+          var nn = prompt('New Name:', db.users[i].name);
+          var np = prompt('New Mobile (10 digits):', db.users[i].phone);
+          if (nn && nn.trim()) db.users[i].name = nn.trim();
+          if (np && clean(np).length >= 10) db.users[i].phone = clean(np);
+          db.msg = 'User details replaced';
+          draw();
+          return;
         }
+      }
+    };
 
-        var bToggleNew = document.getElementById('btnToggleNewSite');
-        if (bToggleNew) bToggleNew.onclick = function () { appData.showAddSite = !appData.showAddSite; render(); };
-
-        var bCreateSite = document.getElementById('btnCreateSite');
-        if (bCreateSite) bCreateSite.onclick = function () {
-          if (!canEditSite) return;
-          var nm = String(document.getElementById('newSiteName').value || '').trim();
-          if (!nm) return;
-          var ns = {
-            id: 's-' + Date.now(),
-            name: nm,
-            location: String(document.getElementById('newSiteLoc').value || '').trim() || 'DEVAKOTTAI',
-            client: String(document.getElementById('newSiteClient').value || '').trim() || 'Client',
-            phone: '',
-            contract: Number(document.getElementById('newSiteContract').value) || 0,
-            received: 0,
-            transferredOut: 0,
-            transferredIn: 0,
-            progress: 0,
-            dprs: [],
-            purchases: [],
-            expenses: [],
-            transfers: [],
-            labours: [],
-            subcontractors: [],
-            docs: [],
-            tasks: [],
-            gstBills: []
-          };
-          appData.sites.unshift(ns);
-          appData.showAddSite = false;
-          appData.siteId = ns.id;
-          appData.msg = 'New project created.';
-          render();
-        };
-
-        if (site) {
-          var bSaveSite = document.getElementById('btnSaveSiteEdit');
-          if (bSaveSite) bSaveSite.onclick = function () {
-            if (!canEditSite) return;
-            site.name = String(document.getElementById('edSiteName').value || '').trim() || site.name;
-            site.location = String(document.getElementById('edSiteLoc').value || '').trim() || site.location;
-            site.client = String(document.getElementById('edSiteClient').value || '').trim() || site.client;
-            site.phone = String(document.getElementById('edSitePhone').value || '').trim();
-            site.contract = Number(document.getElementById('edSiteContract').value) || 0;
-            site.received = Number(document.getElementById('edSiteRecv').value) || 0;
-            site.progress = Number(document.getElementById('edSiteProg').value) || 0;
-            appData.msg = 'Project details and amount updated.';
-            render();
-          };
-
-          var bDelSite = document.getElementById('btnDeleteSite');
-          if (bDelSite) bDelSite.onclick = function () {
-            if (!isOwner || appData.sites.length <= 1) return;
-            appData.sites = appData.sites.filter(function (x) { return x.id !== site.id; });
-            appData.siteId = '';
-            appData.msg = 'Project deleted.';
-            render();
-          };
-
-          var bDoTr = document.getElementById('btnDoTransfer');
-          if (bDoTr) bDoTr.onclick = function () {
-            if (!canEditSite) return;
-            var tid = document.getElementById('inTrTarget').value;
-            var tamt = Number(document.getElementById('inTrAmt').value) || 0;
-            if (!tid || tamt <= 0) return;
-            var targetSite = null;
-            for (var x = 0; x < appData.sites.length; x++) {
-              if (appData.sites[x].id === tid) targetSite = appData.sites[x];
-            }
-            if (!targetSite) return;
-            site.transferredOut = (Number(site.transferredOut) || 0) + tamt;
-            targetSite.transferredIn = (Number(targetSite.transferredIn) || 0) + tamt;
-            site.transfers = site.transfers || [];
-            targetSite.transfers = targetSite.transfers || [];
-            site.transfers.unshift({ date: '2026-12-09', type: 'Transferred Out (-)', otherSite: targetSite.name, amt: tamt });
-            targetSite.transfers.unshift({ date: '2026-12-09', type: 'Received From Site (+)', otherSite: site.name, amt: tamt });
-            appData.msg = money(tamt) + ' transferred to ' + targetSite.name + '.';
-            render();
-          };
-
-          var docInput = document.getElementById('inDocFile');
-          if (docInput) docInput.onchange = function (e) {
-            var f = e.target.files && e.target.files[0];
-            if (!f) return;
-            var rd = new FileReader();
-            rd.onload = function () {
-              appData.draftFile = { name: f.name, url: String(rd.result || ''), isImg: f.type.indexOf('image/') === 0 };
-              render();
-            };
-            rd.readAsDataURL(f);
-          };
-
-          var bSaveDoc = document.getElementById('btnSaveDoc');
-          if (bSaveDoc) bSaveDoc.onclick = function () {
-            var tt = String(document.getElementById('inDocTitle').value || '').trim();
-            if (!tt && !appData.draftFile.name) return;
-            site.docs = site.docs || [];
-            site.docs.unshift({
-              id: 'd-' + Date.now(),
-              category: document.getElementById('inDocCat').value,
-              title: tt || appData.draftFile.name,
-              fileName: appData.draftFile.name || 'drawing',
-              url: appData.draftFile.url || '',
-              by: me.name
-            });
-            appData.draftFile = { name: '', url: '', isImg: false };
-            appData.msg = 'Drawing / File saved.';
-            render();
-          };
-
-          var delDocs = document.querySelectorAll('[data-deldoc]');
-          for (var dd = 0; dd < delDocs.length; dd++) {
-            delDocs[dd].onclick = function () {
-              if (!isOwner) return;
-              var did = this.getAttribute('data-deldoc');
-              site.docs = (site.docs || []).filter(function (x) { return x.id !== did; });
-              appData.msg = 'Drawing deleted.';
-              render();
-            };
-          }
-
-          var subInput = document.getElementById('inSubFile');
-          if (subInput) subInput.onchange = function (e) {
-            var f2 = e.target.files && e.target.files[0];
-            if (!f2) return;
-            var rd2 = new FileReader();
-            rd2.onload = function () {
-              appData.draftFile = { name: f2.name, url: String(rd2.result || ''), isImg: f2.type.indexOf('image/') === 0 };
-            };
-            rd2.readAsDataURL(f2);
-          };
-
-          var bAddSub = document.getElementById('btnAddSub');
-          if (bAddSub) bAddSub.onclick = function () {
-            var snm = String(document.getElementById('inSubName').value || '').trim();
-            if (!snm) return;
-            site.subcontractors = site.subcontractors || [];
-            site.subcontractors.unshift({
-              id: 'sb-' + Date.now(),
-              name: snm,
-              work: String(document.getElementById('inSubWork').value || '').trim() || 'Work',
-              agreed: Number(document.getElementById('inSubAgreed').value) || 0,
-              paid: Number(document.getElementById('inSubPaid').value) || 0,
-              docName: appData.draftFile.name || '',
-              docUrl: appData.draftFile.url || ''
-            });
-            appData.draftFile = { name: '', url: '', isImg: false };
-            appData.msg = 'Sub-contractor saved.';
-            render();
-          };
-
-          var waSubs = document.querySelectorAll('[data-wasub]');
-          for (var ws = 0; ws < waSubs.length; ws++) {
-            waSubs[ws].onclick = function () {
-              var sbid = this.getAttribute('data-wasub');
-              for (var x = 0; x < (site.subcontractors || []).length; x++) {
-                var sb = site.subcontractors[x];
-                if (sb.id === sbid) {
-                  var b = (Number(sb.agreed) || 0) - (Number(sb.paid) || 0);
-                  openWA('Sub-Contractor Statement - ' + sb.name + '\nSite: ' + site.name + '\nWork: ' + sb.work + '\nAgreed: ' + money(sb.agreed) + '\nPaid: ' + money(sb.paid) + '\nBalance: ' + money(b), '');
-                }
-              }
-            };
-          }
-
-          var bAddLab = document.getElementById('btnAddLab');
-          if (bAddLab) bAddLab.onclick = function () {
-            var tm = String(document.getElementById('inLabTeam').value || '').trim();
-            if (!tm) return;
-            site.labours = site.labours || [];
-            site.labours.unshift({
-              id: 'lb-' + Date.now(),
-              date: '2026-12-09',
-              team: tm,
-              workers: Number(document.getElementById('inLabCnt').value) || 1,
-              wage: Number(document.getElementById('inLabWage').value) || 0
-            });
-            appData.msg = 'Labour entry saved.';
-            render();
-          };
-
-          var bWaLab = document.getElementById('btnWaLabour');
-          if (bWaLab) bWaLab.onclick = function () {
-            var sm2 = siteSummary(site);
-            openWA('Labour Summary - ' + site.name + '\nTotal Labour Cost: ' + money(sm2.lab), '');
-          };
-
-          var dprPhoto = document.getElementById('inDprPhoto');
-          if (dprPhoto) dprPhoto.onchange = function (e) {
-            var f3 = e.target.files && e.target.files[0];
-            if (!f3) return;
-            var rd3 = new FileReader();
-            rd3.onload = function () {
-              appData.draftPhoto = String(rd3.result || '');
-              render();
-            };
-            rd3.readAsDataURL(f3);
-          };
-
-          var bAddDpr = document.getElementById('btnAddDpr');
-          if (bAddDpr) bAddDpr.onclick = function ()
+    draw();
+  </script>
+</body>
+</html>
