@@ -11,7 +11,7 @@
     .nav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .nav button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .wrap { display: flex; min-height: 85vh; }
-    .side { width: 240px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .side { width: 245px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
     .side button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .side button.on { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
     .main { flex: 1; padding: 16px; }
@@ -30,6 +30,7 @@
     .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .logo { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+    img.thumb { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
   </style>
 </head>
 <body>
@@ -42,6 +43,7 @@
       sid: '',
       stab: 'overview',
       msg: '',
+      draftPhoto: '',
       company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
       place: 'Devakottai, Tamil Nadu',
       gst: '33ABCDE1234F1Z5',
@@ -54,6 +56,13 @@
       officeExp: [
         { date: '2026-12-09', cat: 'Petrol', note: 'Site visit', amt: 300 },
         { date: '2026-12-09', cat: 'Workshop / Puncture', note: 'Tyre check', amt: 150 }
+      ],
+      vasthu: [
+        { date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Plot marking and foundation prep' },
+        { date: '2026-12-14', day: 'Monday', title: 'Muhurtham Day', note: 'Morning muhurtham window' },
+        { date: '2026-12-18', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Concrete and site milestone day' },
+        { date: '2027-01-18', day: 'Monday', title: 'Thai Muhurtham', note: 'Thai auspicious construction day' },
+        { date: '2027-01-22', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Thai Vasthu milestone day' }
       ],
       sites: [
         {
@@ -70,7 +79,10 @@
           lab: [],
           sub: [],
           exp: [],
-          docs: []
+          docs: [],
+          dpr: [],
+          tasks: [{ title: 'Plot marking check', assignee: 'Karthik', done: false }],
+          gstBills: []
         },
         {
           id: 's2',
@@ -86,13 +98,16 @@
           lab: [{ team: 'Mason Team', workers: 3, wage: 900 }],
           sub: [{ name: 'Electrical Sub', agreed: 150000, paid: 40000 }],
           exp: [],
-          docs: []
+          docs: [],
+          dpr: [{ date: '2026-12-09', work: 'Footing work started', by: 'Sathish Kumar', photo: '' }],
+          tasks: [],
+          gstBills: []
         }
       ]
     };
 
     try {
-      var saved = localStorage.getItem('yathum_v25');
+      var saved = localStorage.getItem('yathum_v26');
       if (saved) {
         var p = JSON.parse(saved);
         if (p && p.sites) db = p;
@@ -100,7 +115,7 @@
     } catch (e) {}
 
     function saveDb() {
-      try { localStorage.setItem('yathum_v25', JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem('yathum_v26', JSON.stringify(db)); } catch (e) {}
     }
 
     function rs(n) {
@@ -123,6 +138,10 @@
         if (db.sites[i].id === db.sid) return db.sites[i];
       }
       return null;
+    }
+
+    function sendWA(text) {
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     }
 
     function draw() {
@@ -154,7 +173,10 @@
           '<button onclick="goBack()">&lt;- All Projects</button>' +
           '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="setStab(\'overview\')">Overview, Edit & Transfer</button>' +
           '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Plan / Elevation / Design</button>' +
+          '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="setStab(\'dpr\')">Daily Progress (' + s.dpr.length + ')</button>' +
           '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Purchase, Sub, Labour & Exp</button>' +
+          '<button class="' + (db.stab === 'tasks' ? 'on' : '') + '" onclick="setStab(\'tasks\')">Target & Task (' + s.tasks.length + ')</button>' +
+          '<button class="' + (db.stab === 'gst' ? 'on' : '') + '" onclick="setStab(\'gst\')">GST Bill (' + s.gstBills.length + ')</button>' +
           '<button class="' + (db.stab === 'bill' ? 'on' : '') + '" onclick="setStab(\'bill\')">Weekly Bill & Sign</button>';
 
         var purSum = 0, labSum = 0, subPaid = 0, expSum = 0;
@@ -181,6 +203,7 @@
               '<h3>' + s.name + '</h3>' +
               '<p>Client: ' + s.client + ' | Contract: ' + rs(s.contract) + ' | Received: ' + rs(s.received) + ' | Balance: ' + rs(bal) + '</p>' +
               '<p>Transferred Out: ' + rs(s.trOut) + ' | Transferred In: ' + rs(s.trIn) + ' | Total Expense: ' + rs(outSum) + '</p>' +
+              '<button class="btn b2" onclick="shareSiteWA()">Share Summary WA</button>' +
             '</div>';
 
           if (isOwner) {
@@ -194,7 +217,8 @@
                   '<div><label>Received</label><input id="epRec" type="number" value="' + s.received + '" /></div>' +
                   '<div><label>Progress %</label><input id="epPrg" type="number" value="' + s.progress + '" /></div>' +
                 '</div>' +
-                '<button class="btn b1" onclick="saveSiteEdit()">Update Project</button>' +
+                '<button class="btn b1" onclick="saveSiteEdit()">Update Project</button> ' +
+                '<button class="btn b4" onclick="delSite()">Delete Project</button>' +
               '</div>' +
               '<div class="card">' +
                 '<h4>Transfer Fund to Another Site</h4>' +
@@ -221,6 +245,20 @@
               '<button class="btn b1" onclick="addDoc()">Save File</button>' +
               fl +
             '</div>';
+        } else if (db.stab === 'dpr') {
+          var dList = '';
+          for (var d = 0; d < s.dpr.length; d++) {
+            dList += '<div class="item"><strong>' + s.dpr[d].date + '</strong> (' + s.dpr[d].by + ') - ' + s.dpr[d].work + (s.dpr[d].photo ? '<img class="thumb" src="' + s.dpr[d].photo + '" />' : '') + '</div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>Daily Progress Report (DPR)</h4>' +
+              '<label>Today Work</label><textarea id="dTxt" rows="2"></textarea>' +
+              '<label>Photo</label><input id="dPho" type="file" accept="image/*" onchange="setDprPhoto(this)" />' +
+              (db.draftPhoto ? '<img class="thumb" src="' + db.draftPhoto + '" />' : '') +
+              '<button class="btn b3" onclick="addDpr()">Save DPR</button>' +
+              dList +
+            '</div>';
         } else if (db.stab === 'money') {
           body +=
             '<div class="card">' +
@@ -245,13 +283,44 @@
               '<h4>Add Labour & Extra Expense</h4>' +
               '<div class="row">' +
                 '<div><label>Labour Team</label><input id="lTm" placeholder="Mason / Helper" /></div>' +
-                '<div><label>Workers x Wage</label><input id="lWk" type="number" value="2" /></div>' +
+                '<div><label>Workers</label><input id="lWk" type="number" value="2" /></div>' +
                 '<div><label>Wage</label><input id="lWg" type="number" value="850" /></div>' +
                 '<div><label>Extra Expense Note</label><input id="eNt" placeholder="Extra expense" /></div>' +
                 '<div><label>Extra Amount</label><input id="eAm" type="number" value="0" /></div>' +
               '</div>' +
               '<button class="btn b1" onclick="addLab()">Save Labour</button> ' +
               '<button class="btn b4" onclick="addExp()">Save Extra Expense</button>' +
+            '</div>';
+        } else if (db.stab === 'tasks') {
+          var tList = '';
+          for (var t = 0; t < s.tasks.length; t++) {
+            tList += '<div class="item"><strong>' + s.tasks[t].title + '</strong> (' + s.tasks[t].assignee + ') - ' + (s.tasks[t].done ? 'Completed' : 'Pending') + ' <button class="btn b5" onclick="toggleTask(' + t + ')">Toggle</button></div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>Target & Task</h4>' +
+              '<div class="row">' +
+                '<div><label>Task</label><input id="tTit" placeholder="Task detail" /></div>' +
+                '<div><label>Assign To</label><input id="tAss" value="Karthik" /></div>' +
+              '</div>' +
+              '<button class="btn b1" onclick="addTask()">Add Task</button>' +
+              tList +
+            '</div>';
+        } else if (db.stab === 'gst') {
+          var gList = '';
+          for (var g = 0; g < s.gstBills.length; g++) {
+            gList += '<div class="item"><strong>' + s.gstBills[g].inv + '</strong> | Taxable ' + rs(s.gstBills[g].tax) + ' + GST = <strong>' + rs(s.gstBills[g].tot) + '</strong></div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>GST Bill (GSTIN: ' + db.gst + ')</h4>' +
+              '<div class="row">' +
+                '<div><label>Invoice No</label><input id="gInv" value="YTH-' + (s.gstBills.length + 101) + '" /></div>' +
+                '<div><label>Taxable Amount</label><input id="gTax" type="number" value="500000" /></div>' +
+                '<div><label>GST %</label><select id="gPct"><option>18</option><option>12</option><option>5</option></select></div>' +
+              '</div>' +
+              '<button class="btn b2" onclick="genGst()">Generate Bill</button>' +
+              gList +
             '</div>';
         } else if (db.stab === 'bill') {
           var pList = '';
@@ -275,7 +344,9 @@
         side =
           '<button class="' + (db.tab === 'projects' ? 'on' : '') + '" onclick="setTab(\'projects\')">Projects (' + db.sites.length + ')</button>' +
           '<button class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle Expense</button>' +
-          '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Users, Logo & Settings</button>';
+          '<button class="' + (db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
+          '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Users, Logo & Settings</button>' +
+          '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu</button>';
 
         if (db.tab === 'projects') {
           if (isOwner) {
@@ -314,6 +385,17 @@
               '<button class="btn b1" onclick="addOfficeExp()">Save Expense</button>' +
               oHtml +
             '</div>';
+        } else if (db.tab === 'estimate') {
+          body +=
+            '<div class="card">' +
+              '<h4>AI Estimate Calculator</h4>' +
+              '<div class="row">' +
+                '<div><label>Area (Sq.Ft)</label><input id="eAr" type="number" value="1277" /></div>' +
+                '<div><label>Rate / Sq.Ft</label><input id="eRt" type="number" value="2584" /></div>' +
+              '</div>' +
+              '<button class="btn b1" onclick="calcEst()">Calculate Estimate</button>' +
+              '<div id="eOut" class="item" style="display:none;"></div>' +
+            '</div>';
         } else if (db.tab === 'users') {
           var uHtml = '';
           for (var k2 = 0; k2 < db.users.length; k2++) {
@@ -338,6 +420,12 @@
               '<h4>Handover / Replace Staff Access</h4>' +
               uHtml +
             '</div>';
+        } else if (db.tab === 'vasthu') {
+          var vHtml = '';
+          for (var v = 0; v < db.vasthu.length; v++) {
+            vHtml += '<div class="item"><strong>' + db.vasthu[v].date + ' (' + db.vasthu[v].day + ') - ' + db.vasthu[v].title + '</strong><div>' + db.vasthu[v].note + '</div></div>';
+          }
+          body += '<div class="card"><h4>Vasthu & Muhurtham</h4>' + vHtml + '</div>';
         }
       }
 
@@ -349,7 +437,9 @@
         '<div class="nav">' +
           '<button class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="setTab(\'projects\')">Projects</button>' +
           '<button class="' + (!s && db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle</button>' +
+          '<button class="' + (!s && db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
           '<button class="' + (!s && db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Users & Logo</button>' +
+          '<button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu</button>' +
         '</div>' +
         '<div class="wrap">' +
           '<div class="side">' + side + '</div>' +
@@ -386,7 +476,7 @@
         place: 'DEVAKOTTAI',
         contract: Number(document.getElementById('nCon').value) || 0,
         received: 0, trOut: 0, trIn: 0, progress: 0,
-        pur: [], lab: [], sub: [], exp: [], docs: []
+        pur: [], lab: [], sub: [], exp: [], docs: [], dpr: [], tasks: [], gstBills: []
       });
       db.msg = 'Project added';
       draw();
@@ -401,6 +491,15 @@
       s.received = Number(document.getElementById('epRec').value) || 0;
       s.progress = Number(document.getElementById('epPrg').value) || 0;
       db.msg = 'Project updated';
+      draw();
+    };
+
+    window.delSite = function () {
+      var s = curSite();
+      if (!s || db.sites.length <= 1) return;
+      db.sites = db.sites.filter(function (x) { return x.id !== s.id; });
+      db.sid = '';
+      db.msg = 'Project deleted';
       draw();
     };
 
@@ -420,6 +519,12 @@
       }
     };
 
+    window.shareSiteWA = function () {
+      var s = curSite();
+      if (!s) return;
+      sendWA(db.company + '\nProject: ' + s.name + '\nClient: ' + s.client + '\nContract: ' + rs(s.contract) + '\nReceived: ' + rs(s.received) + '\nBalance: ' + rs((Number(s.contract) || 0) - (Number(s.received) || 0)));
+    };
+
     window.addDoc = function () {
       var s = curSite();
       var inp = document.getElementById('fFile');
@@ -427,6 +532,24 @@
       var tt = document.getElementById('fTitle').value.trim() || fn;
       s.docs.unshift({ cat: document.getElementById('fCat').value, title: tt, fname: fn });
       db.msg = 'File saved';
+      draw();
+    };
+
+    window.setDprPhoto = function (inp) {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () { db.draftPhoto = String(r.result || ''); draw(); };
+      r.readAsDataURL(f);
+    };
+
+    window.addDpr = function () {
+      var s = curSite();
+      var w = document.getElementById('dTxt').value.trim();
+      if (!w) return;
+      s.dpr.unshift({ date: '2026-12-09', work: w, by: me().name, photo: db.draftPhoto || '' });
+      db.draftPhoto = '';
+      db.msg = 'DPR saved';
       draw();
     };
 
@@ -473,6 +596,30 @@
       draw();
     };
 
+    window.addTask = function () {
+      var s = curSite();
+      var tt = document.getElementById('tTit').value.trim();
+      if (!tt) return;
+      s.tasks.unshift({ title: tt, assignee: document.getElementById('tAss').value.trim() || 'Site', done: false });
+      db.msg = 'Task added';
+      draw();
+    };
+
+    window.toggleTask = function (idx) {
+      var s = curSite();
+      if (s && s.tasks[idx]) { s.tasks[idx].done = !s.tasks[idx].done; draw(); }
+    };
+
+    window.genGst = function () {
+      var s = curSite();
+      var tax = Number(document.getElementById('gTax').value) || 0;
+      var pct = Number(document.getElementById('gPct').value) || 18;
+      var gstAmt = Math.round((tax * pct) / 100);
+      s.gstBills.unshift({ inv: document.getElementById('gInv').value.trim() || 'INV', tax: tax, tot: tax + gstAmt });
+      db.msg = 'GST Bill saved';
+      draw();
+    };
+
     window.addOfficeExp = function () {
       db.officeExp.unshift({
         date: '2026-12-09',
@@ -482,6 +629,16 @@
       });
       db.msg = 'Office/Vehicle expense saved';
       draw();
+    };
+
+    window.calcEst = function () {
+      var ar = Number(document.getElementById('eAr').value) || 0;
+      var rt = Number(document.getElementById('eRt').value) || 0;
+      var base = ar * rt;
+      var gstA = Math.round(base * 0.18);
+      var out = document.getElementById('eOut');
+      out.style.display = 'block';
+      out.innerHTML = 'Base: <strong>' + rs(base) + '</strong> | GST (18%): ' + rs(gstA) + ' | Total: <strong>' + rs(base + gstA) + '</strong>';
     };
 
     window.setLogo = function (inp) {
