@@ -45,7 +45,7 @@
 
   <script>
     (function () {
-      var KEY = 'yathum_final_v16';
+      var KEY = 'yathum_final_v17';
       var WA_LINK = 'https://yathum-app.vercel.app';
 
       var VASTHU_DAYS = [
@@ -76,10 +76,10 @@
         ownerPin: '1234',
         requirePinForOwner: false,
         auditLogs: [
-          { id: 'a-init', time: '2026-12-08 23:10', actor: 'Sathish Kumar (MD / Owner)', action: 'Initialized v16 with MD mobile 9500020376, strict access, GST billing & auditor bill vault' }
+          { id: 'a-init', time: '2026-12-08 23:19', actor: 'Sathish Kumar (MD / Owner)', action: 'Initialized v17 with MD mobile 9500203764, strict access, GST billing & auditor bill vault' }
         ],
         users: [
-          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500020376', weeklySalary: 0, approved: true, canEditAmounts: true, canManageUsers: true },
+          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', weeklySalary: 0, approved: true, canEditAmounts: true, canManageUsers: true },
           { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', weeklySalary: 4500, approved: true, canEditAmounts: false, canManageUsers: false },
           { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', weeklySalary: 3000, approved: true, canEditAmounts: false, canManageUsers: false }
         ],
@@ -248,12 +248,12 @@
                 '<p style="font-size:12px;color:#475569;margin-bottom:10px;">அனுமதிக்கப்பட்ட மொபைல் நம்பர் மூலம் உள்ளே செல்லவும் (OTP தேவையில்லை).</p>' +
                 (loginErr ? '<div style="background:#fee2e2;color:#991b1b;padding:8px;border-radius:6px;font-size:12px;margin-bottom:10px;">' + esc(loginErr) + '</div>' : '') +
                 '<label>Registered Mobile Number</label>' +
-                '<input id="inLoginMob" type="text" value="9500020376" />' +
+                '<input id="inLoginMob" type="text" value="9500203764" />' +
                 (data.requirePinForOwner ?
                   '<label>Owner Security PIN (Required for Owner Login)</label>' +
                   '<input id="inLoginPin" type="password" placeholder="Enter PIN" />' : '') +
                 '<button id="btnLoginGo" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
-                '<p style="font-size:11px;color:#64748b;margin-top:10px;">MD / Owner: 9500020376 • Engineer: 9000000002 • Office: 9000000003</p>' +
+                '<p style="font-size:11px;color:#64748b;margin-top:10px;">MD / Owner: 9500203764 • Engineer: 9000000002 • Office: 9000000003</p>' +
               '</div>' +
             '</div>';
 
