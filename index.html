@@ -7,19 +7,25 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; }
-    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
     .nav-bar { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
     .nav-btn { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
     .nav-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .wrap { display: flex; min-height: calc(100vh - 96px); }
-    .side { width: 230px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
-    .side-btn { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .side { width: 240px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; flex-shrink: 0; }
+    .side-btn { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; color: #0f172a; }
     .side-btn.active { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
-    .main { flex: 1; padding: 16px; max-width: 1100px; }
+    .main { flex: 1; padding: 16px; max-width: 1120px; width: 100%; }
     .box { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 720px) { .wrap { flex-direction: column; } .side { width: 100%; border-right: none; border-bottom: 1px solid #cbd5e1; } .grid-2 { grid-template-columns: 1fr; } }
-    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; margin-top: 4px; margin-bottom: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 760px) {
+      .wrap { flex-direction: column; }
+      .side { width: 100%; border-right: none; border-bottom: 1px solid #cbd5e1; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; font-weight: bold; color: #334155; margin-top: 6px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; margin-top: 4px; margin-bottom: 8px; background: #fff; color: #0f172a; }
     .btn { padding: 8px 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-blue { background: #4f46e5; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
@@ -27,6 +33,7 @@
     .btn-red { background: #dc2626; color: #fff; }
     .btn-gray { background: #e2e8f0; color: #0f172a; }
     .row-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .msg-ok { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     img.prev { max-width: 100%; max-height: 220px; margin-top: 6px; border-radius: 6px; border: 1px solid #cbd5e1; display: block; }
   </style>
 </head>
@@ -35,14 +42,26 @@
 
   <script>
     (function () {
-      var KEY = 'yathum_final_v12';
+      var KEY = 'yathum_final_v13';
       var WA_LINK = 'https://yathum-app.vercel.app';
+
+      var VASTHU_DAYS = [
+        { date: '2026-12-10', day: 'Thursday', type: 'Vasthu Day & Muhurtham', note: 'Margazhi — Plot marking & foundation prep' },
+        { date: '2026-12-14', day: 'Monday', type: 'Muhurtham Day', note: 'Favorable morning muhurtham window' },
+        { date: '2026-12-18', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Good day for concrete / lintel / site milestones' },
+        { date: '2026-12-24', day: 'Thursday', type: 'Vasthu Day', note: 'Monthly Vasthu day' },
+        { date: '2027-01-18', day: 'Monday', type: 'Thai Muhurtham', note: 'Thai month auspicious muhurtham day' },
+        { date: '2027-01-22', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Thai Vasthu & bhoomi/griha milestone day' },
+        { date: '2027-02-05', day: 'Friday', type: 'Maasi Muhurtham', note: 'Maasi auspicious construction day' },
+        { date: '2027-02-19', day: 'Friday', type: 'Vasthu Day', note: 'February Vasthu day' },
+        { date: '2027-03-19', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Panguni Vasthu & muhurtham day' }
+      ];
 
       var defaultData = {
         loggedInUserId: '',
         tab: 'projects',
         selectedSiteId: '',
-        siteTab: 'pnl',
+        siteTab: 'amount',
         showNewSite: false,
         editUserId: '',
         estimateResult: null,
@@ -99,6 +118,7 @@
       }
 
       var loginErr = '';
+      var noticeMsg = '';
 
       function save() {
         try {
@@ -137,6 +157,16 @@
         window.open((num ? 'https://wa.me/' + num : 'https://wa.me/') + '?text=' + encodeURIComponent(msg), '_blank');
       }
 
+      function totalEngSalaryWeekly() {
+        var sum = 0;
+        for (var i = 0; i < data.users.length; i++) {
+          if (data.users[i].role === 'Site Engineer') {
+            sum += (Number(data.users[i].weeklySalary) || 0);
+          }
+        }
+        return sum;
+      }
+
       function siteStats(site) {
         var extraAmt = (site.extras || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
         var totalContract = (Number(site.contract) || 0) + extraAmt;
@@ -146,7 +176,16 @@
         var labAmt = (site.labours || []).reduce(function (a, b) { return a + ((Number(b.workers) || 0) * (Number(b.rate) || 0)); }, 0);
         var outAmt = purAmt + labAmt;
         var pl = inAmt - outAmt;
-        return { extraAmt: extraAmt, totalContract: totalContract, inAmt: inAmt, balance: balance, purAmt: purAmt, labAmt: labAmt, outAmt: outAmt, pl: pl };
+        return {
+          extraAmt: extraAmt,
+          totalContract: totalContract,
+          inAmt: inAmt,
+          balance: balance,
+          purAmt: purAmt,
+          labAmt: labAmt,
+          outAmt: outAmt,
+          pl: pl
+        };
       }
 
       function draw() {
@@ -167,12 +206,12 @@
             '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#0f172a;">' +
               '<div class="box" style="max-width:400px;width:100%;">' +
                 '<h3 style="color:#312e81;margin-bottom:6px;">YATHUM ENGINEERING AND CONSTRUCTIONS</h3>' +
-                '<p style="font-size:12px;color:#475569;margin-bottom:12px;">மொபைல் நம்பர் கொடுத்து உள்ளே போகவும் (OTP தேவையில்லை).</p>' +
+                '<p style="font-size:12px;color:#475569;margin-bottom:10px;">மொபைல் நம்பர் கொடுத்து உள்ளே போகவும் (OTP தேவையில்லை).</p>' +
                 (loginErr ? '<div style="background:#fee2e2;color:#991b1b;padding:8px;border-radius:6px;font-size:12px;margin-bottom:10px;">' + esc(loginErr) + '</div>' : '') +
-                '<label style="font-size:12px;font-weight:bold;">Mobile Number</label>' +
+                '<label>Mobile Number</label>' +
                 '<input id="inLoginMob" type="text" value="9000000001" />' +
                 '<button id="btnLoginGo" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
-                '<p style="font-size:11px;color:#64748b;margin-top:10px;">Default: 9000000001 (Owner), 9000000002 (Engineer), 9000000003 (Office)</p>' +
+                '<p style="font-size:11px;color:#64748b;margin-top:10px;">Owner: 9000000001 • Engineer: 9000000002 • Office: 9000000003</p>' +
               '</div>' +
             '</div>';
 
@@ -191,6 +230,7 @@
               return;
             }
             loginErr = '';
+            noticeMsg = '';
             data.loggedInUserId = found.id;
             draw();
           };
@@ -205,16 +245,19 @@
           }
         }
 
+        var engWeeklyTotal = totalEngSalaryWeekly();
+
         var sideHtml = '';
         if (activeSite) {
           sideHtml += '<button id="btnBackAll" class="side-btn">← All Sites</button>';
           sideHtml += '<div style="font-size:12px;font-weight:bold;margin-bottom:8px;color:#312e81;">' + esc(activeSite.name) + '</div>';
           var stabs = [
-            ['pnl', 'P&L & Balance'],
+            ['amount', 'Amount & Payment Update'],
             ['plans', 'Plan & Elevation'],
             ['dpr', 'Daily Report'],
-            ['weekly', 'Weekly Report'],
-            ['purchase', 'Purchase & Labour']
+            ['weekly', 'Weekly Report & Salary'],
+            ['purchase', 'Purchase & Labour'],
+            ['vasthu', 'Vasthu & Muhurtham']
           ];
           for (var t = 0; t < stabs.length; t++) {
             var id0 = stabs[t][0], lbl0 = stabs[t][1];
@@ -224,8 +267,8 @@
           var mtabs = [
             ['projects', 'Projects & P&L'],
             ['crm', 'Clients & Balance'],
-            ['estimate', 'AI Smart Estimate'],
-            ['engineers', 'Engineers & Salary']
+            ['vasthu', 'Vasthu & Muhurtham'],
+            ['estimate', 'AI Estimate & Eng Salary']
           ];
           for (var m = 0; m < mtabs.length; m++) {
             var mid = mtabs[m][0], mlbl = mtabs[m][1];
@@ -234,21 +277,55 @@
         }
 
         var contentHtml = '';
+        if (noticeMsg) {
+          contentHtml += '<div class="msg-ok">' + esc(noticeMsg) + '</div>';
+        }
 
         if (activeSite) {
           var st = siteStats(activeSite);
-          if (data.siteTab === 'pnl') {
-            contentHtml =
+
+          if (data.siteTab === 'amount') {
+            var exList = '';
+            for (var exi = 0; exi < (activeSite.extras || []).length; exi++) {
+              var exItem = activeSite.extras[exi];
+              exList += '<div class="row-card"><div><strong>Extra Work:</strong> ' + esc(exItem.title) + '</div><strong>+' + fmt(exItem.amt) + '</strong></div>';
+            }
+
+            contentHtml +=
               '<div class="box">' +
-                '<h4>' + esc(activeSite.name) + '</h4>' +
-                '<p style="font-size:12px;color:#64748b;">' + esc(activeSite.location) + ' • Client: ' + esc(activeSite.client) + '</p>' +
-                '<div class="grid-2" style="margin-top:12px;">' +
+                '<h4>' + esc(activeSite.name) + ' — Summary</h4>' +
+                '<div class="grid-3" style="margin-top:10px;">' +
+                  '<div class="row-card"><div>Base Agreement</div><strong>' + fmt(activeSite.contract) + '</strong></div>' +
+                  '<div class="row-card"><div>Extra Work Total</div><strong>+' + fmt(st.extraAmt) + '</strong></div>' +
                   '<div class="row-card"><div>Total Contract</div><strong>' + fmt(st.totalContract) + '</strong></div>' +
                   '<div class="row-card"><div>Received (In)</div><strong style="color:#059669;">' + fmt(st.inAmt) + '</strong></div>' +
-                  '<div class="row-card"><div>Total Out (Purchase + Labour)</div><strong style="color:#dc2626;">' + fmt(st.outAmt) + '</strong></div>' +
-                  '<div class="row-card"><div>Balance / Profit-Loss</div><strong>Bal: ' + fmt(st.balance) + ' | P&L: ' + fmt(st.pl) + '</strong></div>' +
+                  '<div class="row-card"><div>Client Balance</div><strong style="color:#d97706;">' + fmt(st.balance) + '</strong></div>' +
+                  '<div class="row-card"><div>Cash P&L (In - Out)</div><strong style="color:' + (st.pl >= 0 ? '#059669' : '#dc2626') + ';">' + fmt(st.pl) + '</strong></div>' +
                 '</div>' +
-                '<button id="btnSiteWaBal" class="btn btn-green">Send Balance WA</button>' +
+                '<button id="btnSiteWaBal" class="btn btn-green">Send Balance WA to Client</button>' +
+              '</div>' +
+              '<div class="box">' +
+                '<h4>Edit Site, Agreement & Payment Update</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Project Name</label><input id="inEditSiteName" type="text" value="' + esc(activeSite.name) + '" /></div>' +
+                  '<div><label>Location</label><input id="inEditSiteLoc" type="text" value="' + esc(activeSite.location) + '" /></div>' +
+                  '<div><label>Client Name</label><input id="inEditClient" type="text" value="' + esc(activeSite.client) + '" /></div>' +
+                  '<div><label>Client Phone</label><input id="inEditPhone" type="text" value="' + esc(activeSite.phone || '') + '" /></div>' +
+                  '<div><label>Base Agreement Amount (₹)</label><input id="inEditContract" type="number" value="' + (Number(activeSite.contract) || 0) + '" /></div>' +
+                  '<div><label>Received So Far (₹)</label><input id="inEditReceived" type="number" value="' + (Number(activeSite.received) || 0) + '" /></div>' +
+                  '<div><label>Add New Payment Received (₹)</label><input id="inAddPayment" type="number" value="0" /></div>' +
+                  '<div><label>Work Progress (%)</label><input id="inEditProgress" type="number" min="0" max="100" value="' + (Number(activeSite.progress) || 0) + '" /></div>' +
+                '</div>' +
+                '<button id="btnSaveAmountUpdate" class="btn btn-blue">Update Site & Payment Details</button>' +
+              '</div>' +
+              '<div class="box">' +
+                '<h4>Add Extra Work (Auto-Adds to Total Contract & Client Balance)</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Extra Work Description</label><input id="inExtraTitle" type="text" placeholder="Compound wall / Extra slab / Tiles" /></div>' +
+                  '<div><label>Extra Work Amount (₹)</label><input id="inExtraAmt" type="number" value="0" /></div>' +
+                '</div>' +
+                '<button id="btnAddExtraWork" class="btn btn-amber">+ Add Extra Work</button>' +
+                '<div style="margin-top:10px;">' + (exList || '') + '</div>' +
               '</div>';
           } else if (data.siteTab === 'plans') {
             var plist = activeSite.plans || [];
@@ -267,12 +344,12 @@
                   '</div>' +
                 '</div>';
             }
-            contentHtml =
+            contentHtml +=
               '<div class="box">' +
                 '<h4>Plan & Elevation Upload</h4>' +
-                '<label style="font-size:12px;font-weight:bold;">Plan / Elevation Title</label>' +
+                '<label>Plan / Elevation Title</label>' +
                 '<input id="inPlanTitle" type="text" placeholder="Ground Floor Plan / Front Elevation" />' +
-                '<label style="font-size:12px;font-weight:bold;">Select File (Image / PDF)</label>' +
+                '<label>Select File (Image / PDF)</label>' +
                 '<input id="inPlanFile" type="file" accept="image/*,application/pdf" />' +
                 (data.draftDoc.img && data.draftDoc.url ? '<img class="prev" src="' + data.draftDoc.url + '" />' : '') +
                 '<button id="btnSavePlan" class="btn btn-blue">Save Plan / Elevation</button>' +
@@ -293,32 +370,32 @@
                   '<button class="btn btn-green" data-wadpr="' + esc(dp.id) + '">Share WA</button>' +
                 '</div>';
             }
-            contentHtml =
+            contentHtml +=
               '<div class="box">' +
                 '<h4>Daily Report & Photo</h4>' +
-                '<label style="font-size:12px;font-weight:bold;">Date</label>' +
+                '<label>Date</label>' +
                 '<input id="inDprDate" type="date" value="2026-12-08" />' +
-                '<label style="font-size:12px;font-weight:bold;">Work Done</label>' +
+                '<label>Work Done</label>' +
                 '<textarea id="inDprWork" rows="2" placeholder="Today work update..."></textarea>' +
-                '<label style="font-size:12px;font-weight:bold;">Site Photo</label>' +
+                '<label>Site Photo</label>' +
                 '<input id="inDprImg" type="file" accept="image/*" />' +
                 (data.draftImg ? '<img class="prev" src="' + data.draftImg + '" />' : '') +
                 '<button id="btnSaveDpr" class="btn btn-amber">Save Daily Report</button>' +
               '</div>' +
               '<div class="box"><h4>Daily Reports (' + dlist.length + ')</h4>' + (dh || '<p style="font-size:12px;color:#64748b;">No reports yet.</p>') + '</div>';
           } else if (data.siteTab === 'weekly') {
-            contentHtml =
+            contentHtml +=
               '<div class="box">' +
-                '<h4>Auto Weekly Report — ' + esc(activeSite.name) + '</h4>' +
-                '<p style="font-size:13px;line-height:1.7;margin:8px 0;">' +
-                  'Client Balance: <strong>' + fmt(st.balance) + '</strong><br/>' +
-                  'Received (In): <strong>' + fmt(st.inAmt) + '</strong><br/>' +
-                  'Purchasing: <strong>' + fmt(st.purAmt) + '</strong> | Labour: <strong>' + fmt(st.labAmt) + '</strong><br/>' +
-                  'Total Out: <strong>' + fmt(st.outAmt) + '</strong> | Net Cash P&L: <strong>' + fmt(st.pl) + '</strong>' +
+                '<h4>Weekly Report & Engineer Salary — ' + esc(activeSite.name) + '</h4>' +
+                '<p style="font-size:13px;line-height:1.8;margin:8px 0;">' +
+                  'Total Contract: <strong>' + fmt(st.totalContract) + '</strong> | Received (In): <strong>' + fmt(st.inAmt) + '</strong> | Client Balance: <strong>' + fmt(st.balance) + '</strong><br/>' +
+                  'Purchasing: <strong>' + fmt(st.purAmt) + '</strong> | Site Labour: <strong>' + fmt(st.labAmt) + '</strong> | Total Site Out: <strong>' + fmt(st.outAmt) + '</strong><br/>' +
+                  'Site Engineers Weekly Salary Allocation: <strong>' + fmt(engWeeklyTotal) + ' / week</strong><br/>' +
+                  'Net Cash P&L (In - Out): <strong style="color:' + (st.pl >= 0 ? '#059669' : '#dc2626') + ';">' + fmt(st.pl) + '</strong>' +
                 '</p>' +
                 '<button id="btnSendWeekly" class="btn btn-green">Send Weekly Report WA</button>' +
               '</div>';
-          } else {
+          } else if (data.siteTab === 'purchase') {
             var purHtml = '';
             for (var u = 0; u < (activeSite.purchases || []).length; u++) {
               var pr = activeSite.purchases[u];
@@ -330,24 +407,30 @@
               var tot = (Number(lb.workers) || 0) * (Number(lb.rate) || 0);
               labHtml += '<div class="row-card"><div><strong>' + esc(lb.date) + '</strong> — ' + esc(lb.team) + ' (' + esc(lb.workers) + ' × ' + fmt(lb.rate) + ')</div><strong>' + fmt(tot) + '</strong></div>';
             }
-            contentHtml =
+            contentHtml +=
               '<div class="box">' +
                 '<h4>Add Purchase</h4>' +
-                '<input id="inPurItem" type="text" placeholder="Cement / Steel / Material" />' +
-                '<input id="inPurAmt" type="number" value="500" />' +
+                '<label>Item / Material</label><input id="inPurItem" type="text" placeholder="Cement / Steel / Sand" />' +
+                '<label>Amount (₹)</label><input id="inPurAmt" type="number" value="500" />' +
                 '<button id="btnAddPur" class="btn btn-amber">Add Purchase</button>' +
                 '<div style="margin-top:10px;">' + (purHtml || '') + '</div>' +
               '</div>' +
               '<div class="box">' +
                 '<h4>Add Labour</h4>' +
-                '<input id="inLabTeam" type="text" placeholder="Mason / Plumber / Electrician" />' +
+                '<label>Team / Work</label><input id="inLabTeam" type="text" placeholder="Mason / Plumber / Electrician" />' +
                 '<div class="grid-2">' +
-                  '<input id="inLabCnt" type="number" value="2" />' +
-                  '<input id="inLabRate" type="number" value="850" />' +
+                  '<div><label>Workers</label><input id="inLabCnt" type="number" value="2" /></div>' +
+                  '<div><label>Day Wage (₹)</label><input id="inLabRate" type="number" value="850" /></div>' +
                 '</div>' +
                 '<button id="btnAddLab" class="btn btn-blue">Add Labour</button>' +
                 '<div style="margin-top:10px;">' + (labHtml || '') + '</div>' +
               '</div>';
+          } else {
+            var vhSite = '';
+            for (var vs = 0; vs < VASTHU_DAYS.length; vs++) {
+              vhSite += '<div class="row-card"><div><strong>' + esc(VASTHU_DAYS[vs].date) + ' (' + esc(VASTHU_DAYS[vs].day) + ') — ' + esc(VASTHU_DAYS[vs].type) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(VASTHU_DAYS[vs].note) + '</div></div></div>';
+            }
+            contentHtml += '<div class="box"><h4>Vasthu & Muhurtham Calendar (2026–2027)</h4>' + vhSite + '</div>';
           }
         } else if (data.tab === 'projects') {
           var cardsHtml = '';
@@ -357,18 +440,18 @@
             cardsHtml +=
               '<div class="box" style="cursor:pointer;" data-opensite="' + esc(site.id) + '">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-                  '<div><strong>' + esc(site.name) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(site.location) + '</div></div>' +
+                  '<div><strong>' + esc(site.name) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(site.location) + ' • Client: ' + esc(site.client) + '</div></div>' +
                   '<strong>' + (Number(site.progress) || 0) + '% ›</strong>' +
                 '</div>' +
                 '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;font-weight:bold;flex-wrap:wrap;gap:6px;">' +
                   '<span style="color:#059669;">In: ' + fmt(ss.inAmt) + '</span>' +
                   '<span style="color:#dc2626;">Out: ' + fmt(ss.outAmt) + '</span>' +
                   '<span style="color:#d97706;">Bal: ' + fmt(ss.balance) + '</span>' +
-                  '<span>P&L: ' + fmt(ss.pl) + '</span>' +
+                  '<span style="color:' + (ss.pl >= 0 ? '#059669' : '#dc2626') + ';">P&L: ' + fmt(ss.pl) + '</span>' +
                 '</div>' +
               '</div>';
           }
-          contentHtml =
+          contentHtml +=
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
               '<h4>All Sites (' + data.sites.length + ')</h4>' +
               '<button id="btnToggleNewSite" class="btn btn-blue">+ New Project</button>' +
@@ -376,11 +459,13 @@
             (data.showNewSite ?
               '<div class="box">' +
                 '<h4>New Project</h4>' +
-                '<input id="inNewSiteName" type="text" placeholder="Project Name" />' +
-                '<input id="inNewSiteLoc" type="text" placeholder="Location" />' +
+                '<label>Project Name</label><input id="inNewSiteName" type="text" placeholder="Project Name" />' +
+                '<label>Location</label><input id="inNewSiteLoc" type="text" placeholder="Location" />' +
                 '<div class="grid-2">' +
-                  '<input id="inNewSiteAgree" type="number" value="3300000" />' +
-                  '<input id="inNewSiteRecv" type="number" value="0" />' +
+                  '<div><label>Client Name</label><input id="inNewSiteClient" type="text" placeholder="Client Name" /></div>' +
+                  '<div><label>Client Phone</label><input id="inNewSitePhone" type="text" placeholder="9876543210" /></div>' +
+                  '<div><label>Agreement (₹)</label><input id="inNewSiteAgree" type="number" value="3300000" /></div>' +
+                  '<div><label>Received In (₹)</label><input id="inNewSiteRecv" type="number" value="0" /></div>' +
                 '</div>' +
                 '<button id="btnCreateSite" class="btn btn-green">Save Project</button>' +
               '</div>' : '') +
@@ -392,22 +477,20 @@
             var cstat = siteStats(cs);
             ch +=
               '<div class="row-card">' +
-                '<div><strong>' + esc(cs.client) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(cs.name) + ' • Balance: <strong>' + fmt(cstat.balance) + '</strong></div></div>' +
-                '<button class="btn btn-green" data-crmwa="' + esc(cs.id) + '">Send Balance WA</button>' +
+                '<div><strong>' + esc(cs.client) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(cs.name) + ' • Contract: ' + fmt(cstat.totalContract) + ' • Recv: ' + fmt(cstat.inAmt) + ' • Balance: <strong>' + fmt(cstat.balance) + '</strong></div></div>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<button class="btn btn-blue" data-editsiteamt="' + esc(cs.id) + '">Update Amount</button>' +
+                  '<button class="btn btn-green" data-crmwa="' + esc(cs.id) + '">Send Balance WA</button>' +
+                '</div>' +
               '</div>';
           }
-          contentHtml = '<div class="box"><h4>Clients & Balance</h4>' + ch + '</div>';
-        } else if (data.tab === 'estimate') {
-          contentHtml =
-            '<div class="box">' +
-              '<h4>AI Smart Estimate</h4>' +
-              '<div class="grid-2">' +
-                '<div><label style="font-size:12px;font-weight:bold;">Sq.Ft</label><input id="inAiSqft" type="number" value="1277" /></div>' +
-                '<div><label style="font-size:12px;font-weight:bold;">Rate / Sq.Ft (₹)</label><input id="inAiRate" type="number" value="2584" /></div>' +
-              '</div>' +
-              '<button id="btnCalcAi" class="btn btn-amber">Calculate Estimate</button>' +
-              (data.estimateResult !== null ? '<div style="margin-top:10px;font-weight:bold;">Estimated Cost: ' + fmt(data.estimateResult) + '</div>' : '') +
-            '</div>';
+          contentHtml += '<div class="box"><h4>Clients & Balance</h4>' + ch + '</div>';
+        } else if (data.tab === 'vasthu') {
+          var vhMain = '';
+          for (var vm = 0; vm < VASTHU_DAYS.length; vm++) {
+            vhMain += '<div class="row-card"><div><strong>' + esc(VASTHU_DAYS[vm].date) + ' (' + esc(VASTHU_DAYS[vm].day) + ') — ' + esc(VASTHU_DAYS[vm].type) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(VASTHU_DAYS[vm].note) + '</div></div></div>';
+          }
+          contentHtml += '<div class="box"><h4>Vasthu & Muhurtham Calendar (2026–2027)</h4>' + vhMain + '</div>';
         } else {
           var uh = '';
           for (var x = 0; x < data.users.length; x++) {
@@ -415,17 +498,17 @@
             if (data.editUserId === usr.id) {
               uh +=
                 '<div class="box" style="background:#f8fafc;">' +
-                  '<input id="euName" type="text" value="' + esc(usr.name) + '" />' +
-                  '<input id="euRole" type="text" value="' + esc(usr.role) + '" />' +
-                  '<input id="euPhone" type="text" value="' + esc(usr.phone) + '" />' +
-                  '<input id="euSal" type="number" value="' + (Number(usr.weeklySalary) || 0) + '" />' +
+                  '<label>Name</label><input id="euName" type="text" value="' + esc(usr.name) + '" />' +
+                  '<label>Role</label><select id="euRole"><option ' + (usr.role === 'Site Engineer' ? 'selected' : '') + '>Site Engineer</option><option ' + (usr.role === 'MD / Owner' ? 'selected' : '') + '>MD / Owner</option><option ' + (usr.role === 'Purchase / Office Boy' ? 'selected' : '') + '>Purchase / Office Boy</option><option ' + (usr.role === 'Supervisor' ? 'selected' : '') + '>Supervisor</option></select>' +
+                  '<label>Phone</label><input id="euPhone" type="text" value="' + esc(usr.phone) + '" />' +
+                  '<label>Weekly Salary (₹)</label><input id="euSal" type="number" value="' + (Number(usr.weeklySalary) || 0) + '" />' +
                   '<button class="btn btn-green" data-saveusr="' + esc(usr.id) + '">Save</button> ' +
                   '<button id="btnCancelEu" class="btn btn-gray">Cancel</button>' +
                 '</div>';
             } else {
               uh +=
                 '<div class="row-card">' +
-                  '<div><strong>' + esc(usr.name) + '</strong> (' + esc(usr.role) + ') • Mob: <strong>' + esc(usr.phone) + '</strong> • Salary: <strong>' + fmt(usr.weeklySalary) + '/wk</strong></div>' +
+                  '<div><strong>' + esc(usr.name) + '</strong> (' + esc(usr.role) + ') • Mob: <strong>' + esc(usr.phone) + '</strong> • Weekly Salary: <strong>' + fmt(usr.weeklySalary) + '</strong></div>' +
                   '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
                     '<button class="btn btn-amber" data-editusr="' + esc(usr.id) + '">Edit / Salary</button>' +
                     '<button class="btn btn-green" data-linkusr="' + esc(usr.id) + '">Send Link</button>' +
@@ -434,18 +517,29 @@
                 '</div>';
             }
           }
-          contentHtml =
+
+          contentHtml +=
             '<div class="box">' +
-              '<h4>Add Engineer / User</h4>' +
+              '<h4>AI Smart Estimate & Engineer Salary Summary</h4>' +
+              '<p style="font-size:12px;color:#334155;margin-bottom:8px;">Active Site Engineers Weekly Salary Total: <strong>' + fmt(engWeeklyTotal) + ' / week</strong> (' + fmt(engWeeklyTotal * 4) + ' / month approx)</p>' +
               '<div class="grid-2">' +
-                '<input id="inNewUsrName" type="text" placeholder="Engineer Name" />' +
-                '<input id="inNewUsrRole" type="text" value="Site Engineer" />' +
-                '<input id="inNewUsrPhone" type="text" placeholder="10-digit Mobile" />' +
-                '<input id="inNewUsrSal" type="number" value="4500" />' +
+                '<div><label>Sq.Ft</label><input id="inAiSqft" type="number" value="1277" /></div>' +
+                '<div><label>Rate / Sq.Ft (₹)</label><input id="inAiRate" type="number" value="2584" /></div>' +
+              '</div>' +
+              '<button id="btnCalcAi" class="btn btn-amber">Calculate Estimate</button>' +
+              (data.estimateResult !== null ? '<div style="margin-top:10px;font-weight:bold;">Estimated Cost: ' + fmt(data.estimateResult) + '</div>' : '') +
+            '</div>' +
+            '<div class="box">' +
+              '<h4>Add Engineer / Authorized User</h4>' +
+              '<div class="grid-2">' +
+                '<div><label>Name</label><input id="inNewUsrName" type="text" placeholder="Engineer Name" /></div>' +
+                '<div><label>Role</label><select id="inNewUsrRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>' +
+                '<div><label>Mobile</label><input id="inNewUsrPhone" type="text" placeholder="10-digit Mobile" /></div>' +
+                '<div><label>Weekly Salary (₹)</label><input id="inNewUsrSal" type="number" value="4500" /></div>' +
               '</div>' +
               '<button id="btnAddUsr" class="btn btn-blue">+ Add User</button>' +
             '</div>' +
-            '<div class="box"><h4>Authorized Users (' + data.users.length + ')</h4>' + uh + '</div>';
+            '<div class="box"><h4>Authorized Users & Salaries (' + data.users.length + ')</h4>' + uh + '</div>';
         }
 
         root.innerHTML =
@@ -459,8 +553,8 @@
           '<div class="nav-bar">' +
             '<button class="nav-btn ' + (!activeSite && data.tab === 'projects' ? 'active' : '') + '" data-mt="projects">Projects</button>' +
             '<button class="nav-btn ' + (!activeSite && data.tab === 'crm' ? 'active' : '') + '" data-mt="crm">Clients</button>' +
-            '<button class="nav-btn ' + (!activeSite && data.tab === 'estimate' ? 'active' : '') + '" data-mt="estimate">AI Estimate</button>' +
-            '<button class="nav-btn ' + (!activeSite && data.tab === 'engineers' ? 'active' : '') + '" data-mt="engineers">Engineers</button>' +
+            '<button class="nav-btn ' + (!activeSite && data.tab === 'vasthu' ? 'active' : '') + '" data-mt="vasthu">Vasthu</button>' +
+            '<button class="nav-btn ' + (!activeSite && data.tab === 'estimate' ? 'active' : '') + '" data-mt="estimate">AI & Eng Salary</button>' +
           '</div>' +
           '<div class="wrap">' +
             '<div class="side">' + sideHtml + '</div>' +
@@ -478,11 +572,12 @@
         if (bWa) bWa.onclick = function () { sendWA('Yathum App: ' + WA_LINK, ''); };
 
         var bBack = document.getElementById('btnBackAll');
-        if (bBack) bBack.onclick = function () { data.selectedSiteId = ''; data.tab = 'projects'; draw(); };
+        if (bBack) bBack.onclick = function () { noticeMsg = ''; data.selectedSiteId = ''; data.tab = 'projects'; draw(); };
 
         var mtBtns = document.querySelectorAll('[data-mt]');
         for (var i = 0; i < mtBtns.length; i++) {
           mtBtns[i].onclick = function () {
+            noticeMsg = '';
             data.selectedSiteId = '';
             data.tab = this.getAttribute('data-mt');
             draw();
@@ -492,6 +587,7 @@
         var stBtns = document.querySelectorAll('[data-st]');
         for (var j = 0; j < stBtns.length; j++) {
           stBtns[j].onclick = function () {
+            noticeMsg = '';
             data.siteTab = this.getAttribute('data-st');
             draw();
           };
@@ -500,8 +596,19 @@
         var openBtns = document.querySelectorAll('[data-opensite]');
         for (var k = 0; k < openBtns.length; k++) {
           openBtns[k].onclick = function () {
+            noticeMsg = '';
             data.selectedSiteId = this.getAttribute('data-opensite');
-            data.siteTab = 'pnl';
+            data.siteTab = 'amount';
+            draw();
+          };
+        }
+
+        var editAmtBtns = document.querySelectorAll('[data-editsiteamt]');
+        for (var ea = 0; ea < editAmtBtns.length; ea++) {
+          editAmtBtns[ea].onclick = function () {
+            noticeMsg = '';
+            data.selectedSiteId = this.getAttribute('data-editsiteamt');
+            data.siteTab = 'amount';
             draw();
           };
         }
@@ -517,8 +624,8 @@
             id: 's-' + Date.now(),
             name: nm,
             location: document.getElementById('inNewSiteLoc').value.trim() || 'DEVAKOTTAI',
-            client: 'Client',
-            phone: '',
+            client: document.getElementById('inNewSiteClient').value.trim() || 'Client',
+            phone: document.getElementById('inNewSitePhone').value.trim(),
             progress: 0,
             contract: Number(document.getElementById('inNewSiteAgree').value) || 0,
             received: Number(document.getElementById('inNewSiteRecv').value) || 0,
@@ -531,7 +638,8 @@
           data.sites.unshift(ns);
           data.showNewSite = false;
           data.selectedSiteId = ns.id;
-          data.siteTab = 'pnl';
+          data.siteTab = 'amount';
+          noticeMsg = 'புதிய ப்ராஜெக்ட் சேர்க்கப்பட்டது.';
           draw();
         };
 
@@ -545,10 +653,36 @@
         }
 
         if (curSite && curUser) {
+          var bSaveAmt = document.getElementById('btnSaveAmountUpdate');
+          if (bSaveAmt) bSaveAmt.onclick = function () {
+            curSite.name = document.getElementById('inEditSiteName').value.trim() || curSite.name;
+            curSite.location = document.getElementById('inEditSiteLoc').value.trim() || curSite.location;
+            curSite.client = document.getElementById('inEditClient').value.trim() || curSite.client;
+            curSite.phone = document.getElementById('inEditPhone').value.trim();
+            curSite.contract = Number(document.getElementById('inEditContract').value) || 0;
+            var baseRecv = Number(document.getElementById('inEditReceived').value) || 0;
+            var addPay = Number(document.getElementById('inAddPayment').value) || 0;
+            curSite.received = baseRecv + addPay;
+            curSite.progress = Number(document.getElementById('inEditProgress').value) || 0;
+            noticeMsg = 'அமௌன்ட் / பேமெண்ட் / சைட் விவரங்கள் அப்டேட் செய்யப்பட்டது.';
+            draw();
+          };
+
+          var bAddEx = document.getElementById('btnAddExtraWork');
+          if (bAddEx) bAddEx.onclick = function () {
+            var ext = document.getElementById('inExtraTitle').value.trim();
+            var exa = Number(document.getElementById('inExtraAmt').value) || 0;
+            if (!ext) return;
+            curSite.extras = curSite.extras || [];
+            curSite.extras.unshift({ id: 'ex-' + Date.now(), title: ext, amt: exa });
+            noticeMsg = 'Extra Work சேர்க்கப்பட்டு Total Contract & Balance அப்டேட் செய்யப்பட்டது.';
+            draw();
+          };
+
           var bBalWa = document.getElementById('btnSiteWaBal');
           if (bBalWa) bBalWa.onclick = function () {
             var s = siteStats(curSite);
-            sendWA('Site: ' + curSite.name + '\nContract: ' + fmt(s.totalContract) + '\nReceived: ' + fmt(s.inAmt) + '\nBalance: ' + fmt(s.balance), curSite.phone);
+            sendWA('Site: ' + curSite.name + '\nClient: ' + curSite.client + '\nContract: ' + fmt(s.totalContract) + '\nReceived: ' + fmt(s.inAmt) + '\nBalance: ' + fmt(s.balance), curSite.phone);
           };
 
           var pf = document.getElementById('inPlanFile');
@@ -570,6 +704,7 @@
             curSite.plans = curSite.plans || [];
             curSite.plans.unshift({ id: 'pl-' + Date.now(), title: title, fileName: data.draftDoc.name || title, url: data.draftDoc.url || '' });
             data.draftDoc = { name: '', url: '', img: false };
+            noticeMsg = 'Plan / Elevation சேமிக்கப்பட்டது.';
             draw();
           };
 
@@ -598,6 +733,7 @@
             curSite.dprs = curSite.dprs || [];
             curSite.dprs.unshift({ id: 'dp-' + Date.now(), date: document.getElementById('inDprDate').value || '2026-12-08', work: wk, by: curUser.name, img: data.draftImg || '' });
             data.draftImg = '';
+            noticeMsg = 'Daily Report சேமிக்கப்பட்டது.';
             draw();
           };
 
@@ -614,7 +750,7 @@
           var bSendWk = document.getElementById('btnSendWeekly');
           if (bSendWk) bSendWk.onclick = function () {
             var s2 = siteStats(curSite);
-            sendWA('Weekly Report — ' + curSite.name + '\nIn: ' + fmt(s2.inAmt) + '\nOut: ' + fmt(s2.outAmt) + '\nBalance: ' + fmt(s2.balance) + '\nP&L: ' + fmt(s2.pl), '');
+            sendWA('Weekly Report — ' + curSite.name + '\nIn: ' + fmt(s2.inAmt) + '\nOut: ' + fmt(s2.outAmt) + '\nBalance: ' + fmt(s2.balance) + '\nEng Salary/wk: ' + fmt(totalEngSalaryWeekly()) + '\nP&L: ' + fmt(s2.pl), '');
           };
 
           var bAddPur = document.getElementById('btnAddPur');
@@ -623,6 +759,7 @@
             if (!it) return;
             curSite.purchases = curSite.purchases || [];
             curSite.purchases.unshift({ id: 'pu-' + Date.now(), date: '2026-12-08', item: it, amt: Number(document.getElementById('inPurAmt').value) || 0 });
+            noticeMsg = 'Purchase சேர்க்கப்பட்டது.';
             draw();
           };
 
@@ -632,6 +769,7 @@
             if (!tm) return;
             curSite.labours = curSite.labours || [];
             curSite.labours.unshift({ id: 'lb-' + Date.now(), date: '2026-12-08', team: tm, workers: Number(document.getElementById('inLabCnt').value) || 1, rate: Number(document.getElementById('inLabRate').value) || 0 });
+            noticeMsg = 'Labour சேர்க்கப்பட்டது.';
             draw();
           };
         }
@@ -667,6 +805,7 @@
             phone: uph,
             weeklySalary: Number(document.getElementById('inNewUsrSal').value) || 0
           });
+          noticeMsg = 'புதிய யூசர் / இன்ஜினியர் சேர்க்கப்பட்டார்.';
           draw();
         };
 
@@ -698,6 +837,7 @@
               }
             }
             data.editUserId = '';
+            noticeMsg = 'சேலரி / விவரம் அப்டேட் செய்யப்பட்டது.';
             draw();
           };
         }
