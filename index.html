@@ -15,7 +15,7 @@
     (function () {
       const e = React.createElement;
       const { useState, useEffect } = React;
-      const STORAGE_KEY = 'yathum_constructions_v7_data';
+      const STORAGE_KEY = 'yathum_constructions_v8_data';
       const APP_URL = 'https://yathum-app.vercel.app';
 
       const ALL_TABS = [
@@ -120,7 +120,7 @@
       ];
 
       const INITIAL_PURCHASES = [
-        { id: 'pur-1', date: '2026-12-07', targetId: 'proj-1', targetName: "27'x41' Residential Project", isOffice: false, category: 'Tools (சுத்தியல் / உளி)', itemName: 'உளி & சுத்தியல் (Chisel & Hammer)', amount: 650, addedBy: 'Murugan (Purchase / Office)', notes: 'Footing dressing work' },
+        { id: 'pur-1', date: '2026-12-07', targetId: 'proj-1', targetName: "27'x41' Residential Project", isOffice: false, category: 'Tools', itemName: 'Chisel & Hammer', amount: 650, addedBy: 'Murugan (Purchase / Office)', notes: 'Footing dressing work' },
         { id: 'pur-2', date: '2026-12-08', targetId: 'office-hq', targetName: 'Office (Head Office)', isOffice: true, category: 'Office Expense', itemName: 'A4 Printout, Files & Office Expense', amount: 480, addedBy: 'Murugan (Purchase / Office)', notes: 'Weekly office expense' }
       ];
 
@@ -152,7 +152,7 @@
 
         const [purDate, setPurDate] = useState('2026-12-08');
         const [purTarget, setPurTarget] = useState('proj-1');
-        const [purCategory, setPurCategory] = useState('Tools (சுத்தியல் / உளி)');
+        const [purCategory, setPurCategory] = useState('Tools');
         const [purBy, setPurBy] = useState('Sathish Kumar');
         const [purItem, setPurItem] = useState('');
         const [purAmount, setPurAmount] = useState('');
@@ -313,19 +313,19 @@
 
         const handleSendAppLinkToUser = (u) => {
           const msg =
-            'வணக்கம் ' + u.name + ' (' + u.role + '),\n' +
+            'Hello ' + u.name + ' (' + u.role + '),\n' +
             'YATHUM CONSTRUCTIONS App Link:\n' +
             APP_URL + '\n\n' +
-            'இந்த லிங்க்கை ஓபன் செய்து Mobile Chrome/Safari-ல் "Add to Home Screen" கொடுத்து ஆப் போல பயன்படுத்தலாம்.';
+            'Open this link in mobile browser and tap "Add to Home Screen".';
           openWhatsApp(msg, u.phone);
         };
 
         const handleClearAllSampleData = () => {
           if (!isOwner) {
-            alert('Reset / Clear All உரிமை Owner-க்கு மட்டுமே உள்ளது.');
+            alert('Only Owner can reset all data.');
             return;
           }
-          if (!window.confirm('எல்லா பழைய சாம்பிள் விவரங்களையும் டெலீட் செய்துவிட்டு 0-ல இருந்து புதுசா தொடங்கலாமா?')) return;
+          if (!window.confirm('Clear all sample data and start fresh from 0?')) return;
           const freshOwner = [{ id: 'usr-owner', name: 'Sathish Kumar', role: 'MD / Owner', phone: '', allowedTabs: DEFAULT_ACCESS_BY_ROLE['MD / Owner'] }];
           const freshProjects = [EMPTY_OFFICE_PROJECT];
           setUsers(freshOwner);
@@ -505,11 +505,11 @@
 
         const handleDeleteSite = (id) => {
           if (!isOwner) {
-            alert('Site Delete செய்ய Owner உரிமை தேவை.');
+            alert('Only Owner can delete site.');
             return;
           }
           if (safeProjects.length <= 1) {
-            alert('குறைந்தபட்சம் ஒரு Office அல்லது Site இருக்க வேண்டும்.');
+            alert('At least one Office or Site is required.');
             return;
           }
           const remaining = safeProjects.filter((p) => p.id !== id);
@@ -582,7 +582,7 @@
 
         const handleDeleteUser = (id) => {
           if (safeUsers.length <= 1) {
-            alert('குறைந்தபட்சம் ஒரு User இருக்க வேண்டும்.');
+            alert('At least one User is required.');
             return;
           }
           const remaining = safeUsers.filter((u) => u.id !== id);
@@ -907,10 +907,10 @@
                     e('div', null,
                       e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'Category'),
                       e('select', { value: purCategory, onChange: (ev) => setPurCategory(ev.target.value), className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' },
-                        e('option', { value: 'Tools (சுத்தியல் / உளி)' }, 'Tools (சுத்தியல் / உளி)'),
-                        e('option', { value: 'Petrol & Travel' }, 'Petrol & Travel (பெட்ரோல்)'),
-                        e('option', { value: 'Material' }, 'Material (சிமெண்ட் / கம்பி / ஜல்லி)'),
-                        e('option', { value: 'Office Expense' }, 'Office Expense (ஆபீஸ் செலவு)'),
+                        e('option', { value: 'Tools' }, 'Tools'),
+                        e('option', { value: 'Petrol & Travel' }, 'Petrol & Travel'),
+                        e('option', { value: 'Material' }, 'Material'),
+                        e('option', { value: 'Office Expense' }, 'Office Expense'),
                         e('option', { value: 'Labour / Misc' }, 'Labour / Misc')
                       )
                     ),
@@ -924,16 +924,16 @@
                   e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
                     e('div', null,
                       e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'Item / Expense Name'),
-                      e('input', { type: 'text', value: purItem, onChange: (ev) => setPurItem(ev.target.value), placeholder: 'எ.கா: சுத்தியல், உளி, பெட்ரோல்', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
+                      e('input', { type: 'text', value: purItem, onChange: (ev) => setPurItem(ev.target.value), placeholder: 'Hammer, Chisel, Petrol', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
                     ),
                     e('div', null,
                       e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'Amount (₹)'),
-                      e('input', { type: 'number', value: purAmount, onChange: (ev) => setPurAmount(ev.target.value), min: '1', step: 'any', placeholder: 'எ.கா: 250', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
+                      e('input', { type: 'number', value: purAmount, onChange: (ev) => setPurAmount(ev.target.value), min: '1', step: 'any', placeholder: '250', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
                     )
                   ),
                   e('div', null,
                     e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'Notes'),
-                    e('input', { type: 'text', value: purNotes, onChange: (ev) => setPurNotes(ev.target.value), placeholder: 'எ.கா: சின்ன பையன் வாங்கியது', className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
+                    e('input', { type: 'text', value: purNotes, onChange: (ev) => setPurNotes(ev.target.value), placeholder: 'Notes', className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
                   ),
                   e('div', { className: 'flex gap-2' },
                     e('button', { type: 'submit', className: 'flex-1 bg-amber-500 text-slate-950 font-bold py-2.5 rounded-lg text-sm' }, editingPurchaseId ? 'Update Expense' : '+ Save Expense'),
@@ -1015,7 +1015,7 @@
                       e('option', { value: 'Completed' }, 'Completed')
                     )
                   ),
-                  e('input', { type: 'text', value: stgName, onChange: (ev) => setStgName(ev.target.value), placeholder: 'Stage Name (எ.கா: Footing, Slab)', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' }),
+                  e('input', { type: 'text', value: stgName, onChange: (ev) => setStgName(ev.target.value), placeholder: 'Stage Name (Footing, Slab)', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' }),
                   e('input', { type: 'text', value: stgNotes, onChange: (ev) => setStgNotes(ev.target.value), placeholder: 'Notes (Optional)', className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' }),
                   e('button', { type: 'submit', className: 'w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-lg text-sm' }, editingStageId ? 'Update Stage' : '+ Add Stage')
                 ),
@@ -1087,19 +1087,19 @@
 
             activeTab === 'daily' && e('div', { className: 'space-y-6' },
               e('div', { className: 'bg-white p-5 rounded-xl border border-slate-200 space-y-4' },
-                e('h3', { className: 'font-bold text-slate-900 text-base' }, editingLabourId ? 'Edit Worker / Labour Work' : 'Labour / Worker Work Log (ஆட்கள் என்ன வேலை பார்க்கிறார்கள்?)'),
+                e('h3', { className: 'font-bold text-slate-900 text-base' }, editingLabourId ? 'Edit Worker / Labour Work' : 'Labour / Worker Work Log'),
                 e('form', { onSubmit: handleAddOrUpdateLabourWork, className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 items-end' },
                   e('div', null,
                     e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'Session'),
                     e('select', { value: labSession, onChange: (ev) => setLabSession(ev.target.value), className: 'w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm' },
-                      e('option', { value: 'Morning' }, 'Morning (காலை)'),
-                      e('option', { value: 'Afternoon' }, 'Afternoon (மதியம்)'),
-                      e('option', { value: 'Evening' }, 'Evening (மாலை)')
+                      e('option', { value: 'Morning' }, 'Morning'),
+                      e('option', { value: 'Afternoon' }, 'Afternoon'),
+                      e('option', { value: 'Evening' }, 'Evening')
                     )
                   ),
                   e('div', null,
                     e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'Worker / Team'),
-                    e('input', { type: 'text', value: labWorkerName, onChange: (ev) => setLabWorkerName(ev.target.value), placeholder: 'எ.கா: Selvam', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
+                    e('input', { type: 'text', value: labWorkerName, onChange: (ev) => setLabWorkerName(ev.target.value), placeholder: 'Selvam', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
                   ),
                   e('div', null,
                     e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'Role'),
@@ -1121,7 +1121,7 @@
                   ),
                   e('div', { className: 'lg:col-span-2' },
                     e('label', { className: 'block text-xs font-medium text-slate-600 mb-1' }, 'What Work They Are Doing'),
-                    e('input', { type: 'text', value: labWorkDetail, onChange: (ev) => setLabWorkDetail(ev.target.value), placeholder: 'எ.கா: Footing excavation, Column centering', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
+                    e('input', { type: 'text', value: labWorkDetail, onChange: (ev) => setLabWorkDetail(ev.target.value), placeholder: 'Footing excavation, Column centering', required: true, className: 'w-full border border-slate-300 rounded-lg px-3 py-2 text-sm' })
                   ),
                   e('div', { className: 'flex gap-2' },
                     e('input', { type: 'number', value: labCount, onChange: (ev) => setLabCount(ev.target.value), min: '1', className: 'w-14 border border-slate-300 rounded-lg px-2 py-2 text-sm' }),
@@ -1146,4 +1146,6 @@
 
               e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
                 e('form', { onSubmit: handleAddDailyLog, className: 'bg-white p-5 rounded-xl border border-slate-200 space-y-3' },
-                  e('h3', { className: 'font-bold text-slate-900 text-base' }, 'Add Daily Pr
+                  e('h3', { className: 'font-bold text-slate-900 text-base' }, 'Add Daily Progress, Photo & Particular Work'),
+                  e('div', { className: 'grid grid-cols-3 gap-2' },
+                    e('input', { type: 'date', value: logDate, onChange: (ev) => setLogDate(ev.target.value
