@@ -30,9 +30,11 @@
     .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .lockbox { background: #f1f5f9; border: 1px dashed #64748b; color: #334155; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
-    .logo { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+    .receipt { background: #fff; border: 2px solid #0f172a; border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .logo { width: 38px; height: 38px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; border: 1px solid #cbd5e1; }
     img.thumb { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
   </style>
 </head>
@@ -49,14 +51,15 @@
       autoNotif: '',
       draftPhoto: '',
       draftOePhoto: '',
+      receipt: null,
       company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
       place: 'Devakottai, Tamil Nadu',
       gst: '33ABCDE1234F1Z5',
       logo: '',
       users: [
-        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', edit: true, active: true },
-        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', edit: false, active: true },
-        { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', edit: false, active: true }
+        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', editMoney: true, active: true },
+        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', editMoney: false, active: true },
+        { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', editMoney: false, active: true }
       ],
       staff: [
         { name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, paid: 0 },
@@ -67,12 +70,23 @@
         { date: '2026-12-09', cat: 'Workshop / Puncture', note: 'Tyre check', amt: 150, photo: '' }
       ],
       vasthu: [
-        { month: 'December 2026', date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Plot marking & foundation prep' },
-        { month: 'December 2026', date: '2026-12-14', day: 'Monday', title: 'Muhurtham Day', note: 'Morning auspicious window' },
-        { month: 'December 2026', date: '2026-12-18', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Concrete & milestone day' },
-        { month: 'January 2027', date: '2027-01-18', day: 'Monday', title: 'Thai Muhurtham', note: 'Thai auspicious construction day' },
-        { month: 'January 2027', date: '2027-01-22', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Thai Vasthu milestone day' },
-        { month: 'February 2027', date: '2027-02-05', day: 'Friday', title: 'Maasi Muhurtham', note: 'Maasi construction day' }
+        { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-10', day: 'வியாழன்', title: 'வாஸ்து நாள் & முகூர்த்தம்', note: 'மனை அளவீடு மற்றும் அடித்தள வேலை' },
+        { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-14', day: 'திங்கள்', title: 'முகூர்த்த நாள்', note: 'காலை முகூர்த்த நேரம்' },
+        { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-18', day: 'வெள்ளி', title: 'வாஸ்து & முகூர்த்தம்', note: 'கான்கிரீட் மற்றும் முக்கிய கட்டம்' },
+        { month: 'ஜனவரி 2027 (தை)', date: '2027-01-18', day: 'திங்கள்', title: 'தை முகூர்த்த நாள்', note: 'தை மாத சுப முகூர்த்த நாள்' },
+        { month: 'ஜனவரி 2027 (தை)', date: '2027-01-22', day: 'வெள்ளி', title: 'தை வாஸ்து & முகூர்த்தம்', note: 'தை வாஸ்து நாள் - பூமி/கட்டிட பணி' },
+        { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-05', day: 'வெள்ளி', title: 'மாசி முகூர்த்த நாள்', note: 'மாசி மாத சுப கட்டுமான நாள்' },
+        { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-19', day: 'வெள்ளி', title: 'மாசி வாஸ்து நாள்', note: 'பிப்ரவரி வாஸ்து நாள்' },
+        { month: 'மார்ச் 2027 (பங்குனி)', date: '2027-03-19', day: 'வெள்ளி', title: 'பங்குனி வாஸ்து & முகூர்த்தம்', note: 'பங்குனி வாஸ்து மற்றும் முகூர்த்த நாள்' },
+        { month: 'ஏப்ரல் 2027 (சித்திரை)', date: '2027-04-16', day: 'வெள்ளி', title: 'சித்திரை வாஸ்து நாள்', note: 'சித்திரை தமிழ் புத்தாண்டு வாஸ்து' },
+        { month: 'மே 2027 (வைகாசி)', date: '2027-05-14', day: 'வெள்ளி', title: 'வைகாசி வாஸ்து & முகூர்த்தம்', note: 'வைகாசி சுப நாள்' },
+        { month: 'ஜூன் 2027 (ஆனி)', date: '2027-06-18', day: 'வெள்ளி', title: 'ஆனி வாஸ்து நாள்', note: 'ஆனி மாத வாஸ்து நாள்' },
+        { month: 'ஜூலை 2027 (ஆடி)', date: '2027-07-16', day: 'வெள்ளி', title: 'ஆடி வாஸ்து நாள்', note: 'ஆடி மாத வாஸ்து நாள்' },
+        { month: 'ஆகஸ்ட் 2027 (ஆவணி)', date: '2027-08-20', day: 'வெள்ளி', title: 'ஆவணி வாஸ்து & முகூர்த்தம்', note: 'ஆவணி சுப கட்டுமான நாள்' },
+        { month: 'செப்டம்பர் 2027 (புரட்டாசி)', date: '2027-09-17', day: 'வெள்ளி', title: 'புரட்டாசி வாஸ்து நாள்', note: 'புரட்டாசி வாஸ்து நாள்' },
+        { month: 'அக்டோபர் 2027 (ஐப்பசி)', date: '2027-10-15', day: 'வெள்ளி', title: 'ஐப்பசி வாஸ்து நாள்', note: 'ஐப்பசி வாஸ்து நாள்' },
+        { month: 'நவம்பர் 2027 (கார்த்திகை)', date: '2027-11-19', day: 'வெள்ளி', title: 'கார்த்திகை வாஸ்து & முகூர்த்தம்', note: 'கார்த்திகை சுப நாள்' },
+        { month: 'டிசம்பர் 2027 (மார்கழி)', date: '2027-12-17', day: 'வெள்ளி', title: 'மார்கழி வாஸ்து நாள்', note: 'டிசம்பர் 2027 வாஸ்து நாள்' }
       ],
       sites: [
         {
@@ -117,7 +131,7 @@
     };
 
     try {
-      var saved = localStorage.getItem('yathum_v27');
+      var saved = localStorage.getItem('yathum_v28');
       if (saved) {
         var p = JSON.parse(saved);
         if (p && p.sites) db = p;
@@ -125,7 +139,7 @@
     } catch (e) {}
 
     function saveDb() {
-      try { localStorage.setItem('yathum_v27', JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem('yathum_v28', JSON.stringify(db)); } catch (e) {}
     }
 
     function rs(n) {
@@ -183,29 +197,58 @@
       }
 
       var isOwner = u.role === 'MD / Owner';
-      var canEdit = isOwner || u.edit === true;
+      var canEditMoney = isOwner || u.editMoney === true;
       var s = curSite();
       var side = '';
       var body = '';
       if (db.msg) body += '<div class="msg">' + db.msg + '</div>';
       if (db.autoNotif) body += '<div class="notif">Notification: ' + db.autoNotif + '</div>';
 
+      if (db.receipt) {
+        var rc = db.receipt;
+        body +=
+          '<div class="receipt">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #cbd5e1;padding-bottom:8px;">' +
+              '<div>' + (db.logo ? '<img class="logo" src="' + db.logo + '" />' : '') + '<strong>' + db.company + '</strong><div style="font-size:11px;color:#475569;">' + db.place + ' | GSTIN: ' + db.gst + '</div></div>' +
+              '<span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;">PAYMENT RECEIPT</span>' +
+            '</div>' +
+            '<div style="margin-top:10px;font-size:13px;line-height:1.7;">' +
+              '<div><strong>Receipt To (' + rc.kind + '):</strong> ' + rc.party + '</div>' +
+              '<div><strong>Project:</strong> ' + rc.siteName + ' | <strong>Date:</strong> ' + rc.date + '</div>' +
+              '<div><strong>Paid Amount:</strong> <span style="color:#059669;font-weight:bold;">' + rs(rc.paidAmt) + '</span> | <strong>Balance Due:</strong> <span style="color:#d97706;font-weight:bold;">' + rs(rc.balAmt) + '</span></div>' +
+              '<div><strong>Note:</strong> ' + rc.note + '</div>' +
+            '</div>' +
+            '<div class="row" style="margin-top:18px;">' +
+              '<div style="border-top:1px solid #334155;padding-top:4px;font-size:12px;">Authorized Sign (' + db.company + ')</div>' +
+              '<div style="border-top:1px solid #334155;padding-top:4px;font-size:12px;">' + rc.party + ' Sign</div>' +
+            '</div>' +
+            '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button class="btn b2" onclick="shareReceiptWA()">Share Receipt WA</button>' +
+              '<button class="btn b5" onclick="window.print()">Print Receipt</button>' +
+              '<button class="btn b5" onclick="closeReceipt()">Close Receipt</button>' +
+            '</div>' +
+          '</div>';
+      }
+
       if (s) {
         side =
           '<button onclick="goBack()">&lt;- All Projects</button>' +
-          '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="setStab(\'overview\')">Overview, Edit & Transfer</button>' +
+          '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="setStab(\'overview\')">Overview, Receipt & Transfer</button>' +
           '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Plan / Elevation / Design File</button>' +
           '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="setStab(\'labour\')">Labour Entry (' + s.lab.length + ')</button>' +
           '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Purchase, Sub & Extra Exp</button>' +
-          '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="setStab(\'dpr\')">Daily Progress (' + s.dpr.length + ')</button>' +
+          '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="setStab(\'dpr\')">Daily Progress & Photo (' + s.dpr.length + ')</button>' +
           '<button class="' + (db.stab === 'tasks' ? 'on' : '') + '" onclick="setStab(\'tasks\')">Target & Task (' + s.tasks.length + ')</button>' +
           '<button class="' + (db.stab === 'gst' ? 'on' : '') + '" onclick="setStab(\'gst\')">GST Bill (' + s.gstBills.length + ')</button>' +
           '<button class="' + (db.stab === 'bill' ? 'on' : '') + '" onclick="setStab(\'bill\')">Auto Weekly Bill & Sign</button>';
 
-        var purSum = 0, labSum = 0, subPaid = 0, expSum = 0;
+        var purSum = 0, labSum = 0, subPaid = 0, subAgreed = 0, expSum = 0;
         for (var i = 0; i < s.pur.length; i++) purSum += Number(s.pur[i].amt) || 0;
         for (var j = 0; j < s.lab.length; j++) labSum += (Number(s.lab[j].workers) || 0) * (Number(s.lab[j].wage) || 0);
-        for (var k = 0; k < s.sub.length; k++) subPaid += Number(s.sub[k].paid) || 0;
+        for (var k = 0; k < s.sub.length; k++) {
+          subAgreed += Number(s.sub[k].agreed) || 0;
+          subPaid += Number(s.sub[k].paid) || 0;
+        }
         for (var e = 0; e < s.exp.length; e++) expSum += Number(s.exp[e].amt) || 0;
 
         var outSum = purSum + labSum + subPaid + expSum;
@@ -214,6 +257,10 @@
 
         if ((Number(s.received) || 0) < expRecv || outSum > (Number(s.received) || 0)) {
           body += '<div class="warn">Payment Alert: Progress ' + s.progress + '% | Outflow ' + rs(outSum) + ' | Received ' + rs(s.received) + ' | Balance ' + rs(bal) + '</div>';
+        }
+
+        if (!canEditMoney) {
+          body += '<div class="lockbox">Engineer View/Upload Mode: Photo & Site Entry upload enabled. Contract / Client Payment / Transfer / Owner Settings are View-Only (Locked).</div>';
         }
 
         if (db.stab === 'overview') {
@@ -226,13 +273,14 @@
               '<h3>' + s.name + '</h3>' +
               '<p>Client: ' + s.client + ' | Contract: ' + rs(s.contract) + ' | Received: ' + rs(s.received) + ' | Balance: ' + rs(bal) + '</p>' +
               '<p>Transferred Out: ' + rs(s.trOut) + ' | Transferred In: ' + rs(s.trIn) + ' | Total Expense: ' + rs(outSum) + '</p>' +
-              '<button class="btn b2" onclick="shareSiteWA()">Share Summary WA</button>' +
+              '<button class="btn b2" onclick="makeClientReceipt()">Create Client Payment Receipt (With Logo)</button> ' +
+              '<button class="btn b1" onclick="shareSiteWA()">Share Summary WA</button>' +
             '</div>';
 
-          if (canEdit) {
+          if (canEditMoney) {
             body +=
               '<div class="card">' +
-                '<h4>Edit Project (Owner Access Enabled)</h4>' +
+                '<h4>Edit Project & Payment (Owner Access)</h4>' +
                 '<div class="row">' +
                   '<div><label>Project Name</label><input id="epName" value="' + s.name + '" /></div>' +
                   '<div><label>Client</label><input id="epClient" value="' + s.client + '" /></div>' +
@@ -285,6 +333,16 @@
               lRows +
             '</div>';
         } else if (db.stab === 'money') {
+          var subListHtml = '';
+          for (var sbIdx = 0; sbIdx < s.sub.length; sbIdx++) {
+            var sbItem = s.sub[sbIdx];
+            var sbBal = (Number(sbItem.agreed) || 0) - (Number(sbItem.paid) || 0);
+            subListHtml +=
+              '<div class="item">' +
+                '<strong>' + sbItem.name + '</strong> | Agreed: ' + rs(sbItem.agreed) + ' | Paid: ' + rs(sbItem.paid) + ' | Balance: <strong>' + rs(sbBal) + '</strong> ' +
+                '<button class="btn b2" onclick="makeSubReceipt(' + sbIdx + ')">Receipt With Logo</button>' +
+              '</div>';
+          }
           body +=
             '<div class="card">' +
               '<h4>Add Material Purchase</h4>' +
@@ -296,13 +354,14 @@
               '<button class="btn b2" onclick="addPur()">Save Purchase</button>' +
             '</div>' +
             '<div class="card">' +
-              '<h4>Add Sub-Contractor</h4>' +
+              '<h4>Sub-Contractor & Payment Receipt</h4>' +
               '<div class="row">' +
                 '<div><label>Contractor Name</label><input id="sNm" placeholder="Name" /></div>' +
                 '<div><label>Agreed</label><input id="sAgr" type="number" value="100000" /></div>' +
                 '<div><label>Paid</label><input id="sPd" type="number" value="20000" /></div>' +
               '</div>' +
               '<button class="btn b3" onclick="addSub()">Save Contractor</button>' +
+              subListHtml +
             '</div>' +
             '<div class="card">' +
               '<h4>Add Extra Expense</h4>' +
@@ -319,9 +378,9 @@
           }
           body +=
             '<div class="card">' +
-              '<h4>Daily Progress Report (DPR)</h4>' +
+              '<h4>Daily Progress Report (Auto Photo Upload)</h4>' +
               '<label>Today Work</label><textarea id="dTxt" rows="2"></textarea>' +
-              '<label>Photo</label><input id="dPho" type="file" accept="image/*" onchange="setDprPhoto(this)" />' +
+              '<label>Site Photo (Auto Upload on Select)</label><input id="dPho" type="file" accept="image/*" onchange="autoUploadDprPhoto(this)" />' +
               (db.draftPhoto ? '<img class="thumb" src="' + db.draftPhoto + '" />' : '') +
               '<button class="btn b3" onclick="addDpr()">Save DPR</button>' +
               dList +
@@ -382,10 +441,10 @@
           '<button class="' + (db.tab === 'staff' ? 'on' : '') + '" onclick="setTab(\'staff\')">Staff File (' + db.staff.length + ')</button>' +
           '<button class="' + (db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
           '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Logo</button>' +
-          '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu Calendar</button>';
+          '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">தமிழ் வாஸ்து காலண்டர்</button>';
 
         if (db.tab === 'projects') {
-          if (canEdit) {
+          if (canEditMoney) {
             body +=
               '<div class="card">' +
                 '<h4>New Project</h4>' +
@@ -412,12 +471,12 @@
           }
           body +=
             '<div class="card">' +
-              '<h4>Office & Vehicle Expense Entry + Photo (Petrol, Food, Garland, Workshop, Puncture)</h4>' +
+              '<h4>Office & Vehicle Expense Entry + Auto Photo Upload</h4>' +
               '<div class="row">' +
                 '<div><label>Category</label><select id="oCat"><option>Petrol</option><option>Food</option><option>Garland</option><option>Workshop</option><option>Puncture</option></select></div>' +
                 '<div><label>Note</label><input id="oNote" placeholder="Details" /></div>' +
                 '<div><label>Amount</label><input id="oAmt" type="number" value="100" /></div>' +
-                '<div><label>Bill / Vehicle Photo</label><input id="oPho" type="file" accept="image/*" onchange="setOePhoto(this)" /></div>' +
+                '<div><label>Bill / Vehicle Photo (Auto Upload)</label><input id="oPho" type="file" accept="image/*" onchange="autoUploadOePhoto(this)" /></div>' +
               '</div>' +
               (db.draftOePhoto ? '<img class="thumb" src="' + db.draftOePhoto + '" />' : '') +
               '<button class="btn b1" onclick="addOfficeExp()">Save Expense</button>' +
@@ -460,10 +519,13 @@
             uHtml +=
               '<div class="item">' +
                 '<strong>' + xUser.name + '</strong> (' + xUser.role + ') - ' + xUser.phone +
-                ' | Access: <strong>' + (xOwner || xUser.edit ? 'Edit/Full' : 'View Only') + '</strong>' +
+                ' | Payment/Owner Edit: <strong>' + (xOwner || xUser.editMoney ? 'Allowed (Full)' : 'Locked / View Only') + '</strong>' +
+                '<div style="font-size:11px;color:#475569;margin-top:4px;">' +
+                  (xOwner ? 'Can edit everything, transfer funds, replace staff & manage access.' : 'Can upload DPR/photos & enter site work; cannot edit Contract/Received payments, delete sites, or change owner settings.') +
+                '</div>' +
                 (isOwner ?
-                  ' <button class="btn b5" onclick="replaceUser(\'' + xUser.id + '\')">Replace Name/Phone</button>' +
-                  (!xOwner ? ' <button class="btn b3" onclick="toggleEditPower(\'' + xUser.id + '\')">' + (xUser.edit ? 'Set View Only' : 'Give Edit Power') + '</button>' : '')
+                  '<div style="margin-top:6px;"><button class="btn b5" onclick="replaceUser(\'' + xUser.id + '\')">Replace Name/Phone</button> ' +
+                  (!xOwner ? '<button class="btn b3" onclick="toggleEditPower(\'' + xUser.id + '\')">' + (xUser.editMoney ? 'Lock Payment Edit' : 'Allow Payment Edit') + '</button>' : '') + '</div>'
                   : '') +
               '</div>';
           }
@@ -473,12 +535,13 @@
               '<div class="row">' +
                 '<div><label>Company Name</label><input id="cName" value="' + db.company + '" /></div>' +
                 '<div><label>Place</label><input id="cPlace" value="' + db.place + '" /></div>' +
-                '<div><label>Logo Image</label><input id="cLogo" type="file" accept="image/*" onchange="setLogo(this)" /></div>' +
+                '<div><label>Logo Image (Auto Upload)</label><input id="cLogo" type="file" accept="image/*" onchange="setLogo(this)" /></div>' +
               '</div>' +
+              (db.logo ? '<img class="thumb" src="' + db.logo + '" />' : '') +
               '<button class="btn b2" onclick="saveComp()">Save Company</button>' +
             '</div>' +
             '<div class="card">' +
-              '<h4>Owner Access Control & Staff Handover</h4>' +
+              '<h4>Owner Access Control & Engineer Permission Limits</h4>' +
               uHtml +
             '</div>';
         } else if (db.tab === 'vasthu') {
@@ -492,7 +555,7 @@
                 '<div style="font-size:12px;color:#475569;margin-top:4px;">' + db.vasthu[v].note + '</div>' +
               '</div>';
           }
-          body += '<div class="card"><h4>Vasthu & Muhurtham Calendar</h4><div class="cal-grid">' + vGrid + '</div></div>';
+          body += '<div class="card"><h4>தமிழ் வாஸ்து & முகூர்த்த காலண்டர் (டிசம்பர் 2026 - டிசம்பர் 2027)</h4><div class="cal-grid">' + vGrid + '</div></div>';
         }
       }
 
@@ -507,7 +570,7 @@
           '<button class="' + (!s && db.tab === 'staff' ? 'on' : '') + '" onclick="setTab(\'staff\')">Staff File</button>' +
           '<button class="' + (!s && db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
           '<button class="' + (!s && db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Logo</button>' +
-          '<button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu Calendar</button>' +
+          '<button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">தமிழ் வாஸ்து காலண்டர்</button>' +
         '</div>' +
         '<div class="wrap">' +
           '<div class="side">' + side + '</div>' +
@@ -528,11 +591,51 @@
       alert('Mobile not found');
     };
 
-    window.doLock = function () { db.uid = ''; db.msg = ''; draw(); };
+    window.doLock = function () { db.uid = ''; db.msg = ''; db.receipt = null; draw(); };
     window.setTab = function (t) { db.sid = ''; db.tab = t; db.msg = ''; draw(); };
     window.setStab = function (t) { db.stab = t; db.msg = ''; draw(); };
     window.openSite = function (id) { db.sid = id; db.stab = 'overview'; db.msg = ''; refreshWeeklyAuto(curSite()); draw(); };
     window.goBack = function () { db.sid = ''; db.msg = ''; draw(); };
+
+    window.makeClientReceipt = function () {
+      var s = curSite();
+      if (!s) return;
+      var bal = (Number(s.contract) || 0) - (Number(s.received) || 0);
+      db.receipt = {
+        kind: 'Client',
+        party: s.client,
+        siteName: s.name,
+        date: '2026-12-09',
+        paidAmt: Number(s.received) || 0,
+        balAmt: bal,
+        note: 'Client construction payment status receipt'
+      };
+      draw();
+    };
+
+    window.makeSubReceipt = function (idx) {
+      var s = curSite();
+      if (!s || !s.sub[idx]) return;
+      var sub0 = s.sub[idx];
+      db.receipt = {
+        kind: 'Sub-Contractor',
+        party: sub0.name,
+        siteName: s.name,
+        date: '2026-12-09',
+        paidAmt: Number(sub0.paid) || 0,
+        balAmt: (Number(sub0.agreed) || 0) - (Number(sub0.paid) || 0),
+        note: 'Sub-contractor payment receipt'
+      };
+      draw();
+    };
+
+    window.closeReceipt = function () { db.receipt = null; draw(); };
+
+    window.shareReceiptWA = function () {
+      if (!db.receipt) return;
+      var r = db.receipt;
+      sendWA(db.company + ' (' + db.place + ')\nPAYMENT RECEIPT (' + r.kind + ')\nParty: ' + r.party + '\nProject: ' + r.siteName + '\nDate: ' + r.date + '\nPaid: ' + rs(r.paidAmt) + '\nBalance: ' + rs(r.balAmt));
+    };
 
     window.addSite = function () {
       var nm = document.getElementById('nName').value.trim();
@@ -603,19 +706,29 @@
       draw();
     };
 
-    window.setDprPhoto = function (inp) {
+    window.autoUploadDprPhoto = function (inp) {
       var f = inp.files && inp.files[0];
       if (!f) return;
       var r = new FileReader();
-      r.onload = function () { db.draftPhoto = String(r.result || ''); draw(); };
+      r.onload = function () {
+        db.draftPhoto = String(r.result || '');
+        var s = curSite();
+        if (s) {
+          var w = (document.getElementById('dTxt') && document.getElementById('dTxt').value.trim()) || ('Site Photo (' + f.name + ')');
+          s.dpr.unshift({ date: '2026-12-09', work: w, by: me().name, photo: db.draftPhoto });
+          db.draftPhoto = '';
+          db.msg = 'Photo auto-uploaded to DPR';
+        }
+        draw();
+      };
       r.readAsDataURL(f);
     };
 
     window.addDpr = function () {
       var s = curSite();
       var w = document.getElementById('dTxt').value.trim();
-      if (!w) return;
-      s.dpr.unshift({ date: '2026-12-09', work: w, by: me().name, photo: db.draftPhoto || '' });
+      if (!w && !db.draftPhoto) return;
+      s.dpr.unshift({ date: '2026-12-09', work: w || 'Site progress update', by: me().name, photo: db.draftPhoto || '' });
       db.draftPhoto = '';
       db.msg = 'DPR saved';
       draw();
@@ -691,11 +804,15 @@
       draw();
     };
 
-    window.setOePhoto = function (inp) {
+    window.autoUploadOePhoto = function (inp) {
       var f = inp.files && inp.files[0];
       if (!f) return;
       var r = new FileReader();
-      r.onload = function () { db.draftOePhoto = String(r.result || ''); draw(); };
+      r.onload = function () {
+        db.draftOePhoto = String(r.result || '');
+        db.msg = 'Expense photo auto-loaded';
+        draw();
+      };
       r.readAsDataURL(f);
     };
 
@@ -740,7 +857,7 @@
       var f = inp.files && inp.files[0];
       if (!f) return;
       var r = new FileReader();
-      r.onload = function () { db.logo = String(r.result || ''); draw(); };
+      r.onload = function () { db.logo = String(r.result || ''); db.msg = 'Company logo uploaded'; draw(); };
       r.readAsDataURL(f);
     };
 
@@ -768,8 +885,8 @@
     window.toggleEditPower = function (id) {
       for (var i = 0; i < db.users.length; i++) {
         if (db.users[i].id === id) {
-          db.users[i].edit = !db.users[i].edit;
-          db.msg = 'Owner access power updated for ' + db.users[i].name;
+          db.users[i].editMoney = !db.users[i].editMoney;
+          db.msg = 'Payment/Owner edit power updated for ' + db.users[i].name;
           draw();
           return;
         }
