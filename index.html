@@ -12,10 +12,10 @@
     .nav-btn { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .nav-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .layout { display: flex; min-height: calc(100vh - 96px); }
-    .side { width: 240px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; flex-shrink: 0; }
+    .side { width: 245px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; flex-shrink: 0; }
     .side-btn { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .side-btn.active { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
-    .main { flex: 1; padding: 16px; max-width: 1160px; width: 100%; }
+    .main { flex: 1; padding: 16px; max-width: 1180px; width: 100%; }
     .box { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -36,6 +36,7 @@
     .ok { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .err { background: #fee2e2; color: #991b1b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .badge { font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 999px; background: #e0e7ff; color: #312e81; }
+    .quote-box { border: 2px solid #1e293b; border-radius: 8px; padding: 12px; background: #f8fafc; margin-top: 10px; font-size: 12px; line-height: 1.7; }
     img.thumb { max-width: 100%; max-height: 180px; margin-top: 6px; border-radius: 6px; border: 1px solid #cbd5e1; display: block; }
   </style>
 </head>
@@ -44,7 +45,7 @@
 
   <script>
     (function () {
-      var KEY = 'yathum_complete_v20';
+      var KEY = 'yathum_pro_v21';
 
       var vasthuList = [
         { date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Margazhi - Plot marking and foundation prep' },
@@ -66,14 +67,17 @@
         showAddSite: false,
         msg: '',
         loginErr: '',
+        companyName: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
         companyGst: '33ABCDE1234F1Z5',
+        companyPlace: 'Devakottai, Tamil Nadu',
         gstRate: 18,
         draftFile: { name: '', url: '', isImg: false },
         draftPhoto: '',
+        quotation: null,
         users: [
-          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', salary: 0, active: true, fullAccess: true },
-          { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, active: true, fullAccess: false },
-          { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', salary: 12000, active: true, fullAccess: false }
+          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', salary: 0, active: true, canEditSite: true, canManageAccess: true },
+          { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, active: true, canEditSite: false, canManageAccess: false },
+          { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', salary: 12000, active: true, canEditSite: false, canManageAccess: false }
         ],
         staff: [
           { id: 'st1', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, paid: 0 },
@@ -91,12 +95,16 @@
             progress: 10,
             dprs: [],
             purchases: [],
+            expenses: [],
             labours: [{ id: 'l1', date: '2026-12-09', team: 'Foundation Mason Team', workers: 4, wage: 900 }],
             subcontractors: [
               { id: 'sub1', name: 'Velmurugan Electrical & Plumbing', work: 'Concealed conduit & plumbing', agreed: 220000, paid: 50000, docName: '', docUrl: '' }
             ],
             docs: [
               { id: 'doc1', category: 'Agreement', title: 'Construction Agreement Draft', fileName: 'agreement-note.txt', url: '', by: 'Sathish Kumar' }
+            ],
+            tasks: [
+              { id: 'tk1', title: 'Plot marking & footing excavation check', assignee: 'Karthik', status: 'Pending' }
             ],
             gstBills: []
           },
@@ -111,9 +119,11 @@
             progress: 35,
             dprs: [{ id: 'd1', date: '2026-12-09', work: 'Footing work in progress', by: 'Sathish Kumar', photo: '' }],
             purchases: [{ id: 'p1', date: '2026-12-09', item: 'Hammer and Chisel', amt: 650, shop: '', gstNo: '' }],
+            expenses: [],
             labours: [{ id: 'l2', date: '2026-12-08', team: 'Selvam Mason Team', workers: 3, wage: 900 }],
             subcontractors: [],
             docs: [],
+            tasks: [],
             gstBills: []
           }
         ]
@@ -127,7 +137,9 @@
             if (Array.isArray(parsed.users) && parsed.users.length) appData.users = parsed.users;
             if (Array.isArray(parsed.staff)) appData.staff = parsed.staff;
             if (Array.isArray(parsed.sites) && parsed.sites.length) appData.sites = parsed.sites;
+            if (parsed.companyName) appData.companyName = parsed.companyName;
             if (parsed.companyGst) appData.companyGst = parsed.companyGst;
+            if (parsed.companyPlace) appData.companyPlace = parsed.companyPlace;
             if (parsed.gstRate) appData.gstRate = parsed.gstRate;
             if (parsed.userId) appData.userId = parsed.userId;
             if (parsed.tab) appData.tab = parsed.tab;
@@ -144,7 +156,9 @@
             tab: appData.tab,
             siteId: appData.siteId,
             siteTab: appData.siteTab,
+            companyName: appData.companyName,
             companyGst: appData.companyGst,
+            companyPlace: appData.companyPlace,
             gstRate: appData.gstRate,
             users: appData.users,
             staff: appData.staff,
@@ -171,6 +185,12 @@
           .replace(/"/g, '&quot;');
       }
 
+      function openWA(text, phone) {
+        var c = String(phone || '').replace(/\D/g, '');
+        var num = c.length === 10 ? '91' + c : c;
+        window.open((num ? 'https://wa.me/' + num : 'https://wa.me/') + '?text=' + encodeURIComponent(text), '_blank');
+      }
+
       function getUser() {
         for (var i = 0; i < appData.users.length; i++) {
           if (appData.users[i].id === appData.userId) return appData.users[i];
@@ -185,6 +205,38 @@
         return null;
       }
 
+      function siteSummary(s) {
+        var pur = 0, lab = 0, subAgreed = 0, subPaid = 0, exp = 0;
+        for (var i = 0; i < (s.purchases || []).length; i++) pur += Number(s.purchases[i].amt) || 0;
+        for (var j = 0; j < (s.labours || []).length; j++) lab += (Number(s.labours[j].workers) || 0) * (Number(s.labours[j].wage) || 0);
+        for (var k = 0; k < (s.subcontractors || []).length; k++) {
+          subAgreed += Number(s.subcontractors[k].agreed) || 0;
+          subPaid += Number(s.subcontractors[k].paid) || 0;
+        }
+        for (var e = 0; e < (s.expenses || []).length; e++) exp += Number(s.expenses[e].amt) || 0;
+
+        var contract = Number(s.contract) || 0;
+        var received = Number(s.received) || 0;
+        var clientBalance = contract - received;
+        var totalOut = pur + lab + subPaid + exp;
+        var profitLoss = received - totalOut;
+        var subBalance = subAgreed - subPaid;
+
+        return {
+          pur: pur,
+          lab: lab,
+          subAgreed: subAgreed,
+          subPaid: subPaid,
+          subBalance: subBalance,
+          exp: exp,
+          contract: contract,
+          received: received,
+          clientBalance: clientBalance,
+          totalOut: totalOut,
+          profitLoss: profitLoss
+        };
+      }
+
       function render() {
         save();
         var root = document.getElementById('root');
@@ -195,13 +247,13 @@
           root.innerHTML =
             '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
               '<div class="box" style="max-width:410px;width:100%;">' +
-                '<h3 style="color:#312e81;margin-bottom:6px;">YATHUM ENGINEERING AND CONSTRUCTIONS</h3>' +
+                '<h3 style="color:#312e81;margin-bottom:6px;">' + esc(appData.companyName) + '</h3>' +
                 '<p style="font-size:12px;color:#475569;margin-bottom:10px;">பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் உள்ளே செல்லவும்.</p>' +
                 (appData.loginErr ? '<div class="err">' + esc(appData.loginErr) + '</div>' : '') +
                 '<label>Registered Mobile Number</label>' +
                 '<input id="inLoginPhone" type="text" value="9500203764" />' +
                 '<button id="btnLogin" type="button" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
-                '<p style="font-size:11px;color:#64748b;margin-top:10px;">Owner: 9500203764 • Staff: 9000000002 / 9000000003</p>' +
+                '<p style="font-size:11px;color:#64748b;margin-top:10px;">Owner: 9500203764 • Engineer: 9000000002 • Office: 9000000003</p>' +
               '</div>' +
             '</div>';
 
@@ -212,12 +264,12 @@
               if (digits(appData.users[i].phone) === ph) match = appData.users[i];
             }
             if (!match) {
-              appData.loginErr = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை. Access / Profile பகுதியில் சேர்க்கவும்.';
+              appData.loginErr = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை. Access / Settings பகுதியில் சேர்க்கவும்.';
               render();
               return;
             }
             if (match.active === false) {
-              appData.loginErr = 'இந்த நம்பர் தற்போது Hold / Inactive நிலையில் உள்ளது.';
+              appData.loginErr = 'இந்த நம்பர் தற்போது Hold நிலையில் உள்ளது.';
               render();
               return;
             }
@@ -229,7 +281,9 @@
           return;
         }
 
-        var isOwner = me.role === 'MD / Owner' || me.fullAccess === true;
+        var isOwner = me.role === 'MD / Owner';
+        var canEditSite = isOwner || me.canEditSite === true;
+        var canManageAccess = isOwner || me.canManageAccess === true;
         var site = getSite();
 
         var sideHtml = '';
@@ -237,12 +291,14 @@
           sideHtml += '<button id="btnBackProjects" type="button" class="side-btn">← All Projects</button>';
           sideHtml += '<div style="font-size:12px;font-weight:bold;color:#312e81;margin-bottom:8px;">' + esc(site.name) + '</div>';
           var stabs = [
-            ['overview', 'Amount & Edit'],
-            ['docs', 'Agreement & Docs (' + (site.docs || []).length + ')'],
-            ['sub', 'Sub-Contractor (' + (site.subcontractors || []).length + ')'],
+            ['overview', 'Project Overview & Edit'],
+            ['docs', 'Plan / Elevation / Design (' + (site.docs || []).length + ')'],
+            ['sub', 'Sub-Contractor File (' + (site.subcontractors || []).length + ')'],
             ['labour', 'Site Labour (' + (site.labours || []).length + ')'],
-            ['dpr', 'Daily Report (' + (site.dprs || []).length + ')'],
-            ['purchase', 'Purchase (' + (site.purchases || []).length + ')'],
+            ['dpr', 'Daily Progress (' + (site.dprs || []).length + ')'],
+            ['purchase', 'Purchase & Expense'],
+            ['reports', 'Weekly & Monthly Report'],
+            ['tasks', 'Target & Task (' + (site.tasks || []).length + ')'],
             ['gst', 'GST Bill (' + (site.gstBills || []).length + ')']
           ];
           for (var i = 0; i < stabs.length; i++) {
@@ -251,8 +307,9 @@
         } else {
           var mtabs = [
             ['projects', 'All Projects (' + appData.sites.length + ')'],
-            ['staff', 'Staff File (' + appData.staff.length + ')'],
-            ['gst_admin', 'GST & Profile / Access'],
+            ['staff', 'Staff & Labour File'],
+            ['estimate', 'AI Estimate & Quotation'],
+            ['settings', 'Access Role & Settings'],
             ['vasthu', 'Vasthu & Muhurtham']
           ];
           for (var m = 0; m < mtabs.length; m++) {
@@ -263,46 +320,41 @@
         var body = appData.msg ? '<div class="ok">' + esc(appData.msg) + '</div>' : '';
 
         if (site) {
-          var purSum = 0;
-          for (var p = 0; p < (site.purchases || []).length; p++) purSum += Number(site.purchases[p].amt) || 0;
-          var labSum = 0;
-          for (var l = 0; l < (site.labours || []).length; l++) labSum += (Number(site.labours[l].workers) || 0) * (Number(site.labours[l].wage) || 0);
-          var subSum = 0;
-          for (var sb = 0; sb < (site.subcontractors || []).length; sb++) subSum += Number(site.subcontractors[sb].paid) || 0;
-          var bal = (Number(site.contract) || 0) - (Number(site.received) || 0);
-          var outSum = purSum + labSum + subSum;
+          var sm = siteSummary(site);
 
           if (appData.siteTab === 'overview') {
             body +=
               '<div class="box">' +
-                '<h3>' + esc(site.name) + ' <span class="badge">' + (isOwner ? 'Owner Full Access' : 'Staff View') + '</span></h3>' +
-                '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(site.client) + ' • Location: ' + esc(site.location) + '</p>' +
+                '<h3>Project Overview — ' + esc(site.name) + ' <span class="badge">' + (isOwner ? 'Owner Full Control' : (canEditSite ? 'Edit Enabled' : 'View Only')) + '</span></h3>' +
+                '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: <strong>' + esc(site.client) + '</strong> • Location: ' + esc(site.location) + ' • Progress: <strong>' + (Number(site.progress) || 0) + '%</strong></p>' +
                 '<div class="grid-3" style="margin-top:10px;">' +
-                  '<div class="card"><div>Contract</div><strong>' + money(site.contract) + '</strong></div>' +
-                  '<div class="card"><div>Received</div><strong style="color:#059669;">' + money(site.received) + '</strong></div>' +
-                  '<div class="card"><div>Client Balance</div><strong style="color:#d97706;">' + money(bal) + '</strong></div>' +
-                  '<div class="card"><div>Purchase</div><strong style="color:#dc2626;">' + money(purSum) + '</strong></div>' +
-                  '<div class="card"><div>Labour</div><strong style="color:#dc2626;">' + money(labSum) + '</strong></div>' +
-                  '<div class="card"><div>Sub-Contractor Paid</div><strong style="color:#dc2626;">' + money(subSum) + '</strong></div>' +
+                  '<div class="card"><div>Contract Value</div><strong>' + money(sm.contract) + '</strong></div>' +
+                  '<div class="card"><div>Client Received</div><strong style="color:#059669;">' + money(sm.received) + '</strong></div>' +
+                  '<div class="card"><div>Client Balance</div><strong style="color:#d97706;">' + money(sm.clientBalance) + '</strong></div>' +
+                  '<div class="card"><div>Total Out (Pur+Lab+Sub+Exp)</div><strong style="color:#dc2626;">' + money(sm.totalOut) + '</strong></div>' +
+                  '<div class="card"><div>Sub-Contractor Balance</div><strong>' + money(sm.subBalance) + '</strong></div>' +
+                  '<div class="card"><div>Profit / Loss (In - Out)</div><strong style="color:' + (sm.profitLoss >= 0 ? '#059669' : '#dc2626') + ';">' + money(sm.profitLoss) + '</strong></div>' +
                 '</div>' +
               '</div>';
 
-            if (isOwner) {
+            if (canEditSite) {
               body +=
                 '<div class="box">' +
-                  '<h4>Edit Project, Agreement & Payment</h4>' +
+                  '<h4>Edit Project Naming, Details & Payment (Owner Role)</h4>' +
                   '<div class="grid-2">' +
                     '<div><label>Project Name</label><input id="edSiteName" type="text" value="' + esc(site.name) + '" /></div>' +
                     '<div><label>Location</label><input id="edSiteLoc" type="text" value="' + esc(site.location) + '" /></div>' +
                     '<div><label>Client Name</label><input id="edSiteClient" type="text" value="' + esc(site.client) + '" /></div>' +
                     '<div><label>Client Phone</label><input id="edSitePhone" type="text" value="' + esc(site.phone || '') + '" /></div>' +
-                    '<div><label>Contract Amount (₹)</label><input id="edSiteContract" type="number" value="' + (Number(site.contract) || 0) + '" /></div>' +
-                    '<div><label>Received Amount (₹)</label><input id="edSiteRecv" type="number" value="' + (Number(site.received) || 0) + '" /></div>' +
+                    '<div><label>Contract Amount (₹)</label><input id="edSiteContract" type="number" value="' + sm.contract + '" /></div>' +
+                    '<div><label>Received Amount (₹)</label><input id="edSiteRecv" type="number" value="' + sm.received + '" /></div>' +
+                    '<div><label>Work Progress (%)</label><input id="edSiteProg" type="number" min="0" max="100" value="' + (Number(site.progress) || 0) + '" /></div>' +
                   '</div>' +
-                  '<button id="btnSaveSiteEdit" type="button" class="btn btn-blue">Save Project Changes</button>' +
+                  '<button id="btnSaveSiteEdit" type="button" class="btn btn-blue">Update Project & Amount</button> ' +
+                  (isOwner ? '<button id="btnDeleteSite" type="button" class="btn btn-red">Delete Project</button>' : '') +
                 '</div>';
             } else {
-              body += '<div class="box"><p style="font-size:12px;color:#92400e;">Agreement & Amount மாற்றும் அனுமதி Owner-க்கு மட்டுமே உள்ளது.</p></div>';
+              body += '<div class="box"><p style="font-size:12px;color:#92400e;">ப்ராஜெக்ட் பெயர் மற்றும் அமௌன்ட் எடிட் செய்யும் அனுமதி Owner (`MD / Owner`) ரோலுக்கு மட்டுமே உள்ளது.</p></div>';
             }
           } else if (appData.siteTab === 'docs') {
             var docCards = '';
@@ -311,24 +363,29 @@
               docCards +=
                 '<div class="card">' +
                   '<div>' +
-                    '<span class="badge">' + esc(d0.category || 'Document') + '</span> <strong>' + esc(d0.title) + '</strong>' +
-                    '<div style="font-size:11px;color:#64748b;">File: ' + esc(d0.fileName || 'saved') + ' • By: ' + esc(d0.by || '') + '</div>' +
+                    '<span class="badge">' + esc(d0.category || 'File') + '</span> <strong>' + esc(d0.title) + '</strong>' +
+                    '<div style="font-size:11px;color:#64748b;">File: ' + esc(d0.fileName || 'saved') + ' • Uploaded by: ' + esc(d0.by || '') + '</div>' +
+                    (d0.url && d0.url.indexOf('data:image/') === 0 ? '<img class="thumb" src="' + d0.url + '" />' : '') +
                   '</div>' +
-                  (d0.url ? '<a class="btn btn-green" href="' + d0.url + '" download="' + esc(d0.fileName || 'document') + '">Download</a>' : '') +
+                  '<div style="display:flex;gap:6px;">' +
+                    (d0.url ? '<a class="btn btn-green" href="' + d0.url + '" download="' + esc(d0.fileName || 'drawing') + '">Download</a>' : '') +
+                    (isOwner ? '<button type="button" class="btn btn-red" data-deldoc="' + esc(d0.id) + '">Delete</button>' : '') +
+                  '</div>' +
                 '</div>';
             }
             body +=
               '<div class="box">' +
-                '<h4>Agreement, Plan & Document File Vault</h4>' +
+                '<h4>Individual Plan, Elevation, Design & Correction Drawing File</h4>' +
+                '<p style="font-size:12px;color:#475569;margin-bottom:8px;">பிளான், எலிவேஷன், டிசைன், அக்ரிமெண்ட் அல்லது கரெக்ஷன் டிராயிங் அப்லோட் செய்தால் சைட் இன்ஜினியர் இங்கேயே எளிதாக எடுத்துக் கொள்ளலாம்.</p>' +
                 '<div class="grid-2">' +
-                  '<div><label>Document Type</label><select id="inDocCat"><option>Agreement</option><option>Floor Plan</option><option>Elevation</option><option>Approval / Bill</option></select></div>' +
-                  '<div><label>Document Title</label><input id="inDocTitle" type="text" placeholder="Client Agreement / Plan / Bill" /></div>' +
+                  '<div><label>File Category</label><select id="inDocCat"><option>Floor Plan</option><option>Elevation</option><option>Design</option><option>Correction / Revised Drawing</option><option>Agreement</option></select></div>' +
+                  '<div><label>Drawing / Document Title</label><input id="inDocTitle" type="text" placeholder="e.g. Ground Floor Plan / Rev-2 Drawing" /></div>' +
                 '</div>' +
-                '<label>Attach File (PDF / Image / Doc)</label>' +
+                '<label>Attach File (PDF / Image / CAD / Doc)</label>' +
                 '<input id="inDocFile" type="file" />' +
                 (appData.draftFile.isImg && appData.draftFile.url ? '<img class="thumb" src="' + appData.draftFile.url + '" />' : '') +
-                '<button id="btnSaveDoc" type="button" class="btn btn-blue">Save to Project File</button>' +
-                (docCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No documents saved yet.</p>') +
+                '<button id="btnSaveDoc" type="button" class="btn btn-blue">Save Drawing / File</button>' +
+                (docCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No drawings/files uploaded yet.</p>') +
               '</div>';
           } else if (appData.siteTab === 'sub') {
             var subCards = '';
@@ -339,24 +396,27 @@
                 '<div class="card">' +
                   '<div>' +
                     '<strong>' + esc(sb0.name) + '</strong> — ' + esc(sb0.work) +
-                    '<div style="font-size:12px;color:#334155;margin-top:3px;">Agreed: <strong>' + money(sb0.agreed) + '</strong> • Paid: <strong style="color:#059669;">' + money(sb0.paid) + '</strong> • Balance: <strong style="color:#d97706;">' + money(sbal) + '</strong></div>' +
+                    '<div style="font-size:12px;color:#334155;margin-top:3px;">Agreed: <strong>' + money(sb0.agreed) + '</strong> • Advance/Paid: <strong style="color:#059669;">' + money(sb0.paid) + '</strong> • Balance to Pay: <strong style="color:#d97706;">' + money(sbal) + '</strong></div>' +
                   '</div>' +
-                  (sb0.docUrl ? '<a class="btn btn-green" href="' + sb0.docUrl + '" download="' + esc(sb0.docName || 'subcontractor-doc') + '">File</a>' : '') +
+                  '<div style="display:flex;gap:6px;">' +
+                    '<button type="button" class="btn btn-green" data-wasub="' + esc(sb0.id) + '">Share WA</button>' +
+                    (sb0.docUrl ? '<a class="btn btn-blue" href="' + sb0.docUrl + '" download="' + esc(sb0.docName || 'subcontractor-file') + '">File</a>' : '') +
+                  '</div>' +
                 '</div>';
             }
             body +=
               '<div class="box">' +
-                '<h4>Sub-Contractor Separate File</h4>' +
+                '<h4>Sub-Contractor Separate File (Advance & Balance)</h4>' +
                 '<div class="grid-2">' +
                   '<div><label>Sub-Contractor Name</label><input id="inSubName" type="text" placeholder="Name / Agency" /></div>' +
-                  '<div><label>Work Scope</label><input id="inSubWork" type="text" placeholder="Tiles / Painting / Electrical" /></div>' +
-                  '<div><label>Agreed Value (₹)</label><input id="inSubAgreed" type="number" value="100000" /></div>' +
-                  '<div><label>Paid Amount (₹)</label><input id="inSubPaid" type="number" value="0" /></div>' +
+                  '<div><label>Work / Paint / Trade</label><input id="inSubWork" type="text" placeholder="Painting / Electrical / Tiles / Plumbing" /></div>' +
+                  '<div><label>Agreed Amount (₹)</label><input id="inSubAgreed" type="number" value="150000" /></div>' +
+                  '<div><label>Advance / Paid So Far (₹)</label><input id="inSubPaid" type="number" value="0" /></div>' +
                 '</div>' +
                 '<label>Sub-Contractor Bill / Agreement File</label>' +
                 '<input id="inSubFile" type="file" />' +
-                '<button id="btnAddSub" type="button" class="btn btn-amber">+ Save Sub-Contractor Entry</button>' +
-                (subCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No sub-contractor entries yet.</p>') +
+                '<button id="btnAddSub" type="button" class="btn btn-amber">+ Save Sub-Contractor</button>' +
+                (subCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No sub-contractors added yet.</p>') +
               '</div>';
           } else if (appData.siteTab === 'labour') {
             var labCards = '';
@@ -367,13 +427,14 @@
             }
             body +=
               '<div class="box">' +
-                '<h4>Site Labour Separate Register</h4>' +
+                '<h4>Site Labour Separate File</h4>' +
                 '<div class="grid-3">' +
-                  '<div><label>Mason / Labour Team</label><input id="inLabTeam" type="text" placeholder="Mason / Helper" /></div>' +
-                  '<div><label>Workers</label><input id="inLabCnt" type="number" value="2" /></div>' +
+                  '<div><label>Mason / Labour Team</label><input id="inLabTeam" type="text" placeholder="Mason / Helper / Painter" /></div>' +
+                  '<div><label>Workers Count</label><input id="inLabCnt" type="number" value="2" /></div>' +
                   '<div><label>Day Wage (₹)</label><input id="inLabWage" type="number" value="850" /></div>' +
                 '</div>' +
-                '<button id="btnAddLab" type="button" class="btn btn-blue">+ Add Labour Entry</button>' +
+                '<button id="btnAddLab" type="button" class="btn btn-blue">+ Add Labour</button> ' +
+                '<button id="btnWaLabour" type="button" class="btn btn-green">Share Labour Summary WA</button>' +
                 (labCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No labour entries yet.</p>') +
               '</div>';
           } else if (appData.siteTab === 'dpr') {
@@ -393,7 +454,7 @@
               '<div class="box">' +
                 '<h4>Daily Progress Report (DPR)</h4>' +
                 '<label>Work Done Today</label>' +
-                '<textarea id="inDprText" rows="2" placeholder="Today construction update..."></textarea>' +
+                '<textarea id="inDprText" rows="2" placeholder="Today work update..."></textarea>' +
                 '<label>Site Photo</label>' +
                 '<input id="inDprPhoto" type="file" accept="image/*" />' +
                 (appData.draftPhoto ? '<img class="thumb" src="' + appData.draftPhoto + '" />' : '') +
@@ -406,17 +467,84 @@
               var pr0 = site.purchases[pri];
               purCards += '<div class="card"><div><strong>' + esc(pr0.date) + '</strong> — ' + esc(pr0.item) + (pr0.shop ? ' (' + esc(pr0.shop) + ')' : '') + '</div><strong>' + money(pr0.amt) + '</strong></div>';
             }
+            var expCards = '';
+            for (var exi = 0; exi < (site.expenses || []).length; exi++) {
+              var ex0 = site.expenses[exi];
+              expCards += '<div class="card"><div><strong>' + esc(ex0.date) + '</strong> — ' + esc(ex0.note) + ' <span class="badge">Extra Expense</span></div><strong style="color:#dc2626;">' + money(ex0.amt) + '</strong></div>';
+            }
             body +=
               '<div class="box">' +
                 '<h4>Material Purchase Entry</h4>' +
                 '<div class="grid-2">' +
                   '<div><label>Item / Material</label><input id="inPurItem" type="text" placeholder="Cement / Steel / Sand" /></div>' +
                   '<div><label>Amount (₹)</label><input id="inPurAmt" type="number" value="500" /></div>' +
-                  '<div><label>Supplier / Shop</label><input id="inPurShop" type="text" placeholder="Shop name" /></div>' +
+                  '<div><label>Shop / Supplier</label><input id="inPurShop" type="text" placeholder="Shop name" /></div>' +
                   '<div><label>Supplier GSTIN</label><input id="inPurGst" type="text" placeholder="Optional GSTIN" /></div>' +
                 '</div>' +
                 '<button id="btnAddPur" type="button" class="btn btn-green">+ Add Purchase</button>' +
-                (purCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No purchases yet.</p>') +
+                (purCards || '') +
+              '</div>' +
+              '<div class="box">' +
+                '<h4>Extra Expense Note (கூடுதல் செலவுகள்)</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Extra Expense Details</label><input id="inExpNote" type="text" placeholder="Transport / Loading / Misc extra expense" /></div>' +
+                  '<div><label>Expense Amount (₹)</label><input id="inExpAmt" type="number" value="0" /></div>' +
+                '</div>' +
+                '<button id="btnAddExp" type="button" class="btn btn-amber">+ Save Extra Expense</button>' +
+                (expCards || '') +
+              '</div>';
+          } else if (appData.siteTab === 'reports') {
+            var repText =
+              appData.companyName + '\n' +
+              'Project: ' + site.name + '\n' +
+              'Client: ' + site.client + '\n' +
+              'Contract: ' + money(sm.contract) + '\n' +
+              'Received: ' + money(sm.received) + '\n' +
+              'Client Balance: ' + money(sm.clientBalance) + '\n' +
+              'Purchase: ' + money(sm.pur) + ' | Labour: ' + money(sm.lab) + '\n' +
+              'Sub-Contractor Paid: ' + money(sm.subPaid) + ' (Bal: ' + money(sm.subBalance) + ')\n' +
+              'Extra Expense: ' + money(sm.exp) + '\n' +
+              'Total Out: ' + money(sm.totalOut) + ' | Profit/Loss: ' + money(sm.profitLoss);
+
+            body +=
+              '<div class="box">' +
+                '<h4>Weekly & Monthly Report (Auto Summary from DPR, Sub-Contractor, Labour & Payment)</h4>' +
+                '<div class="quote-box">' +
+                  '<div><strong>Project:</strong> ' + esc(site.name) + ' • <strong>Client:</strong> ' + esc(site.client) + '</div>' +
+                  '<div><strong>Contract:</strong> ' + money(sm.contract) + ' | <strong>Received:</strong> ' + money(sm.received) + ' | <strong>Client Balance:</strong> ' + money(sm.clientBalance) + '</div>' +
+                  '<div><strong>Sub-Contractor:</strong> Agreed ' + money(sm.subAgreed) + ' | Paid ' + money(sm.subPaid) + ' | Balance ' + money(sm.subBalance) + '</div>' +
+                  '<div><strong>Purchase:</strong> ' + money(sm.pur) + ' | <strong>Labour:</strong> ' + money(sm.lab) + ' | <strong>Extra Expense:</strong> ' + money(sm.exp) + '</div>' +
+                  '<div><strong>Total Outflow:</strong> ' + money(sm.totalOut) + ' | <strong>Net Profit / Loss:</strong> <strong style="color:' + (sm.profitLoss >= 0 ? '#059669' : '#dc2626') + ';">' + money(sm.profitLoss) + '</strong></div>' +
+                  '<div><strong>DPR Count:</strong> ' + (site.dprs || []).length + ' updates recorded</div>' +
+                '</div>' +
+                '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                  '<button id="btnShareClientRep" type="button" class="btn btn-green">Share to Client (WA)</button>' +
+                  '<button id="btnShareSubRep" type="button" class="btn btn-amber">Share to Sub-Contractor / Labour (WA)</button>' +
+                  '<button type="button" class="btn btn-gray" onclick="window.print()">Print Report</button>' +
+                '</div>' +
+              '</div>';
+          } else if (appData.siteTab === 'tasks') {
+            var taskCards = '';
+            for (var tki = 0; tki < (site.tasks || []).length; tki++) {
+              var tk0 = site.tasks[tki];
+              taskCards +=
+                '<div class="card">' +
+                  '<div>' +
+                    '<strong>' + esc(tk0.title) + '</strong> <span class="badge">' + esc(tk0.status || 'Pending') + '</span>' +
+                    '<div style="font-size:11px;color:#64748b;">Assigned to: ' + esc(tk0.assignee || 'Site Team') + '</div>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-green" data-toggletask="' + esc(tk0.id) + '">' + (tk0.status === 'Completed' ? 'Mark Pending' : 'Mark Completed') + '</button>' +
+                '</div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Target & Task Management</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Target / Task Description</label><input id="inTaskTitle" type="text" placeholder="Complete column casting / Send bill" /></div>' +
+                  '<div><label>Assign To</label><input id="inTaskAssign" type="text" value="Karthik" /></div>' +
+                '</div>' +
+                '<button id="btnAddTask" type="button" class="btn btn-blue">+ Assign Target / Task</button>' +
+                (taskCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No tasks assigned yet.</p>') +
               '</div>';
           } else if (appData.siteTab === 'gst') {
             var gstCards = '';
@@ -432,7 +560,7 @@
             }
             body +=
               '<div class="box">' +
-                '<h4>GST Bill Generator (Company GSTIN: ' + esc(appData.companyGst) + ')</h4>' +
+                '<h4>GST Bill Generator (GSTIN: ' + esc(appData.companyGst) + ')</h4>' +
                 '<div class="grid-2">' +
                   '<div><label>Invoice No</label><input id="inGstInv" type="text" value="YTH-' + ((site.gstBills || []).length + 101) + '" /></div>' +
                   '<div><label>Taxable Amount (₹)</label><input id="inGstTax" type="number" value="500000" /></div>' +
@@ -447,10 +575,10 @@
           body +=
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">' +
               '<h3>All Projects (' + appData.sites.length + ')</h3>' +
-              (isOwner ? '<button id="btnToggleNewSite" type="button" class="btn btn-blue">+ New Project</button>' : '') +
+              (canEditSite ? '<button id="btnToggleNewSite" type="button" class="btn btn-blue">+ New Project</button>' : '') +
             '</div>';
 
-          if (appData.showAddSite && isOwner) {
+          if (appData.showAddSite && canEditSite) {
             body +=
               '<div class="box">' +
                 '<h4>Create New Project</h4>' +
@@ -499,47 +627,73 @@
               '<button id="btnAddStaff" type="button" class="btn btn-blue">+ Add Staff</button>' +
               (stCards || '') +
             '</div>';
-        } else if (appData.tab === 'gst_admin') {
+        } else if (appData.tab === 'estimate') {
+          var q = appData.quotation;
+          body +=
+            '<div class="box">' +
+              '<h4>AI Estimate & Quotation Generator</h4>' +
+              '<div class="grid-2">' +
+                '<div><label>Client / Work Title</label><input id="inQTitle" type="text" value="Residential Construction Estimate" /></div>' +
+                '<div><label>Area (Sq.Ft)</label><input id="inQArea" type="number" value="1277" /></div>' +
+                '<div><label>Rate per Sq.Ft (₹)</label><input id="inQRate" type="number" value="2584" /></div>' +
+                '<div><label>GST %</label><input id="inQGst" type="number" value="' + (Number(appData.gstRate) || 18) + '" /></div>' +
+              '</div>' +
+              '<button id="btnMakeQuote" type="button" class="btn btn-blue">Generate Estimate & Quotation</button>' +
+              (q ?
+                '<div class="quote-box">' +
+                  '<div><strong>' + esc(appData.companyName) + '</strong> (' + esc(appData.companyPlace) + ')</div>' +
+                  '<div><strong>Quotation:</strong> ' + esc(q.title) + ' • Area: ' + q.area + ' Sq.Ft @ ' + money(q.rate) + '/Sq.Ft</div>' +
+                  '<div>Base Estimate: <strong>' + money(q.baseAmt) + '</strong> • GST (' + q.gstPct + '%): <strong>' + money(q.gstAmt) + '</strong> • <strong>Grand Total: ' + money(q.grandTotal) + '</strong></div>' +
+                  '<div style="margin-top:8px;"><button id="btnShareQuote" type="button" class="btn btn-green">Share Quotation WA</button> <button type="button" class="btn btn-gray" onclick="window.print()">Print</button></div>' +
+                '</div>' : '') +
+            '</div>';
+        } else if (appData.tab === 'settings') {
           var usrCards = '';
           for (var ui = 0; ui < appData.users.length; ui++) {
             var u = appData.users[ui];
+            var uIsOwner = u.role === 'MD / Owner';
             usrCards +=
               '<div class="card">' +
                 '<div>' +
                   '<strong>' + esc(u.name) + '</strong> (' + esc(u.role) + ') • Mobile: <strong>' + esc(u.phone) + '</strong>' +
-                  '<div style="font-size:11px;color:#64748b;">Status: ' + (u.active !== false ? 'Active' : 'Hold') + ' • Access: ' + (u.role === 'MD / Owner' || u.fullAccess ? 'Full Owner Access' : 'Limited') + '</div>' +
+                  '<div style="font-size:11px;color:#64748b;">Status: ' + (u.active !== false ? 'Active' : 'Hold') + ' • Site Edit: ' + (uIsOwner || u.canEditSite ? 'Allowed' : 'No Delete/Edit') + ' • Access Control: ' + (uIsOwner || u.canManageAccess ? 'Yes' : 'No') + '</div>' +
                 '</div>' +
-                (isOwner && u.role !== 'MD / Owner' ?
-                  '<button type="button" class="btn btn-gray" data-toggleusr="' + esc(u.id) + '">' + (u.active !== false ? 'Hold Access' : 'Approve Access') + '</button>' : '') +
+                (canManageAccess && !uIsOwner ?
+                  '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn btn-amber" data-editrole="' + esc(u.id) + '">' + (u.canEditSite ? 'Revoke Edit' : 'Allow Edit') + '</button>' +
+                    '<button type="button" class="btn btn-gray" data-toggleusr="' + esc(u.id) + '">' + (u.active !== false ? 'Hold' : 'Approve') + '</button>' +
+                  '</div>' : '') +
               '</div>';
           }
 
           body +=
             '<div class="box">' +
-              '<h4>Owner Profile, Mobile Login & GST Settings</h4>' +
+              '<h4>Company Settings & Owner Profile</h4>' +
               '<div class="grid-2">' +
+                '<div><label>Company Name</label><input id="inCompName" type="text" value="' + esc(appData.companyName) + '" /></div>' +
+                '<div><label>Company GSTIN</label><input id="inCompGst" type="text" value="' + esc(appData.companyGst) + '" /></div>' +
+                '<div><label>Location / Address</label><input id="inCompPlace" type="text" value="' + esc(appData.companyPlace) + '" /></div>' +
                 '<div><label>Your Name</label><input id="inProfName" type="text" value="' + esc(me.name) + '" /></div>' +
                 '<div><label>Your Login Mobile</label><input id="inProfPhone" type="text" value="' + esc(me.phone) + '" /></div>' +
-                '<div><label>YATHUM Company GSTIN</label><input id="inCompGst" type="text" value="' + esc(appData.companyGst) + '" /></div>' +
-                '<div><label>Default GST %</label><input id="inDefGst" type="number" value="' + (Number(appData.gstRate) || 18) + '" /></div>' +
               '</div>' +
-              '<button id="btnSaveProfGst" type="button" class="btn btn-green">Update Profile & GST</button>' +
+              '<button id="btnSaveSettings" type="button" class="btn btn-green">Save Company & Profile Settings</button>' +
             '</div>';
 
-          if (isOwner) {
+          if (canManageAccess) {
             body +=
               '<div class="box">' +
-                '<h4>Add Authorized User (Mobile Login Control)</h4>' +
+                '<h4>Add User & Role Permission</h4>' +
                 '<div class="grid-2">' +
                   '<div><label>User Name</label><input id="inNewUsrName" type="text" placeholder="Name" /></div>' +
-                  '<div><label>Role</label><select id="inNewUsrRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>MD / Owner</option></select></div>' +
+                  '<div><label>Role</label><select id="inNewUsrRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>' +
                   '<div><label>10-Digit Mobile</label><input id="inNewUsrPhone" type="text" placeholder="9876543210" /></div>' +
+                  '<div style="padding-top:22px;"><label><input id="inNewUsrEdit" type="checkbox" style="width:auto;" /> Allow Site Edit (Keep unchecked for safe engineer mode)</label></div>' +
                 '</div>' +
-                '<button id="btnAddUsr" type="button" class="btn btn-blue">+ Add Mobile Access</button>' +
+                '<button id="btnAddUsr" type="button" class="btn btn-blue">+ Add User Access</button>' +
               '</div>';
           }
 
-          body += '<div class="box"><h4>Authorized Mobile Users</h4>' + usrCards + '</div>';
+          body += '<div class="box"><h4>Authorized Users & Access Roles</h4>' + usrCards + '</div>';
         } else {
           var vCards = '';
           for (var vi = 0; vi < vasthuList.length; vi++) {
@@ -551,13 +705,14 @@
 
         root.innerHTML =
           '<div class="top">' +
-            '<div><strong>YATHUM ENGINEERING AND CONSTRUCTIONS</strong> <span style="font-size:12px;">(' + esc(me.name) + ' • ' + esc(me.role) + ')</span></div>' +
+            '<div><strong>' + esc(appData.companyName) + '</strong> <span style="font-size:12px;">(' + esc(me.name) + ' • ' + esc(me.role) + ')</span></div>' +
             '<button id="btnLock" type="button" class="btn btn-gray">Lock</button>' +
           '</div>' +
           '<div class="nav">' +
             '<button type="button" class="nav-btn ' + (!site && appData.tab === 'projects' ? 'active' : '') + '" data-mtab="projects">Projects</button>' +
             '<button type="button" class="nav-btn ' + (!site && appData.tab === 'staff' ? 'active' : '') + '" data-mtab="staff">Staff File</button>' +
-            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'gst_admin' ? 'active' : '') + '" data-mtab="gst_admin">GST & Profile</button>' +
+            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'estimate' ? 'active' : '') + '" data-mtab="estimate">AI Estimate</button>' +
+            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'settings' ? 'active' : '') + '" data-mtab="settings">Access & Settings</button>' +
             '<button type="button" class="nav-btn ' + (!site && appData.tab === 'vasthu' ? 'active' : '') + '" data-mtab="vasthu">Vasthu</button>' +
           '</div>' +
           '<div class="layout">' +
@@ -565,10 +720,10 @@
             '<div class="main">' + body + '</div>' +
           '</div>';
 
-        bindEvents(me, site, isOwner);
+        bindEvents(me, site, isOwner, canEditSite, canManageAccess);
       }
 
-      function bindEvents(me, site, isOwner) {
+      function bindEvents(me, site, isOwner, canEditSite, canManageAccess) {
         var lockBtn = document.getElementById('btnLock');
         if (lockBtn) lockBtn.onclick = function () { appData.userId = ''; appData.msg = ''; render(); };
 
@@ -609,6 +764,7 @@
 
         var bCreateSite = document.getElementById('btnCreateSite');
         if (bCreateSite) bCreateSite.onclick = function () {
+          if (!canEditSite) return;
           var nm = String(document.getElementById('newSiteName').value || '').trim();
           if (!nm) return;
           var ns = {
@@ -622,9 +778,11 @@
             progress: 0,
             dprs: [],
             purchases: [],
+            expenses: [],
             labours: [],
             subcontractors: [],
             docs: [],
+            tasks: [],
             gstBills: []
           };
           appData.sites.unshift(ns);
@@ -637,13 +795,24 @@
         if (site) {
           var bSaveSite = document.getElementById('btnSaveSiteEdit');
           if (bSaveSite) bSaveSite.onclick = function () {
+            if (!canEditSite) return;
             site.name = String(document.getElementById('edSiteName').value || '').trim() || site.name;
             site.location = String(document.getElementById('edSiteLoc').value || '').trim() || site.location;
             site.client = String(document.getElementById('edSiteClient').value || '').trim() || site.client;
             site.phone = String(document.getElementById('edSitePhone').value || '').trim();
             site.contract = Number(document.getElementById('edSiteContract').value) || 0;
             site.received = Number(document.getElementById('edSiteRecv').value) || 0;
-            appData.msg = 'ப்ராஜெக்ட் & அமௌன்ட் விவரம் சேமிக்கப்பட்டது.';
+            site.progress = Number(document.getElementById('edSiteProg').value) || 0;
+            appData.msg = 'ப்ராஜெக்ட் விவரம் & அமௌன்ட் அப்டேட் செய்யப்பட்டது.';
+            render();
+          };
+
+          var bDelSite = document.getElementById('btnDeleteSite');
+          if (bDelSite) bDelSite.onclick = function () {
+            if (!isOwner || appData.sites.length <= 1) return;
+            appData.sites = appData.sites.filter(function (x) { return x.id !== site.id; });
+            appData.siteId = '';
+            appData.msg = 'ப்ராஜெக்ட் நீக்கப்பட்டது.';
             render();
           };
 
@@ -668,14 +837,25 @@
               id: 'd-' + Date.now(),
               category: document.getElementById('inDocCat').value,
               title: tt || appData.draftFile.name,
-              fileName: appData.draftFile.name || 'file',
+              fileName: appData.draftFile.name || 'drawing',
               url: appData.draftFile.url || '',
               by: me.name
             });
             appData.draftFile = { name: '', url: '', isImg: false };
-            appData.msg = 'டாக்குமெண்ட் சேமிக்கப்பட்டது.';
+            appData.msg = 'Drawing / File சேமிக்கப்பட்டது.';
             render();
           };
+
+          var delDocs = document.querySelectorAll('[data-deldoc]');
+          for (var dd = 0; dd < delDocs.length; dd++) {
+            delDocs[dd].onclick = function () {
+              if (!isOwner) return;
+              var did = this.getAttribute('data-deldoc');
+              site.docs = (site.docs || []).filter(function (x) { return x.id !== did; });
+              appData.msg = 'Drawing நீக்கப்பட்டது.';
+              render();
+            };
+          }
 
           var subInput = document.getElementById('inSubFile');
           if (subInput) subInput.onchange = function (e) {
@@ -707,6 +887,20 @@
             render();
           };
 
+          var waSubs = document.querySelectorAll('[data-wasub]');
+          for (var ws = 0; ws < waSubs.length; ws++) {
+            waSubs[ws].onclick = function () {
+              var sbid = this.getAttribute('data-wasub');
+              for (var x = 0; x < (site.subcontractors || []).length; x++) {
+                var sb = site.subcontractors[x];
+                if (sb.id === sbid) {
+                  var b = (Number(sb.agreed) || 0) - (Number(sb.paid) || 0);
+                  openWA('Sub-Contractor Statement — ' + sb.name + '\nSite: ' + site.name + '\nWork: ' + sb.work + '\nAgreed: ' + money(sb.agreed) + '\nPaid: ' + money(sb.paid) + '\nBalance: ' + money(b), '');
+                }
+              }
+            };
+          }
+
           var bAddLab = document.getElementById('btnAddLab');
           if (bAddLab) bAddLab.onclick = function () {
             var tm = String(document.getElementById('inLabTeam').value || '').trim();
@@ -721,6 +915,12 @@
             });
             appData.msg = 'லேபர் பதிவு சேர்க்கப்பட்டது.';
             render();
+          };
+
+          var bWaLab = document.getElementById('btnWaLabour');
+          if (bWaLab) bWaLab.onclick = function () {
+            var sm2 = siteSummary(site);
+            openWA('Labour Summary — ' + site.name + '\nTotal Labour Cost: ' + money(sm2.lab), '');
           };
 
           var dprPhoto = document.getElementById('inDprPhoto');
@@ -763,6 +963,57 @@
             render();
           };
 
+          var bAddExp = document.getElementById('btnAddExp');
+          if (bAddExp) bAddExp.onclick = function () {
+            var en = String(document.getElementById('inExpNote').value || '').trim();
+            var ea = Number(document.getElementById('inExpAmt').value) || 0;
+            if (!en) return;
+            site.expenses = site.expenses || [];
+            site.expenses.unshift({ id: 'ex-' + Date.now(), date: '2026-12-09', note: en, amt: ea });
+            appData.msg = 'Extra Expense சேர்க்கப்பட்டது.';
+            render();
+          };
+
+          var bShClient = document.getElementById('btnShareClientRep');
+          if (bShClient) bShClient.onclick = function () {
+            var sm3 = siteSummary(site);
+            openWA('Client Statement — ' + site.client + '\nSite: ' + site.name + '\nContract: ' + money(sm3.contract) + '\nReceived: ' + money(sm3.received) + '\nBalance: ' + money(sm3.clientBalance), site.phone);
+          };
+
+          var bShSub = document.getElementById('btnShareSubRep');
+          if (bShSub) bShSub.onclick = function () {
+            var sm4 = siteSummary(site);
+            openWA('Site Report — ' + site.name + '\nLabour: ' + money(sm4.lab) + '\nSub-Contractor Paid: ' + money(sm4.subPaid) + ' (Bal: ' + money(sm4.subBalance) + ')', '');
+          };
+
+          var bAddTask = document.getElementById('btnAddTask');
+          if (bAddTask) bAddTask.onclick = function () {
+            var tkt = String(document.getElementById('inTaskTitle').value || '').trim();
+            if (!tkt) return;
+            site.tasks = site.tasks || [];
+            site.tasks.unshift({
+              id: 'tk-' + Date.now(),
+              title: tkt,
+              assignee: String(document.getElementById('inTaskAssign').value || '').trim() || 'Site Team',
+              status: 'Pending'
+            });
+            appData.msg = 'Target / Task சேர்க்கப்பட்டது.';
+            render();
+          };
+
+          var tglTasks = document.querySelectorAll('[data-toggletask]');
+          for (var tt = 0; tt < tglTasks.length; tt++) {
+            tglTasks[tt].onclick = function () {
+              var tkid = this.getAttribute('data-toggletask');
+              for (var z = 0; z < (site.tasks || []).length; z++) {
+                if (site.tasks[z].id === tkid) {
+                  site.tasks[z].status = site.tasks[z].status === 'Completed' ? 'Pending' : 'Completed';
+                }
+              }
+              render();
+            };
+          }
+
           var bGenGst = document.getElementById('btnGenGst');
           if (bGenGst) bGenGst.onclick = function () {
             var tax = Number(document.getElementById('inGstTax').value) || 0;
@@ -802,22 +1053,44 @@
           render();
         };
 
-        var bSaveProfGst = document.getElementById('btnSaveProfGst');
-        if (bSaveProfGst) bSaveProfGst.onclick = function () {
+        var bMakeQ = document.getElementById('btnMakeQuote');
+        if (bMakeQ) bMakeQ.onclick = function () {
+          var qt = String(document.getElementById('inQTitle').value || '').trim() || 'Construction Estimate';
+          var qa = Number(document.getElementById('inQArea').value) || 0;
+          var qr = Number(document.getElementById('inQRate').value) || 0;
+          var qp = Number(document.getElementById('inQGst').value) || 0;
+          var base = qa * qr;
+          var gstA = Math.round((base * qp) / 100);
+          appData.quotation = { title: qt, area: qa, rate: qr, baseAmt: base, gstPct: qp, gstAmt: gstA, grandTotal: base + gstA };
+          render();
+        };
+
+        var bShQ = document.getElementById('btnShareQuote');
+        if (bShQ) bShQ.onclick = function () {
+          if (!appData.quotation) return;
+          var q0 = appData.quotation;
+          openWA(appData.companyName + '\nQuotation: ' + q0.title + '\nArea: ' + q0.area + ' Sq.Ft @ ' + money(q0.rate) + '\nBase: ' + money(q0.baseAmt) + '\nGST (' + q0.gstPct + '%): ' + money(q0.gstAmt) + '\nTotal: ' + money(q0.grandTotal), '');
+        };
+
+        var bSaveSet = document.getElementById('btnSaveSettings');
+        if (bSaveSet) bSaveSet.onclick = function () {
+          appData.companyName = String(document.getElementById('inCompName').value || '').trim() || appData.companyName;
+          appData.companyGst = String(document.getElementById('inCompGst').value || '').trim() || appData.companyGst;
+          appData.companyPlace = String(document.getElementById('inCompPlace').value || '').trim() || appData.companyPlace;
           me.name = String(document.getElementById('inProfName').value || '').trim() || me.name;
           var newPh = digits(document.getElementById('inProfPhone').value);
           if (newPh.length >= 10) me.phone = newPh;
-          appData.companyGst = String(document.getElementById('inCompGst').value || '').trim() || appData.companyGst;
-          appData.gstRate = Number(document.getElementById('inDefGst').value) || 18;
-          appData.msg = 'ப்ரொஃபைல் & GST விவரம் அப்டேட் செய்யப்பட்டது.';
+          appData.msg = 'கம்பெனி & ப்ரொஃபைல் செட்டிங்ஸ் சேமிக்கப்பட்டது.';
           render();
         };
 
         var bAddUsr = document.getElementById('btnAddUsr');
         if (bAddUsr) bAddUsr.onclick = function () {
+          if (!canManageAccess) return;
           var un = String(document.getElementById('inNewUsrName').value || '').trim();
           var up = digits(document.getElementById('inNewUsrPhone').value);
           var ur = document.getElementById('inNewUsrRole').value;
+          var ue = !!document.getElementById('inNewUsrEdit').checked;
           if (!un || up.length < 10) return;
           appData.users.push({
             id: 'u-' + Date.now(),
@@ -826,20 +1099,35 @@
             phone: up,
             salary: 0,
             active: true,
-            fullAccess: ur === 'MD / Owner'
+            canEditSite: ur === 'MD / Owner' ? true : ue,
+            canManageAccess: ur === 'MD / Owner'
           });
-          appData.msg = 'புதிய மொபைல் ஆக்சஸ் சேர்க்கப்பட்டது.';
+          appData.msg = 'புதிய யூசர் & ரோல் சேர்க்கப்பட்டது.';
           render();
         };
+
+        var editRoleBtns = document.querySelectorAll('[data-editrole]');
+        for (var er = 0; er < editRoleBtns.length; er++) {
+          editRoleBtns[er].onclick = function () {
+            if (!canManageAccess) return;
+            var uid = this.getAttribute('data-editrole');
+            for (var x = 0; x < appData.users.length; x++) {
+              if (appData.users[x].id === uid) appData.users[x].canEditSite = !appData.users[x].canEditSite;
+            }
+            appData.msg = 'யூசர் எடிட் அனுமதி மாற்றப்பட்டது.';
+            render();
+          };
+        }
 
         var tBtns = document.querySelectorAll('[data-toggleusr]');
         for (var t = 0; t < tBtns.length; t++) {
           tBtns[t].onclick = function () {
+            if (!canManageAccess) return;
             var uid = this.getAttribute('data-toggleusr');
             for (var x = 0; x < appData.users.length; x++) {
               if (appData.users[x].id === uid) appData.users[x].active = appData.users[x].active === false ? true : false;
             }
-            appData.msg = 'யூசர் அனுமதி மாற்றப்பட்டது.';
+            appData.msg = 'யூசர் ஆக்சஸ் நிலை மாற்றப்பட்டது.';
             render();
           };
         }
