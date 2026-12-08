@@ -3,48 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YATHUM CONSTRUCTIONS — Devakottai</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; }
-    .app-wrap { display: flex; min-height: 100vh; }
-    .sidebar { width: 250px; background: #090d16; color: #ffffff; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0; }
-    .brand { font-size: 16px; font-weight: 800; color: #fbbf24; margin-bottom: 4px; }
-    .subbrand { font-size: 12px; color: #94a3b8; margin-bottom: 16px; }
-    .label-sm { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
-    select, input, textarea { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; background: #ffffff; color: #0f172a; }
-    .sidebar select { background: #1e293b; color: #fbbf24; border-color: #334155; margin-bottom: 14px; }
-    .nav-btn { width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; background: transparent; color: #e2e8f0; }
-    .nav-btn:hover { background: #1e293b; }
-    .nav-btn.active { background: #f59e0b; color: #0f172a; font-weight: 700; }
-    .main { flex: 1; padding: 20px; }
-    .topbar { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .topbar-title { font-size: 18px; font-weight: 800; }
-    .topbar-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn { border: none; border-radius: 8px; padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-amber { background: #f59e0b; color: #0f172a; }
-    .btn-green { background: #059669; color: #ffffff; }
-    .btn-dark { background: #0f172a; color: #ffffff; }
-    .btn-rose { background: #e11d48; color: #ffffff; }
-    .btn-soft { background: #e2e8f0; color: #1e293b; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
-    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-    .stat-label { font-size: 12px; color: #64748b; }
-    .stat-val { font-size: 22px; font-weight: 800; margin-top: 6px; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0f172a; }
+    .login-card { width: 100%; max-width: 420px; background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+    .err-msg { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+    .shell { max-width: 560px; margin: 0 auto; min-height: 100vh; background: #f8fafc; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; }
+    @media (min-width: 769px) { .shell { max-width: 1040px; } }
+    .top-header { background: #ffffff; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 20; }
+    .brand-title { font-size: 15px; font-weight: 800; color: #312e81; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .icon-btn { border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .pending-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 16px 6px; }
+    .pending-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+    .pending-num { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .pending-lbl { font-size: 10px; font-weight: 700; color: #64748b; }
+    .action-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 16px 10px; }
+    .strip-btn { border-radius: 10px; padding: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #e2e8f0; background: #ffffff; }
+    .strip-gold { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+    .quick-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 6px 16px 12px; background: #ffffff; border-bottom: 1px solid #e2e8f0; }
+    .q-item { text-align: center; cursor: pointer; padding: 6px 4px; border-radius: 10px; }
+    .q-item:hover { background: #f1f5f9; }
+    .q-circle { width: 42px; height: 42px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: #eef2ff; color: #4338ca; }
+    .q-lbl { font-size: 11px; font-weight: 700; color: #334155; }
+    .content-area { padding: 14px 16px 84px; flex: 1; }
+    .proj-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .plus-btn { background: #ffffff; color: #4f46e5; border: 1.5px solid #4f46e5; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .site-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s; }
+    .site-card:hover { border-color: #4f46e5; }
+    .site-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .site-name { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .site-loc { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 3px; }
+    .site-pct { font-size: 13px; font-weight: 800; color: #475569; }
+    .site-io { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; font-size: 13px; font-weight: 800; }
+    .in-val { color: #059669; }
+    .out-val { color: #e11d48; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+    .label-sm { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #ffffff; color: #0f172a; }
     .field { margin-bottom: 10px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .list-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; }
-    th { font-size: 11px; color: #64748b; text-transform: uppercase; }
-    @media (max-width: 768px) {
-      .app-wrap { flex-direction: column; }
-      .sidebar { width: 100%; }
-      .row-2 { grid-template-columns: 1fr; }
-    }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+    .btn { border: none; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: #4f46e5; color: #ffffff; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-green { background: #059669; color: #ffffff; }
+    .btn-rose { background: #e11d48; color: #ffffff; }
+    .btn-soft { background: #e2e8f0; color: #1e293b; }
+    .subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .stab { border: 1px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .stab.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
+    .list-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .photo-preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 6px; display: block; }
+    .bottom-nav { position: sticky; bottom: 0; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; z-index: 20; }
+    .bnav-btn { border: none; background: transparent; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #64748b; }
+    .bnav-btn.active { color: #4f46e5; }
   </style>
 </head>
 <body>
@@ -52,102 +68,130 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'yathum_final_v1';
+      const STORAGE_KEY = 'yathum_final_v6';
       const APP_URL = 'https://yathum-app.vercel.app';
 
-      const TABS = [
-        ['dashboard', 'Dashboard & Balance'],
-        ['purchases', 'Purchases & Expense'],
-        ['stages', 'Floors, Stages & Works'],
-        ['daily', 'Daily Log & Labour'],
-        ['materials', 'Material Stock'],
-        ['sites_users', 'Sites & Users'],
-        ['estimation', 'Estimation & Vasthu']
+      const SITE_TABS = [
+        ['overview', 'Balance & Client'],
+        ['dpr', 'DPR & Photos'],
+        ['stages', 'Stages & Extra'],
+        ['labour', 'Labour & Weekly'],
+        ['materials', 'Material & Expense']
+      ];
+
+      const VASTHU_MUHURTHAM_DAYS = [
+        { date: '2026-12-10', day: 'Thursday', type: 'Vasthu Day & Muhurtham', note: 'Margazhi — Plot marking & foundation prep' },
+        { date: '2026-12-14', day: 'Monday', type: 'Muhurtham Day', note: 'Favorable morning muhurtham window' },
+        { date: '2026-12-18', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Good day for concrete / lintel / site milestones' },
+        { date: '2026-12-24', day: 'Thursday', type: 'Vasthu Day', note: 'Monthly Vasthu day' },
+        { date: '2027-01-18', day: 'Monday', type: 'Thai Muhurtham', note: 'Thai month auspicious muhurtham day' },
+        { date: '2027-01-22', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Thai Vasthu & bhoomi/griha milestone day' },
+        { date: '2027-02-05', day: 'Friday', type: 'Maasi Muhurtham', note: 'Maasi auspicious construction day' },
+        { date: '2027-02-19', day: 'Friday', type: 'Vasthu Day', note: 'February Vasthu day' },
+        { date: '2027-03-19', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Panguni Vasthu & muhurtham day' }
       ];
 
       const DEFAULT_PROJECTS = [
         {
-          id: 'office-hq',
-          name: 'Office (Head Office)',
-          isOffice: true,
-          clientName: 'Yathum Engineering & Constructions',
+          id: 'proj-royal-garden',
+          name: '1,277 Sq.Ft House — Royal Garden, Puduvayal',
+          location: 'ROYAL GARDEN, PUDUVAYAL (SAKKOTTAI TP)',
+          clientName: 'Ganesan',
+          clientFatherName: 'Vadivelu',
           clientPhone: '',
-          location: 'Devakottai',
-          agreementAmount: 0,
+          sqft: 1277,
+          progressPct: 10,
+          agreementAmount: 3300000,
           receivedAmount: 0,
-          stages: [],
+          stages: [
+            { id: 's-rg-1', floor: 'Ground Floor', stageName: 'Footing, Column & Plinth', status: 'In Progress' }
+          ],
           works: [],
-          labourWorks: [],
+          labourLogs: [],
           dailyLogs: [],
-          materials: []
+          materials: [
+            { id: 'm-rg-1', name: 'Cement (Bags)', stockIn: 0, used: 0 },
+            { id: 'm-rg-2', name: 'Steel (TMT Kg)', stockIn: 0, used: 0 }
+          ]
         },
         {
           id: 'proj-1',
           name: "27'x41' Residential Project",
-          isOffice: false,
+          location: 'DEVAKOTTAI',
           clientName: 'Murugan S.',
+          clientFatherName: '',
           clientPhone: '919876543210',
-          location: 'Devakottai',
+          sqft: 1107,
+          progressPct: 35,
           agreementAmount: 2500000,
           receivedAmount: 1200000,
           stages: [
-            { id: 's1', floor: 'Ground Floor', stageName: 'Earthwork, Footing & Column', status: 'In Progress', notes: 'Started' },
-            { id: 's2', floor: 'First Floor', stageName: 'Brickwork & Slab', status: 'Pending', notes: 'Next phase' }
+            { id: 's1', floor: 'Ground Floor', stageName: 'Earthwork, Footing & Column', status: 'In Progress' }
           ],
           works: [
-            { id: 'w1', floor: 'Ground Floor', workType: 'Extra Work', extraAmount: 150000, workTitle: 'Extra depth rock cutting & PCC', status: 'Completed' }
+            { id: 'w1', floor: 'Ground Floor', workType: 'Extra Work', extraAmount: 150000, workTitle: 'Extra depth rock cutting & PCC' }
           ],
-          labourWorks: [
-            { id: 'l1', session: 'Morning', workerName: 'Selvam', roleType: 'Mason', floor: 'Ground Floor', workDetail: 'Column centering', count: 2 }
+          labourLogs: [
+            { id: 'l1', date: '2026-12-05', teamType: 'Mason', teamName: 'Selvam Mason Team', workersCount: 3, ratePerDay: 900, advancePaid: 1500, workDetail: 'Footing & column centering' }
           ],
           dailyLogs: [
-            { id: 'd1', date: '2026-12-08', session: 'Morning', floor: 'Ground Floor', stageName: 'Footing & Column', engineerName: 'Sathish Kumar', workDone: 'Footing work in progress', masonCount: 4, helperCount: 6, materialUsedNote: 'Cement 10 bags', photoDataUrl: '' }
+            { id: 'd1', date: '2026-12-08', session: 'Morning', floor: 'Ground Floor', stageName: 'Footing & Column', takenBy: 'Sathish Kumar', takenRole: 'MD / Owner', takenPhone: '9000000001', workDone: 'Footing work in progress', masonCount: 4, helperCount: 6, photoDataUrl: '' }
           ],
           materials: [
-            { id: 'm1', name: 'Cement (Bags)', stockIn: 200, used: 120 },
-            { id: 'm2', name: 'Steel (TMT Kg)', stockIn: 3000, used: 1800 }
+            { id: 'm1', name: 'Cement (Bags)', stockIn: 200, used: 120 }
           ]
         }
       ];
 
       const DEFAULT_USERS = [
-        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '' },
-        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '' },
-        { id: 'u3', name: 'Murugan (Office)', role: 'Purchase / Office Boy', phone: '' }
+        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9000000001', salaryPerWeek: 0 },
+        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salaryPerWeek: 4500 },
+        { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', salaryPerWeek: 3000 }
       ];
 
       const DEFAULT_PURCHASES = [
-        { id: 'p1', date: '2026-12-08', targetId: 'proj-1', targetName: "27'x41' Residential Project", isOffice: false, category: 'Tools', itemName: 'Hammer & Chisel', amount: 650, addedBy: 'Sathish Kumar', notes: 'Site work' },
-        { id: 'p2', date: '2026-12-08', targetId: 'office-hq', targetName: 'Office (Head Office)', isOffice: true, category: 'Office Expense', itemName: 'Files & Printout', amount: 480, addedBy: 'Murugan (Office)', notes: 'Office' }
+        { id: 'p1', date: '2026-12-08', projectId: 'proj-1', itemName: 'Hammer & Chisel', amount: 650, addedBy: 'Sathish Kumar' }
       ];
+
+      function normPhone(v) {
+        const d = String(v || '').replace(/\D/g, '');
+        return d.length === 12 && d.startsWith('91') ? d.slice(2) : d;
+      }
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return null;
-          return JSON.parse(raw);
+          return raw ? JSON.parse(raw) : null;
         } catch (_) {
           return null;
         }
       }
 
-      const initial = loadState();
+      const init = loadState();
       let state = {
-        activeTab: (initial && initial.activeTab) || 'dashboard',
-        activeProjectId: (initial && initial.activeProjectId) || 'proj-1',
-        activeUserId: (initial && initial.activeUserId) || 'u1',
-        projects: (initial && Array.isArray(initial.projects) && initial.projects.length) ? initial.projects : DEFAULT_PROJECTS,
-        users: (initial && Array.isArray(initial.users) && initial.users.length) ? initial.users : DEFAULT_USERS,
-        purchases: (initial && Array.isArray(initial.purchases)) ? initial.purchases : DEFAULT_PURCHASES,
+        authenticatedUserId: (init && init.authenticatedUserId) || '',
+        loginError: '',
+        bottomTab: (init && init.bottomTab) || 'projects',
+        selectedProjectId: (init && init.selectedProjectId) || '',
+        siteTab: (init && init.siteTab) || 'overview',
+        filterMode: (init && init.filterMode) || 'all',
+        searchQuery: '',
+        showAddProject: false,
+        projects: (init && Array.isArray(init.projects) && init.projects.length) ? init.projects : DEFAULT_PROJECTS,
+        users: (init && Array.isArray(init.users) && init.users.length) ? init.users : DEFAULT_USERS,
+        purchases: (init && Array.isArray(init.purchases)) ? init.purchases : DEFAULT_PURCHASES,
+        draftPhotoUrl: '',
         estimateOut: null
       };
 
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            activeTab: state.activeTab,
-            activeProjectId: state.activeProjectId,
-            activeUserId: state.activeUserId,
+            authenticatedUserId: state.authenticatedUserId,
+            bottomTab: state.bottomTab,
+            selectedProjectId: state.selectedProjectId,
+            siteTab: state.siteTab,
+            filterMode: state.filterMode,
             projects: state.projects,
             users: state.users,
             purchases: state.purchases
@@ -155,27 +199,67 @@
         } catch (_) {}
       }
 
-      function esc(str) {
-        return String(str == null ? '' : str)
+      function esc(s) {
+        return String(s == null ? '' : s)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
 
-      function getProject() {
-        return state.projects.find((p) => p.id === state.activeProjectId) || state.projects[0];
-      }
-
-      function getUser() {
-        return state.users.find((u) => u.id === state.activeUserId) || state.users[0];
-      }
-
       function openWA(text, phone) {
-        const clean = String(phone || '').replace(/\D/g, '');
-        const num = clean.length === 10 ? '91' + clean : clean;
-        const base = num ? 'https://wa.me/' + num : 'https://wa.me/';
-        window.open(base + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+        const c = String(phone || '').replace(/\D/g, '');
+        const num = c.length === 10 ? '91' + c : c;
+        window.open((num ? 'https://wa.me/' + num : 'https://wa.me/') + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+      }
+
+      function getSiteMetrics(p) {
+        const extra = (p.works || []).reduce((s, w) => s + (Number(w.extraAmount) || 0), 0);
+        const totalContract = (Number(p.agreementAmount) || 0) + extra;
+        const inAmt = Number(p.receivedAmount) || 0;
+        const clientBal = totalContract - inAmt;
+        const purOut = state.purchases.filter((x) => x.projectId === p.id).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const labOut = (p.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
+        const outAmt = purOut + labOut;
+        return { extra, totalContract, inAmt, outAmt, clientBal, purOut, labOut };
+      }
+
+      function renderLogin(root) {
+        root.innerHTML = `
+          <div class="login-wrap">
+            <div class="login-card">
+              <div style="font-size:17px;font-weight:800;color:#312e81;margin-bottom:4px;">YATHUM ENGINEERING AND CONSTRUCTIONS</div>
+              <div style="font-size:12px;color:#64748b;margin-bottom:14px;">Authorized Mobile Login Only — பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் மட்டுமே உள்ளே போக முடியும்.</div>
+              ${state.loginError ? `<div class="err-msg">${esc(state.loginError)}</div>` : ''}
+              <form id="loginForm">
+                <div class="field">
+                  <label class="label-sm">Registered Mobile Number (Login ID)</label>
+                  <input id="loginMob" type="tel" required placeholder="9000000001" />
+                </div>
+                <button class="btn btn-primary" style="width:100%;padding:11px;" type="submit">Open App</button>
+              </form>
+              <div style="margin-top:12px;font-size:12px;color:#475569;background:#f8fafc;padding:10px;border-radius:8px;">
+                <div>Default IDs: Owner <code>9000000001</code> • Site Engineer <code>9000000002</code> • Office <code>9000000003</code></div>
+              </div>
+            </div>
+          </div>
+        `;
+        const f = document.getElementById('loginForm');
+        if (f) {
+          f.onsubmit = (e) => {
+            e.preventDefault();
+            const m = normPhone(document.getElementById('loginMob').value);
+            const u = state.users.find((x) => normPhone(x.phone) === m);
+            if (!u) {
+              state.loginError = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை.';
+              render();
+              return;
+            }
+            state.loginError = '';
+            state.authenticatedUserId = u.id;
+            render();
+          };
+        }
       }
 
       function render() {
@@ -183,585 +267,635 @@
         const root = document.getElementById('root');
         if (!root) return;
 
-        const proj = getProject();
-        const user = getUser();
+        const user = state.users.find((u) => u.id === state.authenticatedUserId);
+        if (!user) {
+          renderLogin(root);
+          return;
+        }
+
         const isOwner = user.role === 'MD / Owner';
+        const activeSite = state.projects.find((p) => p.id === state.selectedProjectId) || null;
+        const pendingApprovals = state.projects.filter((p) => getSiteMetrics(p).clientBal > 0).length;
+        const pendingMaterials = state.projects.reduce((s, p) => s + (p.materials || []).filter((m) => ((Number(m.stockIn) || 0) - (Number(m.used) || 0)) <= 10).length, 0);
+        const pendingTodos = state.projects.reduce((s, p) => s + (p.stages || []).filter((st) => st.status !== 'Completed').length, 0);
 
-        const extraTotal = (proj.works || [])
-          .filter((w) => w.workType === 'Extra Work')
-          .reduce((sum, w) => sum + (Number(w.extraAmount) || 0), 0);
+        let bodyHtml = '';
 
-        const baseAgree = Number(proj.agreementAmount) || 0;
-        const totalContract = baseAgree + extraTotal;
-        const received = Number(proj.receivedAmount) || 0;
-        const balance = totalContract - received;
+        if (activeSite) {
+          const m = getSiteMetrics(activeSite);
+          const engWeekly = state.users.filter((u) => u.role === 'Site Engineer').reduce((s, u) => s + (Number(u.salaryPerWeek) || 0), 0);
 
-        const officeExp = state.purchases
-          .filter((p) => p.isOffice || p.targetId === 'office-hq')
-          .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+          let tabBody = '';
+          if (state.siteTab === 'overview') {
+            tabBody = `
+              <div class="row-2" style="margin-bottom:12px;">
+                <div class="card"><div class="label-sm">Total Contract (Base + Extra)</div><div class="pending-num">₹${m.totalContract.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Extra Work: ₹${m.extra.toLocaleString('en-IN')}</div></div>
+                <div class="card"><div class="label-sm">Client Received (In)</div><div class="pending-num in-val">₹${m.inAmt.toLocaleString('en-IN')}</div></div>
+                <div class="card"><div class="label-sm">Pending Client Balance</div><div class="pending-num" style="color:#d97706;">₹${m.clientBal.toLocaleString('en-IN')}</div></div>
+                <div class="card"><div class="label-sm">Total Site Out (Expense + Labour)</div><div class="pending-num out-val">₹${m.outAmt.toLocaleString('en-IN')}</div></div>
+              </div>
 
-        const siteExp = state.purchases
-          .filter((p) => !p.isOffice && p.targetId === proj.id)
-          .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-
-        let contentHtml = '';
-
-        if (state.activeTab === 'dashboard') {
-          contentHtml = `
-            <div class="grid-4">
               <div class="card">
-                <div class="stat-label">Total Contract (Base + Extra)</div>
-                <div class="stat-val">₹${totalContract.toLocaleString('en-IN')}</div>
-                <div class="topbar-sub">Base: ₹${baseAgree.toLocaleString('en-IN')} + Extra: ₹${extraTotal.toLocaleString('en-IN')}</div>
+                <div class="card-title">Client & Payment Update — ${esc(activeSite.name)}</div>
+                <form id="sitePayForm">
+                  <div class="row-2">
+                    <div class="field"><label class="label-sm">Client Name</label><input id="spClient" type="text" value="${esc(activeSite.clientName)}" /></div>
+                    <div class="field"><label class="label-sm">Father's Name (S/o)</label><input id="spFather" type="text" value="${esc(activeSite.clientFatherName || '')}" /></div>
+                  </div>
+                  <div class="row-2">
+                    <div class="field"><label class="label-sm">Client Phone</label><input id="spPhone" type="text" value="${esc(activeSite.clientPhone || '')}" /></div>
+                    <div class="field"><label class="label-sm">Progress %</label><input id="spPct" type="number" min="0" max="100" value="${Number(activeSite.progressPct) || 0}" /></div>
+                  </div>
+                  ${isOwner ? `
+                    <div class="row-3">
+                      <div class="field"><label class="label-sm">Base Agreement (₹)</label><input id="spAgree" type="number" value="${Number(activeSite.agreementAmount) || 0}" /></div>
+                      <div class="field"><label class="label-sm">Received So Far (₹)</label><input id="spRecv" type="number" value="${m.inAmt}" /></div>
+                      <div class="field"><label class="label-sm">Add New Payment (₹)</label><input id="spAdd" type="number" min="0" value="0" /></div>
+                    </div>
+                  ` : ''}
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-primary" type="submit">Save Site Details</button>
+                    <button class="btn btn-green" id="sendSiteBalWa" type="button">Send Balance to Client (WA)</button>
+                  </div>
+                </form>
+              </div>
+            `;
+          } else if (state.siteTab === 'dpr') {
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Daily Progress & Site Photo (${esc(user.name)} • ${esc(user.phone)})</div>
+                <form id="dprForm">
+                  <div class="row-2">
+                    <div class="field"><label class="label-sm">Date</label><input id="dDate" type="date" value="2026-12-08" /></div>
+                    <div class="field"><label class="label-sm">Session</label><select id="dSess"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+                  </div>
+                  <div class="field"><label class="label-sm">Work Done & Visit Notes</label><textarea id="dWork" rows="3" required placeholder="Today's site progress..."></textarea></div>
+                  <div class="row-2">
+                    <div class="field"><label class="label-sm">Masons</label><input id="dMason" type="number" value="4" /></div>
+                    <div class="field"><label class="label-sm">Helpers</label><input id="dHelper" type="number" value="6" /></div>
+                  </div>
+                  <div class="field">
+                    <label class="label-sm">Site Daily Photo (Camera / Gallery)</label>
+                    <input id="dPhoto" type="file" accept="image/*" capture="environment" />
+                    ${state.draftPhotoUrl ? `<img class="photo-preview" src="${state.draftPhotoUrl}" alt="Preview" />` : ''}
+                  </div>
+                  <button class="btn btn-amber" type="submit">Save DPR & Photo</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-title">Site Photo Logs (${(activeSite.dailyLogs || []).length})</div>
+                ${(activeSite.dailyLogs || []).map((l) => `
+                  <div class="list-item">
+                    <div style="flex:1;min-width:200px;">
+                      <div><strong>${esc(l.date)} • ${esc(l.session)}</strong></div>
+                      <div style="font-size:11px;color:#64748b;">By: <strong>${esc(l.takenBy || user.name)}</strong> (${esc(l.takenRole || user.role)} • ${esc(l.takenPhone || '')})</div>
+                      <div style="margin-top:4px;font-size:13px;">${esc(l.workDone)}</div>
+                      <div style="font-size:11px;color:#64748b;">Masons: ${esc(l.masonCount)} | Helpers: ${esc(l.helperCount)}</div>
+                      ${l.photoDataUrl ? `<img class="photo-preview" src="${l.photoDataUrl}" alt="Site Photo" />` : ''}
+                    </div>
+                    <button class="btn btn-green" data-wa-dpr="${esc(l.id)}" type="button">Share WA</button>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          } else if (state.siteTab === 'stages') {
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Add Work Stage</div>
+                <form id="stForm" class="row-2">
+                  <div class="field"><label class="label-sm">Floor</label><input id="stFloor" type="text" value="Ground Floor" /></div>
+                  <div class="field"><label class="label-sm">Stage Name</label><input id="stName" type="text" required placeholder="Footing / Slab / Plastering" /></div>
+                  <div class="field"><label class="label-sm">Status</label><select id="stStat"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div>
+                  <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Add Stage</button></div>
+                </form>
               </div>
               <div class="card">
-                <div class="stat-label">Received Amount</div>
-                <div class="stat-val" style="color:#059669;">₹${received.toLocaleString('en-IN')}</div>
+                <div class="card-title">Add Extra Work (Auto-Adds to Contract)</div>
+                <form id="exForm" class="row-2">
+                  <div class="field"><label class="label-sm">Extra Work Title</label><input id="exTitle" type="text" required placeholder="Extra work details" /></div>
+                  <div class="field"><label class="label-sm">Extra Amount (₹)</label><input id="exAmt" type="number" min="0" value="0" /></div>
+                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Extra Work</button></div>
+                </form>
               </div>
               <div class="card">
-                <div class="stat-label">Pending Balance</div>
-                <div class="stat-val" style="color:#d97706;">₹${balance.toLocaleString('en-IN')}</div>
+                <div class="card-title">Stages & Extra Works</div>
+                ${(activeSite.stages || []).map((s) => `
+                  <div class="list-item"><div><strong>${esc(s.floor)}</strong> — ${esc(s.stageName)} (${esc(s.status)})</div><button class="btn btn-soft" data-tog-s="${esc(s.id)}" type="button">Next Status</button></div>
+                `).join('')}
+                ${(activeSite.works || []).map((w) => `
+                  <div class="list-item"><div><strong>Extra Work:</strong> ${esc(w.workTitle)} — <strong>+₹${(Number(w.extraAmount) || 0).toLocaleString('en-IN')}</strong></div></div>
+                `).join('')}
+              </div>
+            `;
+          } else if (state.siteTab === 'labour') {
+            const labGross = (activeSite.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
+            const labAdv = (activeSite.labourLogs || []).reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
+            const labDue = labGross - labAdv;
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Add Labour / Team Entry (Mason, Plumber, Electrician, Carpenter)</div>
+                <form id="lbForm">
+                  <div class="row-3">
+                    <div class="field"><label class="label-sm">Date</label><input id="lbDate" type="date" value="2026-12-08" /></div>
+                    <div class="field"><label class="label-sm">Team Type</label><select id="lbType"><option>Mason</option><option>Helper</option><option>Plumber</option><option>Electrician</option><option>Carpenter</option></select></div>
+                    <div class="field"><label class="label-sm">Team / Name</label><input id="lbName" type="text" required placeholder="Selvam / Kannan" /></div>
+                  </div>
+                  <div class="row-3">
+                    <div class="field"><label class="label-sm">Workers</label><input id="lbCnt" type="number" min="1" value="2" /></div>
+                    <div class="field"><label class="label-sm">Day Wage (₹)</label><input id="lbRate" type="number" min="0" value="850" /></div>
+                    <div class="field"><label class="label-sm">Advance Paid (₹)</label><input id="lbAdv" type="number" min="0" value="0" /></div>
+                  </div>
+                  <button class="btn btn-primary" type="submit">+ Save Labour Entry</button>
+                </form>
               </div>
               <div class="card">
-                <div class="stat-label">Office / Site Expense</div>
-                <div class="stat-val" style="color:#e11d48;">₹${officeExp.toLocaleString('en-IN')}</div>
-                <div class="topbar-sub">Current Site: ₹${siteExp.toLocaleString('en-IN')}</div>
+                <div class="card-title">Saturday Weekly Report — ${esc(activeSite.name)}</div>
+                <div style="font-size:13px;line-height:1.7;margin-bottom:10px;">
+                  Client Receivable: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong> • Labour Gross: <strong>₹${labGross.toLocaleString('en-IN')}</strong> • Advance: <strong>₹${labAdv.toLocaleString('en-IN')}</strong> • Net Due: <strong>₹${labDue.toLocaleString('en-IN')}</strong> • Site Engineer Weekly: <strong>₹${engWeekly.toLocaleString('en-IN')}</strong>
+                </div>
+                <button class="btn btn-green" id="sendSiteWeeklyWa" type="button">Share Weekly Report (WA)</button>
+                <div style="margin-top:12px;">
+                  ${(activeSite.labourLogs || []).map((l) => {
+                    const g = (Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0);
+                    return `<div class="list-item"><div><strong>${esc(l.date)} • ${esc(l.teamType)} (${esc(l.teamName)})</strong> — ${esc(l.workersCount)} × ₹${(Number(l.ratePerDay) || 0).toLocaleString('en-IN')} = <strong>₹${g.toLocaleString('en-IN')}</strong></div></div>`;
+                  }).join('')}
+                </div>
               </div>
+            `;
+          } else {
+            const sitePurch = state.purchases.filter((x) => x.projectId === activeSite.id);
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Add Site Expense</div>
+                <form id="spExpForm" class="row-2">
+                  <div class="field"><label class="label-sm">Item / Expense</label><input id="expItem" type="text" required placeholder="Cement / Petrol / Material" /></div>
+                  <div class="field"><label class="label-sm">Amount (₹)</label><input id="expAmt" type="number" min="0" required value="500" /></div>
+                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Expense</button></div>
+                </form>
+              </div>
+              <div class="card">
+                <div class="card-title">Site Expenses (${sitePurch.length})</div>
+                ${sitePurch.map((x) => `<div class="list-item"><div><strong>${esc(x.date)}</strong> — ${esc(x.itemName)}</div><strong>₹${(Number(x.amount) || 0).toLocaleString('en-IN')}</strong></div>`).join('')}
+              </div>
+            `;
+          }
+
+          bodyHtml = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <button class="btn btn-soft" id="backToSitesBtn" type="button">← All Sites</button>
+              <div style="font-size:12px;color:#64748b;">Client: <strong>${esc(activeSite.clientName)}${activeSite.clientFatherName ? ' S/o ' + esc(activeSite.clientFatherName) : ''}</strong></div>
+            </div>
+            <div class="card" style="background:#eef2ff;border-color:#c7d2fe;">
+              <div style="font-size:16px;font-weight:800;color:#1e1b4b;">${esc(activeSite.name)}</div>
+              <div style="font-size:11px;font-weight:700;color:#4338ca;margin-top:3px;">${esc(activeSite.location)}</div>
+            </div>
+            <div class="subtabs">
+              ${SITE_TABS.map(([tid, tlbl]) => `<button class="stab ${state.siteTab === tid ? 'active' : ''}" data-stab="${esc(tid)}" type="button">${esc(tlbl)}</button>`).join('')}
+            </div>
+            ${tabBody}
+          `;
+        } else if (state.bottomTab === 'projects') {
+          const filtered = state.projects.filter((p) => {
+            const q = state.searchQuery.trim().toLowerCase();
+            if (q && !(p.name + ' ' + p.location + ' ' + p.clientName).toLowerCase().includes(q)) return false;
+            if (state.filterMode === 'due') return getSiteMetrics(p).clientBal > 0;
+            return true;
+          });
+
+          bodyHtml = `
+            <div class="proj-toolbar">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="filterSel" style="width:auto;font-weight:700;">
+                  <option value="all" ${state.filterMode === 'all' ? 'selected' : ''}>All (${state.projects.length})</option>
+                  <option value="due" ${state.filterMode === 'due' ? 'selected' : ''}>Balance Due</option>
+                </select>
+                <input id="siteSearch" type="search" style="width:170px;" placeholder="Search site..." value="${esc(state.searchQuery)}" />
+              </div>
+              <button class="plus-btn" id="toggleAddProjBtn" type="button">+ Project</button>
             </div>
 
-            ${isOwner ? `
-              <div class="card" style="margin-bottom:18px;">
-                <div class="card-title">Client Payment & Agreement Update</div>
-                <form id="payForm">
+            ${state.showAddProject ? `
+              <div class="card">
+                <div class="card-title">Add New Project (Appears First)</div>
+                <form id="newProjForm">
+                  <div class="field"><label class="label-sm">Project / Site Name</label><input id="npName" type="text" required placeholder="1,277 Sq.Ft House — Royal Garden, Puduvayal" /></div>
                   <div class="row-2">
-                    <div class="field"><label class="label-sm">Client Name</label><input id="cName" type="text" value="${esc(proj.clientName)}" /></div>
-                    <div class="field"><label class="label-sm">Client Phone</label><input id="cPhone" type="text" value="${esc(proj.clientPhone)}" /></div>
+                    <div class="field"><label class="label-sm">Location</label><input id="npLoc" type="text" placeholder="ROYAL GARDEN, PUDUVAYAL" /></div>
+                    <div class="field"><label class="label-sm">Client Name</label><input id="npClient" type="text" placeholder="Ganesan" /></div>
                   </div>
                   <div class="row-2">
-                    <div class="field"><label class="label-sm">Base Agreement (₹)</label><input id="cAgree" type="number" value="${baseAgree}" /></div>
-                    <div class="field"><label class="label-sm">Received Amount (₹)</label><input id="cRecv" type="number" value="${received}" /></div>
+                    <div class="field"><label class="label-sm">Agreement Amount (₹)</label><input id="npAgree" type="number" value="3300000" /></div>
+                    <div class="field"><label class="label-sm">Received In (₹)</label><input id="npRecv" type="number" value="0" /></div>
                   </div>
-                  <button class="btn btn-dark" type="submit">Save Payment Details</button>
+                  <button class="btn btn-primary" type="submit">Save & Open Project</button>
                 </form>
               </div>
             ` : ''}
+
+            ${filtered.map((p) => {
+              const m = getSiteMetrics(p);
+              return `
+                <div class="site-card" data-open-site="${esc(p.id)}">
+                  <div class="site-top">
+                    <div>
+                      <div class="site-name">${esc(p.name)}</div>
+                      <div class="site-loc">${esc(p.location)}</div>
+                    </div>
+                    <div class="site-pct">${Number(p.progressPct) || 0}% &nbsp;›</div>
+                  </div>
+                  <div class="site-io">
+                    <span class="in-val">₹${m.inAmt.toLocaleString('en-IN')} In</span>
+                    <span class="out-val">₹${m.outAmt.toLocaleString('en-IN')} Out</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           `;
-        } else if (state.activeTab === 'purchases') {
-          contentHtml = `
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-title">Add Purchase / Expense</div>
-                <form id="purForm">
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Date</label><input id="pDate" type="date" value="2026-12-08" required /></div>
-                    <div class="field">
-                      <label class="label-sm">Office / Site</label>
-                      <select id="pTarget">
-                        ${state.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
-                      </select>
-                    </div>
-                  </div>
-                  <div class="row-2">
-                    <div class="field">
-                      <label class="label-sm">Category</label>
-                      <select id="pCat">
-                        <option value="Tools">Tools</option>
-                        <option value="Petrol & Travel">Petrol & Travel</option>
-                        <option value="Material">Material</option>
-                        <option value="Office Expense">Office Expense</option>
-                      </select>
-                    </div>
-                    <div class="field"><label class="label-sm">Amount (₹)</label><input id="pAmt" type="number" min="1" required placeholder="500" /></div>
-                  </div>
-                  <div class="field"><label class="label-sm">Item Name</label><input id="pItem" type="text" required placeholder="Cement / Petrol / Hammer" /></div>
-                  <div class="field"><label class="label-sm">Notes</label><input id="pNotes" type="text" placeholder="Optional note" /></div>
-                  <button class="btn btn-amber" type="submit">+ Save Expense</button>
-                </form>
-              </div>
-
-              <div class="card">
-                <div class="card-title">Expense Log (${state.purchases.length})</div>
-                <table>
-                  <thead><tr><th>Date</th><th>For</th><th>Item</th><th>Amount</th><th>Action</th></tr></thead>
-                  <tbody>
-                    ${state.purchases.map((item) => `
-                      <tr>
-                        <td>${esc(item.date)}</td>
-                        <td>${esc(item.targetName)}</td>
-                        <td>${esc(item.itemName)}</td>
-                        <td><strong>₹${(Number(item.amount) || 0).toLocaleString('en-IN')}</strong></td>
-                        <td><button class="btn btn-rose" data-del-pur="${esc(item.id)}" type="button">Delete</button></td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          `;
-        } else if (state.activeTab === 'stages') {
-          contentHtml = `
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-title">Add Floor / Stage</div>
-                <form id="stgForm">
-                  <div class="row-2">
-                    <div class="field">
-                      <label class="label-sm">Floor</label>
-                      <select id="sFloor">
-                        <option value="Ground Floor">Ground Floor</option>
-                        <option value="First Floor">First Floor</option>
-                        <option value="Second Floor">Second Floor</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label class="label-sm">Status</label>
-                      <select id="sStatus">
-                        <option value="Pending">Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="field"><label class="label-sm">Stage Name</label><input id="sName" type="text" required placeholder="Footing / Slab / Plastering" /></div>
-                  <button class="btn btn-amber" type="submit">+ Add Stage</button>
-                </form>
-              </div>
-
-              <div class="card">
-                <div class="card-title">Add Extra Work</div>
-                <form id="wrkForm">
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Floor</label><input id="wFloor" type="text" value="Ground Floor" /></div>
-                    <div class="field"><label class="label-sm">Extra Amount (₹)</label><input id="wAmt" type="number" min="0" value="0" /></div>
-                  </div>
-                  <div class="field"><label class="label-sm">Work Description</label><input id="wTitle" type="text" required placeholder="Extra work details" /></div>
-                  <button class="btn btn-dark" type="submit">+ Add Extra Work</button>
-                </form>
-              </div>
-            </div>
-
+        } else if (state.bottomTab === 'crm') {
+          bodyHtml = `
             <div class="card">
-              <div class="card-title">Stages & Works</div>
-              ${(proj.stages || []).map((s) => `
-                <div class="list-item">
-                  <div><strong>${esc(s.floor)}</strong> — ${esc(s.stageName)} (${esc(s.status)})</div>
-                  <button class="btn btn-soft" data-tog-stg="${esc(s.id)}" type="button">Next Status</button>
-                </div>
-              `).join('')}
-              ${(proj.works || []).map((w) => `
-                <div class="list-item">
-                  <div><strong>Extra Work (${esc(w.floor)}):</strong> ${esc(w.workTitle)} — <strong>+₹${(Number(w.extraAmount) || 0).toLocaleString('en-IN')}</strong></div>
-                </div>
-              `).join('')}
-            </div>
-          `;
-        } else if (state.activeTab === 'daily') {
-          contentHtml = `
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-title">Add Daily Progress Log</div>
-                <form id="logForm">
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Date</label><input id="lDate" type="date" value="2026-12-08" /></div>
-                    <div class="field">
-                      <label class="label-sm">Session</label>
-                      <select id="lSess">
-                        <option value="Morning">Morning</option>
-                        <option value="Afternoon">Afternoon</option>
-                        <option value="Evening">Evening</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="field"><label class="label-sm">Work Done</label><textarea id="lWork" rows="3" required placeholder="Today's work progress..."></textarea></div>
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Masons</label><input id="lMason" type="number" value="4" /></div>
-                    <div class="field"><label class="label-sm">Helpers</label><input id="lHelper" type="number" value="6" /></div>
-                  </div>
-                  <button class="btn btn-amber" type="submit">Save Daily Log</button>
-                </form>
-              </div>
-
-              <div class="card">
-                <div class="card-title">Daily Logs (${(proj.dailyLogs || []).length})</div>
-                ${(proj.dailyLogs || []).map((l) => `
+              <div class="card-title">Clients & Balance Summary</div>
+              ${state.projects.map((p) => {
+                const m = getSiteMetrics(p);
+                return `
                   <div class="list-item">
                     <div>
-                      <div><strong>${esc(l.date)} • ${esc(l.session)}</strong></div>
-                      <div>${esc(l.workDone)}</div>
-                      <div class="topbar-sub">Masons: ${esc(l.masonCount)} | Helpers: ${esc(l.helperCount)}</div>
+                      <strong>${esc(p.clientName)}${p.clientFatherName ? ' S/o ' + esc(p.clientFatherName) : ''}</strong>
+                      <div style="font-size:11px;color:#64748b;">${esc(p.name)} • Balance: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong></div>
                     </div>
-                    <button class="btn btn-green" data-share-log="${esc(l.id)}" type="button">Share WA</button>
+                    <button class="btn btn-green" data-crm-wa="${esc(p.id)}" type="button">Send Balance WA</button>
                   </div>
-                `).join('')}
-              </div>
+                `;
+              }).join('')}
             </div>
           `;
-        } else if (state.activeTab === 'materials') {
-          contentHtml = `
-            <div class="card" style="margin-bottom:18px;">
-              <div class="card-title">Add Material Stock</div>
-              <form id="matForm" class="row-2">
-                <div class="field"><label class="label-sm">Material Name</label><input id="mName" type="text" required placeholder="Cement / Bricks / Sand" /></div>
-                <div class="field"><label class="label-sm">Stock In</label><input id="mIn" type="number" value="50" /></div>
-                <div class="field"><label class="label-sm">Used</label><input id="mUsed" type="number" value="0" /></div>
-                <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-amber" type="submit">+ Add Material</button></div>
-              </form>
-            </div>
+        } else if (state.bottomTab === 'task') {
+          bodyHtml = `
             <div class="card">
-              <div class="card-title">Stock List</div>
-              <table>
-                <thead><tr><th>Material</th><th>In</th><th>Used</th><th>Balance</th><th>Action</th></tr></thead>
-                <tbody>
-                  ${(proj.materials || []).map((m) => {
-                    const bal = (Number(m.stockIn) || 0) - (Number(m.used) || 0);
-                    return `
-                      <tr>
-                        <td>${esc(m.name)}</td>
-                        <td>${esc(m.stockIn)}</td>
-                        <td>${esc(m.used)}</td>
-                        <td><strong>${bal}</strong></td>
-                        <td><button class="btn btn-soft" data-add-in="${esc(m.id)}" type="button">+10 In</button></td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          `;
-        } else if (state.activeTab === 'sites_users') {
-          contentHtml = `
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-title">Add New Site</div>
-                <form id="siteForm">
-                  <div class="field"><label class="label-sm">Site Name</label><input id="stName" type="text" required placeholder="30'x65' House Site" /></div>
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Client Name</label><input id="stClient" type="text" placeholder="Client Name" /></div>
-                    <div class="field"><label class="label-sm">Client Phone</label><input id="stPhone" type="text" placeholder="9876543210" /></div>
-                  </div>
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Agreement (₹)</label><input id="stAgree" type="number" value="0" /></div>
-                    <div class="field"><label class="label-sm">Received (₹)</label><input id="stRecv" type="number" value="0" /></div>
-                  </div>
-                  <button class="btn btn-amber" type="submit">+ Add Site</button>
-                </form>
-              </div>
-
-              <div class="card">
-                <div class="card-title">Sites & Users</div>
-                ${state.projects.map((p) => `
-                  <div class="list-item"><div><strong>${esc(p.name)}</strong><div class="topbar-sub">${esc(p.clientName)}</div></div></div>
-                `).join('')}
-                <hr style="margin:12px 0;border:none;border-top:1px solid #e2e8f0;" />
-                ${state.users.map((u) => `
-                  <div class="list-item">
-                    <div><strong>${esc(u.name)}</strong> (${esc(u.role)})</div>
-                    <button class="btn btn-green" data-send-link="${esc(u.id)}" type="button">Send Link</button>
-                  </div>
-                `).join('')}
-              </div>
+              <div class="card-title">Vasthu & Muhurtham Calendar (2026–2027)</div>
+              ${VASTHU_MUHURTHAM_DAYS.map((v) => `
+                <div class="list-item">
+                  <div><strong>${esc(v.date)} (${esc(v.day)}) — ${esc(v.type)}</strong><div style="font-size:11px;color:#64748b;">${esc(v.note)}</div></div>
+                </div>
+              `).join('')}
             </div>
           `;
         } else {
-          contentHtml = `
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-title">Construction Cost Estimator</div>
-                <div class="field"><label class="label-sm">Sq.Ft</label><input id="estSqft" type="number" value="1200" /></div>
-                <div class="field"><label class="label-sm">Rate per Sq.Ft (₹)</label><input id="estRate" type="number" value="2000" /></div>
-                <button class="btn btn-amber" id="calcEstBtn" type="button">Calculate</button>
-                ${state.estimateOut !== null ? `<div style="margin-top:12px;font-weight:800;">Estimated Cost: ₹${Number(state.estimateOut).toLocaleString('en-IN')}</div>` : ''}
+          bodyHtml = `
+            <div class="card">
+              <div class="card-title">AI Smart Estimate</div>
+              <div class="row-2">
+                <div class="field"><label class="label-sm">Sq.Ft</label><input id="aiSqft" type="number" value="1277" /></div>
+                <div class="field"><label class="label-sm">Rate / Sq.Ft (₹)</label><input id="aiRate" type="number" value="2584" /></div>
               </div>
-              <div class="card">
-                <div class="card-title">Vasthu & Muhurtham Notes</div>
-                <p style="font-size:13px;line-height:1.7;">Bhoomi Pooja & Vasthu reminders and site notes can be reviewed here.</p>
-              </div>
+              <button class="btn btn-amber" id="aiCalcBtn" type="button">Calculate Estimate</button>
+              ${state.estimateOut !== null ? `<div style="margin-top:10px;font-weight:800;">Estimated Cost: ₹${Number(state.estimateOut).toLocaleString('en-IN')}</div>` : ''}
             </div>
+
+            ${isOwner ? `
+              <div class="card">
+                <div class="card-title">Authorized Mobile Users & Access</div>
+                <form id="addAuthUserForm" class="row-2" style="margin-bottom:12px;">
+                  <div class="field"><label class="label-sm">Name</label><input id="auName" type="text" required placeholder="Engineer Name" /></div>
+                  <div class="field"><label class="label-sm">Role</label><select id="auRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option></select></div>
+                  <div class="field"><label class="label-sm">Mobile Number</label><input id="auMob" type="tel" required placeholder="9876543210" /></div>
+                  <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="auSal" type="number" value="4500" /></div>
+                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Authorized User</button></div>
+                </form>
+                ${state.users.map((u) => `
+                  <div class="list-item">
+                    <div><strong>${esc(u.name)}</strong> (${esc(u.role)}) • Mob: <strong>${esc(u.phone)}</strong> • Weekly: ₹${(Number(u.salaryPerWeek) || 0).toLocaleString('en-IN')}</div>
+                    <button class="btn btn-green" data-share-app-link="${esc(u.id)}" type="button">Send Link</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
           `;
         }
 
         root.innerHTML = `
-          <div class="app-wrap">
-            <aside class="sidebar">
-              <div>
-                <div class="brand">YATHUM CONSTRUCTIONS</div>
-                <div class="subbrand">${esc(proj.location || 'Devakottai')}</div>
-                <label class="label-sm">Active User</label>
-                <select id="userSelect">
-                  ${state.users.map((u) => `<option value="${esc(u.id)}" ${u.id === user.id ? 'selected' : ''}>${esc(u.name)} (${esc(u.role)})</option>`).join('')}
-                </select>
-                <div>
-                  ${TABS.map(([id, label]) => `
-                    <button class="nav-btn ${state.activeTab === id ? 'active' : ''}" data-tab="${esc(id)}" type="button">${esc(label)}</button>
-                  `).join('')}
-                </div>
+          <div class="shell">
+            <header class="top-header">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <button class="icon-btn" id="lockBtn" type="button">Lock</button>
+                <div class="brand-title">YATHUM ENGINEERING AND CON...</div>
               </div>
-              <div>
-                <button class="btn btn-rose" style="width:100%;" id="resetAppBtn" type="button">Reset Sample Data</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span style="font-size:11px;font-weight:700;color:#475569;">${esc(user.name)}</span>
+                <button class="icon-btn" id="shareTopBtn" type="button">Share</button>
               </div>
-            </aside>
+            </header>
 
-            <main class="main">
-              <header class="topbar">
-                <div>
-                  <div class="topbar-title">${esc(proj.name)}</div>
-                  <div class="topbar-sub">Client: ${esc(proj.clientName)} • User: ${esc(user.name)} (${esc(user.role)})</div>
-                </div>
-                <div class="actions">
-                  <select id="projSelect" style="width:auto;">
-                    ${state.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === proj.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
-                  </select>
-                  <button class="btn btn-green" id="waBalBtn" type="button">Client Balance WA</button>
-                </div>
-              </header>
-              ${contentHtml}
+            <div class="pending-row">
+              <div class="pending-box"><div class="pending-lbl">APPROVALS<br/>PENDING ↗</div><div class="pending-num">${pendingApprovals}</div></div>
+              <div class="pending-box"><div class="pending-lbl">MATERIAL<br/>PENDING ↗</div><div class="pending-num">${pendingMaterials}</div></div>
+              <div class="pending-box"><div class="pending-lbl">TO DO<br/>PENDING ↗</div><div class="pending-num">${pendingTodos}</div></div>
+            </div>
+
+            <div class="action-strip">
+              <button class="strip-btn strip-gold" id="vasthuStripBtn" type="button">Vasthu & Muhurtham</button>
+              <button class="strip-btn" id="desktopStripBtn" type="button">Copy App Link</button>
+            </div>
+
+            <div class="quick-4">
+              <div class="q-item" id="qDpr"><div class="q-circle">DPR</div><div class="q-lbl">DPR</div></div>
+              <div class="q-item" id="qChats"><div class="q-circle">WA</div><div class="q-lbl">Chats</div></div>
+              <div class="q-item" id="qWallet"><div class="q-circle">₹</div><div class="q-lbl">My Wallet</div></div>
+              <div class="q-item" id="qAi"><div class="q-circle">AI</div><div class="q-lbl">AI & Vasthu</div></div>
+            </div>
+
+            <main class="content-area">
+              ${bodyHtml}
             </main>
+
+            <nav class="bottom-nav">
+              <button class="bnav-btn ${!activeSite && state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button"><span>CRM</span></button>
+              <button class="bnav-btn ${activeSite || state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button"><span>Projects</span></button>
+              <button class="bnav-btn ${!activeSite && state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button"><span>Vasthu</span></button>
+              <button class="bnav-btn ${!activeSite && state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button"><span>More</span></button>
+            </nav>
           </div>
         `;
 
-        bindEvents(proj, user, totalContract, extraTotal, received, balance);
+        bindEvents(user, activeSite);
       }
 
-      function bindEvents(proj, user, totalContract, extraTotal, received, balance) {
-        document.querySelectorAll('[data-tab]').forEach((btn) => {
-          btn.onclick = () => { state.activeTab = btn.getAttribute('data-tab'); render(); };
-        });
+      function bindEvents(user, activeSite) {
+        const lockBtn = document.getElementById('lockBtn');
+        if (lockBtn) lockBtn.onclick = () => { state.authenticatedUserId = ''; render(); };
 
-        const projSelect = document.getElementById('projSelect');
-        if (projSelect) projSelect.onchange = (e) => { state.activeProjectId = e.target.value; render(); };
+        const shareTopBtn = document.getElementById('shareTopBtn');
+        if (shareTopBtn) shareTopBtn.onclick = () => openWA('Yathum App Link: ' + APP_URL, '');
 
-        const userSelect = document.getElementById('userSelect');
-        if (userSelect) userSelect.onchange = (e) => { state.activeUserId = e.target.value; render(); };
-
-        const waBalBtn = document.getElementById('waBalBtn');
-        if (waBalBtn) {
-          waBalBtn.onclick = () => {
-            const msg =
-              '*YATHUM CONSTRUCTIONS — Balance*\n' +
-              'Project: ' + proj.name + '\n' +
-              'Client: ' + proj.clientName + '\n' +
-              'Total Contract: ₹' + totalContract.toLocaleString('en-IN') + '\n' +
-              'Received: ₹' + received.toLocaleString('en-IN') + '\n' +
-              'Pending Balance: ₹' + balance.toLocaleString('en-IN');
-            openWA(msg, proj.clientPhone);
+        const desktopStripBtn = document.getElementById('desktopStripBtn');
+        if (desktopStripBtn) {
+          desktopStripBtn.onclick = () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(APP_URL).catch(() => {});
+            }
+            window.alert('App Link: ' + APP_URL);
           };
         }
 
-        const resetAppBtn = document.getElementById('resetAppBtn');
-        if (resetAppBtn) {
-          resetAppBtn.onclick = () => {
-            if (!window.confirm('Reset all data to default?')) return;
-            localStorage.removeItem(STORAGE_KEY);
-            state.projects = DEFAULT_PROJECTS.slice();
-            state.users = DEFAULT_USERS.slice();
-            state.purchases = DEFAULT_PURCHASES.slice();
-            state.activeProjectId = 'proj-1';
-            state.activeUserId = 'u1';
-            state.activeTab = 'dashboard';
-            render();
-          };
-        }
+        const vasthuStripBtn = document.getElementById('vasthuStripBtn');
+        if (vasthuStripBtn) vasthuStripBtn.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'task'; render(); };
 
-        const payForm = document.getElementById('payForm');
-        if (payForm) {
-          payForm.onsubmit = (e) => {
-            e.preventDefault();
-            proj.clientName = document.getElementById('cName').value.trim() || proj.clientName;
-            proj.clientPhone = document.getElementById('cPhone').value.trim();
-            proj.agreementAmount = parseFloat(document.getElementById('cAgree').value) || 0;
-            proj.receivedAmount = parseFloat(document.getElementById('cRecv').value) || 0;
-            render();
-          };
-        }
+        const qDpr = document.getElementById('qDpr');
+        if (qDpr) qDpr.onclick = () => {
+          state.selectedProjectId = (state.projects[0] && state.projects[0].id) || '';
+          state.siteTab = 'dpr';
+          render();
+        };
 
-        const purForm = document.getElementById('purForm');
-        if (purForm) {
-          purForm.onsubmit = (e) => {
-            e.preventDefault();
-            const targetId = document.getElementById('pTarget').value;
-            const targetObj = state.projects.find((p) => p.id === targetId) || proj;
-            const amt = parseFloat(document.getElementById('pAmt').value) || 0;
-            const item = document.getElementById('pItem').value.trim();
-            if (!item || amt <= 0) return;
-            state.purchases.unshift({
-              id: 'p-' + Date.now(),
-              date: document.getElementById('pDate').value || '2026-12-08',
-              targetId: targetObj.id,
-              targetName: targetObj.name,
-              isOffice: Boolean(targetObj.isOffice) || targetId === 'office-hq',
-              category: document.getElementById('pCat').value,
-              itemName: item,
-              amount: amt,
-              addedBy: user.name,
-              notes: document.getElementById('pNotes').value.trim() || '-'
-            });
-            render();
-          };
-        }
+        const qChats = document.getElementById('qChats');
+        if (qChats) qChats.onclick = () => openWA('Yathum Constructions Update', '');
 
-        document.querySelectorAll('[data-del-pur]').forEach((btn) => {
-          btn.onclick = () => {
-            const id = btn.getAttribute('data-del-pur');
-            state.purchases = state.purchases.filter((x) => x.id !== id);
+        const qWallet = document.getElementById('qWallet');
+        if (qWallet) qWallet.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'crm'; render(); };
+
+        const qAi = document.getElementById('qAi');
+        if (qAi) qAi.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'finance'; render(); };
+
+        document.querySelectorAll('[data-bnav]').forEach((b) => {
+          b.onclick = () => {
+            state.selectedProjectId = '';
+            state.bottomTab = b.getAttribute('data-bnav');
             render();
           };
         });
 
-        const stgForm = document.getElementById('stgForm');
-        if (stgForm) {
-          stgForm.onsubmit = (e) => {
-            e.preventDefault();
-            const sName = document.getElementById('sName').value.trim();
-            if (!sName) return;
-            proj.stages = proj.stages || [];
-            proj.stages.push({
-              id: 's-' + Date.now(),
-              floor: document.getElementById('sFloor').value,
-              stageName: sName,
-              status: document.getElementById('sStatus').value,
-              notes: '-'
-            });
-            render();
-          };
-        }
-
-        document.querySelectorAll('[data-tog-stg]').forEach((btn) => {
-          btn.onclick = () => {
-            const id = btn.getAttribute('data-tog-stg');
-            const order = ['Pending', 'In Progress', 'Completed'];
-            proj.stages = (proj.stages || []).map((s) => {
-              if (s.id !== id) return s;
-              const next = order[(order.indexOf(s.status) + 1) % order.length];
-              return Object.assign({}, s, { status: next });
-            });
+        document.querySelectorAll('[data-open-site]').forEach((card) => {
+          card.onclick = () => {
+            state.selectedProjectId = card.getAttribute('data-open-site');
+            state.siteTab = 'overview';
             render();
           };
         });
 
-        const wrkForm = document.getElementById('wrkForm');
-        if (wrkForm) {
-          wrkForm.onsubmit = (e) => {
-            e.preventDefault();
-            const title = document.getElementById('wTitle').value.trim();
-            if (!title) return;
-            proj.works = proj.works || [];
-            proj.works.unshift({
-              id: 'w-' + Date.now(),
-              floor: document.getElementById('wFloor').value.trim() || 'Ground Floor',
-              workType: 'Extra Work',
-              extraAmount: parseFloat(document.getElementById('wAmt').value) || 0,
-              workTitle: title,
-              status: 'In Progress'
-            });
-            render();
-          };
-        }
+        const backToSitesBtn = document.getElementById('backToSitesBtn');
+        if (backToSitesBtn) backToSitesBtn.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'projects'; render(); };
 
-        const logForm = document.getElementById('logForm');
-        if (logForm) {
-          logForm.onsubmit = (e) => {
-            e.preventDefault();
-            const workText = document.getElementById('lWork').value.trim();
-            if (!workText) return;
-            proj.dailyLogs = proj.dailyLogs || [];
-            proj.dailyLogs.unshift({
-              id: 'd-' + Date.now(),
-              date: document.getElementById('lDate').value || '2026-12-08',
-              session: document.getElementById('lSess').value,
-              floor: 'Ground Floor',
-              stageName: 'Work',
-              engineerName: user.name,
-              workDone: workText,
-              masonCount: parseInt(document.getElementById('lMason').value, 10) || 0,
-              helperCount: parseInt(document.getElementById('lHelper').value, 10) || 0,
-              materialUsedNote: '-',
-              photoDataUrl: ''
-            });
-            render();
-          };
-        }
-
-        document.querySelectorAll('[data-share-log]').forEach((btn) => {
-          btn.onclick = () => {
-            const id = btn.getAttribute('data-share-log');
-            const log = (proj.dailyLogs || []).find((x) => x.id === id);
-            if (!log) return;
-            openWA('*YATHUM CONSTRUCTIONS — Daily Update*\nDate: ' + log.date + ' (' + log.session + ')\nWork: ' + log.workDone, proj.clientPhone);
-          };
+        document.querySelectorAll('[data-stab]').forEach((st) => {
+          st.onclick = () => { state.siteTab = st.getAttribute('data-stab'); render(); };
         });
 
-        const matForm = document.getElementById('matForm');
-        if (matForm) {
-          matForm.onsubmit = (e) => {
-            e.preventDefault();
-            const mName = document.getElementById('mName').value.trim();
-            if (!mName) return;
-            proj.materials = proj.materials || [];
-            proj.materials.push({
-              id: 'm-' + Date.now(),
-              name: mName,
-              stockIn: parseFloat(document.getElementById('mIn').value) || 0,
-              used: parseFloat(document.getElementById('mUsed').value) || 0
-            });
-            render();
-          };
-        }
+        const filterSel = document.getElementById('filterSel');
+        if (filterSel) filterSel.onchange = (e) => { state.filterMode = e.target.value; render(); };
 
-        document.querySelectorAll('[data-add-in]').forEach((btn) => {
-          btn.onclick = () => {
-            const id = btn.getAttribute('data-add-in');
-            proj.materials = (proj.materials || []).map((m) =>
-              m.id === id ? Object.assign({}, m, { stockIn: (Number(m.stockIn) || 0) + 10 }) : m
-            );
-            render();
-          };
-        });
+        const siteSearch = document.getElementById('siteSearch');
+        if (siteSearch) siteSearch.oninput = (e) => { state.searchQuery = e.target.value; render(); };
 
-        const siteForm = document.getElementById('siteForm');
-        if (siteForm) {
-          siteForm.onsubmit = (e) => {
+        const toggleAddProjBtn = document.getElementById('toggleAddProjBtn');
+        if (toggleAddProjBtn) toggleAddProjBtn.onclick = () => { state.showAddProject = !state.showAddProject; render(); };
+
+        const newProjForm = document.getElementById('newProjForm');
+        if (newProjForm) {
+          newProjForm.onsubmit = (e) => {
             e.preventDefault();
-            const sName = document.getElementById('stName').value.trim();
-            if (!sName) return;
-            const newSite = {
+            const name = document.getElementById('npName').value.trim();
+            if (!name) return;
+            const np = {
               id: 'proj-' + Date.now(),
-              name: sName,
-              isOffice: false,
-              clientName: document.getElementById('stClient').value.trim() || 'Client',
-              clientPhone: document.getElementById('stPhone').value.trim(),
-              location: 'Devakottai',
-              agreementAmount: parseFloat(document.getElementById('stAgree').value) || 0,
-              receivedAmount: parseFloat(document.getElementById('stRecv').value) || 0,
+              name,
+              location: (document.getElementById('npLoc').value || 'DEVAKOTTAI').toUpperCase(),
+              clientName: document.getElementById('npClient').value.trim() || 'Client',
+              clientFatherName: '',
+              clientPhone: '',
+              sqft: 0,
+              progressPct: 0,
+              agreementAmount: parseFloat(document.getElementById('npAgree').value) || 0,
+              receivedAmount: parseFloat(document.getElementById('npRecv').value) || 0,
               stages: [],
               works: [],
-              labourWorks: [],
+              labourLogs: [],
               dailyLogs: [],
               materials: []
             };
-            state.projects.push(newSite);
-            state.activeProjectId = newSite.id;
+            state.projects.unshift(np);
+            state.showAddProject = false;
+            state.selectedProjectId = np.id;
+            state.siteTab = 'overview';
             render();
           };
         }
 
-        document.querySelectorAll('[data-send-link]').forEach((btn) => {
-          btn.onclick = () => {
-            const id = btn.getAttribute('data-send-link');
-            const u = state.users.find((x) => x.id === id);
-            if (!u) return;
-            openWA('Hello ' + u.name + ', Yathum App Link: ' + APP_URL, u.phone);
+        if (activeSite) {
+          const sitePayForm = document.getElementById('sitePayForm');
+          if (sitePayForm) {
+            sitePayForm.onsubmit = (e) => {
+              e.preventDefault();
+              activeSite.clientName = document.getElementById('spClient').value.trim() || activeSite.clientName;
+              activeSite.clientFatherName = document.getElementById('spFather').value.trim();
+              activeSite.clientPhone = document.getElementById('spPhone').value.trim();
+              activeSite.progressPct = parseFloat(document.getElementById('spPct').value) || 0;
+              if (document.getElementById('spAgree')) activeSite.agreementAmount = parseFloat(document.getElementById('spAgree').value) || 0;
+              if (document.getElementById('spRecv')) {
+                const prev = parseFloat(document.getElementById('spRecv').value) || 0;
+                const add = parseFloat(document.getElementById('spAdd').value) || 0;
+                activeSite.receivedAmount = prev + add;
+              }
+              render();
+            };
+          }
+
+          const sendSiteBalWa = document.getElementById('sendSiteBalWa');
+          if (sendSiteBalWa) {
+            sendSiteBalWa.onclick = () => {
+              const m = getSiteMetrics(activeSite);
+              openWA('*YATHUM CONSTRUCTIONS — Balance*\nSite: ' + activeSite.name + '\nClient: ' + activeSite.clientName + '\nTotal Contract: ₹' + m.totalContract.toLocaleString('en-IN') + '\nReceived: ₹' + m.inAmt.toLocaleString('en-IN') + '\nPending Balance: ₹' + m.clientBal.toLocaleString('en-IN'), activeSite.clientPhone);
+            };
+          }
+
+          const dPhoto = document.getElementById('dPhoto');
+          if (dPhoto) {
+            dPhoto.onchange = (e) => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const r = new FileReader();
+              r.onload = () => { if (typeof r.result === 'string') { state.draftPhotoUrl = r.result; render(); } };
+              r.readAsDataURL(f);
+            };
+          }
+
+          const dprForm = document.getElementById('dprForm');
+          if (dprForm) {
+            dprForm.onsubmit = (e) => {
+              e.preventDefault();
+              const work = document.getElementById('dWork').value.trim();
+              if (!work) return;
+              activeSite.dailyLogs = activeSite.dailyLogs || [];
+              activeSite.dailyLogs.unshift({
+                id: 'd-' + Date.now(),
+                date: document.getElementById('dDate').value || '2026-12-08',
+                session: document.getElementById('dSess').value,
+                takenBy: user.name,
+                takenRole: user.role,
+                takenPhone: user.phone,
+                workDone: work,
+                masonCount: parseInt(document.getElementById('dMason').value, 10) || 0,
+                helperCount: parseInt(document.getElementById('dHelper').value, 10) || 0,
+                photoDataUrl: state.draftPhotoUrl || ''
+              });
+              state.draftPhotoUrl = '';
+              render();
+            };
+          }
+
+          document.querySelectorAll('[data-wa-dpr]').forEach((b) => {
+            b.onclick = () => {
+              const log = (activeSite.dailyLogs || []).find((x) => x.id === b.getAttribute('data-wa-dpr'));
+              if (log) openWA('*YATHUM CONSTRUCTIONS — DPR*\nSite: ' + activeSite.name + '\nDate: ' + log.date + ' (' + log.session + ')\nWork: ' + log.workDone, activeSite.clientPhone);
+            };
+          });
+
+          const stForm = document.getElementById('stForm');
+          if (stForm) {
+            stForm.onsubmit = (e) => {
+              e.preventDefault();
+              const n = document.getElementById('stName').value.trim();
+              if (!n) return;
+              activeSite.stages = activeSite.stages || [];
+              activeSite.stages.push({ id: 's-' + Date.now(), floor: document.getElementById('stFloor').value, stageName: n, status: document.getElementById('stStat').value });
+              render();
+            };
+          }
+
+          document.querySelectorAll('[data-tog-s]').forEach((b) => {
+            b.onclick = () => {
+              const order = ['Pending', 'In Progress', 'Completed'];
+              activeSite.stages = (activeSite.stages || []).map((s) => s.id === b.getAttribute('data-tog-s') ? Object.assign({}, s, { status: order[(order.indexOf(s.status) + 1) % order.length] }) : s);
+              render();
+            };
+          });
+
+          const exForm = document.getElementById('exForm');
+          if (exForm) {
+            exForm.onsubmit = (e) => {
+              e.preventDefault();
+              const t = document.getElementById('exTitle').value.trim();
+              if (!t) return;
+              activeSite.works = activeSite.works || [];
+              activeSite.works.unshift({ id: 'w-' + Date.now(), workType: 'Extra Work', workTitle: t, extraAmount: parseFloat(document.getElementById('exAmt').value) || 0 });
+              render();
+            };
+          }
+
+          const lbForm = document.getElementById('lbForm');
+          if (lbForm) {
+            lbForm.onsubmit = (e) => {
+              e.preventDefault();
+              const nm = document.getElementById('lbName').value.trim();
+              if (!nm) return;
+              activeSite.labourLogs = activeSite.labourLogs || [];
+              activeSite.labourLogs.unshift({
+                id: 'l-' + Date.now(),
+                date: document.getElementById('lbDate').value || '2026-12-08',
+                teamType: document.getElementById('lbType').value,
+                teamName: nm,
+                workersCount: parseInt(document.getElementById('lbCnt').value, 10) || 1,
+                ratePerDay: parseFloat(document.getElementById('lbRate').value) || 0,
+                advancePaid: parseFloat(document.getElementById('lbAdv').value) || 0
+              });
+              render();
+            };
+          }
+
+          const sendSiteWeeklyWa = document.getElementById('sendSiteWeeklyWa');
+          if (sendSiteWeeklyWa) {
+            sendSiteWeeklyWa.onclick = () => {
+              const m = getSiteMetrics(activeSite);
+              openWA('*YATHUM CONSTRUCTIONS — Weekly Report*\nSite: ' + activeSite.name + '\nClient Balance: ₹' + m.clientBal.toLocaleString('en-IN') + '\nLabour Wages: ₹' + m.labOut.toLocaleString('en-IN') + '\nSite Purchases: ₹' + m.purOut.toLocaleString('en-IN'), '');
+            };
+          }
+
+          const spExpForm = document.getElementById('spExpForm');
+          if (spExpForm) {
+            spExpForm.onsubmit = (e) => {
+              e.preventDefault();
+              const it = document.getElementById('expItem').value.trim();
+              if (!it) return;
+              state.purchases.unshift({ id: 'p-' + Date.now(), date: '2026-12-08', projectId: activeSite.id, itemName: it, amount: parseFloat(document.getElementById('expAmt').value) || 0, addedBy: user.name });
+              render();
+            };
+          }
+        }
+
+        document.querySelectorAll('[data-crm-wa]').forEach((b) => {
+          b.onclick = () => {
+            const p = state.projects.find((x) => x.id === b.getAttribute('data-crm-wa'));
+            if (!p) return;
+            const m = getSiteMetrics(p);
+            openWA('*YATHUM CONSTRUCTIONS — Balance*\nClient: ' + p.clientName + '\nSite: ' + p.name + '\nPending Balance: ₹' + m.clientBal.toLocaleString('en-IN'), p.clientPhone);
           };
         });
 
-        const calcEstBtn = document.getElementById('calcEstBtn');
-        if (calcEstBtn) {
-          calcEstBtn.onclick = () => {
-            const sqft = parseFloat(document.getElementById('estSqft').value) || 0;
-            const rate = parseFloat(document.getElementById('estRate').value) || 0;
-            state.estimateOut = sqft * rate;
+        const aiCalcBtn = document.getElementById('aiCalcBtn');
+        if (aiCalcBtn) {
+          aiCalcBtn.onclick = () => {
+            state.estimateOut = (parseFloat(document.getElementById('aiSqft').value) || 0) * (parseFloat(document.getElementById('aiRate').value) || 0);
             render();
           };
         }
+
+        const addAuthUserForm = document.getElementById('addAuthUserForm');
+        if (addAuthUserForm) {
+          addAuthUserForm.onsubmit = (e) => {
+            e.preventDefault();
+            const nm = document.getElementById('auName').value.trim();
+            const mb = normPhone(document.getElementById('auMob').value);
+            if (!nm || mb.length < 10) return;
+            state.users.push({ id: 'u-' + Date.now(), name: nm, role: document.getElementById('auRole').value, phone: mb, salaryPerWeek: parseFloat(document.getElementById('auSal').value) || 0 });
+            render();
+          };
+        }
+
+        document.querySelectorAll('[data-share-app-link]').forEach((b) => {
+          b.onclick = () => {
+            const u = state.users.find((x) => x.id === b.getAttribute('data-share-app-link'));
+            if (u) openWA('Hello ' + u.name + ', Yathum App Link: ' + APP_URL + '\nLogin Mobile: ' + u.phone, u.phone);
+          };
+        });
       }
 
       render();
