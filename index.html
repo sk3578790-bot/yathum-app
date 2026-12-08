@@ -5,226 +5,122 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; }
-    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0f172a; }
-    .login-card { width: 100%; max-width: 430px; background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
-    .err-msg { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
-
-    .app-frame { min-height: 100vh; display: flex; flex-direction: column; }
-    .top-bar { background: #0f172a; color: #ffffff; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 30; flex-wrap: wrap; }
-    .top-brand { font-size: 15px; font-weight: 800; color: #ffffff; }
-    .top-nav-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .top-nav-btn { border: 1px solid #334155; background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .top-nav-btn.active { background: #4f46e5; border-color: #6366f1; color: #ffffff; }
-    .top-action-btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; background: #f59e0b; color: #0f172a; }
-
-    .workspace-body { display: flex; flex: 1; min-height: calc(100vh - 52px); }
-    .side-nav { width: 240px; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 14px 12px; flex-shrink: 0; }
-    .side-sec-title { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 8px; margin-top: 8px; margin-bottom: 4px; }
-    .side-link { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; color: #334155; border-radius: 9px; padding: 9px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 4px; display: block; }
-    .side-link:hover { background: #f1f5f9; }
-    .side-link.active { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
-    .side-site-mini { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 8px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 8px; }
-
-    @media (max-width: 820px) {
-      .workspace-body { flex-direction: column; }
-      .side-nav { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; padding: 8px 12px; display: flex; gap: 6px; overflow-x: auto; align-items: center; }
-      .side-sec-title, .side-site-mini { display: none; }
-      .side-link { width: auto; white-space: nowrap; margin-bottom: 0; padding: 7px 11px; }
-    }
-
-    .main-pane { flex: 1; padding: 16px 18px 36px; max-width: 1180px; width: 100%; margin: 0 auto; }
-    .pending-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .pending-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 13px; }
-    .pending-num { font-size: 19px; font-weight: 800; color: #0f172a; margin-top: 4px; }
-    .pending-lbl { font-size: 10px; font-weight: 700; color: #64748b; }
-
-    .proj-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .plus-btn { background: #4f46e5; color: #ffffff; border: none; border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .site-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; cursor: pointer; }
-    .site-card:hover { border-color: #4f46e5; }
-    .site-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .site-name { font-size: 15px; font-weight: 800; color: #0f172a; }
-    .site-loc { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 3px; }
-    .site-pct { font-size: 13px; font-weight: 800; color: #4338ca; background: #eef2ff; padding: 4px 9px; border-radius: 999px; }
-    .site-io { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; font-size: 13px; font-weight: 800; flex-wrap: wrap; gap: 8px; }
-    .in-val { color: #059669; }
-    .out-val { color: #e11d48; }
-
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
-    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #0f172a; }
-    .label-sm { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #ffffff; color: #0f172a; }
-    .field { margin-bottom: 10px; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 640px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
-    .btn { border: none; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn-primary { background: #4f46e5; color: #ffffff; }
-    .btn-amber { background: #f59e0b; color: #0f172a; }
-    .btn-green { background: #059669; color: #ffffff; }
-    .btn-rose { background: #e11d48; color: #ffffff; }
-    .btn-soft { background: #e2e8f0; color: #1e293b; }
-    .list-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .photo-preview { width: 100%; max-height: 240px; object-fit: contain; background: #f1f5f9; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 6px; display: block; }
-    .prog-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .prog-fill { height: 100%; background: #4f46e5; }
+    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-bar { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .nav-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .wrap { display: flex; min-height: calc(100vh - 96px); }
+    .side { width: 230px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .side-btn { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .side-btn.active { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
+    .main { flex: 1; padding: 16px; max-width: 1100px; }
+    .box { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px) { .wrap { flex-direction: column; } .side { width: 100%; border-right: none; border-bottom: 1px solid #cbd5e1; } .grid-2 { grid-template-columns: 1fr; } }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; margin-top: 4px; margin-bottom: 10px; }
+    .btn { padding: 8px 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn-blue { background: #4f46e5; color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #0f172a; }
+    .row-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    img.prev { max-width: 100%; max-height: 220px; margin-top: 6px; border-radius: 6px; border: 1px solid #cbd5e1; display: block; }
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="app"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'yathum_final_v11';
-      const APP_URL = 'https://yathum-app.vercel.app';
+      var KEY = 'yathum_final_v12';
+      var WA_LINK = 'https://yathum-app.vercel.app';
 
-      const SITE_TABS = [
-        ['overview', 'P&L & Balance'],
-        ['plans', 'Plan & Elevation'],
-        ['dpr', 'Daily Report'],
-        ['weekly', 'Weekly Report'],
-        ['purchase', 'Purchase & Labour'],
-        ['materials', 'Material Stock'],
-        ['stages', 'Stages & Extra']
-      ];
-
-      const VASTHU_MUHURTHAM_DAYS = [
-        { date: '2026-12-10', day: 'Thursday', type: 'Vasthu Day & Muhurtham', note: 'Margazhi — Plot marking & foundation prep' },
-        { date: '2026-12-14', day: 'Monday', type: 'Muhurtham Day', note: 'Favorable morning muhurtham window' },
-        { date: '2026-12-18', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Good day for concrete / lintel / site milestones' },
-        { date: '2026-12-24', day: 'Thursday', type: 'Vasthu Day', note: 'Monthly Vasthu day' },
-        { date: '2027-01-18', day: 'Monday', type: 'Thai Muhurtham', note: 'Thai month auspicious muhurtham day' },
-        { date: '2027-01-22', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Thai Vasthu & bhoomi/griha milestone day' },
-        { date: '2027-02-05', day: 'Friday', type: 'Maasi Muhurtham', note: 'Maasi auspicious construction day' },
-        { date: '2027-02-19', day: 'Friday', type: 'Vasthu Day', note: 'February Vasthu day' },
-        { date: '2027-03-19', day: 'Friday', type: 'Vasthu & Muhurtham', note: 'Panguni Vasthu & muhurtham day' }
-      ];
-
-      const DEFAULT_PROJECTS = [
-        {
-          id: 'proj-royal-garden',
-          name: '1,277 Sq.Ft House — Royal Garden, Puduvayal',
-          location: 'ROYAL GARDEN, PUDUVAYAL (SAKKOTTAI TP)',
-          clientName: 'Ganesan',
-          clientFatherName: 'Vadivelu',
-          clientPhone: '',
-          sqft: 1277,
-          progressPct: 10,
-          agreementAmount: 3300000,
-          receivedAmount: 0,
-          planDocs: [],
-          stages: [
-            { id: 's-rg-1', floor: 'Ground Floor', stageName: 'Footing, Column & Plinth', status: 'In Progress' }
-          ],
-          works: [],
-          labourLogs: [],
-          dailyLogs: [],
-          materials: [
-            { id: 'm-rg-1', name: 'Cement (Bags)', stockIn: 0, used: 0 },
-            { id: 'm-rg-2', name: 'Steel (TMT Kg)', stockIn: 0, used: 0 }
-          ]
-        },
-        {
-          id: 'proj-1',
-          name: "27'x41' Residential Project",
-          location: 'DEVAKOTTAI',
-          clientName: 'Murugan S.',
-          clientFatherName: '',
-          clientPhone: '919876543210',
-          sqft: 1107,
-          progressPct: 35,
-          agreementAmount: 2500000,
-          receivedAmount: 1200000,
-          planDocs: [
-            {
-              id: 'doc-1',
-              title: "27'x41' Ground Floor Plan & Front Elevation",
-              docType: 'Plan & Elevation',
-              fileName: '27x41_Plan_Elevation.jpg',
-              uploadedBy: 'Sathish Kumar',
-              date: '2026-12-08',
-              dataUrl: ''
-            }
-          ],
-          stages: [
-            { id: 's1', floor: 'Ground Floor', stageName: 'Earthwork, Footing & Column', status: 'In Progress' }
-          ],
-          works: [
-            { id: 'w1', floor: 'Ground Floor', workType: 'Extra Work', extraAmount: 150000, workTitle: 'Extra depth rock cutting & PCC' }
-          ],
-          labourLogs: [
-            { id: 'l1', date: '2026-12-05', teamType: 'Mason', teamName: 'Selvam Mason Team', workersCount: 3, ratePerDay: 900, advancePaid: 1500, workDetail: 'Footing & column centering' }
-          ],
-          dailyLogs: [
-            { id: 'd1', date: '2026-12-08', session: 'Morning', floor: 'Ground Floor', stageName: 'Footing & Column', takenBy: 'Sathish Kumar', takenRole: 'MD / Owner', takenPhone: '9000000001', workDone: 'Footing work in progress', masonCount: 4, helperCount: 6, photoDataUrl: '' }
-          ],
-          materials: [
-            { id: 'm1', name: 'Cement (Bags)', stockIn: 200, used: 120 }
-          ]
-        }
-      ];
-
-      const DEFAULT_USERS = [
-        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9000000001', salaryPerWeek: 0 },
-        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salaryPerWeek: 4500 },
-        { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', salaryPerWeek: 3000 }
-      ];
-
-      const DEFAULT_PURCHASES = [
-        { id: 'p1', date: '2026-12-08', projectId: 'proj-1', itemName: 'Hammer & Chisel', amount: 650, addedBy: 'Sathish Kumar' }
-      ];
-
-      function normPhone(v) {
-        const d = String(v || '').replace(/\D/g, '');
-        return d.length === 12 && d.startsWith('91') ? d.slice(2) : d;
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : null;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      const init = loadState();
-      let state = {
-        authenticatedUserId: (init && init.authenticatedUserId) || '',
-        loginError: '',
-        useOptionalOtp: false,
-        bottomTab: (init && init.bottomTab) || 'projects',
-        selectedProjectId: (init && init.selectedProjectId) || '',
-        siteTab: (init && init.siteTab) || 'overview',
-        filterMode: (init && init.filterMode) || 'all',
-        searchQuery: '',
-        showAddProject: false,
-        editingUserId: '',
-        projects: (init && Array.isArray(init.projects) && init.projects.length) ? init.projects : DEFAULT_PROJECTS,
-        users: (init && Array.isArray(init.users) && init.users.length) ? init.users : DEFAULT_USERS,
-        purchases: (init && Array.isArray(init.purchases)) ? init.purchases : DEFAULT_PURCHASES,
-        draftPhotoUrl: '',
-        draftPlanDoc: { fileName: '', dataUrl: '', isImage: false },
-        estimateOut: null
+      var defaultData = {
+        loggedInUserId: '',
+        tab: 'projects',
+        selectedSiteId: '',
+        siteTab: 'pnl',
+        showNewSite: false,
+        editUserId: '',
+        estimateResult: null,
+        draftImg: '',
+        draftDoc: { name: '', url: '', img: false },
+        users: [
+          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9000000001', weeklySalary: 0 },
+          { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', weeklySalary: 4500 },
+          { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', weeklySalary: 3000 }
+        ],
+        sites: [
+          {
+            id: 's-rg',
+            name: '1,277 Sq.Ft House — Royal Garden, Puduvayal',
+            location: 'ROYAL GARDEN, PUDUVAYAL (SAKKOTTAI TP)',
+            client: 'Ganesan S/o Vadivelu',
+            phone: '',
+            progress: 10,
+            contract: 3300000,
+            received: 0,
+            plans: [],
+            dprs: [],
+            purchases: [],
+            labours: [],
+            extras: []
+          },
+          {
+            id: 's-2741',
+            name: "27'x41' Residential Project",
+            location: 'DEVAKOTTAI',
+            client: 'Murugan S.',
+            phone: '919876543210',
+            progress: 35,
+            contract: 2500000,
+            received: 1200000,
+            plans: [],
+            dprs: [{ id: 'd1', date: '2026-12-08', work: 'Footing work in progress', by: 'Sathish Kumar', img: '' }],
+            purchases: [{ id: 'p1', date: '2026-12-08', item: 'Hammer & Chisel', amt: 650 }],
+            labours: [{ id: 'l1', date: '2026-12-05', team: 'Selvam Mason Team', workers: 3, rate: 900 }],
+            extras: [{ id: 'e1', title: 'Extra depth rock cutting & PCC', amt: 150000 }]
+          }
+        ]
       };
 
-      function saveState() {
+      var data;
+      try {
+        var saved = localStorage.getItem(KEY);
+        data = saved ? JSON.parse(saved) : defaultData;
+      } catch (e) {
+        data = defaultData;
+      }
+      if (!data || !Array.isArray(data.users) || !Array.isArray(data.sites)) {
+        data = defaultData;
+      }
+
+      var loginErr = '';
+
+      function save() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            authenticatedUserId: state.authenticatedUserId,
-            bottomTab: state.bottomTab,
-            selectedProjectId: state.selectedProjectId,
-            siteTab: state.siteTab,
-            filterMode: state.filterMode,
-            projects: state.projects,
-            users: state.users,
-            purchases: state.purchases
+          localStorage.setItem(KEY, JSON.stringify({
+            loggedInUserId: data.loggedInUserId,
+            tab: data.tab,
+            selectedSiteId: data.selectedSiteId,
+            siteTab: data.siteTab,
+            users: data.users,
+            sites: data.sites
           }));
-        } catch (_) {}
+        } catch (e) {}
+      }
+
+      function cleanPhone(p) {
+        var d = String(p || '').replace(/\D/g, '');
+        if (d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+        return d;
+      }
+
+      function fmt(n) {
+        return '₹' + (Number(n) || 0).toLocaleString('en-IN');
       }
 
       function esc(s) {
@@ -235,834 +131,603 @@
           .replace(/"/g, '&quot;');
       }
 
-      function openWA(text, phone) {
-        const c = String(phone || '').replace(/\D/g, '');
-        const num = c.length === 10 ? '91' + c : c;
-        window.open((num ? 'https://wa.me/' + num : 'https://wa.me/') + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+      function sendWA(msg, phone) {
+        var c = String(phone || '').replace(/\D/g, '');
+        var num = c.length === 10 ? '91' + c : c;
+        window.open((num ? 'https://wa.me/' + num : 'https://wa.me/') + '?text=' + encodeURIComponent(msg), '_blank');
       }
 
-      function getSiteMetrics(p) {
-        const extra = (p.works || []).reduce((s, w) => s + (Number(w.extraAmount) || 0), 0);
-        const totalContract = (Number(p.agreementAmount) || 0) + extra;
-        const inAmt = Number(p.receivedAmount) || 0;
-        const clientBal = totalContract - inAmt;
-        const purOut = state.purchases.filter((x) => x.projectId === p.id).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const labOut = (p.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
-        const outAmt = purOut + labOut;
-        const netProfitLoss = inAmt - outAmt;
-        const projectedProfitLoss = totalContract - outAmt;
-        const marginPct = totalContract > 0 ? Math.round((projectedProfitLoss / totalContract) * 100) : 0;
-        return { extra, totalContract, inAmt, outAmt, clientBal, purOut, labOut, netProfitLoss, projectedProfitLoss, marginPct };
+      function siteStats(site) {
+        var extraAmt = (site.extras || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+        var totalContract = (Number(site.contract) || 0) + extraAmt;
+        var inAmt = Number(site.received) || 0;
+        var balance = totalContract - inAmt;
+        var purAmt = (site.purchases || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+        var labAmt = (site.labours || []).reduce(function (a, b) { return a + ((Number(b.workers) || 0) * (Number(b.rate) || 0)); }, 0);
+        var outAmt = purAmt + labAmt;
+        var pl = inAmt - outAmt;
+        return { extraAmt: extraAmt, totalContract: totalContract, inAmt: inAmt, balance: balance, purAmt: purAmt, labAmt: labAmt, outAmt: outAmt, pl: pl };
       }
 
-      function renderLogin(root) {
-        root.innerHTML = `
-          <div class="login-wrap">
-            <div class="login-card">
-              <div style="font-size:17px;font-weight:800;color:#312e81;margin-bottom:4px;">YATHUM ENGINEERING AND CONSTRUCTIONS</div>
-              <div style="font-size:12px;color:#64748b;margin-bottom:14px;">Mobile Number Login — பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் நேரடியாக உள்ளே போகலாம் (OTP கட்டாயம் இல்லை).</div>
-              ${state.loginError ? `<div class="err-msg">${esc(state.loginError)}</div>` : ''}
-              <form id="loginForm" novalidate>
-                <div class="field">
-                  <label class="label-sm">Registered Mobile Number (Login ID)</label>
-                  <input id="loginMob" type="text" inputmode="numeric" value="9000000001" placeholder="9000000001" />
-                </div>
-                <div class="field" style="display:flex;align-items:center;gap:8px;">
-                  <input id="optOtpChk" type="checkbox" style="width:auto;" ${state.useOptionalOtp ? 'checked' : ''} />
-                  <label for="optOtpChk" style="font-size:12px;color:#334155;font-weight:700;">Use Optional OTP Code (4 digits)</label>
-                </div>
-                ${state.useOptionalOtp ? `
-                  <div class="field">
-                    <label class="label-sm">Optional OTP (Any 4 digits if enabled)</label>
-                    <input id="loginOtp" type="text" inputmode="numeric" maxlength="6" placeholder="1234" />
-                  </div>
-                ` : ''}
-                <button class="btn btn-primary" style="width:100%;padding:11px;" type="submit">Open App</button>
-              </form>
-              <div style="margin-top:12px;font-size:12px;color:#475569;background:#f8fafc;padding:10px;border-radius:8px;line-height:1.5;">
-                <div>Authorized IDs: Owner <code>9000000001</code> • Site Engineer <code>9000000002</code> • Office <code>9000000003</code></div>
-              </div>
-            </div>
-          </div>
-        `;
-        const optChk = document.getElementById('optOtpChk');
-        if (optChk) {
-          optChk.onchange = (e) => { state.useOptionalOtp = e.target.checked; render(); };
-        }
-        const f = document.getElementById('loginForm');
-        if (f) {
-          f.onsubmit = (e) => {
-            e.preventDefault();
-            const rawVal = document.getElementById('loginMob').value;
-            const m = normPhone(rawVal);
-            const u = state.users.find((x) => normPhone(x.phone) === m);
-            if (!u) {
-              state.loginError = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை (9000000001 / 9000000002 / 9000000003 அல்லது சேர்க்கப்பட்ட நம்பரைக் கொடுக்கவும்).';
-              render();
-              return;
-            }
-            if (state.useOptionalOtp) {
-              const otpEl = document.getElementById('loginOtp');
-              const otpDigits = otpEl ? String(otpEl.value || '').replace(/\D/g, '') : '';
-              if (otpDigits.length < 4) {
-                state.loginError = 'Optional OTP Enable செய்திருந்தால் குறைந்தது 4 இலக்க OTP கொடுக்கவும் (அல்லது டிக் எடுக்கவும்).';
-                render();
-                return;
-              }
-            }
-            state.loginError = '';
-            state.authenticatedUserId = u.id;
-            render();
-          };
-        }
-      }
-
-      function render() {
-        const root = document.getElementById('root');
+      function draw() {
+        save();
+        var root = document.getElementById('app');
         if (!root) return;
 
-        try {
-          saveState();
-          const user = state.users.find((u) => u.id === state.authenticatedUserId);
-          if (!user) {
-            renderLogin(root);
-            return;
+        var currentUser = null;
+        for (var i = 0; i < data.users.length; i++) {
+          if (data.users[i].id === data.loggedInUserId) {
+            currentUser = data.users[i];
+            break;
           }
+        }
 
-          const isOwner = user.role === 'MD / Owner';
-          const activeSite = state.projects.find((p) => p.id === state.selectedProjectId) || null;
-          const pendingApprovals = state.projects.filter((p) => getSiteMetrics(p).clientBal > 0).length;
-          const pendingMaterials = state.projects.reduce((s, p) => s + (p.materials || []).filter((m) => ((Number(m.stockIn) || 0) - (Number(m.used) || 0)) <= 10).length, 0);
-          const pendingTodos = state.projects.reduce((s, p) => s + (p.stages || []).filter((st) => st.status !== 'Completed').length, 0);
+        if (!currentUser) {
+          root.innerHTML =
+            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#0f172a;">' +
+              '<div class="box" style="max-width:400px;width:100%;">' +
+                '<h3 style="color:#312e81;margin-bottom:6px;">YATHUM ENGINEERING AND CONSTRUCTIONS</h3>' +
+                '<p style="font-size:12px;color:#475569;margin-bottom:12px;">மொபைல் நம்பர் கொடுத்து உள்ளே போகவும் (OTP தேவையில்லை).</p>' +
+                (loginErr ? '<div style="background:#fee2e2;color:#991b1b;padding:8px;border-radius:6px;font-size:12px;margin-bottom:10px;">' + esc(loginErr) + '</div>' : '') +
+                '<label style="font-size:12px;font-weight:bold;">Mobile Number</label>' +
+                '<input id="inLoginMob" type="text" value="9000000001" />' +
+                '<button id="btnLoginGo" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
+                '<p style="font-size:11px;color:#64748b;margin-top:10px;">Default: 9000000001 (Owner), 9000000002 (Engineer), 9000000003 (Office)</p>' +
+              '</div>' +
+            '</div>';
 
-          let bodyHtml = '';
-
-          if (activeSite) {
-            const m = getSiteMetrics(activeSite);
-            const engWeekly = state.users.filter((u) => u.role === 'Site Engineer').reduce((s, u) => s + (Number(u.salaryPerWeek) || 0), 0);
-
-            let tabBody = '';
-            if (state.siteTab === 'overview') {
-              const plColor = m.netProfitLoss >= 0 ? '#059669' : '#e11d48';
-              const plLabel = m.netProfitLoss >= 0 ? 'Cash Profit (In - Out)' : 'Cash Deficit / Loss (In - Out)';
-              tabBody = `
-                <div class="row-2" style="margin-bottom:12px;">
-                  <div class="card"><div class="label-sm">Total Contract (Base + Extra)</div><div class="pending-num">₹${m.totalContract.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Extra Work: ₹${m.extra.toLocaleString('en-IN')}</div></div>
-                  <div class="card"><div class="label-sm">Client Received (In)</div><div class="pending-num in-val">₹${m.inAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Balance Due: ₹${m.clientBal.toLocaleString('en-IN')}</div></div>
-                  <div class="card"><div class="label-sm">Total Site Out (Purchase + Labour)</div><div class="pending-num out-val">₹${m.outAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Purchase: ₹${m.purOut.toLocaleString('en-IN')} • Labour: ₹${m.labOut.toLocaleString('en-IN')}</div></div>
-                  <div class="card"><div class="label-sm">${plLabel}</div><div class="pending-num" style="color:${plColor};">₹${m.netProfitLoss.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Contract Margin: ₹${m.projectedProfitLoss.toLocaleString('en-IN')} (${m.marginPct}%)</div></div>
-                </div>
-
-                <div class="card">
-                  <div class="card-title">Client & Payment Update — ${esc(activeSite.name)}</div>
-                  <form id="sitePayForm">
-                    <div class="row-2">
-                      <div class="field"><label class="label-sm">Client Name</label><input id="spClient" type="text" value="${esc(activeSite.clientName)}" /></div>
-                      <div class="field"><label class="label-sm">Father's Name (S/o)</label><input id="spFather" type="text" value="${esc(activeSite.clientFatherName || '')}" /></div>
-                    </div>
-                    <div class="row-2">
-                      <div class="field"><label class="label-sm">Client Phone</label><input id="spPhone" type="text" value="${esc(activeSite.clientPhone || '')}" /></div>
-                      <div class="field"><label class="label-sm">Progress %</label><input id="spPct" type="number" min="0" max="100" value="${Number(activeSite.progressPct) || 0}" /></div>
-                    </div>
-                    ${isOwner ? `
-                      <div class="row-3">
-                        <div class="field"><label class="label-sm">Base Agreement (₹)</label><input id="spAgree" type="number" value="${Number(activeSite.agreementAmount) || 0}" /></div>
-                        <div class="field"><label class="label-sm">Received So Far (₹)</label><input id="spRecv" type="number" value="${m.inAmt}" /></div>
-                        <div class="field"><label class="label-sm">Add New Payment (₹)</label><input id="spAdd" type="number" min="0" value="0" /></div>
-                      </div>
-                    ` : ''}
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                      <button class="btn btn-primary" type="submit">Save Site Details</button>
-                      <button class="btn btn-green" id="sendSiteBalWa" type="button">Send Balance to Client (WA)</button>
-                    </div>
-                  </form>
-                </div>
-              `;
-            } else if (state.siteTab === 'plans') {
-              const docs = activeSite.planDocs || [];
-              tabBody = `
-                <div class="card">
-                  <div class="card-title">Upload Plan & Elevation Document (${esc(activeSite.name)})</div>
-                  <form id="planDocForm">
-                    <div class="row-2">
-                      <div class="field"><label class="label-sm">Document Title</label><input id="pdTitle" type="text" required placeholder="Ground Floor Plan / Front Elevation" /></div>
-                      <div class="field">
-                        <label class="label-sm">Category</label>
-                        <select id="pdType">
-                          <option>Plan & Elevation</option>
-                          <option>Floor Plan (2D/3D)</option>
-                          <option>Front Elevation</option>
-                          <option>Structural / Approval</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="field">
-                      <label class="label-sm">Select Plan / Elevation Image or PDF</label>
-                      <input id="pdFile" type="file" accept="image/*,application/pdf" />
-                      ${state.draftPlanDoc.fileName ? `<div style="font-size:11px;color:#059669;font-weight:700;margin-top:4px;">Selected: ${esc(state.draftPlanDoc.fileName)}</div>` : ''}
-                      ${state.draftPlanDoc.isImage && state.draftPlanDoc.dataUrl ? `<img class="photo-preview" src="${state.draftPlanDoc.dataUrl}" alt="Plan Preview" />` : ''}
-                    </div>
-                    <button class="btn btn-primary" type="submit">+ Save Plan / Elevation Doc</button>
-                  </form>
-                </div>
-
-                <div class="card">
-                  <div class="card-title">Saved Plan & Elevation Documents (${docs.length})</div>
-                  ${docs.length ? docs.map((d) => `
-                    <div class="list-item">
-                      <div style="flex:1;min-width:210px;">
-                        <div><strong>${esc(d.title)}</strong> <span style="font-size:11px;color:#4f46e5;font-weight:700;">[${esc(d.docType)}]</span></div>
-                        <div style="font-size:11px;color:#64748b;">File: ${esc(d.fileName || 'Attached')} • Uploaded by: <strong>${esc(d.uploadedBy)}</strong> (${esc(d.date)})</div>
-                        ${d.dataUrl && String(d.dataUrl).startsWith('data:image/') ? `<img class="photo-preview" src="${d.dataUrl}" alt="${esc(d.title)}" />` : ''}
-                      </div>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        ${d.dataUrl ? `<a class="btn btn-green" href="${d.dataUrl}" download="${esc(d.fileName || 'plan-elevation')}">Open / Download</a>` : ''}
-                        <button class="btn btn-rose" data-del-doc="${esc(d.id)}" type="button">Delete</button>
-                      </div>
-                    </div>
-                  `).join('') : '<div style="font-size:12px;color:#64748b;">இந்த சைட்டுக்கு இன்னும் Plan & Elevation டாக்குமெண்ட் அப்லோட் செய்யப்படவில்லை.</div>'}
-                </div>
-              `;
-            } else if (state.siteTab === 'dpr') {
-              tabBody = `
-                <div class="card">
-                  <div class="card-title">Daily Progress Report & Photo (${esc(user.name)} • ${esc(user.phone)})</div>
-                  <form id="dprForm">
-                    <div class="row-2">
-                      <div class="field"><label class="label-sm">Date</label><input id="dDate" type="date" value="2026-12-08" /></div>
-                      <div class="field"><label class="label-sm">Session</label><select id="dSess"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
-                    </div>
-                    <div class="field"><label class="label-sm">Work Done & Visit Notes</label><textarea id="dWork" rows="3" required placeholder="Today's site progress..."></textarea></div>
-                    <div class="row-2">
-                      <div class="field"><label class="label-sm">Masons</label><input id="dMason" type="number" value="4" /></div>
-                      <div class="field"><label class="label-sm">Helpers</label><input id="dHelper" type="number" value="6" /></div>
-                    </div>
-                    <div class="field">
-                      <label class="label-sm">Site Daily Photo (Camera / Gallery)</label>
-                      <input id="dPhoto" type="file" accept="image/*" capture="environment" />
-                      ${state.draftPhotoUrl ? `<img class="photo-preview" src="${state.draftPhotoUrl}" alt="Preview" />` : ''}
-                    </div>
-                    <button class="btn btn-amber" type="submit">Save Daily Report</button>
-                  </form>
-                </div>
-
-                <div class="card">
-                  <div class="card-title">Daily Reports & Photos (${(activeSite.dailyLogs || []).length})</div>
-                  ${(activeSite.dailyLogs || []).map((l) => `
-                    <div class="list-item">
-                      <div style="flex:1;min-width:200px;">
-                        <div><strong>${esc(l.date)} • ${esc(l.session)}</strong></div>
-                        <div style="font-size:11px;color:#64748b;">By: <strong>${esc(l.takenBy || user.name)}</strong> (${esc(l.takenRole || user.role)} • ${esc(l.takenPhone || '')})</div>
-                        <div style="margin-top:4px;font-size:13px;">${esc(l.workDone)}</div>
-                        <div style="font-size:11px;color:#64748b;">Masons: ${esc(l.masonCount)} | Helpers: ${esc(l.helperCount)}</div>
-                        ${l.photoDataUrl ? `<img class="photo-preview" src="${l.photoDataUrl}" alt="Site Photo" />` : ''}
-                      </div>
-                      <button class="btn btn-green" data-wa-dpr="${esc(l.id)}" type="button">Share WA</button>
-                    </div>
-                  `).join('')}
-                </div>
-              `;
-            } else if (state.siteTab === 'weekly') {
-              const labGross = (activeSite.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
-              const labAdv = (activeSite.labourLogs || []).reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
-              const labDue = labGross - labAdv;
-              const dprCount = (activeSite.dailyLogs || []).length;
-              const docCount = (activeSite.planDocs || []).length;
-              tabBody = `
-                <div class="card">
-                  <div class="card-title">Auto Weekly Report — ${esc(activeSite.name)}</div>
-                  <div style="font-size:13px;line-height:1.8;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
-                    <div><strong>Client:</strong> ${esc(activeSite.clientName)} (${esc(activeSite.location)})</div>
-                    <div><strong>Contract Value:</strong> ₹${m.totalContract.toLocaleString('en-IN')} | <strong>Received (In):</strong> ₹${m.inAmt.toLocaleString('en-IN')} | <strong>Pending Balance:</strong> ₹${m.clientBal.toLocaleString('en-IN')}</div>
-                    <div><strong>Purchasing / Expenses:</strong> ₹${m.purOut.toLocaleString('en-IN')} | <strong>Labour Wages:</strong> ₹${labGross.toLocaleString('en-IN')} (Adv: ₹${labAdv.toLocaleString('en-IN')}, Due: ₹${labDue.toLocaleString('en-IN')})</div>
-                    <div><strong>Total Site Out:</strong> ₹${m.outAmt.toLocaleString('en-IN')} | <strong>Net Cash P&L:</strong> <strong style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">₹${m.netProfitLoss.toLocaleString('en-IN')}</strong></div>
-                    <div><strong>Daily Reports Logged:</strong> ${dprCount} | <strong>Plan & Elevation Docs:</strong> ${docCount} | <strong>Site Engineer Weekly:</strong> ₹${engWeekly.toLocaleString('en-IN')}</div>
-                  </div>
-                  <button class="btn btn-green" id="sendSiteWeeklyWa" type="button">Send Auto Weekly Report on WhatsApp</button>
-                </div>
-              `;
-            } else if (state.siteTab === 'purchase') {
-              const sitePurch = state.purchases.filter((x) => x.projectId === activeSite.id);
-              tabBody = `
-                <div class="card">
-                  <div class="card-title">Add Site Purchasing / Expense</div>
-                  <form id="spExpForm" class="row-2">
-                    <div class="field"><label class="label-sm">Item / Purchase</label><input id="expItem" type="text" required placeholder="Cement / Steel / Sand / Hardware" /></div>
-                    <div class="field"><label class="label-sm">Amount (₹)</label><input id="expAmt" type="number" min="0" required value="500" /></div>
-                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Purchase</button></div>
-                  </form>
-                </div>
-                <div class="card">
-                  <div class="card-title">Site Purchases (${sitePurch.length}) — Total ₹${m.purOut.toLocaleString('en-IN')}</div>
-                  ${sitePurch.map((x) => `<div class="list-item"><div><strong>${esc(x.date)}</strong> — ${esc(x.itemName)} <span style="font-size:11px;color:#64748b;">(By ${esc(x.addedBy)})</span></div><strong>₹${(Number(x.amount) || 0).toLocaleString('en-IN')}</strong></div>`).join('')}
-                </div>
-                <div class="card">
-                  <div class="card-title">Add Labour / Team Entry (Mason, Plumber, Electrician, Carpenter)</div>
-                  <form id="lbForm">
-                    <div class="row-3">
-                      <div class="field"><label class="label-sm">Date</label><input id="lbDate" type="date" value="2026-12-08" /></div>
-                      <div class="field"><label class="label-sm">Team Type</label><select id="lbType"><option>Mason</option><option>Helper</option><option>Plumber</option><option>Electrician</option><option>Carpenter</option></select></div>
-                      <div class="field"><label class="label-sm">Team / Name</label><input id="lbName" type="text" required placeholder="Selvam / Kannan" /></div>
-                    </div>
-                    <div class="row-3">
-                      <div class="field"><label class="label-sm">Workers</label><input id="lbCnt" type="number" min="1" value="2" /></div>
-                      <div class="field"><label class="label-sm">Day Wage (₹)</label><input id="lbRate" type="number" min="0" value="850" /></div>
-                      <div class="field"><label class="label-sm">Advance Paid (₹)</label><input id="lbAdv" type="number" min="0" value="0" /></div>
-                    </div>
-                    <button class="btn btn-primary" type="submit">+ Save Labour Entry</button>
-                  </form>
-                  <div style="margin-top:12px;">
-                    ${(activeSite.labourLogs || []).map((l) => {
-                      const g = (Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0);
-                      return `<div class="list-item"><div><strong>${esc(l.date)} • ${esc(l.teamType)} (${esc(l.teamName)})</strong> — ${esc(l.workersCount)} × ₹${(Number(l.ratePerDay) || 0).toLocaleString('en-IN')} = <strong>₹${g.toLocaleString('en-IN')}</strong></div></div>`;
-                    }).join('')}
-                  </div>
-                </div>
-              `;
-            } else if (state.siteTab === 'materials') {
-              tabBody = `
-                <div class="card">
-                  <div class="card-title">Add / Update Material Stock</div>
-                  <form id="matForm" class="row-3">
-                    <div class="field"><label class="label-sm">Material Name</label><input id="matName" type="text" required placeholder="Cement (Bags) / Steel (Kg)" /></div>
-                    <div class="field"><label class="label-sm">Stock In</label><input id="matIn" type="number" min="0" value="50" /></div>
-                    <div class="field"><label class="label-sm">Used Qty</label><input id="matUsed" type="number" min="0" value="0" /></div>
-                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Material</button></div>
-                  </form>
-                </div>
-                <div class="card">
-                  <div class="card-title">Material Balance Stock (${(activeSite.materials || []).length})</div>
-                  ${(activeSite.materials || []).map((mt) => {
-                    const bal = (Number(mt.stockIn) || 0) - (Number(mt.used) || 0);
-                    return `<div class="list-item"><div><strong>${esc(mt.name)}</strong> — In: ${Number(mt.stockIn) || 0} | Used: ${Number(mt.used) || 0}</div><strong>Balance: ${bal}</strong></div>`;
-                  }).join('')}
-                </div>
-              `;
-            } else {
-              tabBody = `
-                <div class="card">
-                  <div class="card-title">Add Work Stage</div>
-                  <form id="stForm" class="row-2">
-                    <div class="field"><label class="label-sm">Floor</label><input id="stFloor" type="text" value="Ground Floor" /></div>
-                    <div class="field"><label class="label-sm">Stage Name</label><input id="stName" type="text" required placeholder="Footing / Slab / Plastering" /></div>
-                    <div class="field"><label class="label-sm">Status</label><select id="stStat"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div>
-                    <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Add Stage</button></div>
-                  </form>
-                </div>
-                <div class="card">
-                  <div class="card-title">Add Extra Work (Auto-Adds to Contract)</div>
-                  <form id="exForm" class="row-2">
-                    <div class="field"><label class="label-sm">Extra Work Title</label><input id="exTitle" type="text" required placeholder="Extra work details" /></div>
-                    <div class="field"><label class="label-sm">Extra Amount (₹)</label><input id="exAmt" type="number" min="0" value="0" /></div>
-                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Extra Work</button></div>
-                  </form>
-                </div>
-                <div class="card">
-                  <div class="card-title">Stages & Extra Works</div>
-                  ${(activeSite.stages || []).map((s) => `
-                    <div class="list-item"><div><strong>${esc(s.floor)}</strong> — ${esc(s.stageName)} (${esc(s.status)})</div><button class="btn btn-soft" data-tog-s="${esc(s.id)}" type="button">Next Status</button></div>
-                  `).join('')}
-                  ${(activeSite.works || []).map((w) => `
-                    <div class="list-item"><div><strong>Extra Work:</strong> ${esc(w.workTitle)} — <strong>+₹${(Number(w.extraAmount) || 0).toLocaleString('en-IN')}</strong></div></div>
-                  `).join('')}
-                </div>
-              `;
+          document.getElementById('btnLoginGo').onclick = function () {
+            var val = cleanPhone(document.getElementById('inLoginMob').value);
+            var found = null;
+            for (var j = 0; j < data.users.length; j++) {
+              if (cleanPhone(data.users[j].phone) === val) {
+                found = data.users[j];
+                break;
+              }
             }
+            if (!found) {
+              loginErr = 'இந்த மொபைல் நம்பர் லிஸ்ட்டில் இல்லை.';
+              draw();
+              return;
+            }
+            loginErr = '';
+            data.loggedInUserId = found.id;
+            draw();
+          };
+          return;
+        }
 
-            bodyHtml = `
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                <button class="btn btn-soft" id="backToSitesBtn" type="button">← All Sites</button>
-                <div style="font-size:12px;color:#64748b;">Client: <strong>${esc(activeSite.clientName)}${activeSite.clientFatherName ? ' S/o ' + esc(activeSite.clientFatherName) : ''}</strong></div>
-              </div>
-              <div class="card" style="background:#eef2ff;border-color:#c7d2fe;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <div>
-                    <div style="font-size:16px;font-weight:800;color:#1e1b4b;">${esc(activeSite.name)}</div>
-                    <div style="font-size:11px;font-weight:700;color:#4338ca;margin-top:3px;">${esc(activeSite.location)}</div>
-                  </div>
-                  <div style="font-size:13px;font-weight:800;color:#312e81;">Progress: ${Number(activeSite.progressPct) || 0}%</div>
-                </div>
-                <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(activeSite.progressPct) || 0))}%;"></div></div>
-              </div>
-              ${tabBody}
-            `;
-          } else if (state.bottomTab === 'projects') {
-            const filtered = state.projects.filter((p) => {
-              const q = state.searchQuery.trim().toLowerCase();
-              if (q && !(p.name + ' ' + p.location + ' ' + p.clientName).toLowerCase().includes(q)) return false;
-              if (state.filterMode === 'due') return getSiteMetrics(p).clientBal > 0;
-              return true;
-            });
+        var activeSite = null;
+        for (var k = 0; k < data.sites.length; k++) {
+          if (data.sites[k].id === data.selectedSiteId) {
+            activeSite = data.sites[k];
+            break;
+          }
+        }
 
-            bodyHtml = `
-              <div class="pending-row">
-                <div class="pending-box"><div class="pending-lbl">APPROVALS / DUE ↗</div><div class="pending-num">${pendingApprovals}</div></div>
-                <div class="pending-box"><div class="pending-lbl">LOW MATERIAL STOCK ↗</div><div class="pending-num">${pendingMaterials}</div></div>
-                <div class="pending-box"><div class="pending-lbl">OPEN STAGES ↗</div><div class="pending-num">${pendingTodos}</div></div>
-              </div>
+        var sideHtml = '';
+        if (activeSite) {
+          sideHtml += '<button id="btnBackAll" class="side-btn">← All Sites</button>';
+          sideHtml += '<div style="font-size:12px;font-weight:bold;margin-bottom:8px;color:#312e81;">' + esc(activeSite.name) + '</div>';
+          var stabs = [
+            ['pnl', 'P&L & Balance'],
+            ['plans', 'Plan & Elevation'],
+            ['dpr', 'Daily Report'],
+            ['weekly', 'Weekly Report'],
+            ['purchase', 'Purchase & Labour']
+          ];
+          for (var t = 0; t < stabs.length; t++) {
+            var id0 = stabs[t][0], lbl0 = stabs[t][1];
+            sideHtml += '<button class="side-btn ' + (data.siteTab === id0 ? 'active' : '') + '" data-st="' + id0 + '">' + lbl0 + '</button>';
+          }
+        } else {
+          var mtabs = [
+            ['projects', 'Projects & P&L'],
+            ['crm', 'Clients & Balance'],
+            ['estimate', 'AI Smart Estimate'],
+            ['engineers', 'Engineers & Salary']
+          ];
+          for (var m = 0; m < mtabs.length; m++) {
+            var mid = mtabs[m][0], mlbl = mtabs[m][1];
+            sideHtml += '<button class="side-btn ' + (data.tab === mid ? 'active' : '') + '" data-mt="' + mid + '">' + mlbl + '</button>';
+          }
+        }
 
-              <div class="proj-toolbar">
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                  <select id="filterSel" style="width:auto;font-weight:700;">
-                    <option value="all" ${state.filterMode === 'all' ? 'selected' : ''}>All (${state.projects.length})</option>
-                    <option value="due" ${state.filterMode === 'due' ? 'selected' : ''}>Balance Due</option>
-                  </select>
-                  <input id="siteSearch" type="search" style="width:180px;" placeholder="Search site..." value="${esc(state.searchQuery)}" />
-                </div>
-                <button class="plus-btn" id="toggleAddProjBtn" type="button">+ New Project</button>
-              </div>
+        var contentHtml = '';
 
-              ${state.showAddProject ? `
-                <div class="card">
-                  <div class="card-title">Add New Project (Appears First)</div>
-                  <form id="newProjForm">
-                    <div class="field"><label class="label-sm">Project / Site Name</label><input id="npName" type="text" required placeholder="1,277 Sq.Ft House — Royal Garden, Puduvayal" /></div>
-                    <div class="row-2">
-                      <div class="field"><label class="label-sm">Location</label><input id="npLoc" type="text" placeholder="ROYAL GARDEN, PUDUVAYAL" /></div>
-                      <div class="field"><label class="label-sm">Client Name</label><input id="npClient" type="text" placeholder="Ganesan" /></div>
-                    </div>
-                    <div class="row-2">
-                      <div class="field"><label class="label-sm">Agreement Amount (₹)</label><input id="npAgree" type="number" value="3300000" /></div>
-                      <div class="field"><label class="label-sm">Received In (₹)</label><input id="npRecv" type="number" value="0" /></div>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Save & Open Project</button>
-                  </form>
-                </div>
-              ` : ''}
-
-              ${filtered.map((p) => {
-                const m = getSiteMetrics(p);
-                const plText = m.netProfitLoss >= 0 ? 'Profit ₹' + m.netProfitLoss.toLocaleString('en-IN') : 'Loss ₹' + Math.abs(m.netProfitLoss).toLocaleString('en-IN');
-                return `
-                  <div class="site-card" data-open-site="${esc(p.id)}">
-                    <div class="site-top">
-                      <div>
-                        <div class="site-name">${esc(p.name)}</div>
-                        <div class="site-loc">${esc(p.location)} • Client: ${esc(p.clientName)}</div>
-                      </div>
-                      <div class="site-pct">${Number(p.progressPct) || 0}% ›</div>
-                    </div>
-                    <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(p.progressPct) || 0))}%;"></div></div>
-                    <div class="site-io">
-                      <span class="in-val">₹${m.inAmt.toLocaleString('en-IN')} In</span>
-                      <span class="out-val">₹${m.outAmt.toLocaleString('en-IN')} Out</span>
-                      <span style="color:#d97706;">Bal ₹${m.clientBal.toLocaleString('en-IN')}</span>
-                      <span style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">${plText}</span>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            `;
-          } else if (state.bottomTab === 'crm') {
-            bodyHtml = `
-              <div class="card">
-                <div class="card-title">Clients & Balance Summary</div>
-                ${state.projects.map((p) => {
-                  const m = getSiteMetrics(p);
-                  return `
-                    <div class="list-item">
-                      <div>
-                        <strong>${esc(p.clientName)}${p.clientFatherName ? ' S/o ' + esc(p.clientFatherName) : ''}</strong>
-                        <div style="font-size:11px;color:#64748b;">${esc(p.name)} • Contract: ₹${m.totalContract.toLocaleString('en-IN')} • Received: ₹${m.inAmt.toLocaleString('en-IN')} • Balance: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong></div>
-                      </div>
-                      <button class="btn btn-green" data-crm-wa="${esc(p.id)}" type="button">Send Balance WA</button>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            `;
-          } else if (state.bottomTab === 'task') {
-            bodyHtml = `
-              <div class="card">
-                <div class="card-title">Vasthu & Muhurtham Calendar (2026–2027)</div>
-                ${VASTHU_MUHURTHAM_DAYS.map((v) => `
-                  <div class="list-item">
-                    <div><strong>${esc(v.date)} (${esc(v.day)}) — ${esc(v.type)}</strong><div style="font-size:11px;color:#64748b;">${esc(v.note)}</div></div>
-                  </div>
-                `).join('')}
-              </div>
-            `;
+        if (activeSite) {
+          var st = siteStats(activeSite);
+          if (data.siteTab === 'pnl') {
+            contentHtml =
+              '<div class="box">' +
+                '<h4>' + esc(activeSite.name) + '</h4>' +
+                '<p style="font-size:12px;color:#64748b;">' + esc(activeSite.location) + ' • Client: ' + esc(activeSite.client) + '</p>' +
+                '<div class="grid-2" style="margin-top:12px;">' +
+                  '<div class="row-card"><div>Total Contract</div><strong>' + fmt(st.totalContract) + '</strong></div>' +
+                  '<div class="row-card"><div>Received (In)</div><strong style="color:#059669;">' + fmt(st.inAmt) + '</strong></div>' +
+                  '<div class="row-card"><div>Total Out (Purchase + Labour)</div><strong style="color:#dc2626;">' + fmt(st.outAmt) + '</strong></div>' +
+                  '<div class="row-card"><div>Balance / Profit-Loss</div><strong>Bal: ' + fmt(st.balance) + ' | P&L: ' + fmt(st.pl) + '</strong></div>' +
+                '</div>' +
+                '<button id="btnSiteWaBal" class="btn btn-green">Send Balance WA</button>' +
+              '</div>';
+          } else if (data.siteTab === 'plans') {
+            var plist = activeSite.plans || [];
+            var ph = '';
+            for (var p = 0; p < plist.length; p++) {
+              var doc = plist[p];
+              ph +=
+                '<div class="row-card">' +
+                  '<div style="flex:1;">' +
+                    '<strong>' + esc(doc.title) + '</strong> <span style="font-size:11px;color:#64748b;">(' + esc(doc.fileName) + ')</span>' +
+                    (doc.url && doc.url.indexOf('data:image/') === 0 ? '<img class="prev" src="' + doc.url + '" />' : '') +
+                  '</div>' +
+                  '<div style="display:flex;gap:6px;">' +
+                    (doc.url ? '<a class="btn btn-green" href="' + doc.url + '" download="' + esc(doc.fileName || 'plan') + '">Download</a>' : '') +
+                    '<button class="btn btn-red" data-delplan="' + esc(doc.id) + '">Delete</button>' +
+                  '</div>' +
+                '</div>';
+            }
+            contentHtml =
+              '<div class="box">' +
+                '<h4>Plan & Elevation Upload</h4>' +
+                '<label style="font-size:12px;font-weight:bold;">Plan / Elevation Title</label>' +
+                '<input id="inPlanTitle" type="text" placeholder="Ground Floor Plan / Front Elevation" />' +
+                '<label style="font-size:12px;font-weight:bold;">Select File (Image / PDF)</label>' +
+                '<input id="inPlanFile" type="file" accept="image/*,application/pdf" />' +
+                (data.draftDoc.img && data.draftDoc.url ? '<img class="prev" src="' + data.draftDoc.url + '" />' : '') +
+                '<button id="btnSavePlan" class="btn btn-blue">Save Plan / Elevation</button>' +
+              '</div>' +
+              '<div class="box"><h4>Saved Plans & Elevations (' + plist.length + ')</h4>' + (ph || '<p style="font-size:12px;color:#64748b;">No documents yet.</p>') + '</div>';
+          } else if (data.siteTab === 'dpr') {
+            var dlist = activeSite.dprs || [];
+            var dh = '';
+            for (var d = 0; d < dlist.length; d++) {
+              var dp = dlist[d];
+              dh +=
+                '<div class="row-card">' +
+                  '<div style="flex:1;">' +
+                    '<strong>' + esc(dp.date) + '</strong> — ' + esc(dp.work) +
+                    '<div style="font-size:11px;color:#64748b;">By: ' + esc(dp.by) + '</div>' +
+                    (dp.img ? '<img class="prev" src="' + dp.img + '" />' : '') +
+                  '</div>' +
+                  '<button class="btn btn-green" data-wadpr="' + esc(dp.id) + '">Share WA</button>' +
+                '</div>';
+            }
+            contentHtml =
+              '<div class="box">' +
+                '<h4>Daily Report & Photo</h4>' +
+                '<label style="font-size:12px;font-weight:bold;">Date</label>' +
+                '<input id="inDprDate" type="date" value="2026-12-08" />' +
+                '<label style="font-size:12px;font-weight:bold;">Work Done</label>' +
+                '<textarea id="inDprWork" rows="2" placeholder="Today work update..."></textarea>' +
+                '<label style="font-size:12px;font-weight:bold;">Site Photo</label>' +
+                '<input id="inDprImg" type="file" accept="image/*" />' +
+                (data.draftImg ? '<img class="prev" src="' + data.draftImg + '" />' : '') +
+                '<button id="btnSaveDpr" class="btn btn-amber">Save Daily Report</button>' +
+              '</div>' +
+              '<div class="box"><h4>Daily Reports (' + dlist.length + ')</h4>' + (dh || '<p style="font-size:12px;color:#64748b;">No reports yet.</p>') + '</div>';
+          } else if (data.siteTab === 'weekly') {
+            contentHtml =
+              '<div class="box">' +
+                '<h4>Auto Weekly Report — ' + esc(activeSite.name) + '</h4>' +
+                '<p style="font-size:13px;line-height:1.7;margin:8px 0;">' +
+                  'Client Balance: <strong>' + fmt(st.balance) + '</strong><br/>' +
+                  'Received (In): <strong>' + fmt(st.inAmt) + '</strong><br/>' +
+                  'Purchasing: <strong>' + fmt(st.purAmt) + '</strong> | Labour: <strong>' + fmt(st.labAmt) + '</strong><br/>' +
+                  'Total Out: <strong>' + fmt(st.outAmt) + '</strong> | Net Cash P&L: <strong>' + fmt(st.pl) + '</strong>' +
+                '</p>' +
+                '<button id="btnSendWeekly" class="btn btn-green">Send Weekly Report WA</button>' +
+              '</div>';
           } else {
-            bodyHtml = `
-              <div class="card">
-                <div class="card-title">AI Smart Estimate</div>
-                <div class="row-2">
-                  <div class="field"><label class="label-sm">Sq.Ft</label><input id="aiSqft" type="number" value="1277" /></div>
-                  <div class="field"><label class="label-sm">Rate / Sq.Ft (₹)</label><input id="aiRate" type="number" value="2584" /></div>
-                </div>
-                <button class="btn btn-amber" id="aiCalcBtn" type="button">Calculate Estimate</button>
-                ${state.estimateOut !== null ? `<div style="margin-top:10px;font-weight:800;">Estimated Cost: ₹${Number(state.estimateOut).toLocaleString('en-IN')}</div>` : ''}
-              </div>
+            var purHtml = '';
+            for (var u = 0; u < (activeSite.purchases || []).length; u++) {
+              var pr = activeSite.purchases[u];
+              purHtml += '<div class="row-card"><div><strong>' + esc(pr.date) + '</strong> — ' + esc(pr.item) + '</div><strong>' + fmt(pr.amt) + '</strong></div>';
+            }
+            var labHtml = '';
+            for (var l = 0; l < (activeSite.labours || []).length; l++) {
+              var lb = activeSite.labours[l];
+              var tot = (Number(lb.workers) || 0) * (Number(lb.rate) || 0);
+              labHtml += '<div class="row-card"><div><strong>' + esc(lb.date) + '</strong> — ' + esc(lb.team) + ' (' + esc(lb.workers) + ' × ' + fmt(lb.rate) + ')</div><strong>' + fmt(tot) + '</strong></div>';
+            }
+            contentHtml =
+              '<div class="box">' +
+                '<h4>Add Purchase</h4>' +
+                '<input id="inPurItem" type="text" placeholder="Cement / Steel / Material" />' +
+                '<input id="inPurAmt" type="number" value="500" />' +
+                '<button id="btnAddPur" class="btn btn-amber">Add Purchase</button>' +
+                '<div style="margin-top:10px;">' + (purHtml || '') + '</div>' +
+              '</div>' +
+              '<div class="box">' +
+                '<h4>Add Labour</h4>' +
+                '<input id="inLabTeam" type="text" placeholder="Mason / Plumber / Electrician" />' +
+                '<div class="grid-2">' +
+                  '<input id="inLabCnt" type="number" value="2" />' +
+                  '<input id="inLabRate" type="number" value="850" />' +
+                '</div>' +
+                '<button id="btnAddLab" class="btn btn-blue">Add Labour</button>' +
+                '<div style="margin-top:10px;">' + (labHtml || '') + '</div>' +
+              '</div>';
+          }
+        } else if (data.tab === 'projects') {
+          var cardsHtml = '';
+          for (var s = 0; s < data.sites.length; s++) {
+            var site = data.sites[s];
+            var ss = siteStats(site);
+            cardsHtml +=
+              '<div class="box" style="cursor:pointer;" data-opensite="' + esc(site.id) + '">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                  '<div><strong>' + esc(site.name) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(site.location) + '</div></div>' +
+                  '<strong>' + (Number(site.progress) || 0) + '% ›</strong>' +
+                '</div>' +
+                '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;font-weight:bold;flex-wrap:wrap;gap:6px;">' +
+                  '<span style="color:#059669;">In: ' + fmt(ss.inAmt) + '</span>' +
+                  '<span style="color:#dc2626;">Out: ' + fmt(ss.outAmt) + '</span>' +
+                  '<span style="color:#d97706;">Bal: ' + fmt(ss.balance) + '</span>' +
+                  '<span>P&L: ' + fmt(ss.pl) + '</span>' +
+                '</div>' +
+              '</div>';
+          }
+          contentHtml =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+              '<h4>All Sites (' + data.sites.length + ')</h4>' +
+              '<button id="btnToggleNewSite" class="btn btn-blue">+ New Project</button>' +
+            '</div>' +
+            (data.showNewSite ?
+              '<div class="box">' +
+                '<h4>New Project</h4>' +
+                '<input id="inNewSiteName" type="text" placeholder="Project Name" />' +
+                '<input id="inNewSiteLoc" type="text" placeholder="Location" />' +
+                '<div class="grid-2">' +
+                  '<input id="inNewSiteAgree" type="number" value="3300000" />' +
+                  '<input id="inNewSiteRecv" type="number" value="0" />' +
+                '</div>' +
+                '<button id="btnCreateSite" class="btn btn-green">Save Project</button>' +
+              '</div>' : '') +
+            cardsHtml;
+        } else if (data.tab === 'crm') {
+          var ch = '';
+          for (var c = 0; c < data.sites.length; c++) {
+            var cs = data.sites[c];
+            var cstat = siteStats(cs);
+            ch +=
+              '<div class="row-card">' +
+                '<div><strong>' + esc(cs.client) + '</strong><div style="font-size:11px;color:#64748b;">' + esc(cs.name) + ' • Balance: <strong>' + fmt(cstat.balance) + '</strong></div></div>' +
+                '<button class="btn btn-green" data-crmwa="' + esc(cs.id) + '">Send Balance WA</button>' +
+              '</div>';
+          }
+          contentHtml = '<div class="box"><h4>Clients & Balance</h4>' + ch + '</div>';
+        } else if (data.tab === 'estimate') {
+          contentHtml =
+            '<div class="box">' +
+              '<h4>AI Smart Estimate</h4>' +
+              '<div class="grid-2">' +
+                '<div><label style="font-size:12px;font-weight:bold;">Sq.Ft</label><input id="inAiSqft" type="number" value="1277" /></div>' +
+                '<div><label style="font-size:12px;font-weight:bold;">Rate / Sq.Ft (₹)</label><input id="inAiRate" type="number" value="2584" /></div>' +
+              '</div>' +
+              '<button id="btnCalcAi" class="btn btn-amber">Calculate Estimate</button>' +
+              (data.estimateResult !== null ? '<div style="margin-top:10px;font-weight:bold;">Estimated Cost: ' + fmt(data.estimateResult) + '</div>' : '') +
+            '</div>';
+        } else {
+          var uh = '';
+          for (var x = 0; x < data.users.length; x++) {
+            var usr = data.users[x];
+            if (data.editUserId === usr.id) {
+              uh +=
+                '<div class="box" style="background:#f8fafc;">' +
+                  '<input id="euName" type="text" value="' + esc(usr.name) + '" />' +
+                  '<input id="euRole" type="text" value="' + esc(usr.role) + '" />' +
+                  '<input id="euPhone" type="text" value="' + esc(usr.phone) + '" />' +
+                  '<input id="euSal" type="number" value="' + (Number(usr.weeklySalary) || 0) + '" />' +
+                  '<button class="btn btn-green" data-saveusr="' + esc(usr.id) + '">Save</button> ' +
+                  '<button id="btnCancelEu" class="btn btn-gray">Cancel</button>' +
+                '</div>';
+            } else {
+              uh +=
+                '<div class="row-card">' +
+                  '<div><strong>' + esc(usr.name) + '</strong> (' + esc(usr.role) + ') • Mob: <strong>' + esc(usr.phone) + '</strong> • Salary: <strong>' + fmt(usr.weeklySalary) + '/wk</strong></div>' +
+                  '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                    '<button class="btn btn-amber" data-editusr="' + esc(usr.id) + '">Edit / Salary</button>' +
+                    '<button class="btn btn-green" data-linkusr="' + esc(usr.id) + '">Send Link</button>' +
+                    (data.users.length > 1 ? '<button class="btn btn-red" data-delusr="' + esc(usr.id) + '">Delete</button>' : '') +
+                  '</div>' +
+                '</div>';
+            }
+          }
+          contentHtml =
+            '<div class="box">' +
+              '<h4>Add Engineer / User</h4>' +
+              '<div class="grid-2">' +
+                '<input id="inNewUsrName" type="text" placeholder="Engineer Name" />' +
+                '<input id="inNewUsrRole" type="text" value="Site Engineer" />' +
+                '<input id="inNewUsrPhone" type="text" placeholder="10-digit Mobile" />' +
+                '<input id="inNewUsrSal" type="number" value="4500" />' +
+              '</div>' +
+              '<button id="btnAddUsr" class="btn btn-blue">+ Add User</button>' +
+            '</div>' +
+            '<div class="box"><h4>Authorized Users (' + data.users.length + ')</h4>' + uh + '</div>';
+        }
 
-              ${isOwner ? `
-                <div class="card">
-                  <div class="card-title">Site Engineers & Authorized Users (Add / Edit Salary / Delete)</div>
-                  <form id="addAuthUserForm" class="row-2" style="margin-bottom:14px;">
-                    <div class="field"><label class="label-sm">Name</label><input id="auName" type="text" required placeholder="Site Engineer Name" /></div>
-                    <div class="field"><label class="label-sm">Role</label><select id="auRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>
-                    <div class="field"><label class="label-sm">Mobile Number</label><input id="auMob" type="tel" required placeholder="9876543210" /></div>
-                    <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="auSal" type="number" min="0" value="4500" /></div>
-                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Authorized User</button></div>
-                  </form>
+        root.innerHTML =
+          '<div class="top">' +
+            '<div><strong>YATHUM ENGINEERING AND CONSTRUCTIONS</strong> <span style="font-size:12px;">(' + esc(currentUser.name) + ')</span></div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button id="btnTopWa" class="btn btn-amber">WA Link</button>' +
+              '<button id="btnLockApp" class="btn btn-gray">Lock</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="nav-bar">' +
+            '<button class="nav-btn ' + (!activeSite && data.tab === 'projects' ? 'active' : '') + '" data-mt="projects">Projects</button>' +
+            '<button class="nav-btn ' + (!activeSite && data.tab === 'crm' ? 'active' : '') + '" data-mt="crm">Clients</button>' +
+            '<button class="nav-btn ' + (!activeSite && data.tab === 'estimate' ? 'active' : '') + '" data-mt="estimate">AI Estimate</button>' +
+            '<button class="nav-btn ' + (!activeSite && data.tab === 'engineers' ? 'active' : '') + '" data-mt="engineers">Engineers</button>' +
+          '</div>' +
+          '<div class="wrap">' +
+            '<div class="side">' + sideHtml + '</div>' +
+            '<div class="main">' + contentHtml + '</div>' +
+          '</div>';
 
-                  ${state.users.map((u) => {
-                    const isEditing = state.editingUserId === u.id;
-                    if (isEditing) {
-                      return `
-                        <div class="list-item" style="display:block;">
-                          <form data-edit-user-form="${esc(u.id)}">
-                            <div class="row-2">
-                              <div class="field"><label class="label-sm">Name</label><input id="euName-${esc(u.id)}" type="text" value="${esc(u.name)}" required /></div>
-                              <div class="field">
-                                <label class="label-sm">Role</label>
-                                <select id="euRole-${esc(u.id)}">
-                                  <option ${u.role === 'Site Engineer' ? 'selected' : ''}>Site Engineer</option>
-                                  <option ${u.role === 'Purchase / Office Boy' ? 'selected' : ''}>Purchase / Office Boy</option>
-                                  <option ${u.role === 'Supervisor' ? 'selected' : ''}>Supervisor</option>
-                                  <option ${u.role === 'MD / Owner' ? 'selected' : ''}>MD / Owner</option>
-                                </select>
-                              </div>
-                            </div>
-                            <div class="row-2">
-                              <div class="field"><label class="label-sm">Mobile Number</label><input id="euMob-${esc(u.id)}" type="tel" value="${esc(u.phone)}" required /></div>
-                              <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="euSal-${esc(u.id)}" type="number" min="0" value="${Number(u.salaryPerWeek) || 0}" /></div>
-                            </div>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                              <button class="btn btn-green" type="submit">Save Changes</button>
-                              <button class="btn btn-soft" data-cancel-edit-user type="button">Cancel</button>
-                            </div>
-                          </form>
-                        </div>
-                      `;
-                    }
-                    return `
-                      <div class="list-item">
-                        <div>
-                          <strong>${esc(u.name)}</strong> (${esc(u.role)}) • Mob: <strong>${esc(u.phone)}</strong> • Weekly Salary: <strong>₹${(Number(u.salaryPerWeek) || 0).toLocaleString('en-IN')}</strong>
-                        </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                          <button class="btn btn-amber" data-edit-user="${esc(u.id)}" type="button">Edit / Salary</button>
-                          <button class="btn btn-green" data-share-app-link="${esc(u.id)}" type="button">Send Link</button>
-                          ${state.users.length > 1 ? `<button class="btn btn-rose" data-del-user="${esc(u.id)}" type="button">Delete</button>` : ''}
-                        </div>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-              ` : ''}
-            `;
+        bind();
+      }
+
+      function bind() {
+        var bLock = document.getElementById('btnLockApp');
+        if (bLock) bLock.onclick = function () { data.loggedInUserId = ''; draw(); };
+
+        var bWa = document.getElementById('btnTopWa');
+        if (bWa) bWa.onclick = function () { sendWA('Yathum App: ' + WA_LINK, ''); };
+
+        var bBack = document.getElementById('btnBackAll');
+        if (bBack) bBack.onclick = function () { data.selectedSiteId = ''; data.tab = 'projects'; draw(); };
+
+        var mtBtns = document.querySelectorAll('[data-mt]');
+        for (var i = 0; i < mtBtns.length; i++) {
+          mtBtns[i].onclick = function () {
+            data.selectedSiteId = '';
+            data.tab = this.getAttribute('data-mt');
+            draw();
+          };
+        }
+
+        var stBtns = document.querySelectorAll('[data-st]');
+        for (var j = 0; j < stBtns.length; j++) {
+          stBtns[j].onclick = function () {
+            data.siteTab = this.getAttribute('data-st');
+            draw();
+          };
+        }
+
+        var openBtns = document.querySelectorAll('[data-opensite]');
+        for (var k = 0; k < openBtns.length; k++) {
+          openBtns[k].onclick = function () {
+            data.selectedSiteId = this.getAttribute('data-opensite');
+            data.siteTab = 'pnl';
+            draw();
+          };
+        }
+
+        var bNewSite = document.getElementById('btnToggleNewSite');
+        if (bNewSite) bNewSite.onclick = function () { data.showNewSite = !data.showNewSite; draw(); };
+
+        var bCreateSite = document.getElementById('btnCreateSite');
+        if (bCreateSite) bCreateSite.onclick = function () {
+          var nm = document.getElementById('inNewSiteName').value.trim();
+          if (!nm) return;
+          var ns = {
+            id: 's-' + Date.now(),
+            name: nm,
+            location: document.getElementById('inNewSiteLoc').value.trim() || 'DEVAKOTTAI',
+            client: 'Client',
+            phone: '',
+            progress: 0,
+            contract: Number(document.getElementById('inNewSiteAgree').value) || 0,
+            received: Number(document.getElementById('inNewSiteRecv').value) || 0,
+            plans: [],
+            dprs: [],
+            purchases: [],
+            labours: [],
+            extras: []
+          };
+          data.sites.unshift(ns);
+          data.showNewSite = false;
+          data.selectedSiteId = ns.id;
+          data.siteTab = 'pnl';
+          draw();
+        };
+
+        var curSite = null;
+        for (var m = 0; m < data.sites.length; m++) {
+          if (data.sites[m].id === data.selectedSiteId) curSite = data.sites[m];
+        }
+        var curUser = null;
+        for (var n = 0; n < data.users.length; n++) {
+          if (data.users[n].id === data.loggedInUserId) curUser = data.users[n];
+        }
+
+        if (curSite && curUser) {
+          var bBalWa = document.getElementById('btnSiteWaBal');
+          if (bBalWa) bBalWa.onclick = function () {
+            var s = siteStats(curSite);
+            sendWA('Site: ' + curSite.name + '\nContract: ' + fmt(s.totalContract) + '\nReceived: ' + fmt(s.inAmt) + '\nBalance: ' + fmt(s.balance), curSite.phone);
+          };
+
+          var pf = document.getElementById('inPlanFile');
+          if (pf) pf.onchange = function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var rd = new FileReader();
+            rd.onload = function () {
+              data.draftDoc = { name: file.name, url: String(rd.result || ''), img: file.type.indexOf('image/') === 0 };
+              draw();
+            };
+            rd.readAsDataURL(file);
+          };
+
+          var bSavePlan = document.getElementById('btnSavePlan');
+          if (bSavePlan) bSavePlan.onclick = function () {
+            var title = document.getElementById('inPlanTitle').value.trim();
+            if (!title) return;
+            curSite.plans = curSite.plans || [];
+            curSite.plans.unshift({ id: 'pl-' + Date.now(), title: title, fileName: data.draftDoc.name || title, url: data.draftDoc.url || '' });
+            data.draftDoc = { name: '', url: '', img: false };
+            draw();
+          };
+
+          var delPlanBtns = document.querySelectorAll('[data-delplan]');
+          for (var p1 = 0; p1 < delPlanBtns.length; p1++) {
+            delPlanBtns[p1].onclick = function () {
+              var pid = this.getAttribute('data-delplan');
+              curSite.plans = (curSite.plans || []).filter(function (x) { return x.id !== pid; });
+              draw();
+            };
           }
 
-          const sideNavHtml = activeSite
-            ? `
-              <div class="side-sec-title">Active Site</div>
-              <div class="side-site-mini"><strong>${esc(activeSite.name)}</strong></div>
-              <button class="side-link" id="sideBackSites" type="button">← All Projects</button>
-              <div class="side-sec-title">Site Modules</div>
-              ${SITE_TABS.map(([tid, tlbl]) => `
-                <button class="side-link ${state.siteTab === tid ? 'active' : ''}" data-stab="${esc(tid)}" type="button">${esc(tlbl)}</button>
-              `).join('')}
-            `
-            : `
-              <div class="side-sec-title">Main Menu</div>
-              <button class="side-link ${state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects & P&L</button>
-              <button class="side-link ${state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">Clients & Balance</button>
-              <button class="side-link ${state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu & Muhurtham</button>
-              <button class="side-link ${state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI Estimate & Engineers</button>
-              <div class="side-sec-title">Quick Sites</div>
-              ${state.projects.map((p) => `
-                <button class="side-link" data-open-site="${esc(p.id)}" type="button">${esc(p.name)}</button>
-              `).join('')}
-            `;
+          var df = document.getElementById('inDprImg');
+          if (df) df.onchange = function (e) {
+            var f2 = e.target.files && e.target.files[0];
+            if (!f2) return;
+            var rd2 = new FileReader();
+            rd2.onload = function () { data.draftImg = String(rd2.result || ''); draw(); };
+            rd2.readAsDataURL(f2);
+          };
 
-          root.innerHTML = `
-            <div class="app-frame">
-              <header class="top-bar">
-                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                  <div class="top-brand">YATHUM ENGINEERING & CONSTRUCTIONS</div>
-                  <span style="font-size:11px;color:#cbd5e1;">${esc(user.name)} (${esc(user.role)})</span>
-                </div>
-                <div class="top-nav-group">
-                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects</button>
-                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">CRM</button>
-                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu</button>
-                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI & Team</button>
-                  <button class="top-action-btn" id="shareTopBtn" type="button">WA Link</button>
-                  <button class="top-nav-btn" id="lockBtn" type="button">Lock</button>
-                </div>
-              </header>
+          var bSaveDpr = document.getElementById('btnSaveDpr');
+          if (bSaveDpr) bSaveDpr.onclick = function () {
+            var wk = document.getElementById('inDprWork').value.trim();
+            if (!wk) return;
+            curSite.dprs = curSite.dprs || [];
+            curSite.dprs.unshift({ id: 'dp-' + Date.now(), date: document.getElementById('inDprDate').value || '2026-12-08', work: wk, by: curUser.name, img: data.draftImg || '' });
+            data.draftImg = '';
+            draw();
+          };
 
-              <div class="workspace-body">
-                <aside class="side-nav">
-                  ${sideNavHtml}
-                </aside>
-                <main class="main-pane">
-                  ${bodyHtml}
-                </main>
-              </div>
-            </div>
-          `;
+          var waDprBtns = document.querySelectorAll('[data-wadpr]');
+          for (var d1 = 0; d1 < waDprBtns.length; d1++) {
+            waDprBtns[d1].onclick = function () {
+              var did = this.getAttribute('data-wadpr');
+              for (var d2 = 0; d2 < (curSite.dprs || []).length; d2++) {
+                if (curSite.dprs[d2].id === did) sendWA('DPR (' + curSite.name + '): ' + curSite.dprs[d2].work, curSite.phone);
+              }
+            };
+          }
 
-          bindEvents(user, activeSite);
-        } catch (err) {
-          root.innerHTML = '<div style="padding:20px;font-family:Arial;">App Recovery: <button onclick="localStorage.clear();location.reload();">Reset & Reload</button></div>';
+          var bSendWk = document.getElementById('btnSendWeekly');
+          if (bSendWk) bSendWk.onclick = function () {
+            var s2 = siteStats(curSite);
+            sendWA('Weekly Report — ' + curSite.name + '\nIn: ' + fmt(s2.inAmt) + '\nOut: ' + fmt(s2.outAmt) + '\nBalance: ' + fmt(s2.balance) + '\nP&L: ' + fmt(s2.pl), '');
+          };
+
+          var bAddPur = document.getElementById('btnAddPur');
+          if (bAddPur) bAddPur.onclick = function () {
+            var it = document.getElementById('inPurItem').value.trim();
+            if (!it) return;
+            curSite.purchases = curSite.purchases || [];
+            curSite.purchases.unshift({ id: 'pu-' + Date.now(), date: '2026-12-08', item: it, amt: Number(document.getElementById('inPurAmt').value) || 0 });
+            draw();
+          };
+
+          var bAddLab = document.getElementById('btnAddLab');
+          if (bAddLab) bAddLab.onclick = function () {
+            var tm = document.getElementById('inLabTeam').value.trim();
+            if (!tm) return;
+            curSite.labours = curSite.labours || [];
+            curSite.labours.unshift({ id: 'lb-' + Date.now(), date: '2026-12-08', team: tm, workers: Number(document.getElementById('inLabCnt').value) || 1, rate: Number(document.getElementById('inLabRate').value) || 0 });
+            draw();
+          };
+        }
+
+        var crmBtns = document.querySelectorAll('[data-crmwa]');
+        for (var c1 = 0; c1 < crmBtns.length; c1++) {
+          crmBtns[c1].onclick = function () {
+            var sid = this.getAttribute('data-crmwa');
+            for (var c2 = 0; c2 < data.sites.length; c2++) {
+              if (data.sites[c2].id === sid) {
+                var st3 = siteStats(data.sites[c2]);
+                sendWA('Client Balance — ' + data.sites[c2].client + '\nSite: ' + data.sites[c2].name + '\nBalance: ' + fmt(st3.balance), data.sites[c2].phone);
+              }
+            }
+          };
+        }
+
+        var bCalcAi = document.getElementById('btnCalcAi');
+        if (bCalcAi) bCalcAi.onclick = function () {
+          data.estimateResult = (Number(document.getElementById('inAiSqft').value) || 0) * (Number(document.getElementById('inAiRate').value) || 0);
+          draw();
+        };
+
+        var bAddUsr = document.getElementById('btnAddUsr');
+        if (bAddUsr) bAddUsr.onclick = function () {
+          var unm = document.getElementById('inNewUsrName').value.trim();
+          var uph = cleanPhone(document.getElementById('inNewUsrPhone').value);
+          if (!unm || uph.length < 10) return;
+          data.users.push({
+            id: 'u-' + Date.now(),
+            name: unm,
+            role: document.getElementById('inNewUsrRole').value.trim() || 'Site Engineer',
+            phone: uph,
+            weeklySalary: Number(document.getElementById('inNewUsrSal').value) || 0
+          });
+          draw();
+        };
+
+        var editUsrBtns = document.querySelectorAll('[data-editusr]');
+        for (var e1 = 0; e1 < editUsrBtns.length; e1++) {
+          editUsrBtns[e1].onclick = function () {
+            data.editUserId = this.getAttribute('data-editusr');
+            draw();
+          };
+        }
+
+        var bCancelEu = document.getElementById('btnCancelEu');
+        if (bCancelEu) bCancelEu.onclick = function () {
+          data.editUserId = '';
+          draw();
+        };
+
+        var saveUsrBtns = document.querySelectorAll('[data-saveusr]');
+        for (var e2 = 0; e2 < saveUsrBtns.length; e2++) {
+          saveUsrBtns[e2].onclick = function () {
+            var uid = this.getAttribute('data-saveusr');
+            for (var e3 = 0; e3 < data.users.length; e3++) {
+              if (data.users[e3].id === uid) {
+                data.users[e3].name = document.getElementById('euName').value.trim() || data.users[e3].name;
+                data.users[e3].role = document.getElementById('euRole').value.trim() || data.users[e3].role;
+                var np = cleanPhone(document.getElementById('euPhone').value);
+                if (np.length >= 10) data.users[e3].phone = np;
+                data.users[e3].weeklySalary = Number(document.getElementById('euSal').value) || 0;
+              }
+            }
+            data.editUserId = '';
+            draw();
+          };
+        }
+
+        var delUsrBtns = document.querySelectorAll('[data-delusr]');
+        for (var d3 = 0; d3 < delUsrBtns.length; d3++) {
+          delUsrBtns[d3].onclick = function () {
+            var duid = this.getAttribute('data-delusr');
+            if (data.users.length <= 1) return;
+            data.users = data.users.filter(function (x) { return x.id !== duid; });
+            if (data.loggedInUserId === duid) data.loggedInUserId = data.users[0].id;
+            draw();
+          };
+        }
+
+        var linkUsrBtns = document.querySelectorAll('[data-linkusr]');
+        for (var l1 = 0; l1 < linkUsrBtns.length; l1++) {
+          linkUsrBtns[l1].onclick = function () {
+            var luid = this.getAttribute('data-linkusr');
+            for (var l2 = 0; l2 < data.users.length; l2++) {
+              if (data.users[l2].id === luid) {
+                sendWA('Hello ' + data.users[l2].name + '\nApp Link: ' + WA_LINK + '\nLogin Mobile: ' + data.users[l2].phone, data.users[l2].phone);
+              }
+            }
+          };
         }
       }
 
-      function bindEvents(user, activeSite) {
-        const lockBtn = document.getElementById('lockBtn');
-        if (lockBtn) lockBtn.onclick = () => { state.authenticatedUserId = ''; render(); };
-
-        const shareTopBtn = document.getElementById('shareTopBtn');
-        if (shareTopBtn) shareTopBtn.onclick = () => openWA('Yathum App Link: ' + APP_URL, '');
-
-        document.querySelectorAll('[data-bnav]').forEach((b) => {
-          b.onclick = () => {
-            state.selectedProjectId = '';
-            state.bottomTab = b.getAttribute('data-bnav');
-            render();
-          };
-        });
-
-        document.querySelectorAll('[data-open-site]').forEach((card) => {
-          card.onclick = () => {
-            state.selectedProjectId = card.getAttribute('data-open-site');
-            state.siteTab = 'overview';
-            render();
-          };
-        });
-
-        const backToSitesBtn = document.getElementById('backToSitesBtn');
-        if (backToSitesBtn) backToSitesBtn.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'projects'; render(); };
-
-        const sideBackSites = document.getElementById('sideBackSites');
-        if (sideBackSites) sideBackSites.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'projects'; render(); };
-
-        document.querySelectorAll('[data-stab]').forEach((st) => {
-          st.onclick = () => { state.siteTab = st.getAttribute('data-stab'); render(); };
-        });
-
-        const filterSel = document.getElementById('filterSel');
-        if (filterSel) filterSel.onchange = (e) => { state.filterMode = e.target.value; render(); };
-
-        const siteSearch = document.getElementById('siteSearch');
-        if (siteSearch) siteSearch.oninput = (e) => { state.searchQuery = e.target.value; render(); };
-
-        const toggleAddProjBtn = document.getElementById('toggleAddProjBtn');
-        if (toggleAddProjBtn) toggleAddProjBtn.onclick = () => { state.showAddProject = !state.showAddProject; render(); };
-
-        const newProjForm = document.getElementById('newProjForm');
-        if (newProjForm) {
-          newProjForm.onsubmit = (e) => {
-            e.preventDefault();
-            const name = document.getElementById('npName').value.trim();
-            if (!name) return;
-            const np = {
-              id: 'proj-' + Date.now(),
-              name,
-              location: (document.getElementById('npLoc').value || 'DEVAKOTTAI').toUpperCase(),
-              clientName: document.getElementById('npClient').value.trim() || 'Client',
-              clientFatherName: '',
-              clientPhone: '',
-              sqft: 0,
-              progressPct: 0,
-              agreementAmount: parseFloat(document.getElementById('npAgree').value) || 0,
-              receivedAmount: parseFloat(document.getElementById('npRecv').value) || 0,
-              planDocs: [],
-              stages: [],
-              works: [],
-              labourLogs: [],
-              dailyLogs: [],
-              materials: []
-            };
-            state.projects.unshift(np);
-            state.showAddProject = false;
-            state.selectedProjectId = np.id;
-            state.siteTab = 'overview';
-            render();
-          };
-        }
-
-        if (activeSite) {
-          const sitePayForm = document.getElementById('sitePayForm');
-          if (sitePayForm) {
-            sitePayForm.onsubmit = (e) => {
-              e.preventDefault();
-              activeSite.clientName = document.getElementById('spClient').value.trim() || activeSite.clientName;
-              activeSite.clientFatherName = document.getElementById('spFather').value.trim();
-              activeSite.clientPhone = document.getElementById('spPhone').value.trim();
-              activeSite.progressPct = parseFloat(document.getElementById('spPct').value) || 0;
-              if (document.getElementById('spAgree')) activeSite.agreementAmount = parseFloat(document.getElementById('spAgree').value) || 0;
-              if (document.getElementById('spRecv')) {
-                const prev = parseFloat(document.getElementById('spRecv').value) || 0;
-                const add = parseFloat(document.getElementById('spAdd').value) || 0;
-                activeSite.receivedAmount = prev + add;
-              }
-              render();
-            };
-          }
-
-          const sendSiteBalWa = document.getElementById('sendSiteBalWa');
-          if (sendSiteBalWa) {
-            sendSiteBalWa.onclick = () => {
-              const m = getSiteMetrics(activeSite);
-              openWA('*YATHUM CONSTRUCTIONS — Balance*\nSite: ' + activeSite.name + '\nClient: ' + activeSite.clientName + '\nTotal Contract: ₹' + m.totalContract.toLocaleString('en-IN') + '\nReceived: ₹' + m.inAmt.toLocaleString('en-IN') + '\nPending Balance: ₹' + m.clientBal.toLocaleString('en-IN'), activeSite.clientPhone);
-            };
-          }
-
-          const pdFile = document.getElementById('pdFile');
-          if (pdFile) {
-            pdFile.onchange = (e) => {
-              const f = e.target.files && e.target.files[0];
-              if (!f) return;
-              const r = new FileReader();
-              r.onload = () => {
-                if (typeof r.result === 'string') {
-                  state.draftPlanDoc = {
-                    fileName: f.name,
-                    dataUrl: r.result,
-                    isImage: f.type.startsWith('image/')
-                  };
-                  render();
-                }
-              };
-              r.readAsDataURL(f);
-            };
-          }
-
-          const planDocForm = document.getElementById('planDocForm');
-          if (planDocForm) {
-            planDocForm.onsubmit = (e) => {
-              e.preventDefault();
-              const title = document.getElementById('pdTitle').value.trim();
-              if (!title) return;
-              activeSite.planDocs = activeSite.planDocs || [];
-              activeSite.planDocs.unshift({
-                id: 'doc-' + Date.now(),
-                title,
-                docType: document.getElementById('pdType').value,
-                fileName: state.draftPlanDoc.fileName || (title + '.png'),
-                dataUrl: state.draftPlanDoc.dataUrl || '',
-                uploadedBy: user.name,
-                date: '2026-12-08'
-              });
-              state.draftPlanDoc = { fileName: '', dataUrl: '', isImage: false };
-              render();
-            };
-          }
-
-          document.querySelectorAll('[data-del-doc]').forEach((b) => {
-            b.onclick = () => {
-              const did = b.getAttribute('data-del-doc');
-              activeSite.planDocs = (activeSite.planDocs || []).filter((d) => d.id !== did);
-              render();
-            };
-          });
-
-          const dPhoto = document.getElementById('dPhoto');
-          if (dPhoto) {
-            dPhoto.onchange = (e) => {
-              const f = e.target.files && e.target.files[0];
-              if (!f) return;
-              const r = new FileReader();
-              r.onload = () => { if (typeof r.result === 'string') { state.draftPhotoUrl = r.result; render(); } };
-              r.readAsDataURL(f);
-            };
-          }
-
-          const dprForm = document.getElementById('dprForm');
-          if (dprForm) {
-            dprForm.onsubmit = (e) => {
-              e.preventDefault();
-              const work = document.getElementById('dWork').value.trim();
-              if (!work) return;
-              activeSite.dailyLogs = activeSite.dailyLogs || [];
-              activeSite.dailyLogs.unshift({
-                id: 'd-' + Date.now(),
-                date: document.getElementById('dDate').value || '2026-12-08',
-                session: document.getElementById('dSess').value,
-                takenBy: user.name,
-                takenRole: user.role,
-                takenPhone: user.phone,
-                workDone: work,
-                masonCount: parseInt(document.getElementById('dMason').value, 10) || 0,
-                helperCount: parseInt(document.getElementById('dHelper').value, 10) || 0,
-                photoDataUrl: state.draftPhotoUrl || ''
-              });
-              state.draftPhotoUrl = '';
-              render();
-            };
-          }
-
-          document.querySelectorAll('[data-wa-dpr]').forEach((b) => {
-            b.onclick = () => {
-              const log = (activeSite.dailyLogs || []).find((x) => x.id === b.getAttribute('data-wa-dpr'));
-              if (log) openWA('*YATHUM CONSTRUCTIONS — Daily Report*\nSite: ' + activeSite.name + '\nDate: ' + log.date + ' (' + log.session + ')\nWork: ' + log.workDone, activeSite.clientPhone);
-            };
-          });
-
-          const stForm = document.getElementById('stForm');
-          if (stForm) {
-            stForm.onsubmit = (e) => {
-              e.preventDefault();
-              const n = document.getElementById('stName').value.trim();
-              if (!n) return;
-              activeSite.stages = activeSite.stages || [];
-              activeSite.stages.push({ id: 's-' + Date.now(), floor: document.getElementById('stFloor').value, stageName: n, status: document.getElementById('stStat').value });
-              render();
-            };
-          }
-
-          document.querySelectorAll('[data-tog-s]').forEach((b) => {
-            b.onclick = () => {
-              const order = ['Pending', 'In Progress', 'Completed'];
-              activeSite.stages = (activeSite.stages || []).map((s) => s.id === b.getAttribute('data-tog-s') ? Object.assign({}, s, { status: order[(order.indexOf(s.status) + 1) % order.length] }) : s);
-              render();
-            };
-          });
-
-          const exForm = document.getElementById('exForm');
-          if (exForm) {
-            exForm.onsubmit = (e) => {
-              e.preventDefault();
-              const t = document.getElementById('exTitle').value.trim();
-              if (!t) return;
-              activeSite.works = activeSite.works || [];
-              activeSite.works.unshift({ id: 'w-' + Date.now(), workType: 'Extra Work', workTitle: t, extraAmount: parseFloat(document.getElementById('exAmt').value) || 0 });
-              render();
-            };
-          }
-
-          const lbForm = document.getElementById('lbForm');
-          if (lbForm) {
-            lbForm.onsubmit = (e) => {
-              e.preventDefault();
-              const nm = document.getElementById('lbName').value.trim();
-              if (!nm) return;
-              activeSite.labourLogs = activeSite.labourLogs || [];
-              activeSite.labourLogs.unshift({
-                id: 'l-' + Date.now(),
-                date: document.getElementById('lbDate').value || '2026-12-08',
-                teamType: document.getElementById('lbType').value,
-                teamName: nm,
-                workersCount: parseInt(document.getElementById('lbCnt').value, 10) || 1,
-                ratePerDay: parseFloat(document.getElementById('lbRate').value) || 0,
-                advancePaid: parseFloat(document.getElementById('lbAdv').value) || 0
-              });
-              render();
-            };
-          }
-
-          const sendSiteWeeklyWa = document.getElementById('sendSiteWeeklyWa');
-          if (sendSiteWeeklyWa) {
-            sendSiteWeeklyWa.onclick = () => {
-              const m = getSiteMetrics(activeSite);
-              openWA('*YATHUM CONSTRUCTIONS — Weekly Report*\nSite: ' + activeSite.name + '\nReceived (In): ₹' + m.inAmt.toLocaleString('en-IN') + '\nTotal Out: ₹' + m.outAmt.toLocaleString('en-IN') + '\nNet Cash P&L: ₹' + m.netProfitLoss.toLocaleString('en-IN') + '\nClient Balance: ₹' + m.clientBal.toLocaleString('en-IN'), '');
-            };
-          }
-
-          const spExpForm = document.getElementById('spExpForm');
-          if (spExpForm) {
-            spExpForm.onsubmit = (e) => {
-              e.preventDefault();
-              const it = document.g
+      draw();
+    })();
+  </script>
+</body>
+</html>
