@@ -50,7 +50,7 @@
 
   <script>
     (function () {
-      var KEY = 'yathum_pro_v22';
+      var KEY = 'yathum_stable_v23';
 
       var vasthuList = [
         { date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Margazhi - Plot marking and foundation prep' },
@@ -276,584 +276,581 @@
       }
 
       function render() {
-        save();
-        var root = document.getElementById('root');
-        if (!root) return;
+        try {
+          save();
+          var root = document.getElementById('root');
+          if (!root) return;
 
-        var me = getUser();
-        if (!me) {
-          root.innerHTML =
-            '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
-              '<div class="box" style="max-width:410px;width:100%;">' +
-                '<div class="brand-row" style="margin-bottom:8px;">' + logoHtml() + '<h3 style="color:#312e81;">' + esc(appData.companyName) + '</h3></div>' +
-                '<p style="font-size:12px;color:#475569;margin-bottom:10px;">பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் உள்ளே செல்லவும்.</p>' +
-                (appData.loginErr ? '<div class="err">' + esc(appData.loginErr) + '</div>' : '') +
-                '<label>Registered Mobile Number</label>' +
-                '<input id="inLoginPhone" type="text" value="9500203764" />' +
-                '<button id="btnLogin" type="button" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
-                '<p style="font-size:11px;color:#64748b;margin-top:10px;">Owner: 9500203764 • Engineer: 9000000002 • Office: 9000000003</p>' +
-              '</div>' +
-            '</div>';
-
-          document.getElementById('btnLogin').onclick = function () {
-            var ph = digits(document.getElementById('inLoginPhone').value);
-            var match = null;
-            for (var i = 0; i < appData.users.length; i++) {
-              if (digits(appData.users[i].phone) === ph) match = appData.users[i];
-            }
-            if (!match) {
-              appData.loginErr = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை. Access & Settings பகுதியில் சேர்க்கவும்.';
-              render();
-              return;
-            }
-            if (match.active === false) {
-              appData.loginErr = 'இந்த நம்பர் தற்போது Hold நிலையில் உள்ளது.';
-              render();
-              return;
-            }
-            appData.loginErr = '';
-            appData.msg = 'வணக்கம் ' + match.name + ' (' + match.role + ')!';
-            appData.userId = match.id;
-            render();
-          };
-          return;
-        }
-
-        var isOwner = me.role === 'MD / Owner';
-        var canEditSite = isOwner || me.canEditSite === true;
-        var canManageAccess = isOwner || me.canManageAccess === true;
-        var site = getSite();
-
-        var sideHtml = '';
-        if (site) {
-          sideHtml += '<button id="btnBackProjects" type="button" class="side-btn">← All Projects</button>';
-          sideHtml += '<div style="font-size:12px;font-weight:bold;color:#312e81;margin-bottom:8px;">' + esc(site.name) + '</div>';
-          var stabs = [
-            ['overview', 'Overview, Edit & Transfer'],
-            ['docs', 'Plan / Elevation / Design (' + (site.docs || []).length + ')'],
-            ['sub', 'Sub-Contractor File (' + (site.subcontractors || []).length + ')'],
-            ['labour', 'Site Labour (' + (site.labours || []).length + ')'],
-            ['dpr', 'Daily Progress (' + (site.dprs || []).length + ')'],
-            ['purchase', 'Purchase & Extra Expense'],
-            ['reports', 'Weekly Bill & Sign Sheet'],
-            ['tasks', 'Target & Task (' + (site.tasks || []).length + ')'],
-            ['gst', 'GST Bill (' + (site.gstBills || []).length + ')']
-          ];
-          for (var i = 0; i < stabs.length; i++) {
-            sideHtml += '<button type="button" class="side-btn ' + (appData.siteTab === stabs[i][0] ? 'active' : '') + '" data-stab="' + stabs[i][0] + '">' + stabs[i][1] + '</button>';
-          }
-        } else {
-          var mtabs = [
-            ['projects', 'All Projects (' + appData.sites.length + ')'],
-            ['office_exp', 'Office & Vehicle Expense (' + appData.officeExpenses.length + ')'],
-            ['staff', 'Staff File & Salary'],
-            ['estimate', 'AI Estimate & Quotation'],
-            ['settings', 'Access Role, Logo & Settings'],
-            ['vasthu', 'Vasthu & Muhurtham']
-          ];
-          for (var m = 0; m < mtabs.length; m++) {
-            sideHtml += '<button type="button" class="side-btn ' + (appData.tab === mtabs[m][0] ? 'active' : '') + '" data-mtab="' + mtabs[m][0] + '">' + mtabs[m][1] + '</button>';
-          }
-        }
-
-        var body = appData.msg ? '<div class="ok">' + esc(appData.msg) + '</div>' : '';
-
-        if (site) {
-          var sm = siteSummary(site);
-
-          if (sm.paymentGapAlert) {
-            body +=
-              '<div class="warn">' +
-                '⚠ Payment Alert: Work Progress ' + sm.progress + '% / Outflow ' + money(sm.totalOut) +
-                ' — Client Received is ' + money(sm.received) +
-                ' (Expected at ' + sm.progress + '% stage: ~' + money(sm.expectedRecvByProgress) + '). Client Balance: ' + money(sm.clientBalance) + '.' +
-              '</div>';
-          }
-
-          if (appData.siteTab === 'overview') {
-            var otherOptions = '';
-            for (var os = 0; os < appData.sites.length; os++) {
-              if (appData.sites[os].id !== site.id) {
-                otherOptions += '<option value="' + esc(appData.sites[os].id) + '">' + esc(appData.sites[os].name) + '</option>';
-              }
-            }
-
-            var trCards = '';
-            for (var tri = 0; tri < (site.transfers || []).length; tri++) {
-              var tr0 = site.transfers[tri];
-              trCards += '<div class="card"><div><strong>' + esc(tr0.type) + '</strong> — ' + esc(tr0.otherSite) + ' (' + esc(tr0.date) + ')</div><strong>' + money(tr0.amt) + '</strong></div>';
-            }
-
-            body +=
-              '<div class="box">' +
-                '<h3>Project Overview — ' + esc(site.name) + ' <span class="badge">' + (isOwner ? 'Owner Full Control' : (canEditSite ? 'Edit Enabled' : 'View Only')) + '</span></h3>' +
-                '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: <strong>' + esc(site.client) + '</strong> • Location: ' + esc(site.location) + ' • Progress: <strong>' + sm.progress + '%</strong></p>' +
-                '<div class="grid-3" style="margin-top:10px;">' +
-                  '<div class="card"><div>Contract Value</div><strong>' + money(sm.contract) + '</strong></div>' +
-                  '<div class="card"><div>Client Received</div><strong style="color:#059669;">' + money(sm.received) + '</strong></div>' +
-                  '<div class="card"><div>Client Balance</div><strong style="color:#d97706;">' + money(sm.clientBalance) + '</strong></div>' +
-                  '<div class="card"><div>Transferred Out / In</div><strong>-' + money(sm.trOut) + ' / +' + money(sm.trIn) + '</strong></div>' +
-                  '<div class="card"><div>Total Expense Out</div><strong style="color:#dc2626;">' + money(sm.totalOut) + '</strong></div>' +
-                  '<div class="card"><div>Net Position (In - Out)</div><strong style="color:' + (sm.profitLoss >= 0 ? '#059669' : '#dc2626') + ';">' + money(sm.profitLoss) + '</strong></div>' +
+          var me = getUser();
+          if (!me) {
+            root.innerHTML =
+              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
+                '<div class="box" style="max-width:410px;width:100%;">' +
+                  '<div class="brand-row" style="margin-bottom:8px;">' + logoHtml() + '<h3 style="color:#312e81;">' + esc(appData.companyName) + '</h3></div>' +
+                  '<p style="font-size:12px;color:#475569;margin-bottom:10px;">பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் உள்ளே செல்லவும்.</p>' +
+                  (appData.loginErr ? '<div class="err">' + esc(appData.loginErr) + '</div>' : '') +
+                  '<label>Registered Mobile Number</label>' +
+                  '<input id="inLoginPhone" type="text" value="9500203764" />' +
+                  '<button id="btnLogin" type="button" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
+                  '<p style="font-size:11px;color:#64748b;margin-top:10px;">Owner: 9500203764 • Engineer: 9000000002 • Office: 9000000003</p>' +
                 '</div>' +
               '</div>';
 
-            if (canEditSite) {
+            document.getElementById('btnLogin').onclick = function () {
+              var ph = digits(document.getElementById('inLoginPhone').value);
+              var match = null;
+              for (var i = 0; i < appData.users.length; i++) {
+                if (digits(appData.users[i].phone) === ph) match = appData.users[i];
+              }
+              if (!match) {
+                appData.loginErr = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை. Access & Logo பகுதியில் சேர்க்கவும்.';
+                render();
+                return;
+              }
+              if (match.active === false) {
+                appData.loginErr = 'இந்த நம்பர் தற்போது Hold நிலையில் உள்ளது.';
+                render();
+                return;
+              }
+              appData.loginErr = '';
+              appData.msg = 'வணக்கம் ' + match.name + ' (' + match.role + ')!';
+              appData.userId = match.id;
+              render();
+            };
+            return;
+          }
+
+          var isOwner = me.role === 'MD / Owner';
+          var canEditSite = isOwner || me.canEditSite === true;
+          var canManageAccess = isOwner || me.canManageAccess === true;
+          var site = getSite();
+
+          var sideHtml = '';
+          if (site) {
+            sideHtml += '<button id="btnBackProjects" type="button" class="side-btn">← All Projects</button>';
+            sideHtml += '<div style="font-size:12px;font-weight:bold;color:#312e81;margin-bottom:8px;">' + esc(site.name) + '</div>';
+            var stabs = [
+              ['overview', 'Overview, Edit & Transfer'],
+              ['docs', 'Plan / Elevation / Design (' + (site.docs || []).length + ')'],
+              ['sub', 'Sub-Contractor File (' + (site.subcontractors || []).length + ')'],
+              ['labour', 'Site Labour (' + (site.labours || []).length + ')'],
+              ['dpr', 'Daily Progress (' + (site.dprs || []).length + ')'],
+              ['purchase', 'Purchase & Extra Expense'],
+              ['reports', 'Weekly Bill & Sign Sheet'],
+              ['tasks', 'Target & Task (' + (site.tasks || []).length + ')'],
+              ['gst', 'GST Bill (' + (site.gstBills || []).length + ')']
+            ];
+            for (var i = 0; i < stabs.length; i++) {
+              sideHtml += '<button type="button" class="side-btn ' + (appData.siteTab === stabs[i][0] ? 'active' : '') + '" data-stab="' + stabs[i][0] + '">' + stabs[i][1] + '</button>';
+            }
+          } else {
+            var mtabs = [
+              ['projects', 'All Projects (' + appData.sites.length + ')'],
+              ['office_exp', 'Office & Vehicle Expense (' + appData.officeExpenses.length + ')'],
+              ['staff', 'Staff File & Salary'],
+              ['estimate', 'AI Estimate & Quotation'],
+              ['settings', 'Access Role, Logo & Settings'],
+              ['vasthu', 'Vasthu & Muhurtham']
+            ];
+            for (var m = 0; m < mtabs.length; m++) {
+              sideHtml += '<button type="button" class="side-btn ' + (appData.tab === mtabs[m][0] ? 'active' : '') + '" data-mtab="' + mtabs[m][0] + '">' + mtabs[m][1] + '</button>';
+            }
+          }
+
+          var body = appData.msg ? '<div class="ok">' + esc(appData.msg) + '</div>' : '';
+
+          if (site) {
+            var sm = siteSummary(site);
+
+            if (sm.paymentGapAlert) {
+              body +=
+                '<div class="warn">' +
+                  '⚠ Payment Alert: Work Progress ' + sm.progress + '% / Outflow ' + money(sm.totalOut) +
+                  ' — Client Received is ' + money(sm.received) +
+                  ' (Expected at ' + sm.progress + '% stage: ~' + money(sm.expectedRecvByProgress) + '). Client Balance: ' + money(sm.clientBalance) + '.' +
+                '</div>';
+            }
+
+            if (appData.siteTab === 'overview') {
+              var otherOptions = '';
+              for (var os = 0; os < appData.sites.length; os++) {
+                if (appData.sites[os].id !== site.id) {
+                  otherOptions += '<option value="' + esc(appData.sites[os].id) + '">' + esc(appData.sites[os].name) + '</option>';
+                }
+              }
+
+              var trCards = '';
+              for (var tri = 0; tri < (site.transfers || []).length; tri++) {
+                var tr0 = site.transfers[tri];
+                trCards += '<div class="card"><div><strong>' + esc(tr0.type) + '</strong> — ' + esc(tr0.otherSite) + ' (' + esc(tr0.date) + ')</div><strong>' + money(tr0.amt) + '</strong></div>';
+              }
+
               body +=
                 '<div class="box">' +
-                  '<h4>Edit Project Naming, Details & Payment (Owner Role)</h4>' +
-                  '<div class="grid-2">' +
-                    '<div><label>Project Name</label><input id="edSiteName" type="text" value="' + esc(site.name) + '" /></div>' +
-                    '<div><label>Location</label><input id="edSiteLoc" type="text" value="' + esc(site.location) + '" /></div>' +
-                    '<div><label>Client Name</label><input id="edSiteClient" type="text" value="' + esc(site.client) + '" /></div>' +
-                    '<div><label>Client Phone</label><input id="edSitePhone" type="text" value="' + esc(site.phone || '') + '" /></div>' +
-                    '<div><label>Contract Amount (₹)</label><input id="edSiteContract" type="number" value="' + sm.contract + '" /></div>' +
-                    '<div><label>Received Amount (₹)</label><input id="edSiteRecv" type="number" value="' + sm.received + '" /></div>' +
-                    '<div><label>Work Progress (%)</label><input id="edSiteProg" type="number" min="0" max="100" value="' + sm.progress + '" /></div>' +
+                  '<h3>Project Overview — ' + esc(site.name) + ' <span class="badge">' + (isOwner ? 'Owner Full Control' : (canEditSite ? 'Edit Enabled' : 'View Only')) + '</span></h3>' +
+                  '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: <strong>' + esc(site.client) + '</strong> • Location: ' + esc(site.location) + ' • Progress: <strong>' + sm.progress + '%</strong></p>' +
+                  '<div class="grid-3" style="margin-top:10px;">' +
+                    '<div class="card"><div>Contract Value</div><strong>' + money(sm.contract) + '</strong></div>' +
+                    '<div class="card"><div>Client Received</div><strong style="color:#059669;">' + money(sm.received) + '</strong></div>' +
+                    '<div class="card"><div>Client Balance</div><strong style="color:#d97706;">' + money(sm.clientBalance) + '</strong></div>' +
+                    '<div class="card"><div>Transferred Out / In</div><strong>-' + money(sm.trOut) + ' / +' + money(sm.trIn) + '</strong></div>' +
+                    '<div class="card"><div>Total Expense Out</div><strong style="color:#dc2626;">' + money(sm.totalOut) + '</strong></div>' +
+                    '<div class="card"><div>Net Position (In - Out)</div><strong style="color:' + (sm.profitLoss >= 0 ? '#059669' : '#dc2626') + ';">' + money(sm.profitLoss) + '</strong></div>' +
                   '</div>' +
-                  '<button id="btnSaveSiteEdit" type="button" class="btn btn-blue">Update Project & Amount</button> ' +
-                  (isOwner ? '<button id="btnDeleteSite" type="button" class="btn btn-red">Delete Project</button>' : '') +
                 '</div>';
 
-              if (otherOptions) {
+              if (canEditSite) {
                 body +=
                   '<div class="box">' +
-                    '<h4>Cross-Site Fund Transfer (இந்த சைட்டிலிருந்து வேறு சைட்டுக்கு பணம் மாற்றுவது)</h4>' +
-                    '<p style="font-size:12px;color:#475569;margin-bottom:8px;">இந்த சைட்டிலிருந்து மற்றொரு சைட்டுக்குப் பணம் எடுத்தால், இங்கே (-) வரவு/செலவு அப்டேட் ஆகும், மற்ற சைட்டில் (+) ஆகச் சேரும்.</p>' +
+                    '<h4>Edit Project Naming, Details & Payment (Owner Role)</h4>' +
                     '<div class="grid-2">' +
-                      '<div><label>Transfer To Site</label><select id="inTrTarget">' + otherOptions + '</select></div>' +
-                      '<div><label>Transfer Amount (₹)</label><input id="inTrAmt" type="number" value="50000" /></div>' +
+                      '<div><label>Project Name</label><input id="edSiteName" type="text" value="' + esc(site.name) + '" /></div>' +
+                      '<div><label>Location</label><input id="edSiteLoc" type="text" value="' + esc(site.location) + '" /></div>' +
+                      '<div><label>Client Name</label><input id="edSiteClient" type="text" value="' + esc(site.client) + '" /></div>' +
+                      '<div><label>Client Phone</label><input id="edSitePhone" type="text" value="' + esc(site.phone || '') + '" /></div>' +
+                      '<div><label>Contract Amount (₹)</label><input id="edSiteContract" type="number" value="' + sm.contract + '" /></div>' +
+                      '<div><label>Received Amount (₹)</label><input id="edSiteRecv" type="number" value="' + sm.received + '" /></div>' +
+                      '<div><label>Work Progress (%)</label><input id="edSiteProg" type="number" min="0" max="100" value="' + sm.progress + '" /></div>' +
                     '</div>' +
-                    '<button id="btnDoTransfer" type="button" class="btn btn-amber">Transfer Fund to Selected Site</button>' +
-                    (trCards || '') +
+                    '<button id="btnSaveSiteEdit" type="button" class="btn btn-blue">Update Project & Amount</button> ' +
+                    (isOwner ? '<button id="btnDeleteSite" type="button" class="btn btn-red">Delete Project</button>' : '') +
+                  '</div>';
+
+                if (otherOptions) {
+                  body +=
+                    '<div class="box">' +
+                      '<h4>Cross-Site Fund Transfer (இந்த சைட்டிலிருந்து வேறு சைட்டுக்கு பணம் மாற்றுவது)</h4>' +
+                      '<div class="grid-2">' +
+                        '<div><label>Transfer To Site</label><select id="inTrTarget">' + otherOptions + '</select></div>' +
+                        '<div><label>Transfer Amount (₹)</label><input id="inTrAmt" type="number" value="50000" /></div>' +
+                      '</div>' +
+                      '<button id="btnDoTransfer" type="button" class="btn btn-amber">Transfer Fund to Selected Site</button>' +
+                      (trCards || '') +
+                    '</div>';
+                }
+              }
+            } else if (appData.siteTab === 'docs') {
+              var docCards = '';
+              for (var dc = 0; dc < (site.docs || []).length; dc++) {
+                var d0 = site.docs[dc];
+                docCards +=
+                  '<div class="card">' +
+                    '<div>' +
+                      '<span class="badge">' + esc(d0.category || 'File') + '</span> <strong>' + esc(d0.title) + '</strong>' +
+                      '<div style="font-size:11px;color:#64748b;">File: ' + esc(d0.fileName || 'saved') + ' • By: ' + esc(d0.by || '') + '</div>' +
+                      (d0.url && d0.url.indexOf('data:image/') === 0 ? '<img class="thumb" src="' + d0.url + '" />' : '') +
+                    '</div>' +
+                    '<div style="display:flex;gap:6px;">' +
+                      (d0.url ? '<a class="btn btn-green" href="' + d0.url + '" download="' + esc(d0.fileName || 'drawing') + '">Download</a>' : '') +
+                      (isOwner ? '<button type="button" class="btn btn-red" data-deldoc="' + esc(d0.id) + '">Delete</button>' : '') +
+                    '</div>' +
                   '</div>';
               }
-            }
-          } else if (appData.siteTab === 'docs') {
-            var docCards = '';
-            for (var dc = 0; dc < (site.docs || []).length; dc++) {
-              var d0 = site.docs[dc];
-              docCards +=
-                '<div class="card">' +
-                  '<div>' +
-                    '<span class="badge">' + esc(d0.category || 'File') + '</span> <strong>' + esc(d0.title) + '</strong>' +
-                    '<div style="font-size:11px;color:#64748b;">File: ' + esc(d0.fileName || 'saved') + ' • By: ' + esc(d0.by || '') + '</div>' +
-                    (d0.url && d0.url.indexOf('data:image/') === 0 ? '<img class="thumb" src="' + d0.url + '" />' : '') +
+              body +=
+                '<div class="box">' +
+                  '<h4>Individual Plan, Elevation, Design & Correction Drawing File</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>File Category</label><select id="inDocCat"><option>Floor Plan</option><option>Elevation</option><option>Design</option><option>Correction / Revised Drawing</option><option>Agreement</option></select></div>' +
+                    '<div><label>Drawing / Document Title</label><input id="inDocTitle" type="text" placeholder="e.g. Ground Floor Plan / Rev-2 Drawing" /></div>' +
                   '</div>' +
-                  '<div style="display:flex;gap:6px;">' +
-                    (d0.url ? '<a class="btn btn-green" href="' + d0.url + '" download="' + esc(d0.fileName || 'drawing') + '">Download</a>' : '') +
-                    (isOwner ? '<button type="button" class="btn btn-red" data-deldoc="' + esc(d0.id) + '">Delete</button>' : '') +
-                  '</div>' +
+                  '<label>Attach File (PDF / Image / CAD / Doc)</label>' +
+                  '<input id="inDocFile" type="file" />' +
+                  (appData.draftFile.isImg && appData.draftFile.url ? '<img class="thumb" src="' + appData.draftFile.url + '" />' : '') +
+                  '<button id="btnSaveDoc" type="button" class="btn btn-blue">Save Drawing / File</button>' +
+                  (docCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No drawings/files uploaded yet.</p>') +
                 '</div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Individual Plan, Elevation, Design & Correction Drawing File</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>File Category</label><select id="inDocCat"><option>Floor Plan</option><option>Elevation</option><option>Design</option><option>Correction / Revised Drawing</option><option>Agreement</option></select></div>' +
-                  '<div><label>Drawing / Document Title</label><input id="inDocTitle" type="text" placeholder="e.g. Ground Floor Plan / Rev-2 Drawing" /></div>' +
-                '</div>' +
-                '<label>Attach File (PDF / Image / CAD / Doc)</label>' +
-                '<input id="inDocFile" type="file" />' +
-                (appData.draftFile.isImg && appData.draftFile.url ? '<img class="thumb" src="' + appData.draftFile.url + '" />' : '') +
-                '<button id="btnSaveDoc" type="button" class="btn btn-blue">Save Drawing / File</button>' +
-                (docCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No drawings/files uploaded yet.</p>') +
-              '</div>';
-          } else if (appData.siteTab === 'sub') {
-            var subCards = '';
-            for (var sbi = 0; sbi < (site.subcontractors || []).length; sbi++) {
-              var sb0 = site.subcontractors[sbi];
-              var sbal = (Number(sb0.agreed) || 0) - (Number(sb0.paid) || 0);
-              subCards +=
-                '<div class="card">' +
-                  '<div>' +
-                    '<strong>' + esc(sb0.name) + '</strong> — ' + esc(sb0.work) +
-                    '<div style="font-size:12px;color:#334155;margin-top:3px;">Agreed: <strong>' + money(sb0.agreed) + '</strong> • Advance/Paid: <strong style="color:#059669;">' + money(sb0.paid) + '</strong> • Balance: <strong style="color:#d97706;">' + money(sbal) + '</strong></div>' +
-                  '</div>' +
-                  '<div style="display:flex;gap:6px;">' +
-                    '<button type="button" class="btn btn-green" data-wasub="' + esc(sb0.id) + '">Share WA</button>' +
-                    (sb0.docUrl ? '<a class="btn btn-blue" href="' + sb0.docUrl + '" download="' + esc(sb0.docName || 'subcontractor-file') + '">File</a>' : '') +
-                  '</div>' +
-                '</div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Sub-Contractor Separate File (Advance & Balance)</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Sub-Contractor Name</label><input id="inSubName" type="text" placeholder="Name / Agency" /></div>' +
-                  '<div><label>Work / Paint / Trade</label><input id="inSubWork" type="text" placeholder="Painting / Electrical / Tiles / Plumbing" /></div>' +
-                  '<div><label>Agreed Amount (₹)</label><input id="inSubAgreed" type="number" value="150000" /></div>' +
-                  '<div><label>Advance / Paid So Far (₹)</label><input id="inSubPaid" type="number" value="0" /></div>' +
-                '</div>' +
-                '<label>Sub-Contractor Bill / Agreement File</label>' +
-                '<input id="inSubFile" type="file" />' +
-                '<button id="btnAddSub" type="button" class="btn btn-amber">+ Save Sub-Contractor</button>' +
-                (subCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No sub-contractors added yet.</p>') +
-              '</div>';
-          } else if (appData.siteTab === 'labour') {
-            var labCards = '';
-            for (var li = 0; li < (site.labours || []).length; li++) {
-              var l0 = site.labours[li];
-              var ltot = (Number(l0.workers) || 0) * (Number(l0.wage) || 0);
-              labCards += '<div class="card"><div><strong>' + esc(l0.date) + '</strong> — ' + esc(l0.team) + ' (' + esc(l0.workers) + ' × ' + money(l0.wage) + ')</div><strong>' + money(ltot) + '</strong></div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Site Labour Separate File</h4>' +
-                '<div class="grid-3">' +
-                  '<div><label>Mason / Labour Team</label><input id="inLabTeam" type="text" placeholder="Mason / Helper / Painter" /></div>' +
-                  '<div><label>Workers Count</label><input id="inLabCnt" type="number" value="2" /></div>' +
-                  '<div><label>Day Wage (₹)</label><input id="inLabWage" type="number" value="850" /></div>' +
-                '</div>' +
-                '<button id="btnAddLab" type="button" class="btn btn-blue">+ Add Labour</button> ' +
-                '<button id="btnWaLabour" type="button" class="btn btn-green">Share Labour Summary WA</button>' +
-                (labCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No labour entries yet.</p>') +
-              '</div>';
-          } else if (appData.siteTab === 'dpr') {
-            var dprCards = '';
-            for (var di = 0; di < (site.dprs || []).length; di++) {
-              var dp0 = site.dprs[di];
-              dprCards +=
-                '<div class="card">' +
-                  '<div>' +
-                    '<strong>' + esc(dp0.date) + '</strong> — ' + esc(dp0.work) +
-                    '<div style="font-size:11px;color:#64748b;">By: ' + esc(dp0.by) + '</div>' +
-                    (dp0.photo ? '<img class="thumb" src="' + dp0.photo + '" />' : '') +
-                  '</div>' +
-                '</div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Daily Progress Report (DPR)</h4>' +
-                '<label>Work Done Today</label>' +
-                '<textarea id="inDprText" rows="2" placeholder="Today work update..."></textarea>' +
-                '<label>Site Photo</label>' +
-                '<input id="inDprPhoto" type="file" accept="image/*" />' +
-                (appData.draftPhoto ? '<img class="thumb" src="' + appData.draftPhoto + '" />' : '') +
-                '<button id="btnAddDpr" type="button" class="btn btn-amber">+ Save DPR</button>' +
-                (dprCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No DPR yet.</p>') +
-              '</div>';
-          } else if (appData.siteTab === 'purchase') {
-            var purCards = '';
-            for (var pri = 0; pri < (site.purchases || []).length; pri++) {
-              var pr0 = site.purchases[pri];
-              purCards += '<div class="card"><div><strong>' + esc(pr0.date) + '</strong> — ' + esc(pr0.item) + (pr0.shop ? ' (' + esc(pr0.shop) + ')' : '') + '</div><strong>' + money(pr0.amt) + '</strong></div>';
-            }
-            var expCards = '';
-            for (var exi = 0; exi < (site.expenses || []).length; exi++) {
-              var ex0 = site.expenses[exi];
-              expCards += '<div class="card"><div><strong>' + esc(ex0.date) + '</strong> — ' + esc(ex0.note) + ' <span class="badge">Extra Expense</span></div><strong style="color:#dc2626;">' + money(ex0.amt) + '</strong></div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Supplier / Material Purchase Entry</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Item / Material</label><input id="inPurItem" type="text" placeholder="Cement / Steel / Sand" /></div>' +
-                  '<div><label>Amount (₹)</label><input id="inPurAmt" type="number" value="500" /></div>' +
-                  '<div><label>Supplier / Shop Name</label><input id="inPurShop" type="text" placeholder="Supplier name" /></div>' +
-                  '<div><label>Supplier GSTIN</label><input id="inPurGst" type="text" placeholder="Optional GSTIN" /></div>' +
-                '</div>' +
-                '<button id="btnAddPur" type="button" class="btn btn-green">+ Add Purchase</button>' +
-                (purCards || '') +
-              '</div>' +
-              '<div class="box">' +
-                '<h4>Extra Expense Note (கூடுதல் செலவுகள்)</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Extra Expense Details</label><input id="inExpNote" type="text" placeholder="Transport / Loading / Extra expense" /></div>' +
-                  '<div><label>Expense Amount (₹)</label><input id="inExpAmt" type="number" value="0" /></div>' +
-                '</div>' +
-                '<button id="btnAddExp" type="button" class="btn btn-amber">+ Save Extra Expense</button>' +
-                (expCards || '') +
-              '</div>';
-          } else if (appData.siteTab === 'reports') {
-            var isSupBill = appData.billFilter === 'supplier';
-            var billItemsHtml = '';
-            var billTotal = 0;
-            var shareLines = [
-              appData.companyName + ' (' + appData.companyPlace + ')',
-              'Project: ' + site.name,
-              'Weekly Billing Sheet — ' + (isSupBill ? 'SUPPLIER' : 'CONTRACTOR & LABOUR')
-            ];
-
-            if (isSupBill) {
-              for (var bp = 0; bp < (site.purchases || []).length; bp++) {
-                var pItem = site.purchases[bp];
-                var pAmt = Number(pItem.amt) || 0;
-                billTotal += pAmt;
-                billItemsHtml += '<div class="card"><div><strong>' + esc(pItem.date) + '</strong> • ' + esc(pItem.shop || 'Supplier') + ' — ' + esc(pItem.item) + '</div><strong>' + money(pAmt) + '</strong></div>';
-                shareLines.push('- ' + pItem.date + ' | ' + (pItem.shop || 'Supplier') + ' | ' + pItem.item + ': ' + money(pAmt));
-              }
-            } else {
-              for (var bs = 0; bs < (site.subcontractors || []).length; bs++) {
-                var sItem = site.subcontractors[bs];
-                var sPaid = Number(sItem.paid) || 0;
-                billTotal += sPaid;
-                billItemsHtml += '<div class="card"><div><strong>Sub-Contractor:</strong> ' + esc(sItem.name) + ' (' + esc(sItem.work) + ') — Agreed: ' + money(sItem.agreed) + ' | Paid: ' + money(sPaid) + '</div><strong>Paid: ' + money(sPaid) + '</strong></div>';
-                shareLines.push('- Sub-Contractor ' + sItem.name + ': Paid ' + money(sPaid) + ' (Agreed ' + money(sItem.agreed) + ')');
-              }
-              for (var bl = 0; bl < (site.labours || []).length; bl++) {
-                var lItem = site.labours[bl];
-                var lCost = (Number(lItem.workers) || 0) * (Number(lItem.wage) || 0);
-                billTotal += lCost;
-                billItemsHtml += '<div class="card"><div><strong>Labour:</strong> ' + esc(lItem.date) + ' • ' + esc(lItem.team) + ' (' + lItem.workers + ' × ' + money(lItem.wage) + ')</div><strong>' + money(lCost) + '</strong></div>';
-                shareLines.push('- Labour ' + lItem.team + ' (' + lItem.date + '): ' + money(lCost));
-              }
-            }
-            shareLines.push('Total Weekly Bill: ' + money(billTotal));
-
-            body +=
-              '<div class="box">' +
-                '<h4>Weekly Billing Sheet & Signature (Supplier Separate / Contractor & Labour Separate)</h4>' +
-                '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-                  '<button id="btnBillSup" type="button" class="btn ' + (isSupBill ? 'btn-blue' : 'btn-gray') + '">Supplier Weekly Bill</button>' +
-                  '<button id="btnBillCon" type="button" class="btn ' + (!isSupBill ? 'btn-blue' : 'btn-gray') + '">Contractor & Labour Weekly Bill</button>' +
-                '</div>' +
-                '<div class="sheet">' +
-                  '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> • GSTIN: ' + esc(appData.companyGst) + '<div>Project: ' + esc(site.name) + ' | Client: ' + esc(site.client) + '</div></div></div>' +
-                  '<div style="margin-top:8px;"><strong>Weekly Billing (' + (isSupBill ? 'Supplier Statement' : 'Sub-Contractor & Labour Statement') + '):</strong></div>' +
-                  (billItemsHtml || '<p style="color:#64748b;margin-top:6px;">No entries in this weekly bill.</p>') +
-                  '<div style="margin-top:10px;font-size:13px;"><strong>Total Weekly Bill Amount: ' + money(billTotal) + '</strong></div>' +
-                  '<div class="sign-grid">' +
-                    '<div><div class="sign-line">Company / Authorized Sign (' + esc(me.name) + ')</div></div>' +
-                    '<div><div class="sign-line">' + (isSupBill ? 'Supplier Signature & Seal' : 'Contractor / Labour Signature') + '</div></div>' +
-                  '</div>' +
-                '</div>' +
-                '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
-                  '<button id="btnShareBillWA" type="button" class="btn btn-green">Share Weekly Bill WA</button>' +
-                  '<button id="btnShareClientWA" type="button" class="btn btn-amber">Share Client Balance WA</button>' +
-                  '<button type="button" class="btn btn-gray" onclick="window.print()">Print Sign Sheet</button>' +
-                '</div>' +
-              '</div>';
-          } else if (appData.siteTab === 'tasks') {
-            var taskCards = '';
-            for (var tki = 0; tki < (site.tasks || []).length; tki++) {
-              var tk0 = site.tasks[tki];
-              taskCards +=
-                '<div class="card">' +
-                  '<div>' +
-                    '<strong>' + esc(tk0.title) + '</strong> <span class="badge">' + esc(tk0.status || 'Pending') + '</span>' +
-                    '<div style="font-size:11px;color:#64748b;">Assigned to: ' + esc(tk0.assignee || 'Site Team') + '</div>' +
-                  '</div>' +
-                  '<button type="button" class="btn btn-green" data-toggletask="' + esc(tk0.id) + '">' + (tk0.status === 'Completed' ? 'Mark Pending' : 'Mark Completed') + '</button>' +
-                '</div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>Target & Task Management</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Target / Task Description</label><input id="inTaskTitle" type="text" placeholder="Complete column casting / Send bill" /></div>' +
-                  '<div><label>Assign To</label><input id="inTaskAssign" type="text" value="Karthik" /></div>' +
-                '</div>' +
-                '<button id="btnAddTask" type="button" class="btn btn-blue">+ Assign Target / Task</button>' +
-                (taskCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No tasks assigned yet.</p>') +
-              '</div>';
-          } else if (appData.siteTab === 'gst') {
-            var gstCards = '';
-            for (var gi = 0; gi < (site.gstBills || []).length; gi++) {
-              var gb0 = site.gstBills[gi];
-              gstCards +=
-                '<div class="card">' +
-                  '<div>' +
-                    '<strong>' + esc(gb0.invNo) + '</strong> • ' + esc(gb0.date) +
-                    '<div style="font-size:12px;color:#334155;">GSTIN: ' + esc(gb0.gstin) + ' • Taxable: ' + money(gb0.taxable) + ' + GST (' + gb0.rate + '%): ' + money(gb0.gstAmt) + ' = <strong>' + money(gb0.total) + '</strong></div>' +
-                  '</div>' +
-                '</div>';
-            }
-            body +=
-              '<div class="box">' +
-                '<h4>GST Bill Generator (GSTIN: ' + esc(appData.companyGst) + ')</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Invoice No</label><input id="inGstInv" type="text" value="YTH-' + ((site.gstBills || []).length + 101) + '" /></div>' +
-                  '<div><label>Taxable Amount (₹)</label><input id="inGstTax" type="number" value="500000" /></div>' +
-                  '<div><label>GST %</label><select id="inGstPct"><option value="18">18%</option><option value="12">12%</option><option value="5">5%</option></select></div>' +
-                  '<div><label>Milestone / Note</label><input id="inGstNote" type="text" value="Stage Billing" /></div>' +
-                '</div>' +
-                '<button id="btnGenGst" type="button" class="btn btn-blue">Generate GST Bill</button>' +
-                (gstCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No GST bills yet.</p>') +
-              '</div>';
-          }
-        } else if (appData.tab === 'projects') {
-          body +=
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">' +
-              '<h3>All Projects (' + appData.sites.length + ')</h3>' +
-              (canEditSite ? '<button id="btnToggleNewSite" type="button" class="btn btn-blue">+ New Project</button>' : '') +
-            '</div>';
-
-          if (appData.showAddSite && canEditSite) {
-            body +=
-              '<div class="box">' +
-                '<h4>Create New Project</h4>' +
-                '<div class="grid-2">' +
-                  '<div><label>Project Name</label><input id="newSiteName" type="text" placeholder="Site Name" /></div>' +
-                  '<div><label>Location</label><input id="newSiteLoc" type="text" placeholder="Devakottai / Puduvayal" /></div>' +
-                  '<div><label>Client Name</label><input id="newSiteClient" type="text" placeholder="Client Name" /></div>' +
-                  '<div><label>Contract Value (₹)</label><input id="newSiteContract" type="number" value="3000000" /></div>' +
-                '</div>' +
-                '<button id="btnCreateSite" type="button" class="btn btn-green">Save New Project</button>' +
-              '</div>';
-          }
-
-          for (var s = 0; s < appData.sites.length; s++) {
-            var sp = appData.sites[s];
-            var ssm = siteSummary(sp);
-            body +=
-              '<div class="box" style="cursor:pointer;" data-opensite="' + esc(sp.id) + '">' +
-                (ssm.paymentGapAlert ? '<div class="warn" style="margin-bottom:8px;">⚠ Payment Alert: Progress ' + ssm.progress + '% • Received ' + money(ssm.received) + ' vs Balance ' + money(ssm.clientBalance) + '</div>' : '') +
-                '<h4>' + esc(sp.name) + '</h4>' +
-                '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(sp.client) + ' • Location: ' + esc(sp.location) + '</p>' +
-                '<p style="font-size:12px;font-weight:bold;margin-top:8px;">Contract: ' + money(ssm.contract) + ' • Received: <span style="color:#059669;">' + money(ssm.received) + '</span> • Balance: <span style="color:#d97706;">' + money(ssm.clientBalance) + '</span></p>' +
-              '</div>';
-          }
-        } else if (appData.tab === 'office_exp') {
-          var oeTotal = 0;
-          var oeCards = '';
-          for (var oei = 0; oei < appData.officeExpenses.length; oei++) {
-            var oe0 = appData.officeExpenses[oei];
-            oeTotal += Number(oe0.amt) || 0;
-            oeCards += '<div class="card"><div><strong>' + esc(oe0.date) + '</strong> • <span class="badge">' + esc(oe0.category) + '</span> — ' + esc(oe0.detail) + '</div><strong style="color:#dc2626;">' + money(oe0.amt) + '</strong></div>';
-          }
-          body +=
-            '<div class="box">' +
-              '<h4>Office & Vehicle Expense (Petrol, Food, Garland, Workshop, Puncture) — Total: ' + money(oeTotal) + '</h4>' +
-              '<div class="grid-3">' +
-                '<div><label>Expense Category</label><select id="inOeCat"><option>Petrol</option><option>Food / Tea</option><option>Garland / Pooja</option><option>Workshop / Puncture</option><option>Office Misc</option></select></div>' +
-                '<div><label>Details</label><input id="inOeDetail" type="text" placeholder="Petrol / Food / Garland / Puncture note" /></div>' +
-                '<div><label>Amount (₹)</label><input id="inOeAmt" type="number" value="100" /></div>' +
-              '</div>' +
-              '<button id="btnAddOe" type="button" class="btn btn-blue">+ Add Office / Vehicle Expense</button>' +
-              (oeCards || '') +
-            '</div>';
-        } else if (appData.tab === 'staff') {
-          var stCards = '';
-          for (var sti = 0; sti < appData.staff.length; sti++) {
-            var sf = appData.staff[sti];
-            var sdue = (Number(sf.salary) || 0) - (Number(sf.paid) || 0);
-            stCards +=
-              '<div class="card">' +
-                '<div>' +
-                  '<strong>' + esc(sf.name) + '</strong> (' + esc(sf.role) + ') • Mob: ' + esc(sf.phone) +
-                  '<div style="font-size:12px;color:#334155;">Salary: <strong>' + money(sf.salary) + '</strong> • Paid: ' + money(sf.paid) + ' • Due: <strong>' + money(sdue) + '</strong></div>' +
-                '</div>' +
-              '</div>';
-          }
-          body +=
-            '<div class="box">' +
-              '<h4>Staff File & Salary Register</h4>' +
-              '<div class="grid-2">' +
-                '<div><label>Staff Name</label><input id="inStName" type="text" placeholder="Name" /></div>' +
-                '<div><label>Role</label><input id="inStRole" type="text" value="Site Engineer" /></div>' +
-                '<div><label>Mobile</label><input id="inStPhone" type="text" placeholder="9876543210" /></div>' +
-                '<div><label>Monthly Salary (₹)</label><input id="inStSal" type="number" value="15000" /></div>' +
-              '</div>' +
-              '<button id="btnAddStaff" type="button" class="btn btn-blue">+ Add Staff</button>' +
-              (stCards || '') +
-            '</div>';
-        } else if (appData.tab === 'estimate') {
-          var q = appData.quotation;
-          body +=
-            '<div class="box">' +
-              '<h4>AI Estimate & Quotation Generator</h4>' +
-              '<div class="grid-2">' +
-                '<div><label>Client / Work Title</label><input id="inQTitle" type="text" value="Residential Construction Estimate" /></div>' +
-                '<div><label>Area (Sq.Ft)</label><input id="inQArea" type="number" value="1277" /></div>' +
-                '<div><label>Rate per Sq.Ft (₹)</label><input id="inQRate" type="number" value="2584" /></div>' +
-                '<div><label>GST %</label><input id="inQGst" type="number" value="' + (Number(appData.gstRate) || 18) + '" /></div>' +
-              '</div>' +
-              '<button id="btnMakeQuote" type="button" class="btn btn-blue">Generate Estimate & Quotation</button>' +
-              (q ?
-                '<div class="sheet">' +
-                  '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> (' + esc(appData.companyPlace) + ')</div></div>' +
-                  '<div style="margin-top:8px;"><strong>Quotation:</strong> ' + esc(q.title) + ' • Area: ' + q.area + ' Sq.Ft @ ' + money(q.rate) + '/Sq.Ft</div>' +
-                  '<div>Base Estimate: <strong>' + money(q.baseAmt) + '</strong> • GST (' + q.gstPct + '%): <strong>' + money(q.gstAmt) + '</strong> • <strong>Grand Total: ' + money(q.grandTotal) + '</strong></div>' +
-                  '<div style="margin-top:8px;"><button id="btnShareQuote" type="button" class="btn btn-green">Share Quotation WA</button> <button type="button" class="btn btn-gray" onclick="window.print()">Print</button></div>' +
-                '</div>' : '') +
-            '</div>';
-        } else if (appData.tab === 'settings') {
-          var usrCards = '';
-          for (var ui = 0; ui < appData.users.length; ui++) {
-            var u = appData.users[ui];
-            var uIsOwner = u.role === 'MD / Owner';
-            var isEditingThis = appData.editingUserId === u.id;
-
-            usrCards +=
-              '<div class="card">' +
-                '<div style="flex:1;">' +
-                  '<strong>' + esc(u.name) + '</strong> (' + esc(u.role) + ') • Mobile: <strong>' + esc(u.phone) + '</strong>' +
-                  '<div style="font-size:11px;color:#64748b;">Status: ' + (u.active !== false ? 'Active' : 'Hold') + ' • Edit: ' + (uIsOwner || u.canEditSite ? 'Allowed' : 'No Delete/Edit') + '</div>' +
-                  (isEditingThis ?
-                    '<div class="grid-2" style="margin-top:8px;">' +
-                      '<div><label>New Name (Replace / Edit)</label><input id="edUsrName" type="text" value="' + esc(u.name) + '" /></div>' +
-                      '<div><label>New Mobile Number</label><input id="edUsrPhone" type="text" value="' + esc(u.phone) + '" /></div>' +
+            } else if (appData.siteTab === 'sub') {
+              var subCards = '';
+              for (var sbi = 0; sbi < (site.subcontractors || []).length; sbi++) {
+                var sb0 = site.subcontractors[sbi];
+                var sbal = (Number(sb0.agreed) || 0) - (Number(sb0.paid) || 0);
+                subCards +=
+                  '<div class="card">' +
+                    '<div>' +
+                      '<strong>' + esc(sb0.name) + '</strong> — ' + esc(sb0.work) +
+                      '<div style="font-size:12px;color:#334155;margin-top:3px;">Agreed: <strong>' + money(sb0.agreed) + '</strong> • Advance/Paid: <strong style="color:#059669;">' + money(sb0.paid) + '</strong> • Balance: <strong style="color:#d97706;">' + money(sbal) + '</strong></div>' +
                     '</div>' +
-                    '<button type="button" class="btn btn-green" data-saveusr="' + esc(u.id) + '">Save Name & Mobile</button> ' +
-                    '<button type="button" class="btn btn-gray" id="btnCancelUsrEdit">Cancel</button>' : '') +
+                    '<div style="display:flex;gap:6px;">' +
+                      '<button type="button" class="btn btn-green" data-wasub="' + esc(sb0.id) + '">Share WA</button>' +
+                      (sb0.docUrl ? '<a class="btn btn-blue" href="' + sb0.docUrl + '" download="' + esc(sb0.docName || 'subcontractor-file') + '">File</a>' : '') +
+                    '</div>' +
+                  '</div>';
+              }
+              body +=
+                '<div class="box">' +
+                  '<h4>Sub-Contractor Separate File (Advance & Balance)</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>Sub-Contractor Name</label><input id="inSubName" type="text" placeholder="Name / Agency" /></div>' +
+                    '<div><label>Work / Paint / Trade</label><input id="inSubWork" type="text" placeholder="Painting / Electrical / Tiles / Plumbing" /></div>' +
+                    '<div><label>Agreed Amount (₹)</label><input id="inSubAgreed" type="number" value="150000" /></div>' +
+                    '<div><label>Advance / Paid So Far (₹)</label><input id="inSubPaid" type="number" value="0" /></div>' +
+                  '</div>' +
+                  '<label>Sub-Contractor Bill / Agreement File</label>' +
+                  '<input id="inSubFile" type="file" />' +
+                  '<button id="btnAddSub" type="button" class="btn btn-amber">+ Save Sub-Contractor</button>' +
+                  (subCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No sub-contractors added yet.</p>') +
+                '</div>';
+            } else if (appData.siteTab === 'labour') {
+              var labCards = '';
+              for (var li = 0; li < (site.labours || []).length; li++) {
+                var l0 = site.labours[li];
+                var ltot = (Number(l0.workers) || 0) * (Number(l0.wage) || 0);
+                labCards += '<div class="card"><div><strong>' + esc(l0.date) + '</strong> — ' + esc(l0.team) + ' (' + esc(l0.workers) + ' × ' + money(l0.wage) + ')</div><strong>' + money(ltot) + '</strong></div>';
+              }
+              body +=
+                '<div class="box">' +
+                  '<h4>Site Labour Separate File</h4>' +
+                  '<div class="grid-3">' +
+                    '<div><label>Mason / Labour Team</label><input id="inLabTeam" type="text" placeholder="Mason / Helper / Painter" /></div>' +
+                    '<div><label>Workers Count</label><input id="inLabCnt" type="number" value="2" /></div>' +
+                    '<div><label>Day Wage (₹)</label><input id="inLabWage" type="number" value="850" /></div>' +
+                  '</div>' +
+                  '<button id="btnAddLab" type="button" class="btn btn-blue">+ Add Labour</button> ' +
+                  '<button id="btnWaLabour" type="button" class="btn btn-green">Share Labour Summary WA</button>' +
+                  (labCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No labour entries yet.</p>') +
+                '</div>';
+            } else if (appData.siteTab === 'dpr') {
+              var dprCards = '';
+              for (var di = 0; di < (site.dprs || []).length; di++) {
+                var dp0 = site.dprs[di];
+                dprCards +=
+                  '<div class="card">' +
+                    '<div>' +
+                      '<strong>' + esc(dp0.date) + '</strong> — ' + esc(dp0.work) +
+                      '<div style="font-size:11px;color:#64748b;">By: ' + esc(dp0.by) + '</div>' +
+                      (dp0.photo ? '<img class="thumb" src="' + dp0.photo + '" />' : '') +
+                    '</div>' +
+                  '</div>';
+              }
+              body +=
+                '<div class="box">' +
+                  '<h4>Daily Progress Report (DPR)</h4>' +
+                  '<label>Work Done Today</label>' +
+                  '<textarea id="inDprText" rows="2" placeholder="Today work update..."></textarea>' +
+                  '<label>Site Photo</label>' +
+                  '<input id="inDprPhoto" type="file" accept="image/*" />' +
+                  (appData.draftPhoto ? '<img class="thumb" src="' + appData.draftPhoto + '" />' : '') +
+                  '<button id="btnAddDpr" type="button" class="btn btn-amber">+ Save DPR</button>' +
+                  (dprCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No DPR yet.</p>') +
+                '</div>';
+            } else if (appData.siteTab === 'purchase') {
+              var purCards = '';
+              for (var pri = 0; pri < (site.purchases || []).length; pri++) {
+                var pr0 = site.purchases[pri];
+                purCards += '<div class="card"><div><strong>' + esc(pr0.date) + '</strong> — ' + esc(pr0.item) + (pr0.shop ? ' (' + esc(pr0.shop) + ')' : '') + '</div><strong>' + money(pr0.amt) + '</strong></div>';
+              }
+              var expCards = '';
+              for (var exi = 0; exi < (site.expenses || []).length; exi++) {
+                var ex0 = site.expenses[exi];
+                expCards += '<div class="card"><div><strong>' + esc(ex0.date) + '</strong> — ' + esc(ex0.note) + ' <span class="badge">Extra Expense</span></div><strong style="color:#dc2626;">' + money(ex0.amt) + '</strong></div>';
+              }
+              body +=
+                '<div class="box">' +
+                  '<h4>Supplier / Material Purchase Entry</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>Item / Material</label><input id="inPurItem" type="text" placeholder="Cement / Steel / Sand" /></div>' +
+                    '<div><label>Amount (₹)</label><input id="inPurAmt" type="number" value="500" /></div>' +
+                    '<div><label>Supplier / Shop Name</label><input id="inPurShop" type="text" placeholder="Supplier name" /></div>' +
+                    '<div><label>Supplier GSTIN</label><input id="inPurGst" type="text" placeholder="Optional GSTIN" /></div>' +
+                  '</div>' +
+                  '<button id="btnAddPur" type="button" class="btn btn-green">+ Add Purchase</button>' +
+                  (purCards || '') +
                 '</div>' +
-                (canManageAccess && !isEditingThis ?
-                  '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                    '<button type="button" class="btn btn-blue" data-editusr="' + esc(u.id) + '">Replace / Edit</button>' +
-                    (!uIsOwner ? '<button type="button" class="btn btn-amber" data-editrole="' + esc(u.id) + '">' + (u.canEditSite ? 'Revoke Edit' : 'Allow Edit') + '</button>' : '') +
-                    (!uIsOwner ? '<button type="button" class="btn btn-gray" data-toggleusr="' + esc(u.id) + '">' + (u.active !== false ? 'Hold' : 'Approve') + '</button>' : '') +
+                '<div class="box">' +
+                  '<h4>Extra Expense Note (கூடுதல் செலவுகள்)</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>Extra Expense Details</label><input id="inExpNote" type="text" placeholder="Transport / Loading / Extra expense" /></div>' +
+                    '<div><label>Expense Amount (₹)</label><input id="inExpAmt" type="number" value="0" /></div>' +
+                  '</div>' +
+                  '<button id="btnAddExp" type="button" class="btn btn-amber">+ Save Extra Expense</button>' +
+                  (expCards || '') +
+                '</div>';
+            } else if (appData.siteTab === 'reports') {
+              var isSupBill = appData.billFilter === 'supplier';
+              var billItemsHtml = '';
+              var billTotal = 0;
+
+              if (isSupBill) {
+                for (var bp = 0; bp < (site.purchases || []).length; bp++) {
+                  var pItem = site.purchases[bp];
+                  var pAmt = Number(pItem.amt) || 0;
+                  billTotal += pAmt;
+                  billItemsHtml += '<div class="card"><div><strong>' + esc(pItem.date) + '</strong> • ' + esc(pItem.shop || 'Supplier') + ' — ' + esc(pItem.item) + '</div><strong>' + money(pAmt) + '</strong></div>';
+                }
+              } else {
+                for (var bs = 0; bs < (site.subcontractors || []).length; bs++) {
+                  var sItem = site.subcontractors[bs];
+                  var sPaid = Number(sItem.paid) || 0;
+                  billTotal += sPaid;
+                  billItemsHtml += '<div class="card"><div><strong>Sub-Contractor:</strong> ' + esc(sItem.name) + ' (' + esc(sItem.work) + ') — Agreed: ' + money(sItem.agreed) + ' | Paid: ' + money(sPaid) + '</div><strong>Paid: ' + money(sPaid) + '</strong></div>';
+                }
+                for (var bl = 0; bl < (site.labours || []).length; bl++) {
+                  var lItem = site.labours[bl];
+                  var lCost = (Number(lItem.workers) || 0) * (Number(lItem.wage) || 0);
+                  billTotal += lCost;
+                  billItemsHtml += '<div class="card"><div><strong>Labour:</strong> ' + esc(lItem.date) + ' • ' + esc(lItem.team) + ' (' + lItem.workers + ' × ' + money(lItem.wage) + ')</div><strong>' + money(lCost) + '</strong></div>';
+                }
+              }
+
+              body +=
+                '<div class="box">' +
+                  '<h4>Weekly Billing Sheet & Signature (Supplier Separate / Contractor & Labour Separate)</h4>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+                    '<button id="btnBillSup" type="button" class="btn ' + (isSupBill ? 'btn-blue' : 'btn-gray') + '">Supplier Weekly Bill</button>' +
+                    '<button id="btnBillCon" type="button" class="btn ' + (!isSupBill ? 'btn-blue' : 'btn-gray') + '">Contractor & Labour Weekly Bill</button>' +
+                  '</div>' +
+                  '<div class="sheet">' +
+                    '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> • GSTIN: ' + esc(appData.companyGst) + '<div>Project: ' + esc(site.name) + ' | Client: ' + esc(site.client) + '</div></div></div>' +
+                    '<div style="margin-top:8px;"><strong>Weekly Billing (' + (isSupBill ? 'Supplier Statement' : 'Sub-Contractor & Labour Statement') + '):</strong></div>' +
+                    (billItemsHtml || '<p style="color:#64748b;margin-top:6px;">No entries in this weekly bill.</p>') +
+                    '<div style="margin-top:10px;font-size:13px;"><strong>Total Weekly Bill Amount: ' + money(billTotal) + '</strong></div>' +
+                    '<div class="sign-grid">' +
+                      '<div><div class="sign-line">Company / Authorized Sign (' + esc(me.name) + ')</div></div>' +
+                      '<div><div class="sign-line">' + (isSupBill ? 'Supplier Signature & Seal' : 'Contractor / Labour Signature') + '</div></div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                    '<button id="btnShareBillWA" type="button" class="btn btn-green">Share Weekly Bill WA</button>' +
+                    '<button id="btnShareClientWA" type="button" class="btn btn-amber">Share Client Balance WA</button>' +
+                    '<button id="btnPrintSheet" type="button" class="btn btn-gray">Print Sign Sheet</button>' +
+                  '</div>' +
+                '</div>';
+            } else if (appData.siteTab === 'tasks') {
+              var taskCards = '';
+              for (var tki = 0; tki < (site.tasks || []).length; tki++) {
+                var tk0 = site.tasks[tki];
+                taskCards +=
+                  '<div class="card">' +
+                    '<div>' +
+                      '<strong>' + esc(tk0.title) + '</strong> <span class="badge">' + esc(tk0.status || 'Pending') + '</span>' +
+                      '<div style="font-size:11px;color:#64748b;">Assigned to: ' + esc(tk0.assignee || 'Site Team') + '</div>' +
+                    '</div>' +
+                    '<button type="button" class="btn btn-green" data-toggletask="' + esc(tk0.id) + '">' + (tk0.status === 'Completed' ? 'Mark Pending' : 'Mark Completed') + '</button>' +
+                  '</div>';
+              }
+              body +=
+                '<div class="box">' +
+                  '<h4>Target & Task Management</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>Target / Task Description</label><input id="inTaskTitle" type="text" placeholder="Complete column casting / Send bill" /></div>' +
+                    '<div><label>Assign To</label><input id="inTaskAssign" type="text" value="Karthik" /></div>' +
+                  '</div>' +
+                  '<button id="btnAddTask" type="button" class="btn btn-blue">+ Assign Target / Task</button>' +
+                  (taskCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No tasks assigned yet.</p>') +
+                '</div>';
+            } else if (appData.siteTab === 'gst') {
+              var gstCards = '';
+              for (var gi = 0; gi < (site.gstBills || []).length; gi++) {
+                var gb0 = site.gstBills[gi];
+                gstCards +=
+                  '<div class="card">' +
+                    '<div>' +
+                      '<strong>' + esc(gb0.invNo) + '</strong> • ' + esc(gb0.date) +
+                      '<div style="font-size:12px;color:#334155;">GSTIN: ' + esc(gb0.gstin) + ' • Taxable: ' + money(gb0.taxable) + ' + GST (' + gb0.rate + '%): ' + money(gb0.gstAmt) + ' = <strong>' + money(gb0.total) + '</strong></div>' +
+                    '</div>' +
+                  '</div>';
+              }
+              body +=
+                '<div class="box">' +
+                  '<h4>GST Bill Generator (GSTIN: ' + esc(appData.companyGst) + ')</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>Invoice No</label><input id="inGstInv" type="text" value="YTH-' + ((site.gstBills || []).length + 101) + '" /></div>' +
+                    '<div><label>Taxable Amount (₹)</label><input id="inGstTax" type="number" value="500000" /></div>' +
+                    '<div><label>GST %</label><select id="inGstPct"><option value="18">18%</option><option value="12">12%</option><option value="5">5%</option></select></div>' +
+                    '<div><label>Milestone / Note</label><input id="inGstNote" type="text" value="Stage Billing" /></div>' +
+                  '</div>' +
+                  '<button id="btnGenGst" type="button" class="btn btn-blue">Generate GST Bill</button>' +
+                  (gstCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No GST bills yet.</p>') +
+                '</div>';
+            }
+          } else if (appData.tab === 'projects') {
+            body +=
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">' +
+                '<h3>All Projects (' + appData.sites.length + ')</h3>' +
+                (canEditSite ? '<button id="btnToggleNewSite" type="button" class="btn btn-blue">+ New Project</button>' : '') +
+              '</div>';
+
+            if (appData.showAddSite && canEditSite) {
+              body +=
+                '<div class="box">' +
+                  '<h4>Create New Project</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>Project Name</label><input id="newSiteName" type="text" placeholder="Site Name" /></div>' +
+                    '<div><label>Location</label><input id="newSiteLoc" type="text" placeholder="Devakottai / Puduvayal" /></div>' +
+                    '<div><label>Client Name</label><input id="newSiteClient" type="text" placeholder="Client Name" /></div>' +
+                    '<div><label>Contract Value (₹)</label><input id="newSiteContract" type="number" value="3000000" /></div>' +
+                  '</div>' +
+                  '<button id="btnCreateSite" type="button" class="btn btn-green">Save New Project</button>' +
+                '</div>';
+            }
+
+            for (var s = 0; s < appData.sites.length; s++) {
+              var sp = appData.sites[s];
+              var ssm = siteSummary(sp);
+              body +=
+                '<div class="box" style="cursor:pointer;" data-opensite="' + esc(sp.id) + '">' +
+                  (ssm.paymentGapAlert ? '<div class="warn" style="margin-bottom:8px;">⚠ Payment Alert: Progress ' + ssm.progress + '% • Received ' + money(ssm.received) + ' vs Balance ' + money(ssm.clientBalance) + '</div>' : '') +
+                  '<h4>' + esc(sp.name) + '</h4>' +
+                  '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(sp.client) + ' • Location: ' + esc(sp.location) + '</p>' +
+                  '<p style="font-size:12px;font-weight:bold;margin-top:8px;">Contract: ' + money(ssm.contract) + ' • Received: <span style="color:#059669;">' + money(ssm.received) + '</span> • Balance: <span style="color:#d97706;">' + money(ssm.clientBalance) + '</span></p>' +
+                '</div>';
+            }
+          } else if (appData.tab === 'office_exp') {
+            var oeTotal = 0;
+            var oeCards = '';
+            for (var oei = 0; oei < appData.officeExpenses.length; oei++) {
+              var oe0 = appData.officeExpenses[oei];
+              oeTotal += Number(oe0.amt) || 0;
+              oeCards += '<div class="card"><div><strong>' + esc(oe0.date) + '</strong> • <span class="badge">' + esc(oe0.category) + '</span> — ' + esc(oe0.detail) + '</div><strong style="color:#dc2626;">' + money(oe0.amt) + '</strong></div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Office & Vehicle Expense (Petrol, Food, Garland, Workshop, Puncture) — Total: ' + money(oeTotal) + '</h4>' +
+                '<div class="grid-3">' +
+                  '<div><label>Expense Category</label><select id="inOeCat"><option>Petrol</option><option>Food / Tea</option><option>Garland / Pooja</option><option>Workshop / Puncture</option><option>Office Misc</option></select></div>' +
+                  '<div><label>Details</label><input id="inOeDetail" type="text" placeholder="Petrol / Food / Garland / Puncture note" /></div>' +
+                  '<div><label>Amount (₹)</label><input id="inOeAmt" type="number" value="100" /></div>' +
+                '</div>' +
+                '<button id="btnAddOe" type="button" class="btn btn-blue">+ Add Office / Vehicle Expense</button>' +
+                (oeCards || '') +
+              '</div>';
+          } else if (appData.tab === 'staff') {
+            var stCards = '';
+            for (var sti = 0; sti < appData.staff.length; sti++) {
+              var sf = appData.staff[sti];
+              var sdue = (Number(sf.salary) || 0) - (Number(sf.paid) || 0);
+              stCards +=
+                '<div class="card">' +
+                  '<div>' +
+                    '<strong>' + esc(sf.name) + '</strong> (' + esc(sf.role) + ') • Mob: ' + esc(sf.phone) +
+                    '<div style="font-size:12px;color:#334155;">Salary: <strong>' + money(sf.salary) + '</strong> • Paid: ' + money(sf.paid) + ' • Due: <strong>' + money(sdue) + '</strong></div>' +
+                  '</div>' +
+                '</div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Staff File & Salary Register</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Staff Name</label><input id="inStName" type="text" placeholder="Name" /></div>' +
+                  '<div><label>Role</label><input id="inStRole" type="text" value="Site Engineer" /></div>' +
+                  '<div><label>Mobile</label><input id="inStPhone" type="text" placeholder="9876543210" /></div>' +
+                  '<div><label>Monthly Salary (₹)</label><input id="inStSal" type="number" value="15000" /></div>' +
+                '</div>' +
+                '<button id="btnAddStaff" type="button" class="btn btn-blue">+ Add Staff</button>' +
+                (stCards || '') +
+              '</div>';
+          } else if (appData.tab === 'estimate') {
+            var q = appData.quotation;
+            body +=
+              '<div class="box">' +
+                '<h4>AI Estimate & Quotation Generator</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Client / Work Title</label><input id="inQTitle" type="text" value="Residential Construction Estimate" /></div>' +
+                  '<div><label>Area (Sq.Ft)</label><input id="inQArea" type="number" value="1277" /></div>' +
+                  '<div><label>Rate per Sq.Ft (₹)</label><input id="inQRate" type="number" value="2584" /></div>' +
+                  '<div><label>GST %</label><input id="inQGst" type="number" value="' + (Number(appData.gstRate) || 18) + '" /></div>' +
+                '</div>' +
+                '<button id="btnMakeQuote" type="button" class="btn btn-blue">Generate Estimate & Quotation</button>' +
+                (q ?
+                  '<div class="sheet">' +
+                    '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> (' + esc(appData.companyPlace) + ')</div></div>' +
+                    '<div style="margin-top:8px;"><strong>Quotation:</strong> ' + esc(q.title) + ' • Area: ' + q.area + ' Sq.Ft @ ' + money(q.rate) + '/Sq.Ft</div>' +
+                    '<div>Base Estimate: <strong>' + money(q.baseAmt) + '</strong> • GST (' + q.gstPct + '%): <strong>' + money(q.gstAmt) + '</strong> • <strong>Grand Total: ' + money(q.grandTotal) + '</strong></div>' +
+                    '<div style="margin-top:8px;"><button id="btnShareQuote" type="button" class="btn btn-green">Share Quotation WA</button> <button id="btnPrintQuote" type="button" class="btn btn-gray">Print</button></div>' +
                   '</div>' : '') +
               '</div>';
-          }
+          } else if (appData.tab === 'settings') {
+            var usrCards = '';
+            for (var ui = 0; ui < appData.users.length; ui++) {
+              var u = appData.users[ui];
+              var uIsOwner = u.role === 'MD / Owner';
+              var isEditingThis = appData.editingUserId === u.id;
 
-          body +=
-            '<div class="box">' +
-              '<h4>Company Logo, Settings & Owner Profile</h4>' +
-              '<div class="grid-2">' +
-                '<div><label>Company Name</label><input id="inCompName" type="text" value="' + esc(appData.companyName) + '" /></div>' +
-                '<div><label>Company GSTIN</label><input id="inCompGst" type="text" value="' + esc(appData.companyGst) + '" /></div>' +
-                '<div><label>Location / Address</label><input id="inCompPlace" type="text" value="' + esc(appData.companyPlace) + '" /></div>' +
-                '<div><label>Company Logo (Upload Image)</label><input id="inCompLogo" type="file" accept="image/*" />' + (appData.companyLogo ? '<img class="thumb" src="' + appData.companyLogo + '" />' : '') + '</div>' +
-                '<div><label>Your Name</label><input id="inProfName" type="text" value="' + esc(me.name) + '" /></div>' +
-                '<div><label>Your Login Mobile</label><input id="inProfPhone" type="text" value="' + esc(me.phone) + '" /></div>' +
-              '</div>' +
-              '<button id="btnSaveSettings" type="button" class="btn btn-green">Save Company Logo & Profile Settings</button>' +
-            '</div>';
+              usrCards +=
+                '<div class="card">' +
+                  '<div style="flex:1;">' +
+                    '<strong>' + esc(u.name) + '</strong> (' + esc(u.role) + ') • Mobile: <strong>' + esc(u.phone) + '</strong>' +
+                    '<div style="font-size:11px;color:#64748b;">Status: ' + (u.active !== false ? 'Active' : 'Hold') + ' • Edit: ' + (uIsOwner || u.canEditSite ? 'Allowed' : 'No Delete/Edit') + '</div>' +
+                    (isEditingThis ?
+                      '<div class="grid-2" style="margin-top:8px;">' +
+                        '<div><label>New Name (Replace / Edit)</label><input id="edUsrName" type="text" value="' + esc(u.name) + '" /></div>' +
+                        '<div><label>New Mobile Number</label><input id="edUsrPhone" type="text" value="' + esc(u.phone) + '" /></div>' +
+                      '</div>' +
+                      '<button type="button" class="btn btn-green" data-saveusr="' + esc(u.id) + '">Save Name & Mobile</button> ' +
+                      '<button type="button" class="btn btn-gray" id="btnCancelUsrEdit">Cancel</button>' : '') +
+                  '</div>' +
+                  (canManageAccess && !isEditingThis ?
+                    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                      '<button type="button" class="btn btn-blue" data-editusr="' + esc(u.id) + '">Replace / Edit</button>' +
+                      (!uIsOwner ? '<button type="button" class="btn btn-amber" data-editrole="' + esc(u.id) + '">' + (u.canEditSite ? 'Revoke Edit' : 'Allow Edit') + '</button>' : '') +
+                      (!uIsOwner ? '<button type="button" class="btn btn-gray" data-toggleusr="' + esc(u.id) + '">' + (u.active !== false ? 'Hold' : 'Approve') + '</button>' : '') +
+                    '</div>' : '') +
+                '</div>';
+            }
 
-          if (canManageAccess) {
             body +=
               '<div class="box">' +
-                '<h4>Add New User & Role Permission</h4>' +
+                '<h4>Company Logo, Settings & Owner Profile</h4>' +
                 '<div class="grid-2">' +
-                  '<div><label>User Name</label><input id="inNewUsrName" type="text" placeholder="Name" /></div>' +
-                  '<div><label>Role</label><select id="inNewUsrRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>' +
-                  '<div><label>10-Digit Mobile</label><input id="inNewUsrPhone" type="text" placeholder="9876543210" /></div>' +
-                  '<div style="padding-top:22px;"><label><input id="inNewUsrEdit" type="checkbox" style="width:auto;" /> Allow Site Edit (Keep unchecked for safe engineer mode)</label></div>' +
+                  '<div><label>Company Name</label><input id="inCompName" type="text" value="' + esc(appData.companyName) + '" /></div>' +
+                  '<div><label>Company GSTIN</label><input id="inCompGst" type="text" value="' + esc(appData.companyGst) + '" /></div>' +
+                  '<div><label>Location / Address</label><input id="inCompPlace" type="text" value="' + esc(appData.companyPlace) + '" /></div>' +
+                  '<div><label>Company Logo (Upload Image)</label><input id="inCompLogo" type="file" accept="image/*" />' + (appData.companyLogo ? '<img class="thumb" src="' + appData.companyLogo + '" />' : '') + '</div>' +
+                  '<div><label>Your Name</label><input id="inProfName" type="text" value="' + esc(me.name) + '" /></div>' +
+                  '<div><label>Your Login Mobile</label><input id="inProfPhone" type="text" value="' + esc(me.phone) + '" /></div>' +
                 '</div>' +
-                '<button id="btnAddUsr" type="button" class="btn btn-blue">+ Add User Access</button>' +
+                '<button id="btnSaveSettings" type="button" class="btn btn-green">Save Company Logo & Profile Settings</button>' +
               '</div>';
+
+            if (canManageAccess) {
+              body +=
+                '<div class="box">' +
+                  '<h4>Add New User & Role Permission</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>User Name</label><input id="inNewUsrName" type="text" placeholder="Name" /></div>' +
+                    '<div><label>Role</label><select id="inNewUsrRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>' +
+                    '<div><label>10-Digit Mobile</label><input id="inNewUsrPhone" type="text" placeholder="9876543210" /></div>' +
+                    '<div style="padding-top:22px;"><label><input id="inNewUsrEdit" type="checkbox" style="width:auto;" /> Allow Site Edit (Keep unchecked for safe engineer mode)</label></div>' +
+                  '</div>' +
+                  '<button id="btnAddUsr" type="button" class="btn btn-blue">+ Add User Access</button>' +
+                '</div>';
+            }
+
+            body += '<div class="box"><h4>Authorized Users — Replace Name/Mobile When Staff Leaves</h4>' + usrCards + '</div>';
+          } else {
+            var vCards = '';
+            for (var vi = 0; vi < vasthuList.length; vi++) {
+              var v0 = vasthuList[vi];
+              vCards += '<div class="card"><div><strong>' + esc(v0.date) + ' (' + esc(v0.day) + ') — ' + esc(v0.title) + '</strong><div style="font-size:12px;color:#475569;">' + esc(v0.note) + '</div></div></div>';
+            }
+            body += '<div class="box"><h4>Vasthu & Muhurtham Calendar (2026–2027)</h4>' + vCards + '</div>';
           }
 
-          body += '<div class="box"><h4>Authorized Users — Replace Name/Mobile When Staff Leaves</h4>' + usrCards + '</div>';
-        } else {
-          var vCards = '';
-          for (var vi = 0; vi < vasthuList.length; vi++) {
-            var v0 = vasthuList[vi];
-            vCards += '<div class="card"><div><strong>' + esc(v0.date) + ' (' + esc(v0.day) + ') — ' + esc(v0.title) + '</strong><div style="font-size:12px;color:#475569;">' + esc(v0.note) + '</div></div></div>';
+          root.innerHTML =
+            '<div class="top">' +
+              '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> <span style="font-size:12px;">(' + esc(me.name) + ' • ' + esc(me.role) + ')</span></div></div>' +
+              '<button id="btnLock" type="button" class="btn btn-gray">Lock</button>' +
+            '</div>' +
+            '<div class="nav">' +
+              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'projects' ? 'active' : '') + '" data-mtab="projects">Projects</button>' +
+              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'office_exp' ? 'active' : '') + '" data-mtab="office_exp">Office & Vehicle</button>' +
+              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'staff' ? 'active' : '') + '" data-mtab="staff">Staff File</button>' +
+              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'estimate' ? 'active' : '') + '" data-mtab="estimate">AI Estimate</button>' +
+              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'settings' ? 'active' : '') + '" data-mtab="settings">Access & Logo</button>' +
+              '<button type="button" class="nav-btn ' + (!site && appData.tab === 'vasthu' ? 'active' : '') + '" data-mtab="vasthu">Vasthu</button>' +
+            '</div>' +
+            '<div class="layout">' +
+              '<div class="side">' + sideHtml + '</div>' +
+              '<div class="main">' + body + '</div>' +
+            '</div>';
+
+          bindEvents(me, site, isOwner, canEditSite, canManageAccess);
+        } catch (err) {
+          var r = document.getElementById('root');
+          if (r) {
+            r.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;"><h3>Display Fallback</h3><p>' + esc(err && err.message ? err.message : String(err)) + '</p></div>';
           }
-          body += '<div class="box"><h4>Vasthu & Muhurtham Calendar (2026–2027)</h4>' + vCards + '</div>';
         }
-
-        root.innerHTML =
-          '<div class="top">' +
-            '<div class="brand-row">' + logoHtml() + '<div><strong>' + esc(appData.companyName) + '</strong> <span style="font-size:12px;">(' + esc(me.name) + ' • ' + esc(me.role) + ')</span></div></div>' +
-            '<button id="btnLock" type="button" class="btn btn-gray">Lock</button>' +
-          '</div>' +
-          '<div class="nav">' +
-            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'projects' ? 'active' : '') + '" data-mtab="projects">Projects</button>' +
-            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'office_exp' ? 'active' : '') + '" data-mtab="office_exp">Office & Vehicle</button>' +
-            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'staff' ? 'active' : '') + '" data-mtab="staff">Staff File</button>' +
-            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'estimate' ? 'active' : '') + '" data-mtab="estimate">AI Estimate</button>' +
-            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'settings' ? 'active' : '') + '" data-mtab="settings">Access & Logo</button>' +
-            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'vasthu' ? 'active' : '') + '" data-mtab="vasthu">Vasthu</button>' +
-          '</div>' +
-          '<div class="layout">' +
-            '<div class="side">' + sideHtml + '</div>' +
-            '<div class="main">' + body + '</div>' +
-          '</div>';
-
-        bindEvents(me, site, isOwner, canEditSite, canManageAccess);
       }
 
       function bindEvents(me, site, isOwner, canEditSite, canManageAccess) {
@@ -1087,16 +1084,4 @@
             if (!f3) return;
             var rd3 = new FileReader();
             rd3.onload = function () {
-              appData.draftPhoto = String(rd3.result || '');
-              render();
-            };
-            rd3.readAsDataURL(f3);
-          };
-
-          var bAddDpr = document.getElementById('btnAddDpr');
-          if (bAddDpr) bAddDpr.onclick = function () {
-            var txt = String(document.getElementById('inDprText').value || '').trim();
-            if (!txt) return;
-            site.dprs = site.dprs || [];
-            site.dprs.unshift({ id: 'dp-' + Date.now(), date: '2026-12-09', work: txt, by: me.name, photo: appData.draftPhoto || '' });
-            appData
+              appData.draftPhoto = String(rd
