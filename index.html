@@ -15,7 +15,7 @@
     (function () {
       const e = React.createElement;
       const { useState, useEffect } = React;
-      const STORAGE_KEY = 'yathum_constructions_v6_data';
+      const STORAGE_KEY = 'yathum_constructions_v7_data';
       const APP_URL = 'https://yathum-app.vercel.app';
 
       const ALL_TABS = [
@@ -63,27 +63,9 @@
       }
 
       const INITIAL_USERS = [
-        {
-          id: 'usr-1',
-          name: 'Sathish Kumar',
-          role: 'MD / Owner',
-          phone: '',
-          allowedTabs: DEFAULT_ACCESS_BY_ROLE['MD / Owner']
-        },
-        {
-          id: 'usr-2',
-          name: 'Karthik',
-          role: 'Site Engineer',
-          phone: '',
-          allowedTabs: DEFAULT_ACCESS_BY_ROLE['Site Engineer']
-        },
-        {
-          id: 'usr-3',
-          name: 'Murugan (Purchase / Office)',
-          role: 'Purchase / Office Boy',
-          phone: '',
-          allowedTabs: DEFAULT_ACCESS_BY_ROLE['Purchase / Office Boy']
-        }
+        { id: 'usr-1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '', allowedTabs: DEFAULT_ACCESS_BY_ROLE['MD / Owner'] },
+        { id: 'usr-2', name: 'Karthik', role: 'Site Engineer', phone: '', allowedTabs: DEFAULT_ACCESS_BY_ROLE['Site Engineer'] },
+        { id: 'usr-3', name: 'Murugan (Purchase / Office)', role: 'Purchase / Office Boy', phone: '', allowedTabs: DEFAULT_ACCESS_BY_ROLE['Purchase / Office Boy'] }
       ];
 
       const EMPTY_OFFICE_PROJECT = {
@@ -147,36 +129,35 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) saved = JSON.parse(raw);
-        } catch (_) {}
+        } catch (_) {
+          saved = null;
+        }
 
-        const [users, setUsers] = useState((saved && saved.users) || INITIAL_USERS);
+        const [users, setUsers] = useState((saved && Array.isArray(saved.users) && saved.users.length > 0) ? saved.users : INITIAL_USERS);
         const [currentUserId, setCurrentUserId] = useState((saved && saved.currentUserId) || 'usr-1');
-        const [projects, setProjects] = useState((saved && saved.projects) || INITIAL_PROJECTS);
+        const [projects, setProjects] = useState((saved && Array.isArray(saved.projects) && saved.projects.length > 0) ? saved.projects : INITIAL_PROJECTS);
         const [activeProjectId, setActiveProjectId] = useState((saved && saved.activeProjectId) || 'proj-1');
-        const [purchases, setPurchases] = useState((saved && saved.purchases) || INITIAL_PURCHASES);
+        const [purchases, setPurchases] = useState((saved && Array.isArray(saved.purchases)) ? saved.purchases : INITIAL_PURCHASES);
         const [activeTab, setActiveTab] = useState('dashboard');
         const [selectedWeekFilter, setSelectedWeekFilter] = useState('ALL');
         const [estimateResult, setEstimateResult] = useState(null);
         const [sqftVal, setSqftVal] = useState('1100');
         const [rateVal, setRateVal] = useState('2000');
 
-        // Edit states
         const [editingPurchaseId, setEditingPurchaseId] = useState(null);
         const [editingLabourId, setEditingLabourId] = useState(null);
         const [editingStageId, setEditingStageId] = useState(null);
         const [editingWorkId, setEditingWorkId] = useState(null);
         const [editingUserId, setEditingUserId] = useState(null);
 
-        // Purchase form states
         const [purDate, setPurDate] = useState('2026-12-08');
-        const [purTarget, setPurTarget] = useState((saved && saved.activeProjectId) || 'proj-1');
+        const [purTarget, setPurTarget] = useState('proj-1');
         const [purCategory, setPurCategory] = useState('Tools (சுத்தியல் / உளி)');
-        const [purBy, setPurBy] = useState(INITIAL_USERS[0].name);
+        const [purBy, setPurBy] = useState('Sathish Kumar');
         const [purItem, setPurItem] = useState('');
         const [purAmount, setPurAmount] = useState('');
         const [purNotes, setPurNotes] = useState('');
 
-        // Site form states
         const [siteType, setSiteType] = useState('SITE');
         const [siteLoc, setSiteLoc] = useState('Devakottai');
         const [siteName, setSiteName] = useState('');
@@ -185,19 +166,16 @@
         const [siteAgree, setSiteAgree] = useState('0');
         const [siteRecv, setSiteRecv] = useState('0');
 
-        // Client payment & agreement edit states
-        const [editAgreeAmt, setEditAgreeAmt] = useState('');
-        const [editRecvAmt, setEditRecvAmt] = useState('');
+        const [editAgreeAmt, setEditAgreeAmt] = useState('0');
+        const [editRecvAmt, setEditRecvAmt] = useState('0');
         const [editClientPhone, setEditClientPhone] = useState('');
         const [editClientName, setEditClientName] = useState('');
 
-        // User form states
         const [newUserName, setNewUserName] = useState('');
         const [newUserRole, setNewUserRole] = useState('Site Engineer');
         const [newUserPhone, setNewUserPhone] = useState('');
         const [newUserTabs, setNewUserTabs] = useState(DEFAULT_ACCESS_BY_ROLE['Site Engineer']);
 
-        // Stage & Work form states
         const [stgFloor, setStgFloor] = useState('Ground Floor');
         const [stgStatus, setStgStatus] = useState('Pending');
         const [stgName, setStgName] = useState('');
@@ -210,7 +188,6 @@
         const [wrkTitle, setWrkTitle] = useState('');
         const [wrkStatus, setWrkStatus] = useState('In Progress');
 
-        // Labour / Worker work log states
         const [labDate, setLabDate] = useState('2026-12-08');
         const [labSession, setLabSession] = useState('Morning');
         const [labWorkerName, setLabWorkerName] = useState('');
@@ -219,12 +196,11 @@
         const [labWorkDetail, setLabWorkDetail] = useState('');
         const [labCount, setLabCount] = useState('1');
 
-        // Daily log & photo states
         const [logDate, setLogDate] = useState('2026-12-08');
         const [logSession, setLogSession] = useState('Morning');
         const [logFloor, setLogFloor] = useState('Ground Floor');
         const [logStage, setLogStage] = useState('Footing & Column');
-        const [logBy, setLogBy] = useState(INITIAL_USERS[0].name);
+        const [logBy, setLogBy] = useState('Sathish Kumar');
         const [logWork, setLogWork] = useState('');
         const [logMason, setLogMason] = useState('4');
         const [logHelper, setLogHelper] = useState('6');
@@ -233,7 +209,6 @@
         const [logMode, setLogMode] = useState('UPI / GPay');
         const [logPhotoUrl, setLogPhotoUrl] = useState('');
 
-        // Material states
         const [matName, setMatName] = useState('');
         const [matIn, setMatIn] = useState('0');
         const [matUsed, setMatUsed] = useState('0');
@@ -251,7 +226,7 @@
         const isOwner = activeUser.role === 'MD / Owner';
         const allowedTabs = isOwner
           ? ALL_TABS.map((t) => t[0])
-          : (activeUser.allowedTabs && activeUser.allowedTabs.length > 0
+          : (Array.isArray(activeUser.allowedTabs) && activeUser.allowedTabs.length > 0
               ? activeUser.allowedTabs
               : (DEFAULT_ACCESS_BY_ROLE[activeUser.role] || ['dashboard', 'daily']));
 
@@ -261,7 +236,7 @@
           }
         }, [currentUserId, activeTab]);
 
-        const safeProjects = projects.length > 0 ? projects : [EMPTY_OFFICE_PROJECT];
+        const safeProjects = projects.length > 0 ? projects : INITIAL_PROJECTS;
         const currentProject = safeProjects.find((p) => p.id === activeProjectId) || safeProjects[0];
 
         useEffect(() => {
@@ -301,8 +276,7 @@
         const handleSaveClientPaymentDetails = (ev) => {
           ev.preventDefault();
           if (!isOwner) return;
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             clientName: editClientName.trim() || p.clientName,
             clientPhone: editClientPhone.trim(),
             agreementAmount: parseFloat(editAgreeAmt) || 0,
@@ -381,8 +355,7 @@
           ev.preventDefault();
           if (!labWorkerName.trim() || !labWorkDetail.trim()) return;
           if (editingLabourId) {
-            updateCurrentProject((p) => ({
-              ...p,
+            updateCurrentProject((p) => Object.assign({}, p, {
               labourWorks: (p.labourWorks || []).map((l) =>
                 l.id === editingLabourId
                   ? Object.assign({}, l, {
@@ -399,8 +372,7 @@
             }));
             setEditingLabourId(null);
           } else {
-            updateCurrentProject((p) => ({
-              ...p,
+            updateCurrentProject((p) => Object.assign({}, p, {
               labourWorks: [
                 {
                   id: 'lab-' + Date.now(),
@@ -434,8 +406,7 @@
         };
 
         const handleDeleteLabourWork = (labId) => {
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             labourWorks: (p.labourWorks || []).filter((l) => l.id !== labId)
           }));
         };
@@ -627,8 +598,7 @@
           ev.preventDefault();
           if (!stgName.trim()) return;
           if (editingStageId) {
-            updateCurrentProject((p) => ({
-              ...p,
+            updateCurrentProject((p) => Object.assign({}, p, {
               stages: (p.stages || []).map((s) =>
                 s.id === editingStageId
                   ? Object.assign({}, s, { floor: stgFloor, stageName: stgName.trim(), status: stgStatus, notes: stgNotes.trim() || '-' })
@@ -637,8 +607,7 @@
             }));
             setEditingStageId(null);
           } else {
-            updateCurrentProject((p) => ({
-              ...p,
+            updateCurrentProject((p) => Object.assign({}, p, {
               stages: [...(p.stages || []), { id: 'stg-' + Date.now(), floor: stgFloor, stageName: stgName.trim(), status: stgStatus, notes: stgNotes.trim() || '-' }]
             }));
           }
@@ -656,15 +625,13 @@
 
         const toggleStage = (stageId) => {
           const order = ['Pending', 'In Progress', 'Completed'];
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             stages: (p.stages || []).map((s) => (s.id === stageId ? Object.assign({}, s, { status: order[(order.indexOf(s.status) + 1) % order.length] }) : s))
           }));
         };
 
         const handleDeleteStage = (stageId) => {
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             stages: (p.stages || []).filter((s) => s.id !== stageId)
           }));
         };
@@ -674,8 +641,7 @@
           if (!wrkTitle.trim()) return;
           const extra = wrkType === 'Extra Work' ? parseFloat(wrkExtraAmt) || 0 : 0;
           if (editingWorkId) {
-            updateCurrentProject((p) => ({
-              ...p,
+            updateCurrentProject((p) => Object.assign({}, p, {
               works: (p.works || []).map((w) =>
                 w.id === editingWorkId
                   ? Object.assign({}, w, { floor: wrkFloor, stageName: wrkStage.trim() || 'General', workTitle: wrkTitle.trim(), workType: wrkType, extraAmount: extra, status: wrkStatus })
@@ -684,8 +650,7 @@
             }));
             setEditingWorkId(null);
           } else {
-            updateCurrentProject((p) => ({
-              ...p,
+            updateCurrentProject((p) => Object.assign({}, p, {
               works: [{ id: 'wrk-' + Date.now(), floor: wrkFloor, stageName: wrkStage.trim() || 'General', workTitle: wrkTitle.trim(), workType: wrkType, extraAmount: extra, status: wrkStatus }, ...(p.works || [])]
             }));
           }
@@ -704,8 +669,7 @@
         };
 
         const handleDeleteWork = (wrkId) => {
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             works: (p.works || []).filter((w) => w.id !== wrkId)
           }));
         };
@@ -714,8 +678,7 @@
           ev.preventDefault();
           if (!logWork.trim()) return;
           const pay = isOwner ? (parseFloat(logPay) || 0) : 0;
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             receivedAmount: (Number(p.receivedAmount) || 0) + pay,
             dailyLogs: [
               {
@@ -743,8 +706,7 @@
         };
 
         const handleDeleteDailyLog = (logId) => {
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             dailyLogs: (p.dailyLogs || []).filter((l) => l.id !== logId)
           }));
         };
@@ -752,8 +714,7 @@
         const handleAddMaterial = (ev) => {
           ev.preventDefault();
           if (!matName.trim()) return;
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             materials: [
               ...(p.materials || []),
               {
@@ -773,15 +734,13 @@
         };
 
         const adjustMat = (matId, field, delta) => {
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             materials: (p.materials || []).map((m) => (m.id === matId ? Object.assign({}, m, { [field]: Math.max(0, (Number(m[field]) || 0) + delta) }) : m))
           }));
         };
 
         const handleDeleteMaterial = (matId) => {
-          updateCurrentProject((p) => ({
-            ...p,
+          updateCurrentProject((p) => Object.assign({}, p, {
             materials: (p.materials || []).filter((m) => m.id !== matId)
           }));
         };
@@ -1183,4 +1142,8 @@
                     )
                   )
                 )
-     
+              ),
+
+              e('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' },
+                e('form', { onSubmit: handleAddDailyLog, className: 'bg-white p-5 rounded-xl border border-slate-200 space-y-3' },
+                  e('h3', { className: 'font-bold text-slate-900 text-base' }, 'Add Daily Pr
