@@ -13,7 +13,7 @@
 
     .app-frame { min-height: 100vh; display: flex; flex-direction: column; }
     .top-bar { background: #0f172a; color: #ffffff; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 30; flex-wrap: wrap; }
-    .top-brand { font-size: 15px; font-weight: 800; color: #ffffff; letter-spacing: 0.2px; }
+    .top-brand { font-size: 15px; font-weight: 800; color: #ffffff; }
     .top-nav-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .top-nav-btn { border: 1px solid #334155; background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .top-nav-btn.active { background: #4f46e5; border-color: #6366f1; color: #ffffff; }
@@ -42,8 +42,8 @@
 
     .proj-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .plus-btn { background: #4f46e5; color: #ffffff; border: none; border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .site-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
-    .site-card:hover { border-color: #4f46e5; box-shadow: 0 4px 14px rgba(79,70,229,0.08); }
+    .site-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; cursor: pointer; }
+    .site-card:hover { border-color: #4f46e5; }
     .site-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .site-name { font-size: 15px; font-weight: 800; color: #0f172a; }
     .site-loc { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 3px; }
@@ -77,7 +77,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'yathum_final_v10';
+      const STORAGE_KEY = 'yathum_final_v11';
       const APP_URL = 'https://yathum-app.vercel.app';
 
       const SITE_TABS = [
@@ -184,7 +184,9 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : null;
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
         } catch (_) {
           return null;
         }
@@ -316,491 +318,495 @@
       }
 
       function render() {
-        saveState();
         const root = document.getElementById('root');
         if (!root) return;
 
-        const user = state.users.find((u) => u.id === state.authenticatedUserId);
-        if (!user) {
-          renderLogin(root);
-          return;
-        }
-
-        const isOwner = user.role === 'MD / Owner';
-        const activeSite = state.projects.find((p) => p.id === state.selectedProjectId) || null;
-        const pendingApprovals = state.projects.filter((p) => getSiteMetrics(p).clientBal > 0).length;
-        const pendingMaterials = state.projects.reduce((s, p) => s + (p.materials || []).filter((m) => ((Number(m.stockIn) || 0) - (Number(m.used) || 0)) <= 10).length, 0);
-        const pendingTodos = state.projects.reduce((s, p) => s + (p.stages || []).filter((st) => st.status !== 'Completed').length, 0);
-
-        let bodyHtml = '';
-
-        if (activeSite) {
-          const m = getSiteMetrics(activeSite);
-          const engWeekly = state.users.filter((u) => u.role === 'Site Engineer').reduce((s, u) => s + (Number(u.salaryPerWeek) || 0), 0);
-
-          let tabBody = '';
-          if (state.siteTab === 'overview') {
-            const plColor = m.netProfitLoss >= 0 ? '#059669' : '#e11d48';
-            const plLabel = m.netProfitLoss >= 0 ? 'Cash Profit (In - Out)' : 'Cash Deficit / Loss (In - Out)';
-            tabBody = `
-              <div class="row-2" style="margin-bottom:12px;">
-                <div class="card"><div class="label-sm">Total Contract (Base + Extra)</div><div class="pending-num">₹${m.totalContract.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Extra Work: ₹${m.extra.toLocaleString('en-IN')}</div></div>
-                <div class="card"><div class="label-sm">Client Received (In)</div><div class="pending-num in-val">₹${m.inAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Balance Due: ₹${m.clientBal.toLocaleString('en-IN')}</div></div>
-                <div class="card"><div class="label-sm">Total Site Out (Purchase + Labour)</div><div class="pending-num out-val">₹${m.outAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Purchase: ₹${m.purOut.toLocaleString('en-IN')} • Labour: ₹${m.labOut.toLocaleString('en-IN')}</div></div>
-                <div class="card"><div class="label-sm">${plLabel}</div><div class="pending-num" style="color:${plColor};">₹${m.netProfitLoss.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Contract Margin: ₹${m.projectedProfitLoss.toLocaleString('en-IN')} (${m.marginPct}%)</div></div>
-              </div>
-
-              <div class="card">
-                <div class="card-title">Client & Payment Update — ${esc(activeSite.name)}</div>
-                <form id="sitePayForm">
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Client Name</label><input id="spClient" type="text" value="${esc(activeSite.clientName)}" /></div>
-                    <div class="field"><label class="label-sm">Father's Name (S/o)</label><input id="spFather" type="text" value="${esc(activeSite.clientFatherName || '')}" /></div>
-                  </div>
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Client Phone</label><input id="spPhone" type="text" value="${esc(activeSite.clientPhone || '')}" /></div>
-                    <div class="field"><label class="label-sm">Progress %</label><input id="spPct" type="number" min="0" max="100" value="${Number(activeSite.progressPct) || 0}" /></div>
-                  </div>
-                  ${isOwner ? `
-                    <div class="row-3">
-                      <div class="field"><label class="label-sm">Base Agreement (₹)</label><input id="spAgree" type="number" value="${Number(activeSite.agreementAmount) || 0}" /></div>
-                      <div class="field"><label class="label-sm">Received So Far (₹)</label><input id="spRecv" type="number" value="${m.inAmt}" /></div>
-                      <div class="field"><label class="label-sm">Add New Payment (₹)</label><input id="spAdd" type="number" min="0" value="0" /></div>
-                    </div>
-                  ` : ''}
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button class="btn btn-primary" type="submit">Save Site Details</button>
-                    <button class="btn btn-green" id="sendSiteBalWa" type="button">Send Balance to Client (WA)</button>
-                  </div>
-                </form>
-              </div>
-            `;
-          } else if (state.siteTab === 'plans') {
-            const docs = activeSite.planDocs || [];
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Upload Plan & Elevation Document (${esc(activeSite.name)})</div>
-                <form id="planDocForm">
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Document Title</label><input id="pdTitle" type="text" required placeholder="Ground Floor Plan / Front Elevation" /></div>
-                    <div class="field">
-                      <label class="label-sm">Category</label>
-                      <select id="pdType">
-                        <option>Plan & Elevation</option>
-                        <option>Floor Plan (2D/3D)</option>
-                        <option>Front Elevation</option>
-                        <option>Structural / Approval</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="field">
-                    <label class="label-sm">Select Plan / Elevation Image or PDF</label>
-                    <input id="pdFile" type="file" accept="image/*,application/pdf" />
-                    ${state.draftPlanDoc.fileName ? `<div style="font-size:11px;color:#059669;font-weight:700;margin-top:4px;">Selected: ${esc(state.draftPlanDoc.fileName)}</div>` : ''}
-                    ${state.draftPlanDoc.isImage && state.draftPlanDoc.dataUrl ? `<img class="photo-preview" src="${state.draftPlanDoc.dataUrl}" alt="Plan Preview" />` : ''}
-                  </div>
-                  <button class="btn btn-primary" type="submit">+ Save Plan / Elevation Doc</button>
-                </form>
-              </div>
-
-              <div class="card">
-                <div class="card-title">Saved Plan & Elevation Documents (${docs.length})</div>
-                ${docs.length ? docs.map((d) => `
-                  <div class="list-item">
-                    <div style="flex:1;min-width:210px;">
-                      <div><strong>${esc(d.title)}</strong> <span style="font-size:11px;color:#4f46e5;font-weight:700;">[${esc(d.docType)}]</span></div>
-                      <div style="font-size:11px;color:#64748b;">File: ${esc(d.fileName || 'Attached')} • Uploaded by: <strong>${esc(d.uploadedBy)}</strong> (${esc(d.date)})</div>
-                      ${d.dataUrl && String(d.dataUrl).startsWith('data:image/') ? `<img class="photo-preview" src="${d.dataUrl}" alt="${esc(d.title)}" />` : ''}
-                    </div>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                      ${d.dataUrl ? `<a class="btn btn-green" href="${d.dataUrl}" download="${esc(d.fileName || 'plan-elevation')}">Open / Download</a>` : ''}
-                      <button class="btn btn-rose" data-del-doc="${esc(d.id)}" type="button">Delete</button>
-                    </div>
-                  </div>
-                `).join('') : '<div style="font-size:12px;color:#64748b;">இந்த சைட்டுக்கு இன்னும் Plan & Elevation டாக்குமெண்ட் அப்லோட் செய்யப்படவில்லை.</div>'}
-              </div>
-            `;
-          } else if (state.siteTab === 'dpr') {
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Daily Progress Report & Photo (${esc(user.name)} • ${esc(user.phone)})</div>
-                <form id="dprForm">
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Date</label><input id="dDate" type="date" value="2026-12-08" /></div>
-                    <div class="field"><label class="label-sm">Session</label><select id="dSess"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
-                  </div>
-                  <div class="field"><label class="label-sm">Work Done & Visit Notes</label><textarea id="dWork" rows="3" required placeholder="Today's site progress..."></textarea></div>
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Masons</label><input id="dMason" type="number" value="4" /></div>
-                    <div class="field"><label class="label-sm">Helpers</label><input id="dHelper" type="number" value="6" /></div>
-                  </div>
-                  <div class="field">
-                    <label class="label-sm">Site Daily Photo (Camera / Gallery)</label>
-                    <input id="dPhoto" type="file" accept="image/*" capture="environment" />
-                    ${state.draftPhotoUrl ? `<img class="photo-preview" src="${state.draftPhotoUrl}" alt="Preview" />` : ''}
-                  </div>
-                  <button class="btn btn-amber" type="submit">Save Daily Report</button>
-                </form>
-              </div>
-
-              <div class="card">
-                <div class="card-title">Daily Reports & Photos (${(activeSite.dailyLogs || []).length})</div>
-                ${(activeSite.dailyLogs || []).map((l) => `
-                  <div class="list-item">
-                    <div style="flex:1;min-width:200px;">
-                      <div><strong>${esc(l.date)} • ${esc(l.session)}</strong></div>
-                      <div style="font-size:11px;color:#64748b;">By: <strong>${esc(l.takenBy || user.name)}</strong> (${esc(l.takenRole || user.role)} • ${esc(l.takenPhone || '')})</div>
-                      <div style="margin-top:4px;font-size:13px;">${esc(l.workDone)}</div>
-                      <div style="font-size:11px;color:#64748b;">Masons: ${esc(l.masonCount)} | Helpers: ${esc(l.helperCount)}</div>
-                      ${l.photoDataUrl ? `<img class="photo-preview" src="${l.photoDataUrl}" alt="Site Photo" />` : ''}
-                    </div>
-                    <button class="btn btn-green" data-wa-dpr="${esc(l.id)}" type="button">Share WA</button>
-                  </div>
-                `).join('')}
-              </div>
-            `;
-          } else if (state.siteTab === 'weekly') {
-            const labGross = (activeSite.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
-            const labAdv = (activeSite.labourLogs || []).reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
-            const labDue = labGross - labAdv;
-            const dprCount = (activeSite.dailyLogs || []).length;
-            const docCount = (activeSite.planDocs || []).length;
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Auto Weekly Report — ${esc(activeSite.name)}</div>
-                <div style="font-size:13px;line-height:1.8;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
-                  <div><strong>Client:</strong> ${esc(activeSite.clientName)} (${esc(activeSite.location)})</div>
-                  <div><strong>Contract Value:</strong> ₹${m.totalContract.toLocaleString('en-IN')} | <strong>Received (In):</strong> ₹${m.inAmt.toLocaleString('en-IN')} | <strong>Pending Balance:</strong> ₹${m.clientBal.toLocaleString('en-IN')}</div>
-                  <div><strong>Purchasing / Expenses:</strong> ₹${m.purOut.toLocaleString('en-IN')} | <strong>Labour Wages:</strong> ₹${labGross.toLocaleString('en-IN')} (Adv: ₹${labAdv.toLocaleString('en-IN')}, Due: ₹${labDue.toLocaleString('en-IN')})</div>
-                  <div><strong>Total Site Out:</strong> ₹${m.outAmt.toLocaleString('en-IN')} | <strong>Net Cash P&L:</strong> <strong style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">₹${m.netProfitLoss.toLocaleString('en-IN')}</strong></div>
-                  <div><strong>Daily Reports Logged:</strong> ${dprCount} | <strong>Plan & Elevation Docs:</strong> ${docCount} | <strong>Site Engineer Weekly:</strong> ₹${engWeekly.toLocaleString('en-IN')}</div>
-                </div>
-                <button class="btn btn-green" id="sendSiteWeeklyWa" type="button">Send Auto Weekly Report on WhatsApp</button>
-              </div>
-            `;
-          } else if (state.siteTab === 'purchase') {
-            const sitePurch = state.purchases.filter((x) => x.projectId === activeSite.id);
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Add Site Purchasing / Expense</div>
-                <form id="spExpForm" class="row-2">
-                  <div class="field"><label class="label-sm">Item / Purchase</label><input id="expItem" type="text" required placeholder="Cement / Steel / Sand / Hardware" /></div>
-                  <div class="field"><label class="label-sm">Amount (₹)</label><input id="expAmt" type="number" min="0" required value="500" /></div>
-                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Purchase</button></div>
-                </form>
-              </div>
-              <div class="card">
-                <div class="card-title">Site Purchases (${sitePurch.length}) — Total ₹${m.purOut.toLocaleString('en-IN')}</div>
-                ${sitePurch.map((x) => `<div class="list-item"><div><strong>${esc(x.date)}</strong> — ${esc(x.itemName)} <span style="font-size:11px;color:#64748b;">(By ${esc(x.addedBy)})</span></div><strong>₹${(Number(x.amount) || 0).toLocaleString('en-IN')}</strong></div>`).join('')}
-              </div>
-              <div class="card">
-                <div class="card-title">Add Labour / Team Entry (Mason, Plumber, Electrician, Carpenter)</div>
-                <form id="lbForm">
-                  <div class="row-3">
-                    <div class="field"><label class="label-sm">Date</label><input id="lbDate" type="date" value="2026-12-08" /></div>
-                    <div class="field"><label class="label-sm">Team Type</label><select id="lbType"><option>Mason</option><option>Helper</option><option>Plumber</option><option>Electrician</option><option>Carpenter</option></select></div>
-                    <div class="field"><label class="label-sm">Team / Name</label><input id="lbName" type="text" required placeholder="Selvam / Kannan" /></div>
-                  </div>
-                  <div class="row-3">
-                    <div class="field"><label class="label-sm">Workers</label><input id="lbCnt" type="number" min="1" value="2" /></div>
-                    <div class="field"><label class="label-sm">Day Wage (₹)</label><input id="lbRate" type="number" min="0" value="850" /></div>
-                    <div class="field"><label class="label-sm">Advance Paid (₹)</label><input id="lbAdv" type="number" min="0" value="0" /></div>
-                  </div>
-                  <button class="btn btn-primary" type="submit">+ Save Labour Entry</button>
-                </form>
-                <div style="margin-top:12px;">
-                  ${(activeSite.labourLogs || []).map((l) => {
-                    const g = (Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0);
-                    return `<div class="list-item"><div><strong>${esc(l.date)} • ${esc(l.teamType)} (${esc(l.teamName)})</strong> — ${esc(l.workersCount)} × ₹${(Number(l.ratePerDay) || 0).toLocaleString('en-IN')} = <strong>₹${g.toLocaleString('en-IN')}</strong></div></div>`;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          } else if (state.siteTab === 'materials') {
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Add / Update Material Stock</div>
-                <form id="matForm" class="row-3">
-                  <div class="field"><label class="label-sm">Material Name</label><input id="matName" type="text" required placeholder="Cement (Bags) / Steel (Kg)" /></div>
-                  <div class="field"><label class="label-sm">Stock In</label><input id="matIn" type="number" min="0" value="50" /></div>
-                  <div class="field"><label class="label-sm">Used Qty</label><input id="matUsed" type="number" min="0" value="0" /></div>
-                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Material</button></div>
-                </form>
-              </div>
-              <div class="card">
-                <div class="card-title">Material Balance Stock (${(activeSite.materials || []).length})</div>
-                ${(activeSite.materials || []).map((mt) => {
-                  const bal = (Number(mt.stockIn) || 0) - (Number(mt.used) || 0);
-                  return `<div class="list-item"><div><strong>${esc(mt.name)}</strong> — In: ${Number(mt.stockIn) || 0} | Used: ${Number(mt.used) || 0}</div><strong>Balance: ${bal}</strong></div>`;
-                }).join('')}
-              </div>
-            `;
-          } else {
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Add Work Stage</div>
-                <form id="stForm" class="row-2">
-                  <div class="field"><label class="label-sm">Floor</label><input id="stFloor" type="text" value="Ground Floor" /></div>
-                  <div class="field"><label class="label-sm">Stage Name</label><input id="stName" type="text" required placeholder="Footing / Slab / Plastering" /></div>
-                  <div class="field"><label class="label-sm">Status</label><select id="stStat"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div>
-                  <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Add Stage</button></div>
-                </form>
-              </div>
-              <div class="card">
-                <div class="card-title">Add Extra Work (Auto-Adds to Contract)</div>
-                <form id="exForm" class="row-2">
-                  <div class="field"><label class="label-sm">Extra Work Title</label><input id="exTitle" type="text" required placeholder="Extra work details" /></div>
-                  <div class="field"><label class="label-sm">Extra Amount (₹)</label><input id="exAmt" type="number" min="0" value="0" /></div>
-                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Extra Work</button></div>
-                </form>
-              </div>
-              <div class="card">
-                <div class="card-title">Stages & Extra Works</div>
-                ${(activeSite.stages || []).map((s) => `
-                  <div class="list-item"><div><strong>${esc(s.floor)}</strong> — ${esc(s.stageName)} (${esc(s.status)})</div><button class="btn btn-soft" data-tog-s="${esc(s.id)}" type="button">Next Status</button></div>
-                `).join('')}
-                ${(activeSite.works || []).map((w) => `
-                  <div class="list-item"><div><strong>Extra Work:</strong> ${esc(w.workTitle)} — <strong>+₹${(Number(w.extraAmount) || 0).toLocaleString('en-IN')}</strong></div></div>
-                `).join('')}
-              </div>
-            `;
+        try {
+          saveState();
+          const user = state.users.find((u) => u.id === state.authenticatedUserId);
+          if (!user) {
+            renderLogin(root);
+            return;
           }
 
-          bodyHtml = `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-              <button class="btn btn-soft" id="backToSitesBtn" type="button">← All Sites</button>
-              <div style="font-size:12px;color:#64748b;">Client: <strong>${esc(activeSite.clientName)}${activeSite.clientFatherName ? ' S/o ' + esc(activeSite.clientFatherName) : ''}</strong></div>
-            </div>
-            <div class="card" style="background:#eef2ff;border-color:#c7d2fe;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <div>
-                  <div style="font-size:16px;font-weight:800;color:#1e1b4b;">${esc(activeSite.name)}</div>
-                  <div style="font-size:11px;font-weight:700;color:#4338ca;margin-top:3px;">${esc(activeSite.location)}</div>
+          const isOwner = user.role === 'MD / Owner';
+          const activeSite = state.projects.find((p) => p.id === state.selectedProjectId) || null;
+          const pendingApprovals = state.projects.filter((p) => getSiteMetrics(p).clientBal > 0).length;
+          const pendingMaterials = state.projects.reduce((s, p) => s + (p.materials || []).filter((m) => ((Number(m.stockIn) || 0) - (Number(m.used) || 0)) <= 10).length, 0);
+          const pendingTodos = state.projects.reduce((s, p) => s + (p.stages || []).filter((st) => st.status !== 'Completed').length, 0);
+
+          let bodyHtml = '';
+
+          if (activeSite) {
+            const m = getSiteMetrics(activeSite);
+            const engWeekly = state.users.filter((u) => u.role === 'Site Engineer').reduce((s, u) => s + (Number(u.salaryPerWeek) || 0), 0);
+
+            let tabBody = '';
+            if (state.siteTab === 'overview') {
+              const plColor = m.netProfitLoss >= 0 ? '#059669' : '#e11d48';
+              const plLabel = m.netProfitLoss >= 0 ? 'Cash Profit (In - Out)' : 'Cash Deficit / Loss (In - Out)';
+              tabBody = `
+                <div class="row-2" style="margin-bottom:12px;">
+                  <div class="card"><div class="label-sm">Total Contract (Base + Extra)</div><div class="pending-num">₹${m.totalContract.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Extra Work: ₹${m.extra.toLocaleString('en-IN')}</div></div>
+                  <div class="card"><div class="label-sm">Client Received (In)</div><div class="pending-num in-val">₹${m.inAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Balance Due: ₹${m.clientBal.toLocaleString('en-IN')}</div></div>
+                  <div class="card"><div class="label-sm">Total Site Out (Purchase + Labour)</div><div class="pending-num out-val">₹${m.outAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Purchase: ₹${m.purOut.toLocaleString('en-IN')} • Labour: ₹${m.labOut.toLocaleString('en-IN')}</div></div>
+                  <div class="card"><div class="label-sm">${plLabel}</div><div class="pending-num" style="color:${plColor};">₹${m.netProfitLoss.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Contract Margin: ₹${m.projectedProfitLoss.toLocaleString('en-IN')} (${m.marginPct}%)</div></div>
                 </div>
-                <div style="font-size:13px;font-weight:800;color:#312e81;">Progress: ${Number(activeSite.progressPct) || 0}%</div>
-              </div>
-              <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(activeSite.progressPct) || 0))}%;"></div></div>
-            </div>
-            ${tabBody}
-          `;
-        } else if (state.bottomTab === 'projects') {
-          const filtered = state.projects.filter((p) => {
-            const q = state.searchQuery.trim().toLowerCase();
-            if (q && !(p.name + ' ' + p.location + ' ' + p.clientName).toLowerCase().includes(q)) return false;
-            if (state.filterMode === 'due') return getSiteMetrics(p).clientBal > 0;
-            return true;
-          });
 
-          bodyHtml = `
-            <div class="pending-row">
-              <div class="pending-box"><div class="pending-lbl">APPROVALS / DUE ↗</div><div class="pending-num">${pendingApprovals}</div></div>
-              <div class="pending-box"><div class="pending-lbl">LOW MATERIAL STOCK ↗</div><div class="pending-num">${pendingMaterials}</div></div>
-              <div class="pending-box"><div class="pending-lbl">OPEN STAGES ↗</div><div class="pending-num">${pendingTodos}</div></div>
-            </div>
-
-            <div class="proj-toolbar">
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <select id="filterSel" style="width:auto;font-weight:700;">
-                  <option value="all" ${state.filterMode === 'all' ? 'selected' : ''}>All (${state.projects.length})</option>
-                  <option value="due" ${state.filterMode === 'due' ? 'selected' : ''}>Balance Due</option>
-                </select>
-                <input id="siteSearch" type="search" style="width:180px;" placeholder="Search site..." value="${esc(state.searchQuery)}" />
-              </div>
-              <button class="plus-btn" id="toggleAddProjBtn" type="button">+ New Project</button>
-            </div>
-
-            ${state.showAddProject ? `
-              <div class="card">
-                <div class="card-title">Add New Project (Appears First)</div>
-                <form id="newProjForm">
-                  <div class="field"><label class="label-sm">Project / Site Name</label><input id="npName" type="text" required placeholder="1,277 Sq.Ft House — Royal Garden, Puduvayal" /></div>
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Location</label><input id="npLoc" type="text" placeholder="ROYAL GARDEN, PUDUVAYAL" /></div>
-                    <div class="field"><label class="label-sm">Client Name</label><input id="npClient" type="text" placeholder="Ganesan" /></div>
-                  </div>
-                  <div class="row-2">
-                    <div class="field"><label class="label-sm">Agreement Amount (₹)</label><input id="npAgree" type="number" value="3300000" /></div>
-                    <div class="field"><label class="label-sm">Received In (₹)</label><input id="npRecv" type="number" value="0" /></div>
-                  </div>
-                  <button class="btn btn-primary" type="submit">Save & Open Project</button>
-                </form>
-              </div>
-            ` : ''}
-
-            ${filtered.map((p) => {
-              const m = getSiteMetrics(p);
-              const plText = m.netProfitLoss >= 0 ? 'Profit ₹' + m.netProfitLoss.toLocaleString('en-IN') : 'Loss ₹' + Math.abs(m.netProfitLoss).toLocaleString('en-IN');
-              return `
-                <div class="site-card" data-open-site="${esc(p.id)}">
-                  <div class="site-top">
-                    <div>
-                      <div class="site-name">${esc(p.name)}</div>
-                      <div class="site-loc">${esc(p.location)} • Client: ${esc(p.clientName)}</div>
+                <div class="card">
+                  <div class="card-title">Client & Payment Update — ${esc(activeSite.name)}</div>
+                  <form id="sitePayForm">
+                    <div class="row-2">
+                      <div class="field"><label class="label-sm">Client Name</label><input id="spClient" type="text" value="${esc(activeSite.clientName)}" /></div>
+                      <div class="field"><label class="label-sm">Father's Name (S/o)</label><input id="spFather" type="text" value="${esc(activeSite.clientFatherName || '')}" /></div>
                     </div>
-                    <div class="site-pct">${Number(p.progressPct) || 0}% ›</div>
+                    <div class="row-2">
+                      <div class="field"><label class="label-sm">Client Phone</label><input id="spPhone" type="text" value="${esc(activeSite.clientPhone || '')}" /></div>
+                      <div class="field"><label class="label-sm">Progress %</label><input id="spPct" type="number" min="0" max="100" value="${Number(activeSite.progressPct) || 0}" /></div>
+                    </div>
+                    ${isOwner ? `
+                      <div class="row-3">
+                        <div class="field"><label class="label-sm">Base Agreement (₹)</label><input id="spAgree" type="number" value="${Number(activeSite.agreementAmount) || 0}" /></div>
+                        <div class="field"><label class="label-sm">Received So Far (₹)</label><input id="spRecv" type="number" value="${m.inAmt}" /></div>
+                        <div class="field"><label class="label-sm">Add New Payment (₹)</label><input id="spAdd" type="number" min="0" value="0" /></div>
+                      </div>
+                    ` : ''}
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <button class="btn btn-primary" type="submit">Save Site Details</button>
+                      <button class="btn btn-green" id="sendSiteBalWa" type="button">Send Balance to Client (WA)</button>
+                    </div>
+                  </form>
+                </div>
+              `;
+            } else if (state.siteTab === 'plans') {
+              const docs = activeSite.planDocs || [];
+              tabBody = `
+                <div class="card">
+                  <div class="card-title">Upload Plan & Elevation Document (${esc(activeSite.name)})</div>
+                  <form id="planDocForm">
+                    <div class="row-2">
+                      <div class="field"><label class="label-sm">Document Title</label><input id="pdTitle" type="text" required placeholder="Ground Floor Plan / Front Elevation" /></div>
+                      <div class="field">
+                        <label class="label-sm">Category</label>
+                        <select id="pdType">
+                          <option>Plan & Elevation</option>
+                          <option>Floor Plan (2D/3D)</option>
+                          <option>Front Elevation</option>
+                          <option>Structural / Approval</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label class="label-sm">Select Plan / Elevation Image or PDF</label>
+                      <input id="pdFile" type="file" accept="image/*,application/pdf" />
+                      ${state.draftPlanDoc.fileName ? `<div style="font-size:11px;color:#059669;font-weight:700;margin-top:4px;">Selected: ${esc(state.draftPlanDoc.fileName)}</div>` : ''}
+                      ${state.draftPlanDoc.isImage && state.draftPlanDoc.dataUrl ? `<img class="photo-preview" src="${state.draftPlanDoc.dataUrl}" alt="Plan Preview" />` : ''}
+                    </div>
+                    <button class="btn btn-primary" type="submit">+ Save Plan / Elevation Doc</button>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <div class="card-title">Saved Plan & Elevation Documents (${docs.length})</div>
+                  ${docs.length ? docs.map((d) => `
+                    <div class="list-item">
+                      <div style="flex:1;min-width:210px;">
+                        <div><strong>${esc(d.title)}</strong> <span style="font-size:11px;color:#4f46e5;font-weight:700;">[${esc(d.docType)}]</span></div>
+                        <div style="font-size:11px;color:#64748b;">File: ${esc(d.fileName || 'Attached')} • Uploaded by: <strong>${esc(d.uploadedBy)}</strong> (${esc(d.date)})</div>
+                        ${d.dataUrl && String(d.dataUrl).startsWith('data:image/') ? `<img class="photo-preview" src="${d.dataUrl}" alt="${esc(d.title)}" />` : ''}
+                      </div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        ${d.dataUrl ? `<a class="btn btn-green" href="${d.dataUrl}" download="${esc(d.fileName || 'plan-elevation')}">Open / Download</a>` : ''}
+                        <button class="btn btn-rose" data-del-doc="${esc(d.id)}" type="button">Delete</button>
+                      </div>
+                    </div>
+                  `).join('') : '<div style="font-size:12px;color:#64748b;">இந்த சைட்டுக்கு இன்னும் Plan & Elevation டாக்குமெண்ட் அப்லோட் செய்யப்படவில்லை.</div>'}
+                </div>
+              `;
+            } else if (state.siteTab === 'dpr') {
+              tabBody = `
+                <div class="card">
+                  <div class="card-title">Daily Progress Report & Photo (${esc(user.name)} • ${esc(user.phone)})</div>
+                  <form id="dprForm">
+                    <div class="row-2">
+                      <div class="field"><label class="label-sm">Date</label><input id="dDate" type="date" value="2026-12-08" /></div>
+                      <div class="field"><label class="label-sm">Session</label><select id="dSess"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+                    </div>
+                    <div class="field"><label class="label-sm">Work Done & Visit Notes</label><textarea id="dWork" rows="3" required placeholder="Today's site progress..."></textarea></div>
+                    <div class="row-2">
+                      <div class="field"><label class="label-sm">Masons</label><input id="dMason" type="number" value="4" /></div>
+                      <div class="field"><label class="label-sm">Helpers</label><input id="dHelper" type="number" value="6" /></div>
+                    </div>
+                    <div class="field">
+                      <label class="label-sm">Site Daily Photo (Camera / Gallery)</label>
+                      <input id="dPhoto" type="file" accept="image/*" capture="environment" />
+                      ${state.draftPhotoUrl ? `<img class="photo-preview" src="${state.draftPhotoUrl}" alt="Preview" />` : ''}
+                    </div>
+                    <button class="btn btn-amber" type="submit">Save Daily Report</button>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <div class="card-title">Daily Reports & Photos (${(activeSite.dailyLogs || []).length})</div>
+                  ${(activeSite.dailyLogs || []).map((l) => `
+                    <div class="list-item">
+                      <div style="flex:1;min-width:200px;">
+                        <div><strong>${esc(l.date)} • ${esc(l.session)}</strong></div>
+                        <div style="font-size:11px;color:#64748b;">By: <strong>${esc(l.takenBy || user.name)}</strong> (${esc(l.takenRole || user.role)} • ${esc(l.takenPhone || '')})</div>
+                        <div style="margin-top:4px;font-size:13px;">${esc(l.workDone)}</div>
+                        <div style="font-size:11px;color:#64748b;">Masons: ${esc(l.masonCount)} | Helpers: ${esc(l.helperCount)}</div>
+                        ${l.photoDataUrl ? `<img class="photo-preview" src="${l.photoDataUrl}" alt="Site Photo" />` : ''}
+                      </div>
+                      <button class="btn btn-green" data-wa-dpr="${esc(l.id)}" type="button">Share WA</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            } else if (state.siteTab === 'weekly') {
+              const labGross = (activeSite.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
+              const labAdv = (activeSite.labourLogs || []).reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
+              const labDue = labGross - labAdv;
+              const dprCount = (activeSite.dailyLogs || []).length;
+              const docCount = (activeSite.planDocs || []).length;
+              tabBody = `
+                <div class="card">
+                  <div class="card-title">Auto Weekly Report — ${esc(activeSite.name)}</div>
+                  <div style="font-size:13px;line-height:1.8;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
+                    <div><strong>Client:</strong> ${esc(activeSite.clientName)} (${esc(activeSite.location)})</div>
+                    <div><strong>Contract Value:</strong> ₹${m.totalContract.toLocaleString('en-IN')} | <strong>Received (In):</strong> ₹${m.inAmt.toLocaleString('en-IN')} | <strong>Pending Balance:</strong> ₹${m.clientBal.toLocaleString('en-IN')}</div>
+                    <div><strong>Purchasing / Expenses:</strong> ₹${m.purOut.toLocaleString('en-IN')} | <strong>Labour Wages:</strong> ₹${labGross.toLocaleString('en-IN')} (Adv: ₹${labAdv.toLocaleString('en-IN')}, Due: ₹${labDue.toLocaleString('en-IN')})</div>
+                    <div><strong>Total Site Out:</strong> ₹${m.outAmt.toLocaleString('en-IN')} | <strong>Net Cash P&L:</strong> <strong style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">₹${m.netProfitLoss.toLocaleString('en-IN')}</strong></div>
+                    <div><strong>Daily Reports Logged:</strong> ${dprCount} | <strong>Plan & Elevation Docs:</strong> ${docCount} | <strong>Site Engineer Weekly:</strong> ₹${engWeekly.toLocaleString('en-IN')}</div>
                   </div>
-                  <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(p.progressPct) || 0))}%;"></div></div>
-                  <div class="site-io">
-                    <span class="in-val">₹${m.inAmt.toLocaleString('en-IN')} In</span>
-                    <span class="out-val">₹${m.outAmt.toLocaleString('en-IN')} Out</span>
-                    <span style="color:#d97706;">Bal ₹${m.clientBal.toLocaleString('en-IN')}</span>
-                    <span style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">${plText}</span>
+                  <button class="btn btn-green" id="sendSiteWeeklyWa" type="button">Send Auto Weekly Report on WhatsApp</button>
+                </div>
+              `;
+            } else if (state.siteTab === 'purchase') {
+              const sitePurch = state.purchases.filter((x) => x.projectId === activeSite.id);
+              tabBody = `
+                <div class="card">
+                  <div class="card-title">Add Site Purchasing / Expense</div>
+                  <form id="spExpForm" class="row-2">
+                    <div class="field"><label class="label-sm">Item / Purchase</label><input id="expItem" type="text" required placeholder="Cement / Steel / Sand / Hardware" /></div>
+                    <div class="field"><label class="label-sm">Amount (₹)</label><input id="expAmt" type="number" min="0" required value="500" /></div>
+                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Purchase</button></div>
+                  </form>
+                </div>
+                <div class="card">
+                  <div class="card-title">Site Purchases (${sitePurch.length}) — Total ₹${m.purOut.toLocaleString('en-IN')}</div>
+                  ${sitePurch.map((x) => `<div class="list-item"><div><strong>${esc(x.date)}</strong> — ${esc(x.itemName)} <span style="font-size:11px;color:#64748b;">(By ${esc(x.addedBy)})</span></div><strong>₹${(Number(x.amount) || 0).toLocaleString('en-IN')}</strong></div>`).join('')}
+                </div>
+                <div class="card">
+                  <div class="card-title">Add Labour / Team Entry (Mason, Plumber, Electrician, Carpenter)</div>
+                  <form id="lbForm">
+                    <div class="row-3">
+                      <div class="field"><label class="label-sm">Date</label><input id="lbDate" type="date" value="2026-12-08" /></div>
+                      <div class="field"><label class="label-sm">Team Type</label><select id="lbType"><option>Mason</option><option>Helper</option><option>Plumber</option><option>Electrician</option><option>Carpenter</option></select></div>
+                      <div class="field"><label class="label-sm">Team / Name</label><input id="lbName" type="text" required placeholder="Selvam / Kannan" /></div>
+                    </div>
+                    <div class="row-3">
+                      <div class="field"><label class="label-sm">Workers</label><input id="lbCnt" type="number" min="1" value="2" /></div>
+                      <div class="field"><label class="label-sm">Day Wage (₹)</label><input id="lbRate" type="number" min="0" value="850" /></div>
+                      <div class="field"><label class="label-sm">Advance Paid (₹)</label><input id="lbAdv" type="number" min="0" value="0" /></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">+ Save Labour Entry</button>
+                  </form>
+                  <div style="margin-top:12px;">
+                    ${(activeSite.labourLogs || []).map((l) => {
+                      const g = (Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0);
+                      return `<div class="list-item"><div><strong>${esc(l.date)} • ${esc(l.teamType)} (${esc(l.teamName)})</strong> — ${esc(l.workersCount)} × ₹${(Number(l.ratePerDay) || 0).toLocaleString('en-IN')} = <strong>₹${g.toLocaleString('en-IN')}</strong></div></div>`;
+                    }).join('')}
                   </div>
                 </div>
               `;
-            }).join('')}
-          `;
-        } else if (state.bottomTab === 'crm') {
-          bodyHtml = `
-            <div class="card">
-              <div class="card-title">Clients & Balance Summary</div>
-              ${state.projects.map((p) => {
-                const m = getSiteMetrics(p);
-                return `
-                  <div class="list-item">
-                    <div>
-                      <strong>${esc(p.clientName)}${p.clientFatherName ? ' S/o ' + esc(p.clientFatherName) : ''}</strong>
-                      <div style="font-size:11px;color:#64748b;">${esc(p.name)} • Contract: ₹${m.totalContract.toLocaleString('en-IN')} • Received: ₹${m.inAmt.toLocaleString('en-IN')} • Balance: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong></div>
+            } else if (state.siteTab === 'materials') {
+              tabBody = `
+                <div class="card">
+                  <div class="card-title">Add / Update Material Stock</div>
+                  <form id="matForm" class="row-3">
+                    <div class="field"><label class="label-sm">Material Name</label><input id="matName" type="text" required placeholder="Cement (Bags) / Steel (Kg)" /></div>
+                    <div class="field"><label class="label-sm">Stock In</label><input id="matIn" type="number" min="0" value="50" /></div>
+                    <div class="field"><label class="label-sm">Used Qty</label><input id="matUsed" type="number" min="0" value="0" /></div>
+                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Material</button></div>
+                  </form>
+                </div>
+                <div class="card">
+                  <div class="card-title">Material Balance Stock (${(activeSite.materials || []).length})</div>
+                  ${(activeSite.materials || []).map((mt) => {
+                    const bal = (Number(mt.stockIn) || 0) - (Number(mt.used) || 0);
+                    return `<div class="list-item"><div><strong>${esc(mt.name)}</strong> — In: ${Number(mt.stockIn) || 0} | Used: ${Number(mt.used) || 0}</div><strong>Balance: ${bal}</strong></div>`;
+                  }).join('')}
+                </div>
+              `;
+            } else {
+              tabBody = `
+                <div class="card">
+                  <div class="card-title">Add Work Stage</div>
+                  <form id="stForm" class="row-2">
+                    <div class="field"><label class="label-sm">Floor</label><input id="stFloor" type="text" value="Ground Floor" /></div>
+                    <div class="field"><label class="label-sm">Stage Name</label><input id="stName" type="text" required placeholder="Footing / Slab / Plastering" /></div>
+                    <div class="field"><label class="label-sm">Status</label><select id="stStat"><option>Pending</option><option>In Progress</option><option>Completed</option></select></div>
+                    <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="submit">+ Add Stage</button></div>
+                  </form>
+                </div>
+                <div class="card">
+                  <div class="card-title">Add Extra Work (Auto-Adds to Contract)</div>
+                  <form id="exForm" class="row-2">
+                    <div class="field"><label class="label-sm">Extra Work Title</label><input id="exTitle" type="text" required placeholder="Extra work details" /></div>
+                    <div class="field"><label class="label-sm">Extra Amount (₹)</label><input id="exAmt" type="number" min="0" value="0" /></div>
+                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Extra Work</button></div>
+                  </form>
+                </div>
+                <div class="card">
+                  <div class="card-title">Stages & Extra Works</div>
+                  ${(activeSite.stages || []).map((s) => `
+                    <div class="list-item"><div><strong>${esc(s.floor)}</strong> — ${esc(s.stageName)} (${esc(s.status)})</div><button class="btn btn-soft" data-tog-s="${esc(s.id)}" type="button">Next Status</button></div>
+                  `).join('')}
+                  ${(activeSite.works || []).map((w) => `
+                    <div class="list-item"><div><strong>Extra Work:</strong> ${esc(w.workTitle)} — <strong>+₹${(Number(w.extraAmount) || 0).toLocaleString('en-IN')}</strong></div></div>
+                  `).join('')}
+                </div>
+              `;
+            }
+
+            bodyHtml = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <button class="btn btn-soft" id="backToSitesBtn" type="button">← All Sites</button>
+                <div style="font-size:12px;color:#64748b;">Client: <strong>${esc(activeSite.clientName)}${activeSite.clientFatherName ? ' S/o ' + esc(activeSite.clientFatherName) : ''}</strong></div>
+              </div>
+              <div class="card" style="background:#eef2ff;border-color:#c7d2fe;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <div style="font-size:16px;font-weight:800;color:#1e1b4b;">${esc(activeSite.name)}</div>
+                    <div style="font-size:11px;font-weight:700;color:#4338ca;margin-top:3px;">${esc(activeSite.location)}</div>
+                  </div>
+                  <div style="font-size:13px;font-weight:800;color:#312e81;">Progress: ${Number(activeSite.progressPct) || 0}%</div>
+                </div>
+                <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(activeSite.progressPct) || 0))}%;"></div></div>
+              </div>
+              ${tabBody}
+            `;
+          } else if (state.bottomTab === 'projects') {
+            const filtered = state.projects.filter((p) => {
+              const q = state.searchQuery.trim().toLowerCase();
+              if (q && !(p.name + ' ' + p.location + ' ' + p.clientName).toLowerCase().includes(q)) return false;
+              if (state.filterMode === 'due') return getSiteMetrics(p).clientBal > 0;
+              return true;
+            });
+
+            bodyHtml = `
+              <div class="pending-row">
+                <div class="pending-box"><div class="pending-lbl">APPROVALS / DUE ↗</div><div class="pending-num">${pendingApprovals}</div></div>
+                <div class="pending-box"><div class="pending-lbl">LOW MATERIAL STOCK ↗</div><div class="pending-num">${pendingMaterials}</div></div>
+                <div class="pending-box"><div class="pending-lbl">OPEN STAGES ↗</div><div class="pending-num">${pendingTodos}</div></div>
+              </div>
+
+              <div class="proj-toolbar">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <select id="filterSel" style="width:auto;font-weight:700;">
+                    <option value="all" ${state.filterMode === 'all' ? 'selected' : ''}>All (${state.projects.length})</option>
+                    <option value="due" ${state.filterMode === 'due' ? 'selected' : ''}>Balance Due</option>
+                  </select>
+                  <input id="siteSearch" type="search" style="width:180px;" placeholder="Search site..." value="${esc(state.searchQuery)}" />
+                </div>
+                <button class="plus-btn" id="toggleAddProjBtn" type="button">+ New Project</button>
+              </div>
+
+              ${state.showAddProject ? `
+                <div class="card">
+                  <div class="card-title">Add New Project (Appears First)</div>
+                  <form id="newProjForm">
+                    <div class="field"><label class="label-sm">Project / Site Name</label><input id="npName" type="text" required placeholder="1,277 Sq.Ft House — Royal Garden, Puduvayal" /></div>
+                    <div class="row-2">
+                      <div class="field"><label class="label-sm">Location</label><input id="npLoc" type="text" placeholder="ROYAL GARDEN, PUDUVAYAL" /></div>
+                      <div class="field"><label class="label-sm">Client Name</label><input id="npClient" type="text" placeholder="Ganesan" /></div>
                     </div>
-                    <button class="btn btn-green" data-crm-wa="${esc(p.id)}" type="button">Send Balance WA</button>
+                    <div class="row-2">
+                      <div class="field"><label class="label-sm">Agreement Amount (₹)</label><input id="npAgree" type="number" value="3300000" /></div>
+                      <div class="field"><label class="label-sm">Received In (₹)</label><input id="npRecv" type="number" value="0" /></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save & Open Project</button>
+                  </form>
+                </div>
+              ` : ''}
+
+              ${filtered.map((p) => {
+                const m = getSiteMetrics(p);
+                const plText = m.netProfitLoss >= 0 ? 'Profit ₹' + m.netProfitLoss.toLocaleString('en-IN') : 'Loss ₹' + Math.abs(m.netProfitLoss).toLocaleString('en-IN');
+                return `
+                  <div class="site-card" data-open-site="${esc(p.id)}">
+                    <div class="site-top">
+                      <div>
+                        <div class="site-name">${esc(p.name)}</div>
+                        <div class="site-loc">${esc(p.location)} • Client: ${esc(p.clientName)}</div>
+                      </div>
+                      <div class="site-pct">${Number(p.progressPct) || 0}% ›</div>
+                    </div>
+                    <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(p.progressPct) || 0))}%;"></div></div>
+                    <div class="site-io">
+                      <span class="in-val">₹${m.inAmt.toLocaleString('en-IN')} In</span>
+                      <span class="out-val">₹${m.outAmt.toLocaleString('en-IN')} Out</span>
+                      <span style="color:#d97706;">Bal ₹${m.clientBal.toLocaleString('en-IN')}</span>
+                      <span style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">${plText}</span>
+                    </div>
                   </div>
                 `;
               }).join('')}
-            </div>
-          `;
-        } else if (state.bottomTab === 'task') {
-          bodyHtml = `
-            <div class="card">
-              <div class="card-title">Vasthu & Muhurtham Calendar (2026–2027)</div>
-              ${VASTHU_MUHURTHAM_DAYS.map((v) => `
-                <div class="list-item">
-                  <div><strong>${esc(v.date)} (${esc(v.day)}) — ${esc(v.type)}</strong><div style="font-size:11px;color:#64748b;">${esc(v.note)}</div></div>
-                </div>
-              `).join('')}
-            </div>
-          `;
-        } else {
-          bodyHtml = `
-            <div class="card">
-              <div class="card-title">AI Smart Estimate</div>
-              <div class="row-2">
-                <div class="field"><label class="label-sm">Sq.Ft</label><input id="aiSqft" type="number" value="1277" /></div>
-                <div class="field"><label class="label-sm">Rate / Sq.Ft (₹)</label><input id="aiRate" type="number" value="2584" /></div>
-              </div>
-              <button class="btn btn-amber" id="aiCalcBtn" type="button">Calculate Estimate</button>
-              ${state.estimateOut !== null ? `<div style="margin-top:10px;font-weight:800;">Estimated Cost: ₹${Number(state.estimateOut).toLocaleString('en-IN')}</div>` : ''}
-            </div>
-
-            ${isOwner ? `
+            `;
+          } else if (state.bottomTab === 'crm') {
+            bodyHtml = `
               <div class="card">
-                <div class="card-title">Site Engineers & Authorized Users (Add / Edit Salary / Delete)</div>
-                <form id="addAuthUserForm" class="row-2" style="margin-bottom:14px;">
-                  <div class="field"><label class="label-sm">Name</label><input id="auName" type="text" required placeholder="Site Engineer Name" /></div>
-                  <div class="field"><label class="label-sm">Role</label><select id="auRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>
-                  <div class="field"><label class="label-sm">Mobile Number</label><input id="auMob" type="tel" required placeholder="9876543210" /></div>
-                  <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="auSal" type="number" min="0" value="4500" /></div>
-                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Authorized User</button></div>
-                </form>
-
-                ${state.users.map((u) => {
-                  const isEditing = state.editingUserId === u.id;
-                  if (isEditing) {
-                    return `
-                      <div class="list-item" style="display:block;">
-                        <form data-edit-user-form="${esc(u.id)}">
-                          <div class="row-2">
-                            <div class="field"><label class="label-sm">Name</label><input id="euName-${esc(u.id)}" type="text" value="${esc(u.name)}" required /></div>
-                            <div class="field">
-                              <label class="label-sm">Role</label>
-                              <select id="euRole-${esc(u.id)}">
-                                <option ${u.role === 'Site Engineer' ? 'selected' : ''}>Site Engineer</option>
-                                <option ${u.role === 'Purchase / Office Boy' ? 'selected' : ''}>Purchase / Office Boy</option>
-                                <option ${u.role === 'Supervisor' ? 'selected' : ''}>Supervisor</option>
-                                <option ${u.role === 'MD / Owner' ? 'selected' : ''}>MD / Owner</option>
-                              </select>
-                            </div>
-                          </div>
-                          <div class="row-2">
-                            <div class="field"><label class="label-sm">Mobile Number</label><input id="euMob-${esc(u.id)}" type="tel" value="${esc(u.phone)}" required /></div>
-                            <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="euSal-${esc(u.id)}" type="number" min="0" value="${Number(u.salaryPerWeek) || 0}" /></div>
-                          </div>
-                          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <button class="btn btn-green" type="submit">Save Changes</button>
-                            <button class="btn btn-soft" data-cancel-edit-user type="button">Cancel</button>
-                          </div>
-                        </form>
-                      </div>
-                    `;
-                  }
+                <div class="card-title">Clients & Balance Summary</div>
+                ${state.projects.map((p) => {
+                  const m = getSiteMetrics(p);
                   return `
                     <div class="list-item">
                       <div>
-                        <strong>${esc(u.name)}</strong> (${esc(u.role)}) • Mob: <strong>${esc(u.phone)}</strong> • Weekly Salary: <strong>₹${(Number(u.salaryPerWeek) || 0).toLocaleString('en-IN')}</strong>
+                        <strong>${esc(p.clientName)}${p.clientFatherName ? ' S/o ' + esc(p.clientFatherName) : ''}</strong>
+                        <div style="font-size:11px;color:#64748b;">${esc(p.name)} • Contract: ₹${m.totalContract.toLocaleString('en-IN')} • Received: ₹${m.inAmt.toLocaleString('en-IN')} • Balance: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong></div>
                       </div>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <button class="btn btn-amber" data-edit-user="${esc(u.id)}" type="button">Edit / Salary</button>
-                        <button class="btn btn-green" data-share-app-link="${esc(u.id)}" type="button">Send Link</button>
-                        ${state.users.length > 1 ? `<button class="btn btn-rose" data-del-user="${esc(u.id)}" type="button">Delete</button>` : ''}
-                      </div>
+                      <button class="btn btn-green" data-crm-wa="${esc(p.id)}" type="button">Send Balance WA</button>
                     </div>
                   `;
                 }).join('')}
               </div>
-            ` : ''}
-          `;
-        }
-
-        const sideNavHtml = activeSite
-          ? `
-            <div class="side-sec-title">Active Site</div>
-            <div class="side-site-mini"><strong>${esc(activeSite.name)}</strong></div>
-            <button class="side-link" id="sideBackSites" type="button">← All Projects</button>
-            <div class="side-sec-title">Site Modules</div>
-            ${SITE_TABS.map(([tid, tlbl]) => `
-              <button class="side-link ${state.siteTab === tid ? 'active' : ''}" data-stab="${esc(tid)}" type="button">${esc(tlbl)}</button>
-            `).join('')}
-          `
-          : `
-            <div class="side-sec-title">Main Menu</div>
-            <button class="side-link ${state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects & P&L</button>
-            <button class="side-link ${state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">Clients & Balance</button>
-            <button class="side-link ${state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu & Muhurtham</button>
-            <button class="side-link ${state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI Estimate & Engineers</button>
-            <div class="side-sec-title">Quick Sites</div>
-            ${state.projects.map((p) => `
-              <button class="side-link" data-open-site="${esc(p.id)}" type="button">${esc(p.name)}</button>
-            `).join('')}
-          `;
-
-        root.innerHTML = `
-          <div class="app-frame">
-            <header class="top-bar">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                <div class="top-brand">YATHUM ENGINEERING & CONSTRUCTIONS</div>
-                <span style="font-size:11px;color:#cbd5e1;">${esc(user.name)} (${esc(user.role)})</span>
+            `;
+          } else if (state.bottomTab === 'task') {
+            bodyHtml = `
+              <div class="card">
+                <div class="card-title">Vasthu & Muhurtham Calendar (2026–2027)</div>
+                ${VASTHU_MUHURTHAM_DAYS.map((v) => `
+                  <div class="list-item">
+                    <div><strong>${esc(v.date)} (${esc(v.day)}) — ${esc(v.type)}</strong><div style="font-size:11px;color:#64748b;">${esc(v.note)}</div></div>
+                  </div>
+                `).join('')}
               </div>
-              <div class="top-nav-group">
-                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects</button>
-                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">CRM</button>
-                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu</button>
-                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI & Team</button>
-                <button class="top-action-btn" id="shareTopBtn" type="button">WA Link</button>
-                <button class="top-nav-btn" id="lockBtn" type="button">Lock</button>
+            `;
+          } else {
+            bodyHtml = `
+              <div class="card">
+                <div class="card-title">AI Smart Estimate</div>
+                <div class="row-2">
+                  <div class="field"><label class="label-sm">Sq.Ft</label><input id="aiSqft" type="number" value="1277" /></div>
+                  <div class="field"><label class="label-sm">Rate / Sq.Ft (₹)</label><input id="aiRate" type="number" value="2584" /></div>
+                </div>
+                <button class="btn btn-amber" id="aiCalcBtn" type="button">Calculate Estimate</button>
+                ${state.estimateOut !== null ? `<div style="margin-top:10px;font-weight:800;">Estimated Cost: ₹${Number(state.estimateOut).toLocaleString('en-IN')}</div>` : ''}
               </div>
-            </header>
 
-            <div class="workspace-body">
-              <aside class="side-nav">
-                ${sideNavHtml}
-              </aside>
-              <main class="main-pane">
-                ${bodyHtml}
-              </main>
+              ${isOwner ? `
+                <div class="card">
+                  <div class="card-title">Site Engineers & Authorized Users (Add / Edit Salary / Delete)</div>
+                  <form id="addAuthUserForm" class="row-2" style="margin-bottom:14px;">
+                    <div class="field"><label class="label-sm">Name</label><input id="auName" type="text" required placeholder="Site Engineer Name" /></div>
+                    <div class="field"><label class="label-sm">Role</label><select id="auRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>
+                    <div class="field"><label class="label-sm">Mobile Number</label><input id="auMob" type="tel" required placeholder="9876543210" /></div>
+                    <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="auSal" type="number" min="0" value="4500" /></div>
+                    <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Authorized User</button></div>
+                  </form>
+
+                  ${state.users.map((u) => {
+                    const isEditing = state.editingUserId === u.id;
+                    if (isEditing) {
+                      return `
+                        <div class="list-item" style="display:block;">
+                          <form data-edit-user-form="${esc(u.id)}">
+                            <div class="row-2">
+                              <div class="field"><label class="label-sm">Name</label><input id="euName-${esc(u.id)}" type="text" value="${esc(u.name)}" required /></div>
+                              <div class="field">
+                                <label class="label-sm">Role</label>
+                                <select id="euRole-${esc(u.id)}">
+                                  <option ${u.role === 'Site Engineer' ? 'selected' : ''}>Site Engineer</option>
+                                  <option ${u.role === 'Purchase / Office Boy' ? 'selected' : ''}>Purchase / Office Boy</option>
+                                  <option ${u.role === 'Supervisor' ? 'selected' : ''}>Supervisor</option>
+                                  <option ${u.role === 'MD / Owner' ? 'selected' : ''}>MD / Owner</option>
+                                </select>
+                              </div>
+                            </div>
+                            <div class="row-2">
+                              <div class="field"><label class="label-sm">Mobile Number</label><input id="euMob-${esc(u.id)}" type="tel" value="${esc(u.phone)}" required /></div>
+                              <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="euSal-${esc(u.id)}" type="number" min="0" value="${Number(u.salaryPerWeek) || 0}" /></div>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                              <button class="btn btn-green" type="submit">Save Changes</button>
+                              <button class="btn btn-soft" data-cancel-edit-user type="button">Cancel</button>
+                            </div>
+                          </form>
+                        </div>
+                      `;
+                    }
+                    return `
+                      <div class="list-item">
+                        <div>
+                          <strong>${esc(u.name)}</strong> (${esc(u.role)}) • Mob: <strong>${esc(u.phone)}</strong> • Weekly Salary: <strong>₹${(Number(u.salaryPerWeek) || 0).toLocaleString('en-IN')}</strong>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          <button class="btn btn-amber" data-edit-user="${esc(u.id)}" type="button">Edit / Salary</button>
+                          <button class="btn btn-green" data-share-app-link="${esc(u.id)}" type="button">Send Link</button>
+                          ${state.users.length > 1 ? `<button class="btn btn-rose" data-del-user="${esc(u.id)}" type="button">Delete</button>` : ''}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            `;
+          }
+
+          const sideNavHtml = activeSite
+            ? `
+              <div class="side-sec-title">Active Site</div>
+              <div class="side-site-mini"><strong>${esc(activeSite.name)}</strong></div>
+              <button class="side-link" id="sideBackSites" type="button">← All Projects</button>
+              <div class="side-sec-title">Site Modules</div>
+              ${SITE_TABS.map(([tid, tlbl]) => `
+                <button class="side-link ${state.siteTab === tid ? 'active' : ''}" data-stab="${esc(tid)}" type="button">${esc(tlbl)}</button>
+              `).join('')}
+            `
+            : `
+              <div class="side-sec-title">Main Menu</div>
+              <button class="side-link ${state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects & P&L</button>
+              <button class="side-link ${state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">Clients & Balance</button>
+              <button class="side-link ${state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu & Muhurtham</button>
+              <button class="side-link ${state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI Estimate & Engineers</button>
+              <div class="side-sec-title">Quick Sites</div>
+              ${state.projects.map((p) => `
+                <button class="side-link" data-open-site="${esc(p.id)}" type="button">${esc(p.name)}</button>
+              `).join('')}
+            `;
+
+          root.innerHTML = `
+            <div class="app-frame">
+              <header class="top-bar">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <div class="top-brand">YATHUM ENGINEERING & CONSTRUCTIONS</div>
+                  <span style="font-size:11px;color:#cbd5e1;">${esc(user.name)} (${esc(user.role)})</span>
+                </div>
+                <div class="top-nav-group">
+                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects</button>
+                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">CRM</button>
+                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu</button>
+                  <button class="top-nav-btn ${!activeSite && state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI & Team</button>
+                  <button class="top-action-btn" id="shareTopBtn" type="button">WA Link</button>
+                  <button class="top-nav-btn" id="lockBtn" type="button">Lock</button>
+                </div>
+              </header>
+
+              <div class="workspace-body">
+                <aside class="side-nav">
+                  ${sideNavHtml}
+                </aside>
+                <main class="main-pane">
+                  ${bodyHtml}
+                </main>
+              </div>
             </div>
-          </div>
-        `;
+          `;
 
-        bindEvents(user, activeSite);
+          bindEvents(user, activeSite);
+        } catch (err) {
+          root.innerHTML = '<div style="padding:20px;font-family:Arial;">App Recovery: <button onclick="localStorage.clear();location.reload();">Reset & Reload</button></div>';
+        }
       }
 
       function bindEvents(user, activeSite) {
@@ -1059,31 +1065,4 @@
           if (spExpForm) {
             spExpForm.onsubmit = (e) => {
               e.preventDefault();
-              const it = document.getElementById('expItem').value.trim();
-              if (!it) return;
-              state.purchases.unshift({ id: 'p-' + Date.now(), date: '2026-12-08', projectId: activeSite.id, itemName: it, amount: parseFloat(document.getElementById('expAmt').value) || 0, addedBy: user.name });
-              render();
-            };
-          }
-
-          const matForm = document.getElementById('matForm');
-          if (matForm) {
-            matForm.onsubmit = (e) => {
-              e.preventDefault();
-              const mn = document.getElementById('matName').value.trim();
-              if (!mn) return;
-              activeSite.materials = activeSite.materials || [];
-              activeSite.materials.unshift({
-                id: 'm-' + Date.now(),
-                name: mn,
-                stockIn: parseFloat(document.getElementById('matIn').value) || 0,
-                used: parseFloat(document.getElementById('matUsed').value) || 0
-              });
-              render();
-            };
-          }
-        }
-
-        document.querySelectorAll('[data-crm-wa]').forEach((b) => {
-          b.onclick = () => {
-            const p
+              const it = document.g
