@@ -30,7 +30,6 @@
     .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .over { background: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .lockbox { background: #f1f5f9; border: 1px dashed #64748b; color: #334155; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
@@ -58,6 +57,8 @@
       place: 'Devakottai, Tamil Nadu',
       gst: '33ABCDE1234F1Z5',
       logo: '',
+      materialsList: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood'],
+      contractorsList: ['Mason Team', 'Centring & Carpenter', 'Painting Team', 'Tiling Team', 'Electrical Sub'],
       users: [
         { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', editMoney: true, active: true },
         { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', editMoney: false, active: true },
@@ -143,8 +144,8 @@
             Tiles: 130000,
             Wood: 175000
           },
-          pur: [{ item: 'Hammer and Chisel', trade: 'Steel & Centring (Carpenter)', phone: '9842000011', amt: 650, party: 'Hardware Shop' }],
-          lab: [{ team: 'Mason Team', trade: 'M-Sand & Sand (Civil Labour)', phone: '9842000022', workers: 3, wage: 900 }],
+          pur: [{ item: 'Steel', trade: 'Steel & Centring (Carpenter)', phone: '9842000011', amt: 650, party: 'Hardware Shop' }],
+          lab: [{ team: 'Mason Team', isExtra: false, trade: 'M-Sand & Sand (Civil Labour)', phone: '9842000022', workers: 3, wage: 900 }],
           sub: [{ name: 'Electrical Sub', trade: 'Paint', phone: '9842000033', agreed: 150000, paid: 40000 }],
           exp: [],
           matTr: [],
@@ -157,7 +158,7 @@
     };
 
     try {
-      var saved = localStorage.getItem('yathum_v29');
+      var saved = localStorage.getItem('yathum_v30');
       if (saved) {
         var p = JSON.parse(saved);
         if (p && p.sites) db = p;
@@ -165,7 +166,7 @@
     } catch (e) {}
 
     function saveDb() {
-      try { localStorage.setItem('yathum_v29', JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem('yathum_v30', JSON.stringify(db)); } catch (e) {}
     }
 
     function rs(n) {
@@ -194,6 +195,27 @@
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     }
 
+    function getEngineerLink() {
+      var base = window.location.origin + window.location.pathname;
+      return base + '?role=engineer&phone=9000000002';
+    }
+
+    function checkUrlEngineerParam() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('role') === 'engineer' && !db.uid) {
+          var ph = clean(params.get('phone') || '9000000002');
+          for (var i = 0; i < db.users.length; i++) {
+            if (clean(db.users[i].phone) === ph) {
+              db.uid = db.users[i].id;
+              db.msg = 'Opened via Site Engineer Access Link (' + db.users[i].name + ')';
+              break;
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
     function refreshWeeklyAuto(s, label) {
       if (!s) return;
       var pTot = 0, lTot = 0, sTot = 0;
@@ -203,11 +225,16 @@
       db.autoNotif = (label ? label + ' | ' : '') + 'Auto Weekly Bill (' + s.name + '): Material ' + rs(pTot) + ' | Labour ' + rs(lTot) + ' | Sub-Contractor ' + rs(sTot);
     }
 
-    function getTradeSpend(s, trade) {
+    function getTradeMatSpend(s, trade) {
       var tot = 0;
       for (var i = 0; i < s.pur.length; i++) {
         if (s.pur[i].trade === trade) tot += Number(s.pur[i].amt) || 0;
       }
+      return tot;
+    }
+
+    function getTradeLabSpend(s, trade) {
+      var tot = 0;
       for (var j = 0; j < s.lab.length; j++) {
         if (s.lab[j].trade === trade) tot += (Number(s.lab[j].workers) || 0) * (Number(s.lab[j].wage) || 0);
       }
@@ -215,6 +242,10 @@
         if (s.sub[k].trade === trade) tot += Number(s.sub[k].paid) || 0;
       }
       return tot;
+    }
+
+    function getTradeTotalSpend(s, trade) {
+      return getTradeMatSpend(s, trade) + getTradeLabSpend(s, trade);
     }
 
     function draw() {
@@ -278,8 +309,8 @@
           '<button onclick="goBack()">&lt;- All Projects</button>' +
           '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="setStab(\'overview\')">Overview, Receipt & Transfer</button>' +
           '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Plan / Elevation / Design File</button>' +
-          '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="setStab(\'labour\')">Labour Entry (' + s.lab.length + ')</button>' +
-          '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Material, Sub & Budget Fix</button>' +
+          '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="setStab(\'labour\')">Labour & Extra Work (' + s.lab.length + ')</button>' +
+          '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Material, Sub & Trade Budget</button>' +
           '<button class="' + (db.stab === 'mattr' ? 'on' : '') + '" onclick="setStab(\'mattr\')">Site Material Transfer (' + s.matTr.length + ')</button>' +
           '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="setStab(\'dpr\')">Daily Progress & Photo (' + s.dpr.length + ')</button>' +
           '<button class="' + (db.stab === 'tasks' ? 'on' : '') + '" onclick="setStab(\'tasks\')">Target & Task (' + s.tasks.length + ')</button>' +
@@ -358,12 +389,17 @@
               fl +
             '</div>';
         } else if (db.stab === 'labour') {
+          var cOpts = '';
+          for (var co = 0; co < db.contractorsList.length; co++) {
+            cOpts += '<option>' + db.contractorsList[co] + '</option>';
+          }
           var lRows = '';
           for (var lb = 0; lb < s.lab.length; lb++) {
             var lw = (Number(s.lab[lb].workers) || 0) * (Number(s.lab[lb].wage) || 0);
             lRows +=
               '<div class="item">' +
-                '<strong>' + s.lab[lb].team + '</strong> [' + (s.lab[lb].trade || 'Civil') + ']' +
+                '<strong>' + s.lab[lb].team + '</strong> ' + (s.lab[lb].isExtra ? '<span style="color:#d97706;">[Emergency / Extra Work]</span> ' : '') +
+                '[' + (s.lab[lb].trade || 'Civil') + ']' +
                 (s.lab[lb].phone ? ' | Mob: ' + s.lab[lb].phone : '') +
                 ' - ' + s.lab[lb].workers + ' x ' + rs(s.lab[lb].wage) + ' = <strong>' + rs(lw) + '</strong> ' +
                 '<button class="btn b2" onclick="makeLabReceipt(' + lb + ')">Slip With Logo</button>' +
@@ -371,28 +407,41 @@
           }
           body +=
             '<div class="card">' +
-              '<h4>Labour Entry Only (Total: ' + rs(labSum) + ')</h4>' +
+              '<h4>Labour & Emergency Extra Work Entry (Total: ' + rs(labSum) + ')</h4>' +
               '<div class="row">' +
-                '<div><label>Contractor / Team Name</label><input id="lTm" placeholder="Mason Team / Painter / Carpenter" /></div>' +
-                '<div><label>Contractor Mobile (Pooled Account)</label><input id="lPh" placeholder="9842000022" /></div>' +
-                '<div><label>Work Category</label><select id="lTr"><option>M-Sand & Sand (Civil Labour)</option><option>Steel & Centring (Carpenter)</option><option>Paint</option><option>Tiles</option><option>Wood</option></select></div>' +
+                '<div><label>Contractor / Team OR Particular Worker Name</label><input id="lTm" placeholder="e.g. Raja (Emergency 2 Workers) or Mason Team" /></div>' +
+                '<div><label>Entry Type</label><select id="lKind"><option value="team">Contractor / Team</option><option value="extra">Emergency / Extra Work (No Contractor)</option></select></div>' +
+                '<div><label>Contractor / Worker Mobile</label><input id="lPh" placeholder="9842000022" /></div>' +
+                '<div><label>Work Trade (Merges With Trade Material)</label><select id="lTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
                 '<div><label>Workers Count</label><input id="lWk" type="number" value="2" /></div>' +
                 '<div><label>Day Wage</label><input id="lWg" type="number" value="850" /></div>' +
               '</div>' +
-              '<button class="btn b1" onclick="addLab()">+ Add Labour Entry</button>' +
+              '<button class="btn b1" onclick="addLab()">+ Add Labour / Extra Work</button>' +
               lRows +
             '</div>';
         } else if (db.stab === 'money') {
+          var mOpts = '';
+          for (var mo = 0; mo < db.materialsList.length; mo++) {
+            mOpts += '<option>' + db.materialsList[mo] + '</option>';
+          }
+          var cSel = '';
+          for (var cs = 0; cs < db.contractorsList.length; cs++) {
+            cSel += '<option>' + db.contractorsList[cs] + '</option>';
+          }
+
           var bKeys = ['Paint', 'Steel & Centring (Carpenter)', 'M-Sand & Sand (Civil Labour)', 'Tiles', 'Wood'];
           var bStatusHtml = '';
           for (var bk = 0; bk < bKeys.length; bk++) {
             var kName = bKeys[bk];
             var bCap = Number(s.budgets[kName]) || 0;
-            var bUsed = getTradeSpend(s, kName);
+            var mUsed = getTradeMatSpend(s, kName);
+            var lUsed = getTradeLabSpend(s, kName);
+            var bUsed = mUsed + lUsed;
             var isOver = bCap > 0 && bUsed > bCap;
             bStatusHtml +=
               '<div class="item">' +
-                '<strong>' + kName + '</strong> | Fixed Budget: ' + rs(bCap) + ' | Spent: <strong>' + rs(bUsed) + '</strong>' +
+                '<strong>' + kName + '</strong> | Fixed Budget: ' + rs(bCap) +
+                ' | Material: ' + rs(mUsed) + ' + Labour/Sub: ' + rs(lUsed) + ' = <strong>Total ' + rs(bUsed) + '</strong>' +
                 (isOver ? ' <span style="color:#dc2626;font-weight:bold;">[EXCEEDED BY ' + rs(bUsed - bCap) + ' -> Extra Expense]</span>' : ' <span style="color:#059669;font-weight:bold;">[Within Budget]</span>') +
               '</div>';
           }
@@ -403,7 +452,7 @@
             var sbBal = (Number(sbItem.agreed) || 0) - (Number(sbItem.paid) || 0);
             subListHtml +=
               '<div class="item">' +
-                '<strong>' + sbItem.name + '</strong>' + (sbItem.phone ? ' (' + sbItem.phone + ')' : '') +
+                '<strong>' + sbItem.name + '</strong> [' + (sbItem.trade || '') + ']' + (sbItem.phone ? ' (' + sbItem.phone + ')' : '') +
                 ' | Agreed: ' + rs(sbItem.agreed) + ' | Paid: ' + rs(sbItem.paid) + ' | Balance: <strong>' + rs(sbBal) + '</strong> ' +
                 '<button class="btn b2" onclick="makeSubReceipt(' + sbIdx + ')">Slip With Logo</button>' +
               '</div>';
@@ -411,7 +460,14 @@
 
           body +=
             '<div class="card">' +
-              '<h4>Fix Total Budget Per Trade (Exceed -> Expense Alert)</h4>' +
+              '<h4>Add New Material Type / Add New Contractor</h4>' +
+              '<div class="row">' +
+                '<div><label>New Material Name</label><input id="newMatInp" placeholder="e.g. Primer / Putty / Granite" /><button class="btn b5" onclick="addNewMatType()">+ Add Material</button></div>' +
+                '<div><label>New Contractor Name</label><input id="newConInp" placeholder="e.g. Aasari / Plumbing Team" /><button class="btn b5" onclick="addNewConType()">+ Add Contractor</button></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
+              '<h4>Trade Budget Fix (Material + Labour Combined Into Same Trade)</h4>' +
               '<div class="row">' +
                 '<div><label>Work Trade</label><select id="bTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
                 '<div><label>Fixed Total Amount</label><input id="bAm" type="number" value="150000" /></div>' +
@@ -420,20 +476,20 @@
               bStatusHtml +
             '</div>' +
             '<div class="card">' +
-              '<h4>Add Material Entry (Steel / Cement / M-Sand / Sand / Tiles / Paint / Wood)</h4>' +
+              '<h4>Add Material Entry (Goes Into Selected Trade Account)</h4>' +
               '<div class="row">' +
                 '<div><label>Supplier / Shop</label><input id="pSup" placeholder="Supplier name" /></div>' +
                 '<div><label>Supplier Mobile</label><input id="pPh" placeholder="9842000011" /></div>' +
-                '<div><label>Material Item</label><input id="pItm" placeholder="Steel / Cement / M-Sand / Sand / Paint / Wood" /></div>' +
-                '<div><label>Work Trade</label><select id="pTr"><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Paint</option><option>Tiles</option><option>Wood</option></select></div>' +
+                '<div><label>Material</label><select id="pItm">' + mOpts + '</select></div>' +
+                '<div><label>Work Trade</label><select id="pTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
                 '<div><label>Material Amount</label><input id="pAmt" type="number" value="1000" /></div>' +
               '</div>' +
               '<button class="btn b2" onclick="addPur()">Save Material Entry</button>' +
             '</div>' +
             '<div class="card">' +
-              '<h4>Sub-Contractor & Pooled Mobile Account</h4>' +
+              '<h4>Contractor / Sub-Contractor Payment</h4>' +
               '<div class="row">' +
-                '<div><label>Contractor Name</label><input id="sNm" placeholder="Name" /></div>' +
+                '<div><label>Contractor Name / Type</label><input id="sNm" list="conDatalist" placeholder="Select or type contractor" /><datalist id="conDatalist">' + cSel + '</datalist></div>' +
                 '<div><label>Contractor Mobile</label><input id="sPh" placeholder="9842000033" /></div>' +
                 '<div><label>Work Trade</label><select id="sTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
                 '<div><label>Agreed</label><input id="sAgr" type="number" value="100000" /></div>' +
@@ -443,7 +499,7 @@
               subListHtml +
             '</div>' +
             '<div class="card">' +
-              '<h4>Add Extra Expense</h4>' +
+              '<h4>Extra Expense Log</h4>' +
               '<div class="row">' +
                 '<div><label>Extra Expense Note</label><input id="eNt" placeholder="Extra expense" /></div>' +
                 '<div><label>Extra Amount</label><input id="eAm" type="number" value="0" /></div>' +
@@ -529,7 +585,7 @@
             poolMap[pKey] = (poolMap[pKey] || 0) + (Number(s.pur[p1].amt) || 0);
           }
           for (var l1 = 0; l1 < s.lab.length; l1++) {
-            var lKey = (s.lab[l1].team || 'Labour') + ' (' + (s.lab[l1].phone || 'NoMob') + ')';
+            var lKey = (s.lab[l1].team || 'Labour') + (s.lab[l1].isExtra ? ' [Extra]' : '') + ' (' + (s.lab[l1].phone || 'NoMob') + ')';
             poolMap[lKey] = (poolMap[lKey] || 0) + ((Number(s.lab[l1].workers) || 0) * (Number(s.lab[l1].wage) || 0));
           }
           for (var s1 = 0; s1 < s.sub.length; s1++) {
@@ -551,7 +607,7 @@
 
           body +=
             '<div class="card">' +
-              '<h4>Separate Weekly Reports (Party / Contractor / Team Wise)</h4>' +
+              '<h4>Separate Weekly Reports (Party / Contractor / Team / Extra Work Wise)</h4>' +
               '<div class="item"><strong>Client Payment File (' + s.client + ')</strong>: Contract ' + rs(s.contract) + ' | Received ' + rs(s.received) + ' | Balance ' + rs(bal) + ' <button class="btn b1" onclick="makeClientReceipt()">Client Slip</button></div>' +
               (sepHtml || '<div class="item">No team/party entries yet</div>') +
               '<div class="row" style="margin-top:20px;">' +
@@ -566,7 +622,7 @@
           '<button class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle Expense</button>' +
           '<button class="' + (db.tab === 'staff' ? 'on' : '') + '" onclick="setTab(\'staff\')">Staff File (' + db.staff.length + ')</button>' +
           '<button class="' + (db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
-          '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Logo</button>' +
+          '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Engineer Link</button>' +
           '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">தமிழ் வாஸ்து காலண்டர்</button>';
 
         if (db.tab === 'projects') {
@@ -638,6 +694,7 @@
               '<div id="eOut" class="item" style="display:none;"></div>' +
             '</div>';
         } else if (db.tab === 'users') {
+          var engLink = getEngineerLink();
           var uHtml = '';
           for (var k2 = 0; k2 < db.users.length; k2++) {
             var xUser = db.users[k2];
@@ -647,7 +704,7 @@
                 '<strong>' + xUser.name + '</strong> (' + xUser.role + ') - ' + xUser.phone +
                 ' | Payment/Owner Edit: <strong>' + (xOwner || xUser.editMoney ? 'Allowed (Full)' : 'Locked / View Only') + '</strong>' +
                 '<div style="font-size:11px;color:#475569;margin-top:4px;">' +
-                  (xOwner ? 'Can edit everything, transfer funds, replace staff & manage access.' : 'Can upload DPR/photos & enter site work; cannot edit Contract/Received payments, delete sites, or change owner settings.') +
+                  (xOwner ? 'Can edit everything, transfer funds, replace staff & manage access.' : 'Can open via Engineer Link, upload DPR/photos & enter site work; cannot edit Contract/Received payments, delete sites, or change owner settings.') +
                 '</div>' +
                 (isOwner ?
                   '<div style="margin-top:6px;"><button class="btn b5" onclick="replaceUser(\'' + xUser.id + '\')">Replace Name/Phone</button> ' +
@@ -656,6 +713,12 @@
               '</div>';
           }
           body +=
+            '<div class="card">' +
+              '<h4>Site Engineer Access Link (Share & Open)</h4>' +
+              '<input id="engLinkBox" value="' + engLink + '" readonly />' +
+              '<button class="btn b1" onclick="copyEngLink()">Copy Engineer Link</button> ' +
+              '<button class="btn b2" onclick="shareEngLinkWA()">Send Link via WhatsApp</button>' +
+            '</div>' +
             '<div class="card">' +
               '<h4>Company Logo & Profile</h4>' +
               '<div class="row">' +
@@ -695,7 +758,7 @@
           '<button class="' + (!s && db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle</button>' +
           '<button class="' + (!s && db.tab === 'staff' ? 'on' : '') + '" onclick="setTab(\'staff\')">Staff File</button>' +
           '<button class="' + (!s && db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
-          '<button class="' + (!s && db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Logo</button>' +
+          '<button class="' + (!s && db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Link</button>' +
           '<button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">தமிழ் வாஸ்து காலண்டர்</button>' +
         '</div>' +
         '<div class="wrap">' +
@@ -703,6 +766,37 @@
           '<div class="main">' + body + '</div>' +
         '</div>';
     }
+
+    window.copyEngLink = function () {
+      var l = getEngineerLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(l).catch(function () {});
+      }
+      db.msg = 'Engineer Link copied: ' + l;
+      draw();
+    };
+
+    window.shareEngLinkWA = function () {
+      sendWA(db.company + ' - Site Engineer Access Link:\n' + getEngineerLink());
+    };
+
+    window.addNewMatType = function () {
+      var inp = document.getElementById('newMatInp');
+      var nm = inp ? inp.value.trim() : '';
+      if (!nm) return;
+      if (db.materialsList.indexOf(nm) === -1) db.materialsList.push(nm);
+      db.msg = 'New Material added: ' + nm;
+      draw();
+    };
+
+    window.addNewConType = function () {
+      var inp = document.getElementById('newConInp');
+      var nm = inp ? inp.value.trim() : '';
+      if (!nm) return;
+      if (db.contractorsList.indexOf(nm) === -1) db.contractorsList.push(nm);
+      db.msg = 'New Contractor added: ' + nm;
+      draw();
+    };
 
     window.doLogin = function () {
       var ph = clean(document.getElementById('lph').value);
@@ -763,14 +857,14 @@
       var l0 = s.lab[idx];
       var amt = (Number(l0.workers) || 0) * (Number(l0.wage) || 0);
       db.receipt = {
-        kind: 'Labour / Team',
+        kind: l0.isExtra ? 'Emergency / Extra Labour' : 'Labour / Team',
         party: l0.team,
         phone: l0.phone || '',
         siteName: s.name,
         date: '2026-12-09',
         paidAmt: amt,
         balAmt: 0,
-        note: 'Separate team/labour slip (' + (l0.trade || '') + ' - ' + l0.workers + ' workers)'
+        note: 'Separate slip (' + (l0.trade || '') + ' - ' + l0.workers + ' workers)'
       };
       draw();
     };
@@ -779,7 +873,7 @@
       var s = curSite();
       if (!s) return;
       db.receipt = {
-        kind: 'Separate Team/Party',
+        kind: 'Separate Party/Team/Extra',
         party: partyLabel,
         phone: '',
         siteName: s.name,
@@ -888,14 +982,8 @@
       var tr = document.getElementById('bTr').value;
       var am = Number(document.getElementById('bAm').value) || 0;
       s.budgets[tr] = am;
-      db.msg = 'Budget fixed for ' + tr + ': ' + rs(am);
+      db.msg = 'Trade budget fixed for ' + tr + ': ' + rs(am);
       draw();
-    };
-
-    window.shareSiteWA = function () {
-      var s = curSite();
-      if (!s) return;
-      sendWA(db.company + '\nProject: ' + s.name + '\nClient: ' + s.client + '\nContract: ' + rs(s.contract) + '\nReceived: ' + rs(s.received) + '\nBalance: ' + rs((Number(s.contract) || 0) - (Number(s.received) || 0)));
     };
 
     window.addDoc = function () {
@@ -944,17 +1032,17 @@
       s.pur.unshift({
         party: party,
         phone: clean(document.getElementById('pPh').value),
-        item: document.getElementById('pItm').value.trim() || 'Material',
+        item: document.getElementById('pItm').value || 'Material',
         trade: tr,
         amt: amt
       });
       var cap = Number(s.budgets[tr]) || 0;
-      var used = getTradeSpend(s, tr);
+      var used = getTradeTotalSpend(s, tr);
       if (cap > 0 && used > cap) {
-        s.exp.unshift({ note: 'Budget Exceeded (' + tr + ')', amt: used - cap });
+        s.exp.unshift({ note: 'Trade Budget Exceeded (' + tr + ')', amt: used - cap });
       }
-      refreshWeeklyAuto(s, 'Material saved for ' + party);
-      db.msg = 'Material entry saved';
+      refreshWeeklyAuto(s, tr + ' Material saved for ' + party);
+      db.msg = 'Material entry saved under ' + tr;
       draw();
     };
 
@@ -971,12 +1059,12 @@
         paid: paid
       });
       var cap = Number(s.budgets[tr]) || 0;
-      var used = getTradeSpend(s, tr);
+      var used = getTradeTotalSpend(s, tr);
       if (cap > 0 && used > cap) {
-        s.exp.unshift({ note: 'Budget Exceeded (' + tr + ')', amt: used - cap });
+        s.exp.unshift({ note: 'Trade Budget Exceeded (' + tr + ')', amt: used - cap });
       }
-      refreshWeeklyAuto(s, 'Contractor saved for ' + name);
-      db.msg = 'Contractor saved';
+      refreshWeeklyAuto(s, tr + ' Contractor saved for ' + name);
+      db.msg = 'Contractor saved under ' + tr;
       draw();
     };
 
@@ -985,21 +1073,23 @@
       var tr = document.getElementById('lTr').value;
       var wk = Number(document.getElementById('lWk').value) || 1;
       var wg = Number(document.getElementById('lWg').value) || 0;
-      var team = document.getElementById('lTm').value.trim() || 'Labour';
+      var kind = document.getElementById('lKind').value;
+      var team = document.getElementById('lTm').value.trim() || (kind === 'extra' ? 'Extra Worker' : 'Labour');
       s.lab.unshift({
         team: team,
+        isExtra: kind === 'extra',
         phone: clean(document.getElementById('lPh').value),
         trade: tr,
         workers: wk,
         wage: wg
       });
       var cap = Number(s.budgets[tr]) || 0;
-      var used = getTradeSpend(s, tr);
+      var used = getTradeTotalSpend(s, tr);
       if (cap > 0 && used > cap) {
-        s.exp.unshift({ note: 'Budget Exceeded (' + tr + ')', amt: used - cap });
+        s.exp.unshift({ note: 'Trade Budget Exceeded (' + tr + ')', amt: used - cap });
       }
-      refreshWeeklyAuto(s, 'Labour saved for ' + team);
-      db.msg = 'Labour entry saved';
+      refreshWeeklyAuto(s, tr + ' Labour saved for ' + team);
+      db.msg = 'Labour entry saved under ' + tr;
       draw();
     };
 
@@ -1126,6 +1216,7 @@
       }
     };
 
+    checkUrlEngineerParam();
     draw();
   </script>
 </body>
