@@ -11,13 +11,14 @@
     .nav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .nav button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .wrap { display: flex; min-height: 85vh; }
-    .side { width: 245px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .side { width: 250px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
     .side button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .side button.on { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
     .main { flex: 1; padding: 16px; }
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 760px) { .wrap { display: block; } .side { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; } .row { grid-template-columns: 1fr; } }
+    .cal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 760px) { .wrap { display: block; } .side { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; } .row, .cal-grid { grid-template-columns: 1fr; } }
     label { display: block; font-size: 12px; font-weight: bold; margin-top: 6px; color: #334155; }
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; margin-top: 4px; margin-bottom: 8px; font-size: 13px; }
     .btn { padding: 8px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -27,8 +28,10 @@
     .b4 { background: #dc2626; color: #fff; }
     .b5 { background: #e2e8f0; color: #0f172a; }
     .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
     .logo { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
     img.thumb { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
   </style>
@@ -43,26 +46,33 @@
       sid: '',
       stab: 'overview',
       msg: '',
+      autoNotif: '',
       draftPhoto: '',
+      draftOePhoto: '',
       company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
       place: 'Devakottai, Tamil Nadu',
       gst: '33ABCDE1234F1Z5',
       logo: '',
       users: [
-        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', edit: true },
-        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', edit: false },
-        { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', edit: false }
+        { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', edit: true, active: true },
+        { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', edit: false, active: true },
+        { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', edit: false, active: true }
+      ],
+      staff: [
+        { name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, paid: 0 },
+        { name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', salary: 12000, paid: 0 }
       ],
       officeExp: [
-        { date: '2026-12-09', cat: 'Petrol', note: 'Site visit', amt: 300 },
-        { date: '2026-12-09', cat: 'Workshop / Puncture', note: 'Tyre check', amt: 150 }
+        { date: '2026-12-09', cat: 'Petrol', note: 'Site visit', amt: 300, photo: '' },
+        { date: '2026-12-09', cat: 'Workshop / Puncture', note: 'Tyre check', amt: 150, photo: '' }
       ],
       vasthu: [
-        { date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Plot marking and foundation prep' },
-        { date: '2026-12-14', day: 'Monday', title: 'Muhurtham Day', note: 'Morning muhurtham window' },
-        { date: '2026-12-18', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Concrete and site milestone day' },
-        { date: '2027-01-18', day: 'Monday', title: 'Thai Muhurtham', note: 'Thai auspicious construction day' },
-        { date: '2027-01-22', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Thai Vasthu milestone day' }
+        { month: 'December 2026', date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Plot marking & foundation prep' },
+        { month: 'December 2026', date: '2026-12-14', day: 'Monday', title: 'Muhurtham Day', note: 'Morning auspicious window' },
+        { month: 'December 2026', date: '2026-12-18', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Concrete & milestone day' },
+        { month: 'January 2027', date: '2027-01-18', day: 'Monday', title: 'Thai Muhurtham', note: 'Thai auspicious construction day' },
+        { month: 'January 2027', date: '2027-01-22', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Thai Vasthu milestone day' },
+        { month: 'February 2027', date: '2027-02-05', day: 'Friday', title: 'Maasi Muhurtham', note: 'Maasi construction day' }
       ],
       sites: [
         {
@@ -107,7 +117,7 @@
     };
 
     try {
-      var saved = localStorage.getItem('yathum_v26');
+      var saved = localStorage.getItem('yathum_v27');
       if (saved) {
         var p = JSON.parse(saved);
         if (p && p.sites) db = p;
@@ -115,7 +125,7 @@
     } catch (e) {}
 
     function saveDb() {
-      try { localStorage.setItem('yathum_v26', JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem('yathum_v27', JSON.stringify(db)); } catch (e) {}
     }
 
     function rs(n) {
@@ -144,6 +154,15 @@
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     }
 
+    function refreshWeeklyAuto(s) {
+      if (!s) return;
+      var pTot = 0, lTot = 0, sTot = 0;
+      for (var i = 0; i < s.pur.length; i++) pTot += Number(s.pur[i].amt) || 0;
+      for (var j = 0; j < s.lab.length; j++) lTot += (Number(s.lab[j].workers) || 0) * (Number(s.lab[j].wage) || 0);
+      for (var k = 0; k < s.sub.length; k++) sTot += Number(s.sub[k].paid) || 0;
+      db.autoNotif = 'Auto Weekly Bill Updated (' + s.name + '): Supplier ' + rs(pTot) + ' | Labour ' + rs(lTot) + ' | Sub-Contractor Paid ' + rs(sTot) + ' | Total Weekly ' + rs(pTot + lTot + sTot);
+    }
+
     function draw() {
       saveDb();
       var app = document.getElementById('app');
@@ -164,20 +183,24 @@
       }
 
       var isOwner = u.role === 'MD / Owner';
+      var canEdit = isOwner || u.edit === true;
       var s = curSite();
       var side = '';
-      var body = db.msg ? '<div class="msg">' + db.msg + '</div>' : '';
+      var body = '';
+      if (db.msg) body += '<div class="msg">' + db.msg + '</div>';
+      if (db.autoNotif) body += '<div class="notif">Notification: ' + db.autoNotif + '</div>';
 
       if (s) {
         side =
           '<button onclick="goBack()">&lt;- All Projects</button>' +
           '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="setStab(\'overview\')">Overview, Edit & Transfer</button>' +
-          '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Plan / Elevation / Design</button>' +
+          '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Plan / Elevation / Design File</button>' +
+          '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="setStab(\'labour\')">Labour Entry (' + s.lab.length + ')</button>' +
+          '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Purchase, Sub & Extra Exp</button>' +
           '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="setStab(\'dpr\')">Daily Progress (' + s.dpr.length + ')</button>' +
-          '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Purchase, Sub, Labour & Exp</button>' +
           '<button class="' + (db.stab === 'tasks' ? 'on' : '') + '" onclick="setStab(\'tasks\')">Target & Task (' + s.tasks.length + ')</button>' +
           '<button class="' + (db.stab === 'gst' ? 'on' : '') + '" onclick="setStab(\'gst\')">GST Bill (' + s.gstBills.length + ')</button>' +
-          '<button class="' + (db.stab === 'bill' ? 'on' : '') + '" onclick="setStab(\'bill\')">Weekly Bill & Sign</button>';
+          '<button class="' + (db.stab === 'bill' ? 'on' : '') + '" onclick="setStab(\'bill\')">Auto Weekly Bill & Sign</button>';
 
         var purSum = 0, labSum = 0, subPaid = 0, expSum = 0;
         for (var i = 0; i < s.pur.length; i++) purSum += Number(s.pur[i].amt) || 0;
@@ -206,10 +229,10 @@
               '<button class="btn b2" onclick="shareSiteWA()">Share Summary WA</button>' +
             '</div>';
 
-          if (isOwner) {
+          if (canEdit) {
             body +=
               '<div class="card">' +
-                '<h4>Edit Project (Owner Only)</h4>' +
+                '<h4>Edit Project (Owner Access Enabled)</h4>' +
                 '<div class="row">' +
                   '<div><label>Project Name</label><input id="epName" value="' + s.name + '" /></div>' +
                   '<div><label>Client</label><input id="epClient" value="' + s.client + '" /></div>' +
@@ -218,7 +241,7 @@
                   '<div><label>Progress %</label><input id="epPrg" type="number" value="' + s.progress + '" /></div>' +
                 '</div>' +
                 '<button class="btn b1" onclick="saveSiteEdit()">Update Project</button> ' +
-                '<button class="btn b4" onclick="delSite()">Delete Project</button>' +
+                (isOwner ? '<button class="btn b4" onclick="delSite()">Delete Project</button>' : '') +
               '</div>' +
               '<div class="card">' +
                 '<h4>Transfer Fund to Another Site</h4>' +
@@ -245,24 +268,26 @@
               '<button class="btn b1" onclick="addDoc()">Save File</button>' +
               fl +
             '</div>';
-        } else if (db.stab === 'dpr') {
-          var dList = '';
-          for (var d = 0; d < s.dpr.length; d++) {
-            dList += '<div class="item"><strong>' + s.dpr[d].date + '</strong> (' + s.dpr[d].by + ') - ' + s.dpr[d].work + (s.dpr[d].photo ? '<img class="thumb" src="' + s.dpr[d].photo + '" />' : '') + '</div>';
+        } else if (db.stab === 'labour') {
+          var lRows = '';
+          for (var lb = 0; lb < s.lab.length; lb++) {
+            lRows += '<div class="item"><strong>' + s.lab[lb].team + '</strong> - ' + s.lab[lb].workers + ' x ' + rs(s.lab[lb].wage) + ' = <strong>' + rs((Number(s.lab[lb].workers) || 0) * (Number(s.lab[lb].wage) || 0)) + '</strong></div>';
           }
           body +=
             '<div class="card">' +
-              '<h4>Daily Progress Report (DPR)</h4>' +
-              '<label>Today Work</label><textarea id="dTxt" rows="2"></textarea>' +
-              '<label>Photo</label><input id="dPho" type="file" accept="image/*" onchange="setDprPhoto(this)" />' +
-              (db.draftPhoto ? '<img class="thumb" src="' + db.draftPhoto + '" />' : '') +
-              '<button class="btn b3" onclick="addDpr()">Save DPR</button>' +
-              dList +
+              '<h4>Labour Entry Only (Total: ' + rs(labSum) + ')</h4>' +
+              '<div class="row">' +
+                '<div><label>Labour Team / Category</label><input id="lTm" placeholder="Mason / Helper / Bar Bender" /></div>' +
+                '<div><label>Workers Count</label><input id="lWk" type="number" value="2" /></div>' +
+                '<div><label>Day Wage</label><input id="lWg" type="number" value="850" /></div>' +
+              '</div>' +
+              '<button class="btn b1" onclick="addLab()">+ Add Labour Entry</button>' +
+              lRows +
             '</div>';
         } else if (db.stab === 'money') {
           body +=
             '<div class="card">' +
-              '<h4>Add Purchase</h4>' +
+              '<h4>Add Material Purchase</h4>' +
               '<div class="row">' +
                 '<div><label>Supplier / Shop</label><input id="pSup" placeholder="Supplier name" /></div>' +
                 '<div><label>Item</label><input id="pItm" placeholder="Cement / Steel" /></div>' +
@@ -280,16 +305,26 @@
               '<button class="btn b3" onclick="addSub()">Save Contractor</button>' +
             '</div>' +
             '<div class="card">' +
-              '<h4>Add Labour & Extra Expense</h4>' +
+              '<h4>Add Extra Expense</h4>' +
               '<div class="row">' +
-                '<div><label>Labour Team</label><input id="lTm" placeholder="Mason / Helper" /></div>' +
-                '<div><label>Workers</label><input id="lWk" type="number" value="2" /></div>' +
-                '<div><label>Wage</label><input id="lWg" type="number" value="850" /></div>' +
                 '<div><label>Extra Expense Note</label><input id="eNt" placeholder="Extra expense" /></div>' +
                 '<div><label>Extra Amount</label><input id="eAm" type="number" value="0" /></div>' +
               '</div>' +
-              '<button class="btn b1" onclick="addLab()">Save Labour</button> ' +
               '<button class="btn b4" onclick="addExp()">Save Extra Expense</button>' +
+            '</div>';
+        } else if (db.stab === 'dpr') {
+          var dList = '';
+          for (var d = 0; d < s.dpr.length; d++) {
+            dList += '<div class="item"><strong>' + s.dpr[d].date + '</strong> (' + s.dpr[d].by + ') - ' + s.dpr[d].work + (s.dpr[d].photo ? '<img class="thumb" src="' + s.dpr[d].photo + '" />' : '') + '</div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>Daily Progress Report (DPR)</h4>' +
+              '<label>Today Work</label><textarea id="dTxt" rows="2"></textarea>' +
+              '<label>Photo</label><input id="dPho" type="file" accept="image/*" onchange="setDprPhoto(this)" />' +
+              (db.draftPhoto ? '<img class="thumb" src="' + db.draftPhoto + '" />' : '') +
+              '<button class="btn b3" onclick="addDpr()">Save DPR</button>' +
+              dList +
             '</div>';
         } else if (db.stab === 'tasks') {
           var tList = '';
@@ -330,9 +365,9 @@
           for (var c = 0; c < s.lab.length; c++) cList += '<div class="item">Labour ' + s.lab[c].team + ': ' + rs((Number(s.lab[c].workers) || 0) * (Number(s.lab[c].wage) || 0)) + '</div>';
           body +=
             '<div class="card">' +
-              '<h4>Weekly Billing Sheet & Signatures</h4>' +
-              '<div class="item"><strong>Supplier Bill</strong>' + (pList || '<div>No supplier items</div>') + '</div>' +
-              '<div class="item"><strong>Contractor & Labour Bill</strong>' + (cList || '<div>No contractor/labour items</div>') + '</div>' +
+              '<h4>Auto Weekly Billing Sheet & Signatures</h4>' +
+              '<div class="item"><strong>Supplier Weekly Bill (' + rs(purSum) + ')</strong>' + (pList || '<div>No supplier items</div>') + '</div>' +
+              '<div class="item"><strong>Contractor & Labour Weekly Bill (' + rs(subPaid + labSum) + ')</strong>' + (cList || '<div>No contractor/labour items</div>') + '</div>' +
               '<div class="row" style="margin-top:20px;">' +
                 '<div style="border-top:1px solid #334155;padding-top:4px;">Company Sign (' + u.name + ')</div>' +
                 '<div style="border-top:1px solid #334155;padding-top:4px;">Party / Contractor Sign</div>' +
@@ -344,12 +379,13 @@
         side =
           '<button class="' + (db.tab === 'projects' ? 'on' : '') + '" onclick="setTab(\'projects\')">Projects (' + db.sites.length + ')</button>' +
           '<button class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle Expense</button>' +
+          '<button class="' + (db.tab === 'staff' ? 'on' : '') + '" onclick="setTab(\'staff\')">Staff File (' + db.staff.length + ')</button>' +
           '<button class="' + (db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
-          '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Users, Logo & Settings</button>' +
-          '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu</button>';
+          '<button class="' + (db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Logo</button>' +
+          '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu Calendar</button>';
 
         if (db.tab === 'projects') {
-          if (isOwner) {
+          if (canEdit) {
             body +=
               '<div class="card">' +
                 '<h4>New Project</h4>' +
@@ -372,18 +408,38 @@
         } else if (db.tab === 'office') {
           var oHtml = '';
           for (var o = 0; o < db.officeExp.length; o++) {
-            oHtml += '<div class="item">[' + db.officeExp[o].cat + '] ' + db.officeExp[o].note + ' - ' + rs(db.officeExp[o].amt) + '</div>';
+            oHtml += '<div class="item"><strong>[' + db.officeExp[o].cat + ']</strong> ' + db.officeExp[o].note + ' - ' + rs(db.officeExp[o].amt) + (db.officeExp[o].photo ? '<img class="thumb" src="' + db.officeExp[o].photo + '" />' : '') + '</div>';
           }
           body +=
             '<div class="card">' +
-              '<h4>Office & Vehicle Expense (Petrol, Food, Garland, Workshop, Puncture)</h4>' +
+              '<h4>Office & Vehicle Expense Entry + Photo (Petrol, Food, Garland, Workshop, Puncture)</h4>' +
               '<div class="row">' +
                 '<div><label>Category</label><select id="oCat"><option>Petrol</option><option>Food</option><option>Garland</option><option>Workshop</option><option>Puncture</option></select></div>' +
                 '<div><label>Note</label><input id="oNote" placeholder="Details" /></div>' +
                 '<div><label>Amount</label><input id="oAmt" type="number" value="100" /></div>' +
+                '<div><label>Bill / Vehicle Photo</label><input id="oPho" type="file" accept="image/*" onchange="setOePhoto(this)" /></div>' +
               '</div>' +
+              (db.draftOePhoto ? '<img class="thumb" src="' + db.draftOePhoto + '" />' : '') +
               '<button class="btn b1" onclick="addOfficeExp()">Save Expense</button>' +
               oHtml +
+            '</div>';
+        } else if (db.tab === 'staff') {
+          var stHtml = '';
+          for (var st = 0; st < db.staff.length; st++) {
+            var sf = db.staff[st];
+            stHtml += '<div class="item"><strong>' + sf.name + '</strong> (' + sf.role + ') | Mob: ' + sf.phone + ' | Salary: ' + rs(sf.salary) + ' | Paid: ' + rs(sf.paid) + ' | Due: <strong>' + rs((Number(sf.salary) || 0) - (Number(sf.paid) || 0)) + '</strong></div>';
+          }
+          body +=
+            '<div class="card">' +
+              '<h4>Staff File & Salary Register</h4>' +
+              '<div class="row">' +
+                '<div><label>Staff Name</label><input id="stN" placeholder="Name" /></div>' +
+                '<div><label>Role</label><input id="stR" value="Site Engineer" /></div>' +
+                '<div><label>Mobile</label><input id="stP" placeholder="9876543210" /></div>' +
+                '<div><label>Monthly Salary</label><input id="stS" type="number" value="15000" /></div>' +
+              '</div>' +
+              '<button class="btn b1" onclick="addStaff()">+ Add Staff</button>' +
+              stHtml +
             '</div>';
         } else if (db.tab === 'estimate') {
           body +=
@@ -400,10 +456,15 @@
           var uHtml = '';
           for (var k2 = 0; k2 < db.users.length; k2++) {
             var xUser = db.users[k2];
+            var xOwner = xUser.role === 'MD / Owner';
             uHtml +=
               '<div class="item">' +
                 '<strong>' + xUser.name + '</strong> (' + xUser.role + ') - ' + xUser.phone +
-                (isOwner ? ' <button class="btn b5" onclick="replaceUser(\'' + xUser.id + '\')">Replace Name/Phone</button>' : '') +
+                ' | Access: <strong>' + (xOwner || xUser.edit ? 'Edit/Full' : 'View Only') + '</strong>' +
+                (isOwner ?
+                  ' <button class="btn b5" onclick="replaceUser(\'' + xUser.id + '\')">Replace Name/Phone</button>' +
+                  (!xOwner ? ' <button class="btn b3" onclick="toggleEditPower(\'' + xUser.id + '\')">' + (xUser.edit ? 'Set View Only' : 'Give Edit Power') + '</button>' : '')
+                  : '') +
               '</div>';
           }
           body +=
@@ -417,15 +478,21 @@
               '<button class="btn b2" onclick="saveComp()">Save Company</button>' +
             '</div>' +
             '<div class="card">' +
-              '<h4>Handover / Replace Staff Access</h4>' +
+              '<h4>Owner Access Control & Staff Handover</h4>' +
               uHtml +
             '</div>';
         } else if (db.tab === 'vasthu') {
-          var vHtml = '';
+          var vGrid = '';
           for (var v = 0; v < db.vasthu.length; v++) {
-            vHtml += '<div class="item"><strong>' + db.vasthu[v].date + ' (' + db.vasthu[v].day + ') - ' + db.vasthu[v].title + '</strong><div>' + db.vasthu[v].note + '</div></div>';
+            vGrid +=
+              '<div class="cal-box">' +
+                '<div style="font-size:11px;font-weight:bold;color:#4f46e5;">' + db.vasthu[v].month + '</div>' +
+                '<div style="font-size:15px;font-weight:bold;margin:4px 0;">' + db.vasthu[v].date + ' (' + db.vasthu[v].day + ')</div>' +
+                '<div style="font-size:12px;font-weight:bold;">' + db.vasthu[v].title + '</div>' +
+                '<div style="font-size:12px;color:#475569;margin-top:4px;">' + db.vasthu[v].note + '</div>' +
+              '</div>';
           }
-          body += '<div class="card"><h4>Vasthu & Muhurtham</h4>' + vHtml + '</div>';
+          body += '<div class="card"><h4>Vasthu & Muhurtham Calendar</h4><div class="cal-grid">' + vGrid + '</div></div>';
         }
       }
 
@@ -437,9 +504,10 @@
         '<div class="nav">' +
           '<button class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="setTab(\'projects\')">Projects</button>' +
           '<button class="' + (!s && db.tab === 'office' ? 'on' : '') + '" onclick="setTab(\'office\')">Office & Vehicle</button>' +
+          '<button class="' + (!s && db.tab === 'staff' ? 'on' : '') + '" onclick="setTab(\'staff\')">Staff File</button>' +
           '<button class="' + (!s && db.tab === 'estimate' ? 'on' : '') + '" onclick="setTab(\'estimate\')">AI Estimate</button>' +
-          '<button class="' + (!s && db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Users & Logo</button>' +
-          '<button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu</button>' +
+          '<button class="' + (!s && db.tab === 'users' ? 'on' : '') + '" onclick="setTab(\'users\')">Owner Access & Logo</button>' +
+          '<button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="setTab(\'vasthu\')">Vasthu Calendar</button>' +
         '</div>' +
         '<div class="wrap">' +
           '<div class="side">' + side + '</div>' +
@@ -463,7 +531,7 @@
     window.doLock = function () { db.uid = ''; db.msg = ''; draw(); };
     window.setTab = function (t) { db.sid = ''; db.tab = t; db.msg = ''; draw(); };
     window.setStab = function (t) { db.stab = t; db.msg = ''; draw(); };
-    window.openSite = function (id) { db.sid = id; db.stab = 'overview'; db.msg = ''; draw(); };
+    window.openSite = function (id) { db.sid = id; db.stab = 'overview'; db.msg = ''; refreshWeeklyAuto(curSite()); draw(); };
     window.goBack = function () { db.sid = ''; db.msg = ''; draw(); };
 
     window.addSite = function () {
@@ -560,7 +628,8 @@
         item: document.getElementById('pItm').value.trim() || 'Material',
         amt: Number(document.getElementById('pAmt').value) || 0
       });
-      db.msg = 'Purchase saved';
+      refreshWeeklyAuto(s);
+      db.msg = 'Purchase saved & Weekly Bill auto-updated';
       draw();
     };
 
@@ -571,7 +640,8 @@
         agreed: Number(document.getElementById('sAgr').value) || 0,
         paid: Number(document.getElementById('sPd').value) || 0
       });
-      db.msg = 'Contractor saved';
+      refreshWeeklyAuto(s);
+      db.msg = 'Contractor saved & Weekly Bill auto-updated';
       draw();
     };
 
@@ -582,7 +652,8 @@
         workers: Number(document.getElementById('lWk').value) || 1,
         wage: Number(document.getElementById('lWg').value) || 0
       });
-      db.msg = 'Labour saved';
+      refreshWeeklyAuto(s);
+      db.msg = 'Labour saved & Weekly Bill auto-updated';
       draw();
     };
 
@@ -620,14 +691,38 @@
       draw();
     };
 
+    window.setOePhoto = function (inp) {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () { db.draftOePhoto = String(r.result || ''); draw(); };
+      r.readAsDataURL(f);
+    };
+
     window.addOfficeExp = function () {
       db.officeExp.unshift({
         date: '2026-12-09',
         cat: document.getElementById('oCat').value,
         note: document.getElementById('oNote').value.trim() || 'Expense',
-        amt: Number(document.getElementById('oAmt').value) || 0
+        amt: Number(document.getElementById('oAmt').value) || 0,
+        photo: db.draftOePhoto || ''
       });
-      db.msg = 'Office/Vehicle expense saved';
+      db.draftOePhoto = '';
+      db.msg = 'Office/Vehicle expense & photo saved';
+      draw();
+    };
+
+    window.addStaff = function () {
+      var nm = document.getElementById('stN').value.trim();
+      if (!nm) return;
+      db.staff.unshift({
+        name: nm,
+        role: document.getElementById('stR').value.trim() || 'Staff',
+        phone: clean(document.getElementById('stP').value),
+        salary: Number(document.getElementById('stS').value) || 0,
+        paid: 0
+      });
+      db.msg = 'Staff added to Staff File';
       draw();
     };
 
@@ -664,6 +759,17 @@
           if (nn && nn.trim()) db.users[i].name = nn.trim();
           if (np && clean(np).length >= 10) db.users[i].phone = clean(np);
           db.msg = 'User details replaced';
+          draw();
+          return;
+        }
+      }
+    };
+
+    window.toggleEditPower = function (id) {
+      for (var i = 0; i < db.users.length; i++) {
+        if (db.users[i].id === id) {
+          db.users[i].edit = !db.users[i].edit;
+          db.msg = 'Owner access power updated for ' + db.users[i].name;
           draw();
           return;
         }
