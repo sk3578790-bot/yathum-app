@@ -1,423 +1,1500 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  LayoutDashboard, FileText, Calculator, Wrench, ShieldAlert, 
-  Share2, UserCheck, Calendar, Sparkles, Building, Upload, Printer
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YATHUM CONSTRUCTIONS — Devakottai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-900">
+  <div id="root"></div>
 
-// Main Application Component
-export default function YathumConstructionApp() {
-  const [role, setRole] = useState('MD'); // 'MD' | 'ENGINEER'
-  const [activeTab, setActiveTab] = useState('dashboard');
-  const [customLogo, setCustomLogo] = useState(null);
-  
-  // Project State
-  const [projects, setProjects] = useState([
-    {
-      id: 'proj-1',
-      name: '27\'x41\' Ground Floor Residence',
-      clientName: 'Murugan S.',
-      clientPhone: '919876543210',
-      location: 'Devakottai',
-      structureType: 'Ground Floor Only + Parapet Wall',
-      agreementAmount: 2500000,
-      extraWorkAmount: 150000,
-      receivedAmount: 1200000,
-      monthlyExpense: 35000,
-      dailyLogs: [
-        {
-          id: 'log-1',
-          date: '2026-12-08',
-          engineerName: 'Karthik (Site Eng)',
-          workDone: 'Column centering and footing excavation in progress.',
-          masonCount: 4,
-          helperCount: 6,
-          materialUsedNote: 'Cement 10 bags used',
-          paymentReceivedToday: 0,
-          paymentMode: '-',
-          photos: []
-        }
-      ],
-      materials: [
-        { id: 'mat-1', name: 'Cement (Bags)', stockIn: 200, used: 120, minBuffer: 25 },
-        { id: 'mat-2', name: 'Steel (TMT Kg)', stockIn: 3000, used: 1800, minBuffer: 300 },
-        { id: 'mat-3', name: 'M-Sand (Units)', stockIn: 15, used: 8, minBuffer: 2 }
-      ],
-      documents: [
-        { id: 'doc-1', title: 'Structural Drawing', type: 'Plan', date: '2026-12-01' }
-      ]
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const STORAGE_KEY = 'yathum_constructions_v2_data';
+
+    function getWeekKey(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      if (isNaN(d.getTime())) return 'Current Week';
+      const day = d.getDay(); // 0 (Sun) to 6 (Sat)
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() + diffToMonday);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      const fmt = (dt) =>
+        dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      return `${fmt(monday)} - ${fmt(sunday)}`;
     }
-  ]);
 
-  const [activeProjectId, setActiveProjectId] = useState('proj-1');
-  const currentProject = projects.find(p => p.id === activeProjectId) || projects[0];
+    const INITIAL_USERS = [
+      { id: 'usr-1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '' },
+      { id: 'usr-2', name: 'Karthik', role: 'Site Engineer', phone: '' },
+      { id: 'usr-3', name: 'Murugan (Purchase / Office)', role: 'Purchase / Office Boy', phone: '' }
+    ];
 
-  // Financial Calculations
-  const totalContractValue = currentProject.agreementAmount + currentProject.extraWorkAmount;
-  const pendingBalance = totalContractValue - currentProject.receivedAmount;
-  const totalMaterialCost = currentProject.materials.reduce((acc, m) => acc + (m.used * 410), 0); // Approx rate
-  const estimatedNetProfit = currentProject.receivedAmount - (totalMaterialCost + currentProject.monthlyExpense);
-
-  const handleLogoUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setCustomLogo(URL.createObjectURL(file));
-    }
-  };
-
-  const addDailyLog = (e) => {
-    e.preventDefault();
-    const form = e.target;
-    const newLog = {
-      id: 'log-' + Date.now(),
-      date: form.date.value,
-      engineerName: form.engineerName.value,
-      workDone: form.workDone.value,
-      masonCount: parseInt(form.masonCount.value),
-      helperCount: parseInt(form.helperCount.value),
-      materialUsedNote: form.materialUsedNote.value,
-      paymentReceivedToday: parseFloat(form.paymentReceived.value) || 0,
-      paymentMode: form.paymentMode?.value || '-',
-      photos: []
-    };
-
-    setProjects(projects.map(p => {
-      if (p.id === currentProject.id) {
-        const updatedReceived = p.receivedAmount + newLog.paymentReceivedToday;
-        return {
-          ...p,
-          receivedAmount: updatedReceived,
-          dailyLogs: [newLog, ...p.dailyLogs]
-        };
+    const INITIAL_PROJECTS = [
+      {
+        id: 'office-hq',
+        name: 'Office (Head Office)',
+        isOffice: true,
+        clientName: 'Yathum Engineering & Constructions',
+        clientPhone: '919876543210',
+        location: 'Devakottai',
+        structureType: 'Office & Admin Operations',
+        agreementAmount: 0,
+        receivedAmount: 0,
+        monthlyExpense: 0,
+        stages: [
+          {
+            id: 'stg-off-1',
+            floor: 'Office',
+            stageName: 'Admin, Estimation & Client Approvals',
+            status: 'In Progress',
+            notes: 'Daily office & purchase coordination'
+          }
+        ],
+        works: [],
+        dailyLogs: [],
+        materials: []
+      },
+      {
+        id: 'proj-1',
+        name: "27'x41' Residential Project",
+        isOffice: false,
+        clientName: 'Murugan S.',
+        clientPhone: '919876543210',
+        location: 'Devakottai',
+        structureType: 'Ground Floor / First Floor / Second Floor Stages',
+        agreementAmount: 2500000,
+        receivedAmount: 1200000,
+        monthlyExpense: 35000,
+        stages: [
+          {
+            id: 'stg-1',
+            floor: 'Ground Floor',
+            stageName: 'Earthwork, Footing & Column',
+            status: 'In Progress',
+            notes: 'Centering and excavation going on'
+          },
+          {
+            id: 'stg-2',
+            floor: 'First Floor',
+            stageName: 'Brickwork & Slab Work',
+            status: 'Pending',
+            notes: 'Scheduled after ground floor'
+          },
+          {
+            id: 'stg-3',
+            floor: 'Second Floor',
+            stageName: 'Headroom & Parapet Wall',
+            status: 'Pending',
+            notes: 'Optional / Next phase'
+          }
+        ],
+        works: [
+          {
+            id: 'wrk-1',
+            floor: 'Ground Floor',
+            stageName: 'Earthwork, Footing & Column',
+            workTitle: 'Column centering and footing excavation',
+            workType: 'Regular Work',
+            extraAmount: 0,
+            status: 'In Progress'
+          },
+          {
+            id: 'wrk-2',
+            floor: 'Ground Floor',
+            stageName: 'Earthwork, Footing & Column',
+            workTitle: 'Extra depth rock cutting & PCC bed',
+            workType: 'Extra Work',
+            extraAmount: 150000,
+            status: 'Completed'
+          }
+        ],
+        dailyLogs: [
+          {
+            id: 'log-1',
+            date: '2026-12-08',
+            floor: 'Ground Floor',
+            stageName: 'Earthwork, Footing & Column',
+            engineerName: 'Karthik',
+            workDone: 'Column centering and footing excavation in progress.',
+            masonCount: 4,
+            helperCount: 6,
+            materialUsedNote: 'Cement 10 bags used',
+            paymentReceivedToday: 0,
+            paymentMode: '-'
+          }
+        ],
+        materials: [
+          { id: 'mat-1', name: 'Cement (Bags)', stockIn: 200, used: 120, minBuffer: 25, rate: 410 },
+          { id: 'mat-2', name: 'Steel (TMT Kg)', stockIn: 3000, used: 1800, minBuffer: 300, rate: 65 },
+          { id: 'mat-3', name: 'M-Sand (Units)', stockIn: 15, used: 8, minBuffer: 2, rate: 4500 }
+        ]
       }
-      return p;
-    }));
-    form.reset();
-  };
+    ];
 
-  const shareOnWhatsApp = (text) => {
-    const encodedText = encodeURIComponent(text);
-    window.open(`https://wa.me/${currentProject.clientPhone}?text=${encodedText}`, '_blank');
-  };
+    const INITIAL_PURCHASES = [
+      {
+        id: 'pur-1',
+        date: '2026-12-07',
+        targetId: 'proj-1',
+        targetName: "27'x41' Residential Project",
+        isOffice: false,
+        category: 'Tools (சுத்தியல் / உளி)',
+        itemName: 'உளி & சுத்தியல் (Chisel & Hammer)',
+        amount: 650,
+        addedBy: 'Murugan (Purchase / Office)',
+        notes: 'Footing dressing work'
+      },
+      {
+        id: 'pur-2',
+        date: '2026-12-08',
+        targetId: 'proj-1',
+        targetName: "27'x41' Residential Project",
+        isOffice: false,
+        category: 'Petrol & Travel',
+        itemName: 'Site Petrol / Bike Fuel',
+        amount: 320,
+        addedBy: 'Karthik',
+        notes: 'Devakottai site visit'
+      },
+      {
+        id: 'pur-3',
+        date: '2026-12-08',
+        targetId: 'office-hq',
+        targetName: 'Office (Head Office)',
+        isOffice: true,
+        category: 'Office Expense',
+        itemName: 'A4 Printout, Files & Tea/Snacks',
+        amount: 480,
+        addedBy: 'Murugan (Purchase / Office)',
+        notes: 'Weekly office expense'
+      }
+    ];
 
-  return (
-    <div className="flex h-screen bg-slate-50 text-slate-900 font-sans">
-      {/* Sidebar for Desktop */}
-      <aside className="w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
-        <div className="p-4 border-b border-slate-800 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-500 flex items-center justify-center font-bold text-slate-950">
-            {customLogo ? <img src={customLogo} className="w-full h-full object-cover rounded-lg" /> : 'YC'}
-          </div>
-          <div>
-            <h1 className="font-bold text-sm leading-tight">YATHUM CONSTRUCTIONS</h1>
-            <p className="text-[10px] text-slate-400">Devakottai</p>
-          </div>
-        </div>
+    function YathumConstructionApp() {
+      const loadSaved = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      };
 
-        {/* Role Switcher */}
-        <div className="p-3 bg-slate-800 m-3 rounded-lg flex items-center justify-between text-xs">
-          <span className="text-slate-400">Role:</span>
-          <select 
-            value={role} 
-            onChange={(e) => setRole(e.target.value)}
-            className="bg-slate-900 text-amber-400 font-bold px-2 py-1 rounded border border-slate-700"
-          >
-            <option value="MD">MD / Owner</option>
-            <option value="ENGINEER">Site Engineer</option>
-          </select>
-        </div>
+      const saved = loadSaved();
 
-        {/* Navigation */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto text-sm">
-          <button 
-            onClick={() => setActiveTab('dashboard')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'dashboard' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
-          >
-            <LayoutDashboard size={18} /> Dashboard
-          </button>
-          <button 
-            onClick={() => setActiveTab('daily')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'daily' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
-          >
-            <FileText size={18} /> Daily Progress & Billing
-          </button>
-          <button 
-            onClick={() => setActiveTab('materials')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'materials' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
-          >
-            <Wrench size={18} /> Material Stock
-          </button>
-          <button 
-            onClick={() => setActiveTab('estimation')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'estimation' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
-          >
-            <Calculator size={18} /> Estimation & Struct.
-          </button>
-          <button 
-            onClick={() => setActiveTab('ai_studio')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'ai_studio' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
-          >
-            <Sparkles size={18} /> AI Design Studio
-          </button>
-          <button 
-            onClick={() => setActiveTab('vasthu')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg ${activeTab === 'vasthu' ? 'bg-amber-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800'}`}
-          >
-            <Calendar size={18} /> Vasthu Calendar
-          </button>
-        </nav>
+      const [users, setUsers] = useState(saved?.users || INITIAL_USERS);
+      const [currentUserId, setCurrentUserId] = useState(saved?.currentUserId || 'usr-1');
+      const [projects, setProjects] = useState(saved?.projects || INITIAL_PROJECTS);
+      const [activeProjectId, setActiveProjectId] = useState(saved?.activeProjectId || 'proj-1');
+      const [purchases, setPurchases] = useState(saved?.purchases || INITIAL_PURCHASES);
 
-        <div className="p-4 border-t border-slate-800 text-xs text-slate-500">
-          Logged in as: <span className="text-amber-400 font-semibold">{role === 'MD' ? 'Sathish Kumar (MD)' : 'Site Engineer'}</span>
-        </div>
-      </aside>
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [customLogo, setCustomLogo] = useState(null);
+      const [estimateResult, setEstimateResult] = useState(null);
+      const [aiPreview, setAiPreview] = useState(null);
+      const [selectedWeekFilter, setSelectedWeekFilter] = useState('ALL');
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Header */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            <h2 className="text-lg font-bold text-slate-800">{currentProject.name}</h2>
-            <select 
-              value={activeProjectId}
-              onChange={(e) => setActiveProjectId(e.target.value)}
-              className="text-xs bg-slate-100 border border-slate-300 rounded px-2 py-1 font-medium"
-            >
-              {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </div>
+      useEffect(() => {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ users, currentUserId, projects, activeProjectId, purchases })
+          );
+        } catch {
+          // ignore storage quota issues
+        }
+      }, [users, currentUserId, projects, activeProjectId, purchases]);
 
-          <div className="flex items-center gap-3">
-            <label className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border">
-              <Upload size={14} /> Logo
-              <input type="file" onChange={handleLogoUpload} className="hidden" accept="image/*" />
-            </label>
-          </div>
-        </header>
+      const activeUser = users.find((u) => u.id === currentUserId) || users[0];
+      const currentProject = projects.find((p) => p.id === activeProjectId) || projects[0];
 
-        {/* Dynamic Tab Content */}
-        <main className="flex-1 overflow-y-auto p-6">
-          {activeTab === 'dashboard' && (
-            <div className="space-y-6">
-              {/* KPI Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                  <p className="text-xs text-slate-500 font-medium">Agreement Value</p>
-                  <h3 className="text-xl font-bold text-slate-800 mt-1">₹{currentProject.agreementAmount.toLocaleString()}</h3>
+      const allWeeks = Array.from(
+        new Set(purchases.map((item) => getWeekKey(item.date)))
+      );
+
+      const filteredPurchases =
+        selectedWeekFilter === 'ALL'
+          ? purchases
+          : purchases.filter((item) => getWeekKey(item.date) === selectedWeekFilter);
+
+      const officeTotalExpense = filteredPurchases
+        .filter((item) => item.isOffice || item.targetId === 'office-hq')
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+      const siteExpenseMap = {};
+      projects.forEach((p) => {
+        if (!p.isOffice) {
+          siteExpenseMap[p.id] = 0;
+        }
+      });
+      filteredPurchases.forEach((item) => {
+        if (!item.isOffice && item.targetId !== 'office-hq') {
+          siteExpenseMap[item.targetId] =
+            (siteExpenseMap[item.targetId] || 0) + (Number(item.amount) || 0);
+        }
+      });
+
+      const totalExtraWorkAmount = currentProject.works
+        .filter((w) => w.workType === 'Extra Work')
+        .reduce((sum, w) => sum + (Number(w.extraAmount) || 0), 0);
+
+      const totalContractValue = currentProject.agreementAmount + totalExtraWorkAmount;
+      const pendingBalance = totalContractValue - currentProject.receivedAmount;
+      const currentProjectLoggedExpense = purchases
+        .filter((item) => item.targetId === currentProject.id)
+        .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const totalMaterialCost = currentProject.materials.reduce(
+        (acc, m) => acc + (Number(m.used) || 0) * (Number(m.rate) || 0),
+        0
+      );
+      const estimatedNetProfit =
+        currentProject.receivedAmount -
+        (totalMaterialCost + currentProject.monthlyExpense + currentProjectLoggedExpense);
+
+      const updateCurrentProject = (updater) => {
+        setProjects((prev) =>
+          prev.map((p) => (p.id === currentProject.id ? updater(p) : p))
+        );
+      };
+
+      const handleLogoUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          setCustomLogo(URL.createObjectURL(file));
+        }
+      };
+
+      const addNewSite = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const name = form.siteName.value.trim();
+        if (!name) return;
+
+        const isOffice = form.siteType.value === 'OFFICE';
+        const newProj = {
+          id: (isOffice ? 'off-' : 'proj-') + Date.now(),
+          name,
+          isOffice,
+          clientName: form.clientName.value.trim() || (isOffice ? 'Internal Office' : 'Client'),
+          clientPhone: form.clientPhone.value.trim() || '919876543210',
+          location: form.location.value.trim() || 'Devakottai',
+          structureType: form.structureType.value.trim() || 'Ground / First / Second Floor Stages',
+          agreementAmount: parseFloat(form.agreementAmount.value) || 0,
+          receivedAmount: parseFloat(form.receivedAmount.value) || 0,
+          monthlyExpense: parseFloat(form.monthlyExpense.value) || 0,
+          stages: isOffice
+            ? []
+            : [
+                {
+                  id: 'stg-' + Date.now() + '-1',
+                  floor: 'Ground Floor',
+                  stageName: 'Footing, Column & Slab',
+                  status: 'Pending',
+                  notes: 'Initial stage'
+                }
+              ],
+          works: [],
+          dailyLogs: [],
+          materials: isOffice
+            ? []
+            : [
+                { id: 'mat-' + Date.now() + '-1', name: 'Cement (Bags)', stockIn: 0, used: 0, minBuffer: 10, rate: 410 }
+              ]
+        };
+
+        setProjects((prev) => [...prev, newProj]);
+        setActiveProjectId(newProj.id);
+        form.reset();
+      };
+
+      const addNewUser = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const name = form.userName.value.trim();
+        if (!name) return;
+
+        const newUser = {
+          id: 'usr-' + Date.now(),
+          name,
+          role: form.userRole.value,
+          phone: form.userPhone.value.trim()
+        };
+
+        setUsers((prev) => [...prev, newUser]);
+        setCurrentUserId(newUser.id);
+        form.reset();
+      };
+
+      const addPurchaseOrExpense = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const date = form.date.value || new Date().toISOString().slice(0, 10);
+        const targetId = form.targetId.value;
+        const targetProj = projects.find((p) => p.id === targetId) || projects[0];
+        const category = form.category.value;
+        const itemName = form.itemName.value.trim();
+        const amount = parseFloat(form.amount.value) || 0;
+        const addedBy = form.addedBy.value;
+        const notes = form.notes.value.trim() || '-';
+
+        if (!itemName || amount <= 0) return;
+
+        const isOffice = Boolean(targetProj?.isOffice) || targetId === 'office-hq' || category === 'Office Expense';
+
+        const newEntry = {
+          id: 'pur-' + Date.now(),
+          date,
+          targetId: isOffice && targetId !== 'office-hq' ? targetId : targetProj.id,
+          targetName: targetProj.name,
+          isOffice,
+          category,
+          itemName,
+          amount,
+          addedBy,
+          notes
+        };
+
+        setPurchases((prev) => [newEntry, ...prev]);
+
+        // If material & stockIn requested, update project material stock
+        const addToStock = form.addToStock?.checked;
+        const qty = parseFloat(form.qty?.value) || 0;
+        if (addToStock && qty > 0 && !isOffice) {
+          setProjects((prev) =>
+            prev.map((p) => {
+              if (p.id !== targetProj.id) return p;
+              const existingIdx = p.materials.findIndex(
+                (m) => m.name.toLowerCase() === itemName.toLowerCase()
+              );
+              if (existingIdx >= 0) {
+                const updatedMats = [...p.materials];
+                updatedMats[existingIdx] = {
+                  ...updatedMats[existingIdx],
+                  stockIn: (Number(updatedMats[existingIdx].stockIn) || 0) + qty
+                };
+                return { ...p, materials: updatedMats };
+              }
+              return {
+                ...p,
+                materials: [
+                  ...p.materials,
+                  {
+                    id: 'mat-' + Date.now(),
+                    name: itemName,
+                    stockIn: qty,
+                    used: 0,
+                    minBuffer: 5,
+                    rate: qty > 0 ? Math.round(amount / qty) : 0
+                  }
+                ]
+              };
+            })
+          );
+        }
+
+        form.reset();
+        if (form.date) form.date.value = new Date().toISOString().slice(0, 10);
+      };
+
+      const addStage = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const newStage = {
+          id: 'stg-' + Date.now(),
+          floor: form.floor.value,
+          stageName: form.stageName.value.trim(),
+          status: form.status.value,
+          notes: form.notes.value.trim() || '-'
+        };
+        if (!newStage.stageName) return;
+        updateCurrentProject((p) => ({
+          ...p,
+          stages: [...p.stages, newStage]
+        }));
+        form.reset();
+      };
+
+      const toggleStageStatus = (stageId) => {
+        const order = ['Pending', 'In Progress', 'Completed'];
+        updateCurrentProject((p) => ({
+          ...p,
+          stages: p.stages.map((s) => {
+            if (s.id !== stageId) return s;
+            const nextStatus = order[(order.indexOf(s.status) + 1) % order.length];
+            return { ...s, status: nextStatus };
+          })
+        }));
+      };
+
+      const addWorkItem = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const workType = form.workType.value;
+        const extraAmount = workType === 'Extra Work' ? parseFloat(form.extraAmount.value) || 0 : 0;
+
+        const newWork = {
+          id: 'wrk-' + Date.now(),
+          floor: form.floor.value,
+          stageName: form.stageName.value.trim() || 'General',
+          workTitle: form.workTitle.value.trim(),
+          workType,
+          extraAmount,
+          status: form.status.value
+        };
+        if (!newWork.workTitle) return;
+
+        updateCurrentProject((p) => ({
+          ...p,
+          works: [newWork, ...p.works]
+        }));
+        form.reset();
+      };
+
+      const addMaterial = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const newMat = {
+          id: 'mat-' + Date.now(),
+          name: form.matName.value.trim(),
+          stockIn: parseFloat(form.stockIn.value) || 0,
+          used: parseFloat(form.used.value) || 0,
+          minBuffer: parseFloat(form.minBuffer.value) || 0,
+          rate: parseFloat(form.rate.value) || 0
+        };
+        if (!newMat.name) return;
+
+        updateCurrentProject((p) => ({
+          ...p,
+          materials: [...p.materials, newMat]
+        }));
+        form.reset();
+      };
+
+      const adjustMaterialStock = (matId, field, delta) => {
+        updateCurrentProject((p) => ({
+          ...p,
+          materials: p.materials.map((m) => {
+            if (m.id !== matId) return m;
+            const updatedVal = Math.max(0, (Number(m[field]) || 0) + delta);
+            return { ...m, [field]: updatedVal };
+          })
+        }));
+      };
+
+      const addDailyLog = (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const receivedToday = form.paymentReceived ? parseFloat(form.paymentReceived.value) || 0 : 0;
+
+        const newLog = {
+          id: 'log-' + Date.now(),
+          date: form.date.value || new Date().toISOString().slice(0, 10),
+          floor: form.floor.value,
+          stageName: form.stageName.value.trim() || 'General Stage',
+          engineerName: form.engineerName.value.trim() || activeUser.name,
+          workDone: form.workDone.value.trim() || '',
+          masonCount: parseInt(form.masonCount.value, 10) || 0,
+          helperCount: parseInt(form.helperCount.value, 10) || 0,
+          materialUsedNote: form.materialUsedNote.value.trim() || '-',
+          paymentReceivedToday: receivedToday,
+          paymentMode: form.paymentMode?.value || '-'
+        };
+
+        updateCurrentProject((p) => ({
+          ...p,
+          receivedAmount: p.receivedAmount + receivedToday,
+          dailyLogs: [newLog, ...p.dailyLogs]
+        }));
+        form.reset();
+      };
+
+      const shareOnWhatsApp = (text) => {
+        const encodedText = encodeURIComponent(text);
+        window.open(`https://wa.me/${currentProject.clientPhone}?text=${encodedText}`, '_blank');
+      };
+
+      const handleEstimate = (e) => {
+        e.preventDefault();
+        const sqft = parseFloat(document.getElementById('calcSqft').value) || 0;
+        const rate = parseFloat(document.getElementById('calcLevel').value) || 2000;
+        setEstimateResult(sqft * rate);
+      };
+
+      const handlePlanUpload = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          setAiPreview(URL.createObjectURL(file));
+        }
+      };
+
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard' },
+        { id: 'purchases', label: 'Weekly Purchases & Expense' },
+        { id: 'stages_works', label: 'Floors, Stages & Works' },
+        { id: 'daily', label: 'Daily Progress & Billing' },
+        { id: 'materials', label: 'Material Stock' },
+        { id: 'sites_users', label: 'Sites & Users' },
+        { id: 'estimation', label: 'Estimation & Struct.' },
+        { id: 'ai_studio', label: 'AI Design Studio' },
+        { id: 'vasthu', label: 'Vasthu Calendar' }
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col md:flex-row bg-slate-100">
+          {/* Sidebar */}
+          <aside className="w-full md:w-64 bg-slate-950 text-white p-4 flex flex-col justify-between shrink-0">
+            <div>
+              <div className="flex items-center gap-3 pb-4 border-b border-slate-800">
+                <div className="w-11 h-11 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center overflow-hidden shrink-0">
+                  {customLogo ? (
+                    <img src={customLogo} alt="Logo" className="w-full h-full object-cover" />
+                  ) : (
+                    'YC'
+                  )}
                 </div>
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                  <p className="text-xs text-slate-500 font-medium">Payment Received</p>
-                  <h3 className="text-xl font-bold text-emerald-600 mt-1">₹{currentProject.receivedAmount.toLocaleString()}</h3>
-                </div>
-                <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                  <p className="text-xs text-slate-500 font-medium">Pending Balance</p>
-                  <h3 className="text-xl font-bold text-rose-600 mt-1">₹{pendingBalance.toLocaleString()}</h3>
-                </div>
-                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                  <p className="text-xs text-slate-500 font-medium">Est. Net Profit</p>
-                  <h3 className="text-xl font-bold text-amber-600 mt-1">₹{estimatedNetProfit.toLocaleString()}</h3>
+                <div>
+                  <h1 className="font-bold text-sm tracking-wide text-amber-400">YATHUM CONSTRUCTIONS</h1>
+                  <p className="text-xs text-slate-400">{currentProject.location}</p>
                 </div>
               </div>
 
-              {/* Quick Status */}
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                <h3 className="font-bold text-slate-800 mb-4">Project Overview & Quick Actions</h3>
-                <div className="flex flex-wrap gap-4">
-                  <button 
-                    onClick={() => shareOnWhatsApp(`Update for ${currentProject.name}: Total Agreement is ₹${totalContractValue.toLocaleString()}, Received so far is ₹${currentProject.receivedAmount.toLocaleString()}, Balance Pending is ₹${pendingBalance.toLocaleString()}.`)}
-                    className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-emerald-700"
+              {/* Active User Switcher */}
+              <div className="mt-4">
+                <label className="block text-xs text-slate-400 mb-1">Active User</label>
+                <select
+                  value={currentUserId}
+                  onChange={(e) => setCurrentUserId(e.target.value)}
+                  className="w-full bg-slate-900 text-amber-400 font-semibold text-xs px-3 py-2 rounded-lg border border-slate-700"
+                >
+                  {users.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name} ({u.role})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Navigation */}
+              <nav className="mt-5 space-y-1">
+                {navItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm transition ${
+                      activeTab === item.id
+                        ? 'bg-amber-500 text-slate-950 font-bold'
+                        : 'text-slate-300 hover:bg-slate-800'
+                    }`}
                   >
-                    <Share2 size={16} /> Send Payment Status to Client
+                    {item.label}
                   </button>
+                ))}
+              </nav>
+            </div>
+
+            <div className="mt-6 pt-3 border-t border-slate-800 text-xs text-slate-400">
+              User: <span className="text-white font-semibold">{activeUser.name}</span>
+              <p className="text-[11px] text-amber-400 mt-0.5">{activeUser.role}</p>
+            </div>
+          </aside>
+
+          {/* Main Content */}
+          <main className="flex-1 p-4 md:p-6">
+            {/* Top Header */}
+            <header className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">{currentProject.name}</h2>
+                <p className="text-xs text-slate-500">
+                  Client: {currentProject.clientName} • {currentProject.structureType}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={activeProjectId}
+                  onChange={(e) => setActiveProjectId(e.target.value)}
+                  className="text-xs bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 font-medium"
+                >
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('purchases')}
+                  className="text-xs bg-amber-500 text-slate-950 font-bold px-3 py-2 rounded-lg hover:bg-amber-400"
+                >
+                  + Quick Purchase / Expense
+                </button>
+
+                <label className="cursor-pointer text-xs bg-slate-900 text-white px-3 py-2 rounded-lg hover:bg-slate-800 font-medium">
+                  Upload Logo
+                  <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                </label>
+              </div>
+            </header>
+
+            {/* Dashboard Tab */}
+            {activeTab === 'dashboard' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500">Total Contract (Incl. Extra Work)</p>
+                    <p className="text-xl font-bold text-slate-900 mt-1">
+                      ₹{totalContractValue.toLocaleString('en-IN')}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      Base: ₹{currentProject.agreementAmount.toLocaleString('en-IN')} + Extra: ₹
+                      {totalExtraWorkAmount.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500">Payment Received</p>
+                    <p className="text-xl font-bold text-emerald-600 mt-1">
+                      ₹{currentProject.receivedAmount.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500">Pending Balance</p>
+                    <p className="text-xl font-bold text-amber-600 mt-1">
+                      ₹{pendingBalance.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p className="text-xs text-slate-500">Office Expense (Logged)</p>
+                    <p className="text-xl font-bold text-rose-600 mt-1">
+                      ₹{officeTotalExpense.toLocaleString('en-IN')}
+                    </p>
+                    <p className="text-[11px] text-slate-500 mt-1">Separate from site expenses</p>
+                  </div>
+                </div>
+
+                {/* Site-wise vs Office Expense Summary */}
+                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-bold text-slate-900">Office & Site-wise Purchase / Expense Breakdown</h3>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('purchases')}
+                      className="text-xs bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg"
+                    >
+                      + Add Purchase (சுத்தியல் / உளி / பெட்ரோல் / Material)
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200">
+                      <p className="text-xs font-bold text-rose-800">OFFICE EXPENSE</p>
+                      <p className="text-lg font-extrabold text-rose-900 mt-1">
+                        ₹{officeTotalExpense.toLocaleString('en-IN')}
+                      </p>
+                      <p className="text-xs text-rose-700 mt-0.5">Head Office & Admin expenses</p>
+                    </div>
+
+                    {projects
+                      .filter((p) => !p.isOffice)
+                      .map((site) => (
+                        <div key={site.id} className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                          <p className="text-xs font-bold text-amber-800">SITE EXPENSE</p>
+                          <p className="text-sm font-bold text-slate-900 mt-0.5">{site.name}</p>
+                          <p className="text-lg font-extrabold text-slate-900 mt-1">
+                            ₹{(siteExpenseMap[site.id] || 0).toLocaleString('en-IN')}
+                          </p>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Stage Summary */}
+                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-bold text-slate-900">Floor / Stage Progress Overview</h3>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('stages_works')}
+                      className="text-xs bg-slate-900 text-white font-semibold px-3 py-1.5 rounded-lg"
+                    >
+                      Manage Floors, Stages & Extra Work
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {currentProject.stages.length === 0 ? (
+                      <p className="text-xs text-slate-500">Select a construction site to view floor stages.</p>
+                    ) : (
+                      currentProject.stages.map((stg) => (
+                        <div key={stg.id} className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-amber-700">{stg.floor}</span>
+                            <span
+                              className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
+                                stg.status === 'Completed'
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : stg.status === 'In Progress'
+                                  ? 'bg-blue-100 text-blue-700'
+                                  : 'bg-slate-200 text-slate-700'
+                              }`}
+                            >
+                              {stg.status}
+                            </span>
+                          </div>
+                          <p className="font-semibold text-sm text-slate-900 mt-1">{stg.stageName}</p>
+                          <p className="text-xs text-slate-500 mt-0.5">{stg.notes}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {!currentProject.isOffice && (
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          shareOnWhatsApp(
+                            `Update for ${currentProject.name}: Total Contract (incl. Extra Work) is ₹${totalContractValue.toLocaleString('en-IN')}, Received so far is ₹${currentProject.receivedAmount.toLocaleString('en-IN')}, Balance Pending is ₹${pendingBalance.toLocaleString('en-IN')}.`
+                          )
+                        }
+                        className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-emerald-700"
+                      >
+                        Send Payment Status to Client
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {activeTab === 'daily' && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Daily Entry Form */}
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                <h3 className="font-bold text-slate-800 mb-4">Add Daily Progress Report</h3>
-                <form onSubmit={addDailyLog} className="space-y-4 text-xs">
-                  <div>
-                    <label className="block text-slate-600 font-medium mb-1">Date</label>
-                    <input name="date" type="date" defaultValue={new Date().toISOString().split('T')[0]} required className="w-full border rounded p-2" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-600 font-medium mb-1">Updated By</label>
-                    <input name="engineerName" type="text" defaultValue={role === 'ENGINEER' ? 'Site Engineer' : 'Sathish Kumar'} required className="w-full border rounded p-2" />
-                  </div>
-                  <div>
-                    <label className="block text-slate-600 font-medium mb-1">Work Done Today</label>
-                    <textarea name="workDone" rows="3" placeholder="எ.கா: அஸ்திவாரம் தோண்டுதல், சூப்பர்ஸ்ட்ரக்சர்..." required className="w-full border rounded p-2"></textarea>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
+            {/* Weekly Purchases & Expense Tab */}
+            {activeTab === 'purchases' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Add Purchase / Expense Form */}
+                  <form
+                    onSubmit={addPurchaseOrExpense}
+                    className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
+                  >
+                    <h3 className="font-bold text-slate-900 text-base">
+                      Quick Purchase / Expense Entry (சுத்தியல், உளி, பெட்ரோல், மெட்டீரியல்)
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Date</label>
+                        <input
+                          type="date"
+                          name="date"
+                          defaultValue={new Date().toISOString().slice(0, 10)}
+                          required
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">
+                          Expense For (Office / Site)
+                        </label>
+                        <select
+                          name="targetId"
+                          defaultValue={currentProject.id}
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                          {projects.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Category</label>
+                        <select
+                          name="category"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                          <option value="Tools (சுத்தியல் / உளி)">Tools (சுத்தியல் / உளி)</option>
+                          <option value="Petrol & Travel">Petrol & Travel (பெட்ரோல்)</option>
+                          <option value="Material">Material (சிமெண்ட் / கம்பி / ஜல்லி)</option>
+                          <option value="Office Expense">Office Expense (ஆபீஸ் செலவு)</option>
+                          <option value="Labour / Misc">Labour / Misc</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Updated By</label>
+                        <select
+                          name="addedBy"
+                          defaultValue={activeUser.name}
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                          {users.map((u) => (
+                            <option key={u.id} value={u.name}>
+                              {u.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">
+                          Item / Expense Name
+                        </label>
+                        <input
+                          type="text"
+                          name="itemName"
+                          placeholder="எ.கா: சுத்தியல், உளி, பெட்ரோல், Cement"
+                          required
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Amount (₹)</label>
+                        <input
+                          type="number"
+                          name="amount"
+                          min="1"
+                          step="any"
+                          placeholder="எ.கா: 250"
+                          required
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">
+                          Quantity (Optional, for Stock)
+                        </label>
+                        <input
+                          type="number"
+                          name="qty"
+                          min="0"
+                          step="any"
+                          defaultValue="0"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        />
+                      </div>
+
+                      <label className="flex items-center gap-2 text-xs text-slate-700 pt-4 cursor-pointer">
+                        <input type="checkbox" name="addToStock" className="rounded" />
+                        <span>Also add Qty to Site Material Stock</span>
+                      </label>
+                    </div>
+
                     <div>
-                      <label className="block text-slate-600 font-medium mb-1">Masons Count</label>
-                      <input name="masonCount" type="number" defaultValue="0" min="0" required className="w-full border rounded p-2" />
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Notes</label>
+                      <input
+                        type="text"
+                        name="notes"
+                        placeholder="எ.கா: சின்ன பையன் வாங்கியது / Bill #12"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-lg text-sm hover:bg-amber-400"
+                    >
+                      + Save Weekly Purchase / Expense
+                    </button>
+                  </form>
+
+                  {/* Weekly Totals by Office & Site */}
+                  <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-bold text-slate-900 text-base">Weekly Summary (Office vs Sites)</h3>
+                      <select
+                        value={selectedWeekFilter}
+                        onChange={(e) => setSelectedWeekFilter(e.target.value)}
+                        className="text-xs bg-slate-100 border border-slate-300 rounded-lg px-3 py-1.5 font-medium"
+                      >
+                        <option value="ALL">All Weeks</option>
+                        {allWeeks.map((wk) => (
+                          <option key={wk} value={wk}>
+                            Week: {wk}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between">
+                      <div>
+                        <p className="text-xs font-bold text-rose-800">Office Expense</p>
+                        <p className="text-xs text-rose-700">Separate head-office expenses</p>
+                      </div>
+                      <p className="text-lg font-extrabold text-rose-900">
+                        ₹{officeTotalExpense.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      {projects
+                        .filter((p) => !p.isOffice)
+                        .map((site) => (
+                          <div
+                            key={site.id}
+                            className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between"
+                          >
+                            <div>
+                              <p className="text-sm font-bold text-slate-900">{site.name}</p>
+                              <p className="text-xs text-slate-500">Materials, Tools, Petrol & Site Misc</p>
+                            </div>
+                            <p className="text-base font-extrabold text-slate-900">
+                              ₹{(siteExpenseMap[site.id] || 0).toLocaleString('en-IN')}
+                            </p>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Weekly Purchase Log Table */}
+                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <h3 className="font-bold text-slate-900 mb-3">
+                    Weekly Purchases & Expenses Log ({filteredPurchases.length} items)
+                  </h3>
+                  <table className="w-full text-sm text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-600 text-xs">
+                        <th className="py-2.5 px-3">Date / Week</th>
+                        <th className="py-2.5 px-3">Office / Site</th>
+                        <th className="py-2.5 px-3">Category</th>
+                        <th className="py-2.5 px-3">Item</th>
+                        <th className="py-2.5 px-3">By</th>
+                        <th className="py-2.5 px-3">Amount (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredPurchases.map((item) => (
+                        <tr key={item.id} className="border-b border-slate-100">
+                          <td className="py-2.5 px-3 text-xs">
+                            <p className="font-semibold text-slate-800">{item.date}</p>
+                            <p className="text-slate-500">{getWeekKey(item.date)}</p>
+                          </td>
+                          <td className="py-2.5 px-3">
+                            <span
+                              className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                                item.isOffice
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-amber-100 text-amber-900'
+                              }`}
+                            >
+                              {item.targetName}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-xs text-slate-700">{item.category}</td>
+                          <td className="py-2.5 px-3">
+                            <p className="font-medium text-slate-900">{item.itemName}</p>
+                            <p className="text-xs text-slate-500">{item.notes}</p>
+                          </td>
+                          <td className="py-2.5 px-3 text-xs text-slate-700">{item.addedBy}</td>
+                          <td className="py-2.5 px-3 font-bold text-slate-900">
+                            ₹{(Number(item.amount) || 0).toLocaleString('en-IN')}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Floors, Stages & Works Tab */}
+            {activeTab === 'stages_works' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Add Stage / Floor */}
+                  <form
+                    onSubmit={addStage}
+                    className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
+                  >
+                    <h3 className="font-bold text-slate-900 text-base">Add Floor / Stage</h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Floor</label>
+                        <select
+                          name="floor"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                          <option value="Ground Floor">Ground Floor</option>
+                          <option value="First Floor">First Floor</option>
+                          <option value="Second Floor">Second Floor</option>
+                          <option value="Terrace / Parapet">Terrace / Parapet</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Status</label>
+                        <select
+                          name="status"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="In Progress">In Progress</option>
+                          <option value="Completed">Completed</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Stage Name</label>
+                      <input
+                        type="text"
+                        name="stageName"
+                        placeholder="எ.கா: Footing, Slab Casting, Plastering, Flooring"
+                        required
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Notes</label>
+                      <input
+                        type="text"
+                        name="notes"
+                        placeholder="Optional notes"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-lg text-sm hover:bg-amber-400"
+                    >
+                      + Add Stage
+                    </button>
+                  </form>
+
+                  {/* Add Regular Work / Extra Work */}
+                  <form
+                    onSubmit={addWorkItem}
+                    className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
+                  >
+                    <h3 className="font-bold text-slate-900 text-base">Add Work / Extra Work</h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Floor</label>
+                        <select
+                          name="floor"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                          <option value="Ground Floor">Ground Floor</option>
+                          <option value="First Floor">First Floor</option>
+                          <option value="Second Floor">Second Floor</option>
+                          <option value="Terrace / Parapet">Terrace / Parapet</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Work Type</label>
+                        <select
+                          name="workType"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        >
+                          <option value="Regular Work">Regular Work</option>
+                          <option value="Extra Work">Extra Work</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">Stage</label>
+                        <input
+                          type="text"
+                          name="stageName"
+                          placeholder="எ.கா: Slab / Masonry"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 mb-1">
+                          Extra Work Amount (₹)
+                        </label>
+                        <input
+                          type="number"
+                          name="extraAmount"
+                          defaultValue="0"
+                          min="0"
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Work Description</label>
+                      <input
+                        type="text"
+                        name="workTitle"
+                        placeholder="எ.கா: Compound wall height increase / Portico beam"
+                        required
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Work Status</label>
+                      <select
+                        name="status"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                      </select>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full bg-slate-900 text-white font-bold py-2.5 rounded-lg text-sm hover:bg-slate-800"
+                    >
+                      + Save Work / Extra Work
+                    </button>
+                  </form>
+                </div>
+
+                {/* Stages List */}
+                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Stages List (Click status to cycle Pending → In Progress → Completed)
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {currentProject.stages.map((stg) => (
+                      <div
+                        key={stg.id}
+                        className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2"
+                      >
+                        <div>
+                          <p className="text-xs font-bold text-amber-700">{stg.floor}</p>
+                          <p className="font-semibold text-sm text-slate-900">{stg.stageName}</p>
+                          <p className="text-xs text-slate-500 mt-1">{stg.notes}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => toggleStageStatus(stg.id)}
+                          className="self-start text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-900 hover:bg-amber-200"
+                        >
+                          Status: {stg.status}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Works & Extra Works List */}
+                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-bold text-slate-900 text-base">Works & Extra Works</h3>
+                    <span className="text-xs font-bold text-amber-700">
+                      Total Extra Work: ₹{totalExtraWorkAmount.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {currentProject.works.map((wrk) => (
+                      <div
+                        key={wrk.id}
+                        className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="font-bold text-slate-800">{wrk.floor}</span>
+                            <span className="text-slate-400">•</span>
+                            <span className="text-slate-600">{wrk.stageName}</span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full font-semibold ${
+                                wrk.workType === 'Extra Work'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-blue-100 text-blue-800'
+                              }`}
+                            >
+                              {wrk.workType}
+                            </span>
+                          </div>
+                          <p className="text-sm font-medium text-slate-900 mt-1">{wrk.workTitle}</p>
+                        </div>
+
+                        <div className="text-right">
+                          {wrk.workType === 'Extra Work' && (
+                            <p className="text-sm font-bold text-emerald-700">
+                              +₹{(Number(wrk.extraAmount) || 0).toLocaleString('en-IN')}
+                            </p>
+                          )}
+                          <span className="text-xs text-slate-600">{wrk.status}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Daily Progress & Billing Tab */}
+            {activeTab === 'daily' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <form
+                  onSubmit={addDailyLog}
+                  className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
+                >
+                  <h3 className="font-bold text-slate-900 text-base">Add Daily Progress Report</h3>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Date</label>
+                      <input
+                        type="date"
+                        name="date"
+                        defaultValue="2026-12-08"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Floor</label>
+                      <select
+                        name="floor"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      >
+                        <option value="Ground Floor">Ground Floor</option>
+                        <option value="First Floor">First Floor</option>
+                        <option value="Second Floor">Second Floor</option>
+                        <option value="Terrace / Parapet">Terrace / Parapet</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">Stage</label>
+                    <input
+                      type="text"
+                      name="stageName"
+                      placeholder="எ.கா: Footing / Slab / Plastering"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">Updated By</label>
+                    <select
+                      name="engineerName"
+                      defaultValue={activeUser.name}
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                    >
+                      {users.map((u) => (
+                        <option key={u.id} value={u.name}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 mb-1">Work Done Today</label>
+                    <textarea
+                      name="workDone"
+                      rows="3"
+                      placeholder="எ.கா: அஸ்திவாரம் தோண்டுதல் / Footing work"
+                      required
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                    ></textarea>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Masons Count</label>
+                      <input
+                        type="number"
+                        name="masonCount"
+                        defaultValue="0"
+                        min="0"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
                     </div>
                     <div>
-                      <label className="block text-slate-600 font-medium mb-1">Helpers Count</label>
-                      <input name="helperCount" type="number" defaultValue="0" min="0" required className="w-full border rounded p-2" />
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Helpers Count</label>
+                      <input
+                        type="number"
+                        name="helperCount"
+                        defaultValue="0"
+                        min="0"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
                     </div>
                   </div>
+
                   <div>
-                    <label className="block text-slate-600 font-medium mb-1">Materials Used Note</label>
-                    <input name="materialUsedNote" type="text" placeholder="எ.கா: 10 Bags Cement" className="w-full border rounded p-2" />
+                    <label className="block text-xs font-medium text-slate-600 mb-1">Materials Used Note</label>
+                    <input
+                      type="text"
+                      name="materialUsedNote"
+                      placeholder="எ.கா: 10 Bags Cement"
+                      className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                    />
                   </div>
 
-                  {role === 'MD' && (
-                    <div className="border-t pt-4 mt-4 bg-amber-50 p-3 rounded">
-                      <label className="block text-amber-900 font-bold mb-1">Payment Received Today (₹)</label>
-                      <input name="paymentReceived" type="number" defaultValue="0" min="0" className="w-full border rounded p-2 mb-2" />
-                      <select name="paymentMode" className="w-full border rounded p-2">
-                        <option value="UPI">UPI / GPay</option>
+                  <div className="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">
+                        Payment Received Today (₹)
+                      </label>
+                      <input
+                        type="number"
+                        name="paymentReceived"
+                        defaultValue="0"
+                        min="0"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Mode</label>
+                      <select
+                        name="paymentMode"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      >
+                        <option value="UPI / GPay">UPI / GPay</option>
                         <option value="Bank Transfer">Bank Transfer</option>
                         <option value="Cash">Cash</option>
                       </select>
                     </div>
-                  )}
+                  </div>
 
-                  <button type="submit" className="w-full bg-slate-900 text-white font-bold py-2 rounded hover:bg-slate-800">
+                  <button
+                    type="submit"
+                    className="w-full bg-amber-500 text-slate-950 font-bold py-2.5 rounded-lg text-sm hover:bg-amber-400"
+                  >
                     Save Daily Report
                   </button>
                 </form>
-              </div>
 
-              {/* Logs Timeline */}
-              <div className="lg:col-span-2 space-y-4">
-                <h3 className="font-bold text-slate-800">Recent Activity Timeline</h3>
-                {currentProject.dailyLogs.map(log => (
-                  <div key={log.id} className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <span className="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold">{log.date}</span>
-                        <h4 className="font-bold text-slate-800 mt-1">Updated by: {log.engineerName}</h4>
+                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+                  <h3 className="font-bold text-slate-900 text-base">Recent Activity Timeline</h3>
+                  {currentProject.dailyLogs.map((log) => (
+                    <div key={log.id} className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span className="font-semibold text-slate-800">
+                          {log.date} • {log.floor} ({log.stageName})
+                        </span>
+                        <span>By: {log.engineerName}</span>
                       </div>
-                      <span className="text-xs font-bold text-emerald-600">
-                        {log.paymentReceivedToday > 0 ? `+ Received ₹${log.paymentReceivedToday}` : ''}
-                      </span>
+                      {log.paymentReceivedToday > 0 && (
+                        <p className="text-xs font-bold text-emerald-700">
+                          + Received ₹{log.paymentReceivedToday.toLocaleString('en-IN')} ({log.paymentMode})
+                        </p>
+                      )}
+                      <p className="text-sm text-slate-800">{log.workDone}</p>
+                      <p className="text-xs text-slate-600">
+                        Masons: {log.masonCount} • Helpers: {log.helperCount} • {log.materialUsedNote}
+                      </p>
                     </div>
-                    <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded border">{log.workDone}</p>
-                    <div className="flex gap-4 text-xs text-slate-500">
-                      <span>👷 Masons: {log.masonCount}</span>
-                      <span>🧑‍🤝‍🧑 Helpers: {log.helperCount}</span>
-                      <span>🧱 {log.materialUsedNote}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Material Stock Tab */}
+            {activeTab === 'materials' && (
+              <div className="space-y-6">
+                <form
+                  onSubmit={addMaterial}
+                  className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3"
+                >
+                  <h3 className="font-bold text-slate-900 text-base">Add New Material to Stock</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div className="lg:col-span-2">
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Material Name</label>
+                      <input
+                        type="text"
+                        name="matName"
+                        placeholder="எ.கா: Bricks, Tiles, 20mm Jelly"
+                        required
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Stock In</label>
+                      <input
+                        type="number"
+                        name="stockIn"
+                        defaultValue="0"
+                        min="0"
+                        step="any"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Used</label>
+                      <input
+                        type="number"
+                        name="used"
+                        defaultValue="0"
+                        min="0"
+                        step="any"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Min Buffer</label>
+                      <input
+                        type="number"
+                        name="minBuffer"
+                        defaultValue="5"
+                        min="0"
+                        step="any"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {activeTab === 'materials' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold text-slate-800 mb-4">Material Stock Inventory</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b bg-slate-50 text-slate-600">
-                      <th className="p-3">Material Name</th>
-                      <th className="p-3">Total Stock In</th>
-                      <th className="p-3">Total Used</th>
-                      <th className="p-3">Balance Stock</th>
-                      <th className="p-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {currentProject.materials.map(mat => {
-                      const balance = mat.stockIn - mat.used;
-                      const isLow = balance <= mat.minBuffer;
-                      return (
-                        <tr key={mat.id} className="border-b">
-                          <td className="p-3 font-semibold">{mat.name}</td>
-                          <td className="p-3">{mat.stockIn}</td>
-                          <td className="p-3">{mat.used}</td>
-                          <td className="p-3 font-bold">{balance}</td>
-                          <td className="p-3">
-                            <span className={`px-2 py-1 rounded text-xs font-bold ${isLow ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                              {isLow ? 'Low Stock' : 'Adequate'}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+                  <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
+                    <div className="w-full sm:w-48">
+                      <label className="block text-xs font-medium text-slate-600 mb-1">Approx Rate / Unit (₹)</label>
+                      <input
+                        type="number"
+                        name="rate"
+                        defaultValue="0"
+                        min="0"
+                        step="any"
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                      />
+                    </div>
 
-          {activeTab === 'estimation' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-                <h3 className="font-bold text-slate-800">Quotation & Cost Estimator</h3>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Built-up Area (Sq.Ft)</label>
-                  <input type="number" defaultValue="1200" className="w-full border rounded p-2 text-sm" id="calcSqft" />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">Specification Level</label>
-                  <select className="w-full border rounded p-2 text-sm" id="calcLevel">
-                    <option value="2000">Standard (₹2,000 / sq.ft)</option>
-                    <option value="2500">Premium (₹2,500 / sq.ft)</option>
-                  </select>
-                </div>
-                <button 
-                  onClick={() => {
-                    const sqft = document.getElementById('calcSqft').value;
-                    const rate = document.getElementById('calcLevel').value;
-                    alert(`Estimated Total Cost: ₹${(sqft * rate).toLocaleString()}`);
-                  }}
-                  className="bg-amber-500 text-slate-950 font-bold px-4 py-2 rounded text-xs w-full"
-                >
-                  Generate Estimate
-                </button>
-              </div>
+                    <button
+                      type="submit"
+                      className="bg-amber-500 text-slate-950 font-bold px-5 py-2.5 rounded-lg text-sm hover:bg-amber-400"
+                    >
+                      + Add Material
+                    </button>
+                  </div>
+                </form>
 
-              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                <h3 className="font-bold text-slate-800">Structural Design Guide</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  For Ground + 1 Floor residential structures in Devakottai region, ensure minimum 
-                  M20 grade concrete for columns and adhere to Fe550D TMT steel specifications.
-                </p>
-                <div className="p-4 bg-slate-50 border rounded text-xs space-y-2">
-                  <p>• <strong>Foundation:</strong> Isolated Footing (Min depth 5 ft)</p>
-                  <p>• <strong>Colums:</strong> 9" x 12" with 4 bars of 12mm + 2 bars of 16mm</p>
-                  <p>• <strong>Slab Thickness:</strong> 5 inches</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'ai_studio' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-              <h3 className="font-bold text-slate-800">AI Elevation & Interior Studio</h3>
-              <p className="text-xs text-slate-500">Upload your floor plan to generate AI design concepts.</p>
-              <div className="border-2 border-dashed border-slate-300 rounded-xl p-12 text-center">
-                <Upload className="mx-auto text-slate-400 mb-2" size={32} />
-                <p className="text-xs font-semibold text-slate-600">Click or Drag Plan here to generate 3D View</p>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'vasthu' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-              <h3 className="font-bold text-slate-800">Vasthu & Valarpirai Auspicious Days</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 border rounded-lg bg-amber-50/50">
-                  <h4 className="font-bold text-amber-900 text-sm">பூமி பூஜை (Bhoomi Pooja)</h4>
-                  <p className="text-xs text-slate-600 mt-1">Date: 12-Dec-2026 • Time: 09:15 AM</p>
-                </div>
-                <div className="p-4 border rounded-lg bg-amber-50/50">
-                  <h4 className="font-bold text-amber-900 text-sm">வாஸ்து நாள் / கான்கிரீட்</h4>
-                  <p className="text-xs text-slate-600 mt-1">Date: 18-Dec-2026 • Time: 10:30 AM</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </main>
-      </div>
-    </div>
-  );
-}savaass
+                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                  <h3 className="font-bold text-slate-900 mb-4">Material Stock Inventory</h3>
+                  <table className="w-full text-sm text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-600 text-xs">
+             
