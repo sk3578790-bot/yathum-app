@@ -7,20 +7,36 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; }
-    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .wrap { max-width: 1100px; margin: 16px auto; padding: 0 14px; }
+    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
+    .nav { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .nav-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .layout { display: flex; min-height: calc(100vh - 96px); }
+    .side { width: 240px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; flex-shrink: 0; }
+    .side-btn { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .side-btn.active { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
+    .main { flex: 1; padding: 16px; max-width: 1160px; width: 100%; }
     .box { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 12px; font-weight: bold; margin-top: 6px; color: #334155; }
-    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; margin-top: 4px; margin-bottom: 8px; }
-    .btn { padding: 8px 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 760px) {
+      .layout { flex-direction: column; }
+      .side { width: 100%; border-right: none; border-bottom: 1px solid #cbd5e1; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; font-weight: bold; color: #334155; margin-top: 6px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; margin-top: 4px; margin-bottom: 8px; background: #fff; color: #0f172a; }
+    .btn { padding: 8px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-blue { background: #4f46e5; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
     .btn-gray { background: #e2e8f0; color: #0f172a; }
-    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
     .ok { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .err { background: #fee2e2; color: #991b1b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .badge { font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 999px; background: #e0e7ff; color: #312e81; }
+    img.thumb { max-width: 100%; max-height: 180px; margin-top: 6px; border-radius: 6px; border: 1px solid #cbd5e1; display: block; }
   </style>
 </head>
 <body>
@@ -28,239 +44,802 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = 'yathum_clean_v1';
-      var users = [
-        { name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764' },
-        { name: 'Karthik', role: 'Site Engineer', phone: '9000000002' },
-        { name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003' }
+      var KEY = 'yathum_complete_v20';
+
+      var vasthuList = [
+        { date: '2026-12-10', day: 'Thursday', title: 'Vasthu Day & Muhurtham', note: 'Margazhi - Plot marking and foundation prep' },
+        { date: '2026-12-14', day: 'Monday', title: 'Muhurtham Day', note: 'Favorable morning muhurtham window' },
+        { date: '2026-12-18', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Concrete, lintel and site milestone day' },
+        { date: '2026-12-24', day: 'Thursday', title: 'Vasthu Day', note: 'Monthly Vasthu day' },
+        { date: '2027-01-18', day: 'Monday', title: 'Thai Muhurtham', note: 'Thai auspicious muhurtham day' },
+        { date: '2027-01-22', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Thai Vasthu and bhoomi/griha milestone day' },
+        { date: '2027-02-05', day: 'Friday', title: 'Maasi Muhurtham', note: 'Maasi auspicious construction day' },
+        { date: '2027-02-19', day: 'Friday', title: 'Vasthu Day', note: 'February Vasthu day' },
+        { date: '2027-03-19', day: 'Friday', title: 'Vasthu & Muhurtham', note: 'Panguni Vasthu and muhurtham day' }
       ];
 
-      var state = {
-        user: null,
-        loginErr: '',
+      var appData = {
+        userId: '',
+        tab: 'projects',
+        siteId: '',
+        siteTab: 'overview',
+        showAddSite: false,
         msg: '',
-        activeSiteId: '',
+        loginErr: '',
+        companyGst: '33ABCDE1234F1Z5',
+        gstRate: 18,
+        draftFile: { name: '', url: '', isImg: false },
+        draftPhoto: '',
+        users: [
+          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', salary: 0, active: true, fullAccess: true },
+          { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, active: true, fullAccess: false },
+          { id: 'u3', name: 'Murugan', role: 'Purchase / Office Boy', phone: '9000000003', salary: 12000, active: true, fullAccess: false }
+        ],
+        staff: [
+          { id: 'st1', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', salary: 18000, paid: 0 },
+          { id: 'st2', name: 'Murugan', role: 'Office / Purchase', phone: '9000000003', salary: 12000, paid: 0 }
+        ],
         sites: [
           {
             id: 's1',
             name: '1,277 Sq.Ft House - Royal Garden, Puduvayal',
-            location: 'ROYAL GARDEN, PUDUVAYAL',
+            location: 'ROYAL GARDEN, PUDUVAYAL (SAKKOTTAI TP)',
             client: 'Ganesan S/o Vadivelu',
+            phone: '',
             contract: 3300000,
             received: 0,
+            progress: 10,
             dprs: [],
-            purchases: []
+            purchases: [],
+            labours: [{ id: 'l1', date: '2026-12-09', team: 'Foundation Mason Team', workers: 4, wage: 900 }],
+            subcontractors: [
+              { id: 'sub1', name: 'Velmurugan Electrical & Plumbing', work: 'Concealed conduit & plumbing', agreed: 220000, paid: 50000, docName: '', docUrl: '' }
+            ],
+            docs: [
+              { id: 'doc1', category: 'Agreement', title: 'Construction Agreement Draft', fileName: 'agreement-note.txt', url: '', by: 'Sathish Kumar' }
+            ],
+            gstBills: []
           },
           {
             id: 's2',
             name: "27'x41' Residential Project",
             location: 'DEVAKOTTAI',
             client: 'Murugan S.',
+            phone: '9876543210',
             contract: 2500000,
             received: 1200000,
-            dprs: [{ date: '2026-12-09', work: 'Footing work in progress', by: 'Sathish Kumar' }],
-            purchases: [{ date: '2026-12-09', item: 'Hammer and Chisel', amt: 650 }]
+            progress: 35,
+            dprs: [{ id: 'd1', date: '2026-12-09', work: 'Footing work in progress', by: 'Sathish Kumar', photo: '' }],
+            purchases: [{ id: 'p1', date: '2026-12-09', item: 'Hammer and Chisel', amt: 650, shop: '', gstNo: '' }],
+            labours: [{ id: 'l2', date: '2026-12-08', team: 'Selvam Mason Team', workers: 3, wage: 900 }],
+            subcontractors: [],
+            docs: [],
+            gstBills: []
           }
         ]
       };
 
       try {
-        var saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          var parsed = JSON.parse(saved);
-          if (parsed && Array.isArray(parsed.sites)) state.sites = parsed.sites;
-          if (parsed && parsed.user) state.user = parsed.user;
+        var raw = localStorage.getItem(KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.users) && parsed.users.length) appData.users = parsed.users;
+            if (Array.isArray(parsed.staff)) appData.staff = parsed.staff;
+            if (Array.isArray(parsed.sites) && parsed.sites.length) appData.sites = parsed.sites;
+            if (parsed.companyGst) appData.companyGst = parsed.companyGst;
+            if (parsed.gstRate) appData.gstRate = parsed.gstRate;
+            if (parsed.userId) appData.userId = parsed.userId;
+            if (parsed.tab) appData.tab = parsed.tab;
+            if (parsed.siteId) appData.siteId = parsed.siteId;
+            if (parsed.siteTab) appData.siteTab = parsed.siteTab;
+          }
         }
-      } catch (err) {}
+      } catch (e) {}
 
-      function saveState() {
+      function save() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            user: state.user,
-            sites: state.sites
+          localStorage.setItem(KEY, JSON.stringify({
+            userId: appData.userId,
+            tab: appData.tab,
+            siteId: appData.siteId,
+            siteTab: appData.siteTab,
+            companyGst: appData.companyGst,
+            gstRate: appData.gstRate,
+            users: appData.users,
+            staff: appData.staff,
+            sites: appData.sites
           }));
-        } catch (err) {}
+        } catch (e) {}
       }
 
-      function fmt(num) {
-        return '₹' + (Number(num) || 0).toLocaleString('en-IN');
+      function digits(v) {
+        var s = String(v || '').replace(/\D/g, '');
+        if (s.length === 12 && s.indexOf('91') === 0) s = s.slice(2);
+        return s;
       }
 
-      function esc(str) {
-        return String(str || '')
+      function money(n) {
+        return '₹' + (Number(n) || 0).toLocaleString('en-IN');
+      }
+
+      function esc(v) {
+        return String(v == null ? '' : v)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
 
+      function getUser() {
+        for (var i = 0; i < appData.users.length; i++) {
+          if (appData.users[i].id === appData.userId) return appData.users[i];
+        }
+        return null;
+      }
+
+      function getSite() {
+        for (var i = 0; i < appData.sites.length; i++) {
+          if (appData.sites[i].id === appData.siteId) return appData.sites[i];
+        }
+        return null;
+      }
+
       function render() {
-        saveState();
+        save();
         var root = document.getElementById('root');
         if (!root) return;
 
-        if (!state.user) {
+        var me = getUser();
+        if (!me) {
           root.innerHTML =
             '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
-              '<div class="box" style="max-width:400px;width:100%;">' +
+              '<div class="box" style="max-width:410px;width:100%;">' +
                 '<h3 style="color:#312e81;margin-bottom:6px;">YATHUM ENGINEERING AND CONSTRUCTIONS</h3>' +
-                '<p style="font-size:12px;color:#475569;margin-bottom:10px;">பதிவு செய்யப்பட்ட மொபைல் நம்பர் கொடுத்து உள்ளே செல்லவும்.</p>' +
-                (state.loginErr ? '<div style="background:#fee2e2;color:#991b1b;padding:8px;border-radius:6px;font-size:12px;margin-bottom:8px;">' + esc(state.loginErr) + '</div>' : '') +
-                '<label>Mobile Number</label>' +
-                '<input id="loginPhone" type="text" value="9500203764" />' +
-                '<button id="loginBtn" type="button" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
+                '<p style="font-size:12px;color:#475569;margin-bottom:10px;">பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் உள்ளே செல்லவும்.</p>' +
+                (appData.loginErr ? '<div class="err">' + esc(appData.loginErr) + '</div>' : '') +
+                '<label>Registered Mobile Number</label>' +
+                '<input id="inLoginPhone" type="text" value="9500203764" />' +
+                '<button id="btnLogin" type="button" class="btn btn-blue" style="width:100%;padding:10px;">Open App</button>' +
+                '<p style="font-size:11px;color:#64748b;margin-top:10px;">Owner: 9500203764 • Staff: 9000000002 / 9000000003</p>' +
               '</div>' +
             '</div>';
 
-          document.getElementById('loginBtn').onclick = function () {
-            var ph = String(document.getElementById('loginPhone').value || '').replace(/\D/g, '');
-            var found = null;
-            for (var i = 0; i < users.length; i++) {
-              if (users[i].phone === ph) found = users[i];
+          document.getElementById('btnLogin').onclick = function () {
+            var ph = digits(document.getElementById('inLoginPhone').value);
+            var match = null;
+            for (var i = 0; i < appData.users.length; i++) {
+              if (digits(appData.users[i].phone) === ph) match = appData.users[i];
             }
-            if (!found) {
-              state.loginErr = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை.';
+            if (!match) {
+              appData.loginErr = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை. Access / Profile பகுதியில் சேர்க்கவும்.';
               render();
               return;
             }
-            state.loginErr = '';
-            state.user = found;
-            state.msg = 'வணக்கம் ' + found.name + '! உள்ளே வந்துவிட்டீர்கள்.';
+            if (match.active === false) {
+              appData.loginErr = 'இந்த நம்பர் தற்போது Hold / Inactive நிலையில் உள்ளது.';
+              render();
+              return;
+            }
+            appData.loginErr = '';
+            appData.msg = 'வணக்கம் ' + match.name + ' (' + match.role + ')!';
+            appData.userId = match.id;
             render();
           };
           return;
         }
 
-        var selected = null;
-        for (var s = 0; s < state.sites.length; s++) {
-          if (state.sites[s].id === state.activeSiteId) selected = state.sites[s];
+        var isOwner = me.role === 'MD / Owner' || me.fullAccess === true;
+        var site = getSite();
+
+        var sideHtml = '';
+        if (site) {
+          sideHtml += '<button id="btnBackProjects" type="button" class="side-btn">← All Projects</button>';
+          sideHtml += '<div style="font-size:12px;font-weight:bold;color:#312e81;margin-bottom:8px;">' + esc(site.name) + '</div>';
+          var stabs = [
+            ['overview', 'Amount & Edit'],
+            ['docs', 'Agreement & Docs (' + (site.docs || []).length + ')'],
+            ['sub', 'Sub-Contractor (' + (site.subcontractors || []).length + ')'],
+            ['labour', 'Site Labour (' + (site.labours || []).length + ')'],
+            ['dpr', 'Daily Report (' + (site.dprs || []).length + ')'],
+            ['purchase', 'Purchase (' + (site.purchases || []).length + ')'],
+            ['gst', 'GST Bill (' + (site.gstBills || []).length + ')']
+          ];
+          for (var i = 0; i < stabs.length; i++) {
+            sideHtml += '<button type="button" class="side-btn ' + (appData.siteTab === stabs[i][0] ? 'active' : '') + '" data-stab="' + stabs[i][0] + '">' + stabs[i][1] + '</button>';
+          }
+        } else {
+          var mtabs = [
+            ['projects', 'All Projects (' + appData.sites.length + ')'],
+            ['staff', 'Staff File (' + appData.staff.length + ')'],
+            ['gst_admin', 'GST & Profile / Access'],
+            ['vasthu', 'Vasthu & Muhurtham']
+          ];
+          for (var m = 0; m < mtabs.length; m++) {
+            sideHtml += '<button type="button" class="side-btn ' + (appData.tab === mtabs[m][0] ? 'active' : '') + '" data-mtab="' + mtabs[m][0] + '">' + mtabs[m][1] + '</button>';
+          }
         }
 
-        var bodyHtml = state.msg ? '<div class="ok">' + esc(state.msg) + '</div>' : '';
+        var body = appData.msg ? '<div class="ok">' + esc(appData.msg) + '</div>' : '';
 
-        if (selected) {
-          var purTotal = 0;
-          var purRows = '';
-          for (var p = 0; p < selected.purchases.length; p++) {
-            purTotal += Number(selected.purchases[p].amt) || 0;
-            purRows += '<div class="card"><strong>' + esc(selected.purchases[p].date) + '</strong> — ' + esc(selected.purchases[p].item) + ' : <strong>' + fmt(selected.purchases[p].amt) + '</strong></div>';
-          }
+        if (site) {
+          var purSum = 0;
+          for (var p = 0; p < (site.purchases || []).length; p++) purSum += Number(site.purchases[p].amt) || 0;
+          var labSum = 0;
+          for (var l = 0; l < (site.labours || []).length; l++) labSum += (Number(site.labours[l].workers) || 0) * (Number(site.labours[l].wage) || 0);
+          var subSum = 0;
+          for (var sb = 0; sb < (site.subcontractors || []).length; sb++) subSum += Number(site.subcontractors[sb].paid) || 0;
+          var bal = (Number(site.contract) || 0) - (Number(site.received) || 0);
+          var outSum = purSum + labSum + subSum;
 
-          var dprRows = '';
-          for (var d = 0; d < selected.dprs.length; d++) {
-            dprRows += '<div class="card"><strong>' + esc(selected.dprs[d].date) + '</strong> — ' + esc(selected.dprs[d].work) + ' <span style="font-size:11px;color:#64748b;">(' + esc(selected.dprs[d].by) + ')</span></div>';
-          }
+          if (appData.siteTab === 'overview') {
+            body +=
+              '<div class="box">' +
+                '<h3>' + esc(site.name) + ' <span class="badge">' + (isOwner ? 'Owner Full Access' : 'Staff View') + '</span></h3>' +
+                '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(site.client) + ' • Location: ' + esc(site.location) + '</p>' +
+                '<div class="grid-3" style="margin-top:10px;">' +
+                  '<div class="card"><div>Contract</div><strong>' + money(site.contract) + '</strong></div>' +
+                  '<div class="card"><div>Received</div><strong style="color:#059669;">' + money(site.received) + '</strong></div>' +
+                  '<div class="card"><div>Client Balance</div><strong style="color:#d97706;">' + money(bal) + '</strong></div>' +
+                  '<div class="card"><div>Purchase</div><strong style="color:#dc2626;">' + money(purSum) + '</strong></div>' +
+                  '<div class="card"><div>Labour</div><strong style="color:#dc2626;">' + money(labSum) + '</strong></div>' +
+                  '<div class="card"><div>Sub-Contractor Paid</div><strong style="color:#dc2626;">' + money(subSum) + '</strong></div>' +
+                '</div>' +
+              '</div>';
 
-          var bal = (Number(selected.contract) || 0) - (Number(selected.received) || 0);
-
-          bodyHtml +=
-            '<button id="backBtn" type="button" class="btn btn-gray" style="margin-bottom:10px;">← All Projects</button>' +
-            '<div class="box">' +
-              '<h3>' + esc(selected.name) + '</h3>' +
-              '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(selected.client) + ' • Location: ' + esc(selected.location) + '</p>' +
-              '<div class="grid-2" style="margin-top:10px;">' +
-                '<div class="card">Contract: <strong>' + fmt(selected.contract) + '</strong></div>' +
-                '<div class="card">Received: <strong style="color:#059669;">' + fmt(selected.received) + '</strong></div>' +
-                '<div class="card">Balance: <strong style="color:#d97706;">' + fmt(bal) + '</strong></div>' +
-                '<div class="card">Purchase Total: <strong style="color:#dc2626;">' + fmt(purTotal) + '</strong></div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="box">' +
-              '<h4>Payment Update</h4>' +
-              '<label>Received Amount (₹)</label>' +
-              '<input id="recvInput" type="number" value="' + (Number(selected.received) || 0) + '" />' +
-              '<button id="saveRecvBtn" type="button" class="btn btn-blue">Save Received Amount</button>' +
-            '</div>' +
-            '<div class="box">' +
-              '<h4>Daily Report (DPR)</h4>' +
-              '<label>Work Update</label>' +
-              '<input id="dprInput" type="text" placeholder="Today site work..." />' +
-              '<button id="addDprBtn" type="button" class="btn btn-amber">Add DPR</button>' +
-              dprRows +
-            '</div>' +
-            '<div class="box">' +
-              '<h4>Purchase Entry</h4>' +
-              '<div class="grid-2">' +
-                '<div><label>Item</label><input id="purItem" type="text" placeholder="Cement / Steel" /></div>' +
-                '<div><label>Amount (₹)</label><input id="purAmt" type="number" value="500" /></div>' +
-              '</div>' +
-              '<button id="addPurBtn" type="button" class="btn btn-green">Add Purchase</button>' +
-              purRows +
-            '</div>';
-        } else {
-          var siteCards = '';
-          for (var i2 = 0; i2 < state.sites.length; i2++) {
-            var item = state.sites[i2];
-            var b0 = (Number(item.contract) || 0) - (Number(item.received) || 0);
-            siteCards +=
-              '<div class="box" style="cursor:pointer;" data-site="' + esc(item.id) + '">' +
-                '<h4>' + esc(item.name) + '</h4>' +
-                '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(item.client) + ' • Contract: ' + fmt(item.contract) + ' • Received: ' + fmt(item.received) + ' • Balance: <strong>' + fmt(b0) + '</strong></p>' +
+            if (isOwner) {
+              body +=
+                '<div class="box">' +
+                  '<h4>Edit Project, Agreement & Payment</h4>' +
+                  '<div class="grid-2">' +
+                    '<div><label>Project Name</label><input id="edSiteName" type="text" value="' + esc(site.name) + '" /></div>' +
+                    '<div><label>Location</label><input id="edSiteLoc" type="text" value="' + esc(site.location) + '" /></div>' +
+                    '<div><label>Client Name</label><input id="edSiteClient" type="text" value="' + esc(site.client) + '" /></div>' +
+                    '<div><label>Client Phone</label><input id="edSitePhone" type="text" value="' + esc(site.phone || '') + '" /></div>' +
+                    '<div><label>Contract Amount (₹)</label><input id="edSiteContract" type="number" value="' + (Number(site.contract) || 0) + '" /></div>' +
+                    '<div><label>Received Amount (₹)</label><input id="edSiteRecv" type="number" value="' + (Number(site.received) || 0) + '" /></div>' +
+                  '</div>' +
+                  '<button id="btnSaveSiteEdit" type="button" class="btn btn-blue">Save Project Changes</button>' +
+                '</div>';
+            } else {
+              body += '<div class="box"><p style="font-size:12px;color:#92400e;">Agreement & Amount மாற்றும் அனுமதி Owner-க்கு மட்டுமே உள்ளது.</p></div>';
+            }
+          } else if (appData.siteTab === 'docs') {
+            var docCards = '';
+            for (var dc = 0; dc < (site.docs || []).length; dc++) {
+              var d0 = site.docs[dc];
+              docCards +=
+                '<div class="card">' +
+                  '<div>' +
+                    '<span class="badge">' + esc(d0.category || 'Document') + '</span> <strong>' + esc(d0.title) + '</strong>' +
+                    '<div style="font-size:11px;color:#64748b;">File: ' + esc(d0.fileName || 'saved') + ' • By: ' + esc(d0.by || '') + '</div>' +
+                  '</div>' +
+                  (d0.url ? '<a class="btn btn-green" href="' + d0.url + '" download="' + esc(d0.fileName || 'document') + '">Download</a>' : '') +
+                '</div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Agreement, Plan & Document File Vault</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Document Type</label><select id="inDocCat"><option>Agreement</option><option>Floor Plan</option><option>Elevation</option><option>Approval / Bill</option></select></div>' +
+                  '<div><label>Document Title</label><input id="inDocTitle" type="text" placeholder="Client Agreement / Plan / Bill" /></div>' +
+                '</div>' +
+                '<label>Attach File (PDF / Image / Doc)</label>' +
+                '<input id="inDocFile" type="file" />' +
+                (appData.draftFile.isImg && appData.draftFile.url ? '<img class="thumb" src="' + appData.draftFile.url + '" />' : '') +
+                '<button id="btnSaveDoc" type="button" class="btn btn-blue">Save to Project File</button>' +
+                (docCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No documents saved yet.</p>') +
+              '</div>';
+          } else if (appData.siteTab === 'sub') {
+            var subCards = '';
+            for (var sbi = 0; sbi < (site.subcontractors || []).length; sbi++) {
+              var sb0 = site.subcontractors[sbi];
+              var sbal = (Number(sb0.agreed) || 0) - (Number(sb0.paid) || 0);
+              subCards +=
+                '<div class="card">' +
+                  '<div>' +
+                    '<strong>' + esc(sb0.name) + '</strong> — ' + esc(sb0.work) +
+                    '<div style="font-size:12px;color:#334155;margin-top:3px;">Agreed: <strong>' + money(sb0.agreed) + '</strong> • Paid: <strong style="color:#059669;">' + money(sb0.paid) + '</strong> • Balance: <strong style="color:#d97706;">' + money(sbal) + '</strong></div>' +
+                  '</div>' +
+                  (sb0.docUrl ? '<a class="btn btn-green" href="' + sb0.docUrl + '" download="' + esc(sb0.docName || 'subcontractor-doc') + '">File</a>' : '') +
+                '</div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Sub-Contractor Separate File</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Sub-Contractor Name</label><input id="inSubName" type="text" placeholder="Name / Agency" /></div>' +
+                  '<div><label>Work Scope</label><input id="inSubWork" type="text" placeholder="Tiles / Painting / Electrical" /></div>' +
+                  '<div><label>Agreed Value (₹)</label><input id="inSubAgreed" type="number" value="100000" /></div>' +
+                  '<div><label>Paid Amount (₹)</label><input id="inSubPaid" type="number" value="0" /></div>' +
+                '</div>' +
+                '<label>Sub-Contractor Bill / Agreement File</label>' +
+                '<input id="inSubFile" type="file" />' +
+                '<button id="btnAddSub" type="button" class="btn btn-amber">+ Save Sub-Contractor Entry</button>' +
+                (subCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No sub-contractor entries yet.</p>') +
+              '</div>';
+          } else if (appData.siteTab === 'labour') {
+            var labCards = '';
+            for (var li = 0; li < (site.labours || []).length; li++) {
+              var l0 = site.labours[li];
+              var ltot = (Number(l0.workers) || 0) * (Number(l0.wage) || 0);
+              labCards += '<div class="card"><div><strong>' + esc(l0.date) + '</strong> — ' + esc(l0.team) + ' (' + esc(l0.workers) + ' × ' + money(l0.wage) + ')</div><strong>' + money(ltot) + '</strong></div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Site Labour Separate Register</h4>' +
+                '<div class="grid-3">' +
+                  '<div><label>Mason / Labour Team</label><input id="inLabTeam" type="text" placeholder="Mason / Helper" /></div>' +
+                  '<div><label>Workers</label><input id="inLabCnt" type="number" value="2" /></div>' +
+                  '<div><label>Day Wage (₹)</label><input id="inLabWage" type="number" value="850" /></div>' +
+                '</div>' +
+                '<button id="btnAddLab" type="button" class="btn btn-blue">+ Add Labour Entry</button>' +
+                (labCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No labour entries yet.</p>') +
+              '</div>';
+          } else if (appData.siteTab === 'dpr') {
+            var dprCards = '';
+            for (var di = 0; di < (site.dprs || []).length; di++) {
+              var dp0 = site.dprs[di];
+              dprCards +=
+                '<div class="card">' +
+                  '<div>' +
+                    '<strong>' + esc(dp0.date) + '</strong> — ' + esc(dp0.work) +
+                    '<div style="font-size:11px;color:#64748b;">By: ' + esc(dp0.by) + '</div>' +
+                    (dp0.photo ? '<img class="thumb" src="' + dp0.photo + '" />' : '') +
+                  '</div>' +
+                '</div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Daily Progress Report (DPR)</h4>' +
+                '<label>Work Done Today</label>' +
+                '<textarea id="inDprText" rows="2" placeholder="Today construction update..."></textarea>' +
+                '<label>Site Photo</label>' +
+                '<input id="inDprPhoto" type="file" accept="image/*" />' +
+                (appData.draftPhoto ? '<img class="thumb" src="' + appData.draftPhoto + '" />' : '') +
+                '<button id="btnAddDpr" type="button" class="btn btn-amber">+ Save DPR</button>' +
+                (dprCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No DPR yet.</p>') +
+              '</div>';
+          } else if (appData.siteTab === 'purchase') {
+            var purCards = '';
+            for (var pri = 0; pri < (site.purchases || []).length; pri++) {
+              var pr0 = site.purchases[pri];
+              purCards += '<div class="card"><div><strong>' + esc(pr0.date) + '</strong> — ' + esc(pr0.item) + (pr0.shop ? ' (' + esc(pr0.shop) + ')' : '') + '</div><strong>' + money(pr0.amt) + '</strong></div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>Material Purchase Entry</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Item / Material</label><input id="inPurItem" type="text" placeholder="Cement / Steel / Sand" /></div>' +
+                  '<div><label>Amount (₹)</label><input id="inPurAmt" type="number" value="500" /></div>' +
+                  '<div><label>Supplier / Shop</label><input id="inPurShop" type="text" placeholder="Shop name" /></div>' +
+                  '<div><label>Supplier GSTIN</label><input id="inPurGst" type="text" placeholder="Optional GSTIN" /></div>' +
+                '</div>' +
+                '<button id="btnAddPur" type="button" class="btn btn-green">+ Add Purchase</button>' +
+                (purCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No purchases yet.</p>') +
+              '</div>';
+          } else if (appData.siteTab === 'gst') {
+            var gstCards = '';
+            for (var gi = 0; gi < (site.gstBills || []).length; gi++) {
+              var gb0 = site.gstBills[gi];
+              gstCards +=
+                '<div class="card">' +
+                  '<div>' +
+                    '<strong>' + esc(gb0.invNo) + '</strong> • ' + esc(gb0.date) +
+                    '<div style="font-size:12px;color:#334155;">GSTIN: ' + esc(gb0.gstin) + ' • Taxable: ' + money(gb0.taxable) + ' + GST (' + gb0.rate + '%): ' + money(gb0.gstAmt) + ' = <strong>' + money(gb0.total) + '</strong></div>' +
+                  '</div>' +
+                '</div>';
+            }
+            body +=
+              '<div class="box">' +
+                '<h4>GST Bill Generator (Company GSTIN: ' + esc(appData.companyGst) + ')</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Invoice No</label><input id="inGstInv" type="text" value="YTH-' + ((site.gstBills || []).length + 101) + '" /></div>' +
+                  '<div><label>Taxable Amount (₹)</label><input id="inGstTax" type="number" value="500000" /></div>' +
+                  '<div><label>GST %</label><select id="inGstPct"><option value="18">18%</option><option value="12">12%</option><option value="5">5%</option></select></div>' +
+                  '<div><label>Milestone / Note</label><input id="inGstNote" type="text" value="Stage Billing" /></div>' +
+                '</div>' +
+                '<button id="btnGenGst" type="button" class="btn btn-blue">Generate GST Bill</button>' +
+                (gstCards || '<p style="font-size:12px;color:#64748b;margin-top:8px;">No GST bills yet.</p>') +
               '</div>';
           }
-          bodyHtml += '<h3 style="margin-bottom:10px;">Projects (' + state.sites.length + ')</h3>' + siteCards;
+        } else if (appData.tab === 'projects') {
+          body +=
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">' +
+              '<h3>All Projects (' + appData.sites.length + ')</h3>' +
+              (isOwner ? '<button id="btnToggleNewSite" type="button" class="btn btn-blue">+ New Project</button>' : '') +
+            '</div>';
+
+          if (appData.showAddSite && isOwner) {
+            body +=
+              '<div class="box">' +
+                '<h4>Create New Project</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>Project Name</label><input id="newSiteName" type="text" placeholder="Site Name" /></div>' +
+                  '<div><label>Location</label><input id="newSiteLoc" type="text" placeholder="Devakottai / Puduvayal" /></div>' +
+                  '<div><label>Client Name</label><input id="newSiteClient" type="text" placeholder="Client Name" /></div>' +
+                  '<div><label>Contract Value (₹)</label><input id="newSiteContract" type="number" value="3000000" /></div>' +
+                '</div>' +
+                '<button id="btnCreateSite" type="button" class="btn btn-green">Save New Project</button>' +
+              '</div>';
+          }
+
+          for (var s = 0; s < appData.sites.length; s++) {
+            var sp = appData.sites[s];
+            var sbal = (Number(sp.contract) || 0) - (Number(sp.received) || 0);
+            body +=
+              '<div class="box" style="cursor:pointer;" data-opensite="' + esc(sp.id) + '">' +
+                '<h4>' + esc(sp.name) + '</h4>' +
+                '<p style="font-size:12px;color:#475569;margin-top:4px;">Client: ' + esc(sp.client) + ' • Location: ' + esc(sp.location) + '</p>' +
+                '<p style="font-size:12px;font-weight:bold;margin-top:8px;">Contract: ' + money(sp.contract) + ' • Received: <span style="color:#059669;">' + money(sp.received) + '</span> • Balance: <span style="color:#d97706;">' + money(sbal) + '</span></p>' +
+              '</div>';
+          }
+        } else if (appData.tab === 'staff') {
+          var stCards = '';
+          for (var sti = 0; sti < appData.staff.length; sti++) {
+            var sf = appData.staff[sti];
+            var sdue = (Number(sf.salary) || 0) - (Number(sf.paid) || 0);
+            stCards +=
+              '<div class="card">' +
+                '<div>' +
+                  '<strong>' + esc(sf.name) + '</strong> (' + esc(sf.role) + ') • Mob: ' + esc(sf.phone) +
+                  '<div style="font-size:12px;color:#334155;">Salary: <strong>' + money(sf.salary) + '</strong> • Paid: ' + money(sf.paid) + ' • Due: <strong>' + money(sdue) + '</strong></div>' +
+                '</div>' +
+              '</div>';
+          }
+          body +=
+            '<div class="box">' +
+              '<h4>Staff File & Salary Register</h4>' +
+              '<div class="grid-2">' +
+                '<div><label>Staff Name</label><input id="inStName" type="text" placeholder="Name" /></div>' +
+                '<div><label>Role</label><input id="inStRole" type="text" value="Site Engineer" /></div>' +
+                '<div><label>Mobile</label><input id="inStPhone" type="text" placeholder="9876543210" /></div>' +
+                '<div><label>Monthly Salary (₹)</label><input id="inStSal" type="number" value="15000" /></div>' +
+              '</div>' +
+              '<button id="btnAddStaff" type="button" class="btn btn-blue">+ Add Staff</button>' +
+              (stCards || '') +
+            '</div>';
+        } else if (appData.tab === 'gst_admin') {
+          var usrCards = '';
+          for (var ui = 0; ui < appData.users.length; ui++) {
+            var u = appData.users[ui];
+            usrCards +=
+              '<div class="card">' +
+                '<div>' +
+                  '<strong>' + esc(u.name) + '</strong> (' + esc(u.role) + ') • Mobile: <strong>' + esc(u.phone) + '</strong>' +
+                  '<div style="font-size:11px;color:#64748b;">Status: ' + (u.active !== false ? 'Active' : 'Hold') + ' • Access: ' + (u.role === 'MD / Owner' || u.fullAccess ? 'Full Owner Access' : 'Limited') + '</div>' +
+                '</div>' +
+                (isOwner && u.role !== 'MD / Owner' ?
+                  '<button type="button" class="btn btn-gray" data-toggleusr="' + esc(u.id) + '">' + (u.active !== false ? 'Hold Access' : 'Approve Access') + '</button>' : '') +
+              '</div>';
+          }
+
+          body +=
+            '<div class="box">' +
+              '<h4>Owner Profile, Mobile Login & GST Settings</h4>' +
+              '<div class="grid-2">' +
+                '<div><label>Your Name</label><input id="inProfName" type="text" value="' + esc(me.name) + '" /></div>' +
+                '<div><label>Your Login Mobile</label><input id="inProfPhone" type="text" value="' + esc(me.phone) + '" /></div>' +
+                '<div><label>YATHUM Company GSTIN</label><input id="inCompGst" type="text" value="' + esc(appData.companyGst) + '" /></div>' +
+                '<div><label>Default GST %</label><input id="inDefGst" type="number" value="' + (Number(appData.gstRate) || 18) + '" /></div>' +
+              '</div>' +
+              '<button id="btnSaveProfGst" type="button" class="btn btn-green">Update Profile & GST</button>' +
+            '</div>';
+
+          if (isOwner) {
+            body +=
+              '<div class="box">' +
+                '<h4>Add Authorized User (Mobile Login Control)</h4>' +
+                '<div class="grid-2">' +
+                  '<div><label>User Name</label><input id="inNewUsrName" type="text" placeholder="Name" /></div>' +
+                  '<div><label>Role</label><select id="inNewUsrRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>MD / Owner</option></select></div>' +
+                  '<div><label>10-Digit Mobile</label><input id="inNewUsrPhone" type="text" placeholder="9876543210" /></div>' +
+                '</div>' +
+                '<button id="btnAddUsr" type="button" class="btn btn-blue">+ Add Mobile Access</button>' +
+              '</div>';
+          }
+
+          body += '<div class="box"><h4>Authorized Mobile Users</h4>' + usrCards + '</div>';
+        } else {
+          var vCards = '';
+          for (var vi = 0; vi < vasthuList.length; vi++) {
+            var v0 = vasthuList[vi];
+            vCards += '<div class="card"><div><strong>' + esc(v0.date) + ' (' + esc(v0.day) + ') — ' + esc(v0.title) + '</strong><div style="font-size:12px;color:#475569;">' + esc(v0.note) + '</div></div></div>';
+          }
+          body += '<div class="box"><h4>Vasthu & Muhurtham Calendar (2026–2027)</h4>' + vCards + '</div>';
         }
 
         root.innerHTML =
           '<div class="top">' +
-            '<div><strong>YATHUM ENGINEERING AND CONSTRUCTIONS</strong> <span style="font-size:12px;">(' + esc(state.user.name) + ')</span></div>' +
-            '<button id="lockBtn" type="button" class="btn btn-gray">Lock</button>' +
+            '<div><strong>YATHUM ENGINEERING AND CONSTRUCTIONS</strong> <span style="font-size:12px;">(' + esc(me.name) + ' • ' + esc(me.role) + ')</span></div>' +
+            '<button id="btnLock" type="button" class="btn btn-gray">Lock</button>' +
           '</div>' +
-          '<div class="wrap">' + bodyHtml + '</div>';
+          '<div class="nav">' +
+            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'projects' ? 'active' : '') + '" data-mtab="projects">Projects</button>' +
+            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'staff' ? 'active' : '') + '" data-mtab="staff">Staff File</button>' +
+            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'gst_admin' ? 'active' : '') + '" data-mtab="gst_admin">GST & Profile</button>' +
+            '<button type="button" class="nav-btn ' + (!site && appData.tab === 'vasthu' ? 'active' : '') + '" data-mtab="vasthu">Vasthu</button>' +
+          '</div>' +
+          '<div class="layout">' +
+            '<div class="side">' + sideHtml + '</div>' +
+            '<div class="main">' + body + '</div>' +
+          '</div>';
 
-        document.getElementById('lockBtn').onclick = function () {
-          state.user = null;
-          state.activeSiteId = '';
-          state.msg = '';
+        bindEvents(me, site, isOwner);
+      }
+
+      function bindEvents(me, site, isOwner) {
+        var lockBtn = document.getElementById('btnLock');
+        if (lockBtn) lockBtn.onclick = function () { appData.userId = ''; appData.msg = ''; render(); };
+
+        var backBtn = document.getElementById('btnBackProjects');
+        if (backBtn) backBtn.onclick = function () { appData.siteId = ''; appData.msg = ''; render(); };
+
+        var mtabs = document.querySelectorAll('[data-mtab]');
+        for (var i = 0; i < mtabs.length; i++) {
+          mtabs[i].onclick = function () {
+            appData.siteId = '';
+            appData.tab = this.getAttribute('data-mtab');
+            appData.msg = '';
+            render();
+          };
+        }
+
+        var stabs = document.querySelectorAll('[data-stab]');
+        for (var j = 0; j < stabs.length; j++) {
+          stabs[j].onclick = function () {
+            appData.siteTab = this.getAttribute('data-stab');
+            appData.msg = '';
+            render();
+          };
+        }
+
+        var openSites = document.querySelectorAll('[data-opensite]');
+        for (var k = 0; k < openSites.length; k++) {
+          openSites[k].onclick = function () {
+            appData.siteId = this.getAttribute('data-opensite');
+            appData.siteTab = 'overview';
+            appData.msg = '';
+            render();
+          };
+        }
+
+        var bToggleNew = document.getElementById('btnToggleNewSite');
+        if (bToggleNew) bToggleNew.onclick = function () { appData.showAddSite = !appData.showAddSite; render(); };
+
+        var bCreateSite = document.getElementById('btnCreateSite');
+        if (bCreateSite) bCreateSite.onclick = function () {
+          var nm = String(document.getElementById('newSiteName').value || '').trim();
+          if (!nm) return;
+          var ns = {
+            id: 's-' + Date.now(),
+            name: nm,
+            location: String(document.getElementById('newSiteLoc').value || '').trim() || 'DEVAKOTTAI',
+            client: String(document.getElementById('newSiteClient').value || '').trim() || 'Client',
+            phone: '',
+            contract: Number(document.getElementById('newSiteContract').value) || 0,
+            received: 0,
+            progress: 0,
+            dprs: [],
+            purchases: [],
+            labours: [],
+            subcontractors: [],
+            docs: [],
+            gstBills: []
+          };
+          appData.sites.unshift(ns);
+          appData.showAddSite = false;
+          appData.siteId = ns.id;
+          appData.msg = 'புதிய ப்ராஜெக்ட் சேர்க்கப்பட்டது.';
           render();
         };
 
-        var siteEls = document.querySelectorAll('[data-site]');
-        for (var k = 0; k < siteEls.length; k++) {
-          siteEls[k].onclick = function () {
-            state.activeSiteId = this.getAttribute('data-site');
-            state.msg = '';
+        if (site) {
+          var bSaveSite = document.getElementById('btnSaveSiteEdit');
+          if (bSaveSite) bSaveSite.onclick = function () {
+            site.name = String(document.getElementById('edSiteName').value || '').trim() || site.name;
+            site.location = String(document.getElementById('edSiteLoc').value || '').trim() || site.location;
+            site.client = String(document.getElementById('edSiteClient').value || '').trim() || site.client;
+            site.phone = String(document.getElementById('edSitePhone').value || '').trim();
+            site.contract = Number(document.getElementById('edSiteContract').value) || 0;
+            site.received = Number(document.getElementById('edSiteRecv').value) || 0;
+            appData.msg = 'ப்ராஜெக்ட் & அமௌன்ட் விவரம் சேமிக்கப்பட்டது.';
+            render();
+          };
+
+          var docInput = document.getElementById('inDocFile');
+          if (docInput) docInput.onchange = function (e) {
+            var f = e.target.files && e.target.files[0];
+            if (!f) return;
+            var rd = new FileReader();
+            rd.onload = function () {
+              appData.draftFile = { name: f.name, url: String(rd.result || ''), isImg: f.type.indexOf('image/') === 0 };
+              render();
+            };
+            rd.readAsDataURL(f);
+          };
+
+          var bSaveDoc = document.getElementById('btnSaveDoc');
+          if (bSaveDoc) bSaveDoc.onclick = function () {
+            var tt = String(document.getElementById('inDocTitle').value || '').trim();
+            if (!tt && !appData.draftFile.name) return;
+            site.docs = site.docs || [];
+            site.docs.unshift({
+              id: 'd-' + Date.now(),
+              category: document.getElementById('inDocCat').value,
+              title: tt || appData.draftFile.name,
+              fileName: appData.draftFile.name || 'file',
+              url: appData.draftFile.url || '',
+              by: me.name
+            });
+            appData.draftFile = { name: '', url: '', isImg: false };
+            appData.msg = 'டாக்குமெண்ட் சேமிக்கப்பட்டது.';
+            render();
+          };
+
+          var subInput = document.getElementById('inSubFile');
+          if (subInput) subInput.onchange = function (e) {
+            var f2 = e.target.files && e.target.files[0];
+            if (!f2) return;
+            var rd2 = new FileReader();
+            rd2.onload = function () {
+              appData.draftFile = { name: f2.name, url: String(rd2.result || ''), isImg: f2.type.indexOf('image/') === 0 };
+            };
+            rd2.readAsDataURL(f2);
+          };
+
+          var bAddSub = document.getElementById('btnAddSub');
+          if (bAddSub) bAddSub.onclick = function () {
+            var snm = String(document.getElementById('inSubName').value || '').trim();
+            if (!snm) return;
+            site.subcontractors = site.subcontractors || [];
+            site.subcontractors.unshift({
+              id: 'sb-' + Date.now(),
+              name: snm,
+              work: String(document.getElementById('inSubWork').value || '').trim() || 'Work',
+              agreed: Number(document.getElementById('inSubAgreed').value) || 0,
+              paid: Number(document.getElementById('inSubPaid').value) || 0,
+              docName: appData.draftFile.name || '',
+              docUrl: appData.draftFile.url || ''
+            });
+            appData.draftFile = { name: '', url: '', isImg: false };
+            appData.msg = 'சப்-கான்ட்ராக்டர் பதிவு சேர்க்கப்பட்டது.';
+            render();
+          };
+
+          var bAddLab = document.getElementById('btnAddLab');
+          if (bAddLab) bAddLab.onclick = function () {
+            var tm = String(document.getElementById('inLabTeam').value || '').trim();
+            if (!tm) return;
+            site.labours = site.labours || [];
+            site.labours.unshift({
+              id: 'lb-' + Date.now(),
+              date: '2026-12-09',
+              team: tm,
+              workers: Number(document.getElementById('inLabCnt').value) || 1,
+              wage: Number(document.getElementById('inLabWage').value) || 0
+            });
+            appData.msg = 'லேபர் பதிவு சேர்க்கப்பட்டது.';
+            render();
+          };
+
+          var dprPhoto = document.getElementById('inDprPhoto');
+          if (dprPhoto) dprPhoto.onchange = function (e) {
+            var f3 = e.target.files && e.target.files[0];
+            if (!f3) return;
+            var rd3 = new FileReader();
+            rd3.onload = function () {
+              appData.draftPhoto = String(rd3.result || '');
+              render();
+            };
+            rd3.readAsDataURL(f3);
+          };
+
+          var bAddDpr = document.getElementById('btnAddDpr');
+          if (bAddDpr) bAddDpr.onclick = function () {
+            var txt = String(document.getElementById('inDprText').value || '').trim();
+            if (!txt) return;
+            site.dprs = site.dprs || [];
+            site.dprs.unshift({ id: 'dp-' + Date.now(), date: '2026-12-09', work: txt, by: me.name, photo: appData.draftPhoto || '' });
+            appData.draftPhoto = '';
+            appData.msg = 'DPR சேர்க்கப்பட்டது.';
+            render();
+          };
+
+          var bAddPur = document.getElementById('btnAddPur');
+          if (bAddPur) bAddPur.onclick = function () {
+            var itm = String(document.getElementById('inPurItem').value || '').trim();
+            if (!itm) return;
+            site.purchases = site.purchases || [];
+            site.purchases.unshift({
+              id: 'pu-' + Date.now(),
+              date: '2026-12-09',
+              item: itm,
+              amt: Number(document.getElementById('inPurAmt').value) || 0,
+              shop: String(document.getElementById('inPurShop').value || '').trim(),
+              gstNo: String(document.getElementById('inPurGst').value || '').trim()
+            });
+            appData.msg = 'Purchase சேர்க்கப்பட்டது.';
+            render();
+          };
+
+          var bGenGst = document.getElementById('btnGenGst');
+          if (bGenGst) bGenGst.onclick = function () {
+            var tax = Number(document.getElementById('inGstTax').value) || 0;
+            var pct = Number(document.getElementById('inGstPct').value) || 18;
+            if (tax <= 0) return;
+            var gAmt = Math.round((tax * pct) / 100);
+            site.gstBills = site.gstBills || [];
+            site.gstBills.unshift({
+              id: 'gb-' + Date.now(),
+              invNo: String(document.getElementById('inGstInv').value || '').trim() || ('YTH-' + Date.now()),
+              date: '2026-12-09',
+              gstin: appData.companyGst,
+              taxable: tax,
+              rate: pct,
+              gstAmt: gAmt,
+              total: tax + gAmt,
+              note: String(document.getElementById('inGstNote').value || '').trim()
+            });
+            appData.msg = 'GST Bill உருவாக்கப்பட்டது.';
             render();
           };
         }
 
-        var backBtn = document.getElementById('backBtn');
-        if (backBtn) {
-          backBtn.onclick = function () {
-            state.activeSiteId = '';
-            state.msg = '';
-            render();
-          };
-        }
+        var bAddStaff = document.getElementById('btnAddStaff');
+        if (bAddStaff) bAddStaff.onclick = function () {
+          var sn = String(document.getElementById('inStName').value || '').trim();
+          if (!sn) return;
+          appData.staff.unshift({
+            id: 'st-' + Date.now(),
+            name: sn,
+            role: String(document.getElementById('inStRole').value || '').trim() || 'Staff',
+            phone: digits(document.getElementById('inStPhone').value),
+            salary: Number(document.getElementById('inStSal').value) || 0,
+            paid: 0
+          });
+          appData.msg = 'ஸ்டாஃப் சேர்க்கப்பட்டது.';
+          render();
+        };
 
-        var saveRecvBtn = document.getElementById('saveRecvBtn');
-        if (saveRecvBtn && selected) {
-          saveRecvBtn.onclick = function () {
-            selected.received = Number(document.getElementById('recvInput').value) || 0;
-            state.msg = 'Received amount சேமிக்கப்பட்டது.';
-            render();
-          };
-        }
+        var bSaveProfGst = document.getElementById('btnSaveProfGst');
+        if (bSaveProfGst) bSaveProfGst.onclick = function () {
+          me.name = String(document.getElementById('inProfName').value || '').trim() || me.name;
+          var newPh = digits(document.getElementById('inProfPhone').value);
+          if (newPh.length >= 10) me.phone = newPh;
+          appData.companyGst = String(document.getElementById('inCompGst').value || '').trim() || appData.companyGst;
+          appData.gstRate = Number(document.getElementById('inDefGst').value) || 18;
+          appData.msg = 'ப்ரொஃபைல் & GST விவரம் அப்டேட் செய்யப்பட்டது.';
+          render();
+        };
 
-        var addDprBtn = document.getElementById('addDprBtn');
-        if (addDprBtn && selected) {
-          addDprBtn.onclick = function () {
-            var w = String(document.getElementById('dprInput').value || '').trim();
-            if (!w) return;
-            selected.dprs.unshift({ date: '2026-12-09', work: w, by: state.user.name });
-            state.msg = 'DPR சேர்க்கப்பட்டது.';
-            render();
-          };
-        }
+        var bAddUsr = document.getElementById('btnAddUsr');
+        if (bAddUsr) bAddUsr.onclick = function () {
+          var un = String(document.getElementById('inNewUsrName').value || '').trim();
+          var up = digits(document.getElementById('inNewUsrPhone').value);
+          var ur = document.getElementById('inNewUsrRole').value;
+          if (!un || up.length < 10) return;
+          appData.users.push({
+            id: 'u-' + Date.now(),
+            name: un,
+            role: ur,
+            phone: up,
+            salary: 0,
+            active: true,
+            fullAccess: ur === 'MD / Owner'
+          });
+          appData.msg = 'புதிய மொபைல் ஆக்சஸ் சேர்க்கப்பட்டது.';
+          render();
+        };
 
-        var addPurBtn = document.getElementById('addPurBtn');
-        if (addPurBtn && selected) {
-          addPurBtn.onclick = function () {
-            var it = String(document.getElementById('purItem').value || '').trim();
-            var am = Number(document.getElementById('purAmt').value) || 0;
-            if (!it) return;
-            selected.purchases.unshift({ date: '2026-12-09', item: it, amt: am });
-            state.msg = 'Purchase சேர்க்கப்பட்டது.';
+        var tBtns = document.querySelectorAll('[data-toggleusr]');
+        for (var t = 0; t < tBtns.length; t++) {
+          tBtns[t].onclick = function () {
+            var uid = this.getAttribute('data-toggleusr');
+            for (var x = 0; x < appData.users.length; x++) {
+              if (appData.users[x].id === uid) appData.users[x].active = appData.users[x].active === false ? true : false;
+            }
+            appData.msg = 'யூசர் அனுமதி மாற்றப்பட்டது.';
             render();
           };
         }
