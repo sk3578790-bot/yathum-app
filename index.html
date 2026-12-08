@@ -8,59 +8,68 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; }
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0f172a; }
-    .login-card { width: 100%; max-width: 420px; background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+    .login-card { width: 100%; max-width: 430px; background: #ffffff; border-radius: 16px; padding: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
     .err-msg { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
-    .shell { max-width: 560px; margin: 0 auto; min-height: 100vh; background: #f8fafc; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; }
-    @media (min-width: 769px) { .shell { max-width: 1040px; } }
-    .top-header { background: #ffffff; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 20; }
-    .brand-title { font-size: 15px; font-weight: 800; color: #312e81; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .icon-btn { border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .pending-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 16px 6px; }
-    .pending-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
-    .pending-num { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+
+    .app-frame { min-height: 100vh; display: flex; flex-direction: column; }
+    .top-bar { background: #0f172a; color: #ffffff; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 30; flex-wrap: wrap; }
+    .top-brand { font-size: 15px; font-weight: 800; color: #ffffff; letter-spacing: 0.2px; }
+    .top-nav-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .top-nav-btn { border: 1px solid #334155; background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .top-nav-btn.active { background: #4f46e5; border-color: #6366f1; color: #ffffff; }
+    .top-action-btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; background: #f59e0b; color: #0f172a; }
+
+    .workspace-body { display: flex; flex: 1; min-height: calc(100vh - 52px); }
+    .side-nav { width: 240px; background: #ffffff; border-right: 1px solid #e2e8f0; padding: 14px 12px; flex-shrink: 0; }
+    .side-sec-title { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 8px; margin-top: 8px; margin-bottom: 4px; }
+    .side-link { width: 100%; text-align: left; border: 1px solid transparent; background: transparent; color: #334155; border-radius: 9px; padding: 9px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-bottom: 4px; display: block; }
+    .side-link:hover { background: #f1f5f9; }
+    .side-link.active { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .side-site-mini { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 8px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 8px; }
+
+    @media (max-width: 820px) {
+      .workspace-body { flex-direction: column; }
+      .side-nav { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; padding: 8px 12px; display: flex; gap: 6px; overflow-x: auto; align-items: center; }
+      .side-sec-title, .side-site-mini { display: none; }
+      .side-link { width: auto; white-space: nowrap; margin-bottom: 0; padding: 7px 11px; }
+    }
+
+    .main-pane { flex: 1; padding: 16px 18px 36px; max-width: 1180px; width: 100%; margin: 0 auto; }
+    .pending-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .pending-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 13px; }
+    .pending-num { font-size: 19px; font-weight: 800; color: #0f172a; margin-top: 4px; }
     .pending-lbl { font-size: 10px; font-weight: 700; color: #64748b; }
-    .action-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 16px 10px; }
-    .strip-btn { border-radius: 10px; padding: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #e2e8f0; background: #ffffff; }
-    .strip-gold { background: #fef3c7; border-color: #fde68a; color: #92400e; }
-    .quick-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 6px 16px 12px; background: #ffffff; border-bottom: 1px solid #e2e8f0; }
-    .q-item { text-align: center; cursor: pointer; padding: 6px 4px; border-radius: 10px; }
-    .q-item:hover { background: #f1f5f9; }
-    .q-circle { width: 42px; height: 42px; border-radius: 12px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: #eef2ff; color: #4338ca; }
-    .q-lbl { font-size: 11px; font-weight: 700; color: #334155; }
-    .content-area { padding: 14px 16px 84px; flex: 1; }
+
     .proj-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .plus-btn { background: #ffffff; color: #4f46e5; border: 1.5px solid #4f46e5; border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .site-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s; }
-    .site-card:hover { border-color: #4f46e5; }
+    .plus-btn { background: #4f46e5; color: #ffffff; border: none; border-radius: 10px; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .site-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+    .site-card:hover { border-color: #4f46e5; box-shadow: 0 4px 14px rgba(79,70,229,0.08); }
     .site-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .site-name { font-size: 15px; font-weight: 800; color: #0f172a; }
     .site-loc { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 3px; }
-    .site-pct { font-size: 13px; font-weight: 800; color: #475569; }
-    .site-io { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; font-size: 13px; font-weight: 800; }
+    .site-pct { font-size: 13px; font-weight: 800; color: #4338ca; background: #eef2ff; padding: 4px 9px; border-radius: 999px; }
+    .site-io { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; font-size: 13px; font-weight: 800; flex-wrap: wrap; gap: 8px; }
     .in-val { color: #059669; }
     .out-val { color: #e11d48; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; color: #0f172a; }
     .label-sm { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #ffffff; color: #0f172a; }
     .field { margin-bottom: 10px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 600px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
-    .btn { border: none; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    @media (max-width: 640px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+    .btn { border: none; border-radius: 8px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-primary { background: #4f46e5; color: #ffffff; }
     .btn-amber { background: #f59e0b; color: #0f172a; }
     .btn-green { background: #059669; color: #ffffff; }
     .btn-rose { background: #e11d48; color: #ffffff; }
     .btn-soft { background: #e2e8f0; color: #1e293b; }
-    .subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-    .stab { border: 1px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .stab.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
     .list-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .photo-preview { width: 100%; max-height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 6px; display: block; }
-    .bottom-nav { position: sticky; bottom: 0; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; z-index: 20; }
-    .bnav-btn { border: none; background: transparent; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #64748b; }
-    .bnav-btn.active { color: #4f46e5; }
+    .photo-preview { width: 100%; max-height: 240px; object-fit: contain; background: #f1f5f9; border-radius: 8px; border: 1px solid #cbd5e1; margin-top: 6px; display: block; }
+    .prog-track { width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .prog-fill { height: 100%; background: #4f46e5; }
   </style>
 </head>
 <body>
@@ -68,15 +77,17 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'yathum_final_v6';
+      const STORAGE_KEY = 'yathum_final_v10';
       const APP_URL = 'https://yathum-app.vercel.app';
 
       const SITE_TABS = [
-        ['overview', 'Balance & Client'],
-        ['dpr', 'DPR & Photos'],
-        ['stages', 'Stages & Extra'],
-        ['labour', 'Labour & Weekly'],
-        ['materials', 'Material & Expense']
+        ['overview', 'P&L & Balance'],
+        ['plans', 'Plan & Elevation'],
+        ['dpr', 'Daily Report'],
+        ['weekly', 'Weekly Report'],
+        ['purchase', 'Purchase & Labour'],
+        ['materials', 'Material Stock'],
+        ['stages', 'Stages & Extra']
       ];
 
       const VASTHU_MUHURTHAM_DAYS = [
@@ -103,6 +114,7 @@
           progressPct: 10,
           agreementAmount: 3300000,
           receivedAmount: 0,
+          planDocs: [],
           stages: [
             { id: 's-rg-1', floor: 'Ground Floor', stageName: 'Footing, Column & Plinth', status: 'In Progress' }
           ],
@@ -125,6 +137,17 @@
           progressPct: 35,
           agreementAmount: 2500000,
           receivedAmount: 1200000,
+          planDocs: [
+            {
+              id: 'doc-1',
+              title: "27'x41' Ground Floor Plan & Front Elevation",
+              docType: 'Plan & Elevation',
+              fileName: '27x41_Plan_Elevation.jpg',
+              uploadedBy: 'Sathish Kumar',
+              date: '2026-12-08',
+              dataUrl: ''
+            }
+          ],
           stages: [
             { id: 's1', floor: 'Ground Floor', stageName: 'Earthwork, Footing & Column', status: 'In Progress' }
           ],
@@ -171,16 +194,19 @@
       let state = {
         authenticatedUserId: (init && init.authenticatedUserId) || '',
         loginError: '',
+        useOptionalOtp: false,
         bottomTab: (init && init.bottomTab) || 'projects',
         selectedProjectId: (init && init.selectedProjectId) || '',
         siteTab: (init && init.siteTab) || 'overview',
         filterMode: (init && init.filterMode) || 'all',
         searchQuery: '',
         showAddProject: false,
+        editingUserId: '',
         projects: (init && Array.isArray(init.projects) && init.projects.length) ? init.projects : DEFAULT_PROJECTS,
         users: (init && Array.isArray(init.users) && init.users.length) ? init.users : DEFAULT_USERS,
         purchases: (init && Array.isArray(init.purchases)) ? init.purchases : DEFAULT_PURCHASES,
         draftPhotoUrl: '',
+        draftPlanDoc: { fileName: '', dataUrl: '', isImage: false },
         estimateOut: null
       };
 
@@ -221,7 +247,10 @@
         const purOut = state.purchases.filter((x) => x.projectId === p.id).reduce((s, x) => s + (Number(x.amount) || 0), 0);
         const labOut = (p.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
         const outAmt = purOut + labOut;
-        return { extra, totalContract, inAmt, outAmt, clientBal, purOut, labOut };
+        const netProfitLoss = inAmt - outAmt;
+        const projectedProfitLoss = totalContract - outAmt;
+        const marginPct = totalContract > 0 ? Math.round((projectedProfitLoss / totalContract) * 100) : 0;
+        return { extra, totalContract, inAmt, outAmt, clientBal, purOut, labOut, netProfitLoss, projectedProfitLoss, marginPct };
       }
 
       function renderLogin(root) {
@@ -229,31 +258,55 @@
           <div class="login-wrap">
             <div class="login-card">
               <div style="font-size:17px;font-weight:800;color:#312e81;margin-bottom:4px;">YATHUM ENGINEERING AND CONSTRUCTIONS</div>
-              <div style="font-size:12px;color:#64748b;margin-bottom:14px;">Authorized Mobile Login Only — பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் மட்டுமே உள்ளே போக முடியும்.</div>
+              <div style="font-size:12px;color:#64748b;margin-bottom:14px;">Mobile Number Login — பதிவு செய்யப்பட்ட மொபைல் நம்பர் மூலம் நேரடியாக உள்ளே போகலாம் (OTP கட்டாயம் இல்லை).</div>
               ${state.loginError ? `<div class="err-msg">${esc(state.loginError)}</div>` : ''}
-              <form id="loginForm">
+              <form id="loginForm" novalidate>
                 <div class="field">
                   <label class="label-sm">Registered Mobile Number (Login ID)</label>
-                  <input id="loginMob" type="tel" required placeholder="9000000001" />
+                  <input id="loginMob" type="text" inputmode="numeric" value="9000000001" placeholder="9000000001" />
                 </div>
+                <div class="field" style="display:flex;align-items:center;gap:8px;">
+                  <input id="optOtpChk" type="checkbox" style="width:auto;" ${state.useOptionalOtp ? 'checked' : ''} />
+                  <label for="optOtpChk" style="font-size:12px;color:#334155;font-weight:700;">Use Optional OTP Code (4 digits)</label>
+                </div>
+                ${state.useOptionalOtp ? `
+                  <div class="field">
+                    <label class="label-sm">Optional OTP (Any 4 digits if enabled)</label>
+                    <input id="loginOtp" type="text" inputmode="numeric" maxlength="6" placeholder="1234" />
+                  </div>
+                ` : ''}
                 <button class="btn btn-primary" style="width:100%;padding:11px;" type="submit">Open App</button>
               </form>
-              <div style="margin-top:12px;font-size:12px;color:#475569;background:#f8fafc;padding:10px;border-radius:8px;">
-                <div>Default IDs: Owner <code>9000000001</code> • Site Engineer <code>9000000002</code> • Office <code>9000000003</code></div>
+              <div style="margin-top:12px;font-size:12px;color:#475569;background:#f8fafc;padding:10px;border-radius:8px;line-height:1.5;">
+                <div>Authorized IDs: Owner <code>9000000001</code> • Site Engineer <code>9000000002</code> • Office <code>9000000003</code></div>
               </div>
             </div>
           </div>
         `;
+        const optChk = document.getElementById('optOtpChk');
+        if (optChk) {
+          optChk.onchange = (e) => { state.useOptionalOtp = e.target.checked; render(); };
+        }
         const f = document.getElementById('loginForm');
         if (f) {
           f.onsubmit = (e) => {
             e.preventDefault();
-            const m = normPhone(document.getElementById('loginMob').value);
+            const rawVal = document.getElementById('loginMob').value;
+            const m = normPhone(rawVal);
             const u = state.users.find((x) => normPhone(x.phone) === m);
             if (!u) {
-              state.loginError = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை.';
+              state.loginError = 'இந்த மொபைல் நம்பருக்கு அனுமதி இல்லை (9000000001 / 9000000002 / 9000000003 அல்லது சேர்க்கப்பட்ட நம்பரைக் கொடுக்கவும்).';
               render();
               return;
+            }
+            if (state.useOptionalOtp) {
+              const otpEl = document.getElementById('loginOtp');
+              const otpDigits = otpEl ? String(otpEl.value || '').replace(/\D/g, '') : '';
+              if (otpDigits.length < 4) {
+                state.loginError = 'Optional OTP Enable செய்திருந்தால் குறைந்தது 4 இலக்க OTP கொடுக்கவும் (அல்லது டிக் எடுக்கவும்).';
+                render();
+                return;
+              }
             }
             state.loginError = '';
             state.authenticatedUserId = u.id;
@@ -287,12 +340,14 @@
 
           let tabBody = '';
           if (state.siteTab === 'overview') {
+            const plColor = m.netProfitLoss >= 0 ? '#059669' : '#e11d48';
+            const plLabel = m.netProfitLoss >= 0 ? 'Cash Profit (In - Out)' : 'Cash Deficit / Loss (In - Out)';
             tabBody = `
               <div class="row-2" style="margin-bottom:12px;">
                 <div class="card"><div class="label-sm">Total Contract (Base + Extra)</div><div class="pending-num">₹${m.totalContract.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Extra Work: ₹${m.extra.toLocaleString('en-IN')}</div></div>
-                <div class="card"><div class="label-sm">Client Received (In)</div><div class="pending-num in-val">₹${m.inAmt.toLocaleString('en-IN')}</div></div>
-                <div class="card"><div class="label-sm">Pending Client Balance</div><div class="pending-num" style="color:#d97706;">₹${m.clientBal.toLocaleString('en-IN')}</div></div>
-                <div class="card"><div class="label-sm">Total Site Out (Expense + Labour)</div><div class="pending-num out-val">₹${m.outAmt.toLocaleString('en-IN')}</div></div>
+                <div class="card"><div class="label-sm">Client Received (In)</div><div class="pending-num in-val">₹${m.inAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Balance Due: ₹${m.clientBal.toLocaleString('en-IN')}</div></div>
+                <div class="card"><div class="label-sm">Total Site Out (Purchase + Labour)</div><div class="pending-num out-val">₹${m.outAmt.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Purchase: ₹${m.purOut.toLocaleString('en-IN')} • Labour: ₹${m.labOut.toLocaleString('en-IN')}</div></div>
+                <div class="card"><div class="label-sm">${plLabel}</div><div class="pending-num" style="color:${plColor};">₹${m.netProfitLoss.toLocaleString('en-IN')}</div><div style="font-size:11px;color:#64748b;">Contract Margin: ₹${m.projectedProfitLoss.toLocaleString('en-IN')} (${m.marginPct}%)</div></div>
               </div>
 
               <div class="card">
@@ -320,10 +375,55 @@
                 </form>
               </div>
             `;
+          } else if (state.siteTab === 'plans') {
+            const docs = activeSite.planDocs || [];
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Upload Plan & Elevation Document (${esc(activeSite.name)})</div>
+                <form id="planDocForm">
+                  <div class="row-2">
+                    <div class="field"><label class="label-sm">Document Title</label><input id="pdTitle" type="text" required placeholder="Ground Floor Plan / Front Elevation" /></div>
+                    <div class="field">
+                      <label class="label-sm">Category</label>
+                      <select id="pdType">
+                        <option>Plan & Elevation</option>
+                        <option>Floor Plan (2D/3D)</option>
+                        <option>Front Elevation</option>
+                        <option>Structural / Approval</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="label-sm">Select Plan / Elevation Image or PDF</label>
+                    <input id="pdFile" type="file" accept="image/*,application/pdf" />
+                    ${state.draftPlanDoc.fileName ? `<div style="font-size:11px;color:#059669;font-weight:700;margin-top:4px;">Selected: ${esc(state.draftPlanDoc.fileName)}</div>` : ''}
+                    ${state.draftPlanDoc.isImage && state.draftPlanDoc.dataUrl ? `<img class="photo-preview" src="${state.draftPlanDoc.dataUrl}" alt="Plan Preview" />` : ''}
+                  </div>
+                  <button class="btn btn-primary" type="submit">+ Save Plan / Elevation Doc</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-title">Saved Plan & Elevation Documents (${docs.length})</div>
+                ${docs.length ? docs.map((d) => `
+                  <div class="list-item">
+                    <div style="flex:1;min-width:210px;">
+                      <div><strong>${esc(d.title)}</strong> <span style="font-size:11px;color:#4f46e5;font-weight:700;">[${esc(d.docType)}]</span></div>
+                      <div style="font-size:11px;color:#64748b;">File: ${esc(d.fileName || 'Attached')} • Uploaded by: <strong>${esc(d.uploadedBy)}</strong> (${esc(d.date)})</div>
+                      ${d.dataUrl && String(d.dataUrl).startsWith('data:image/') ? `<img class="photo-preview" src="${d.dataUrl}" alt="${esc(d.title)}" />` : ''}
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${d.dataUrl ? `<a class="btn btn-green" href="${d.dataUrl}" download="${esc(d.fileName || 'plan-elevation')}">Open / Download</a>` : ''}
+                      <button class="btn btn-rose" data-del-doc="${esc(d.id)}" type="button">Delete</button>
+                    </div>
+                  </div>
+                `).join('') : '<div style="font-size:12px;color:#64748b;">இந்த சைட்டுக்கு இன்னும் Plan & Elevation டாக்குமெண்ட் அப்லோட் செய்யப்படவில்லை.</div>'}
+              </div>
+            `;
           } else if (state.siteTab === 'dpr') {
             tabBody = `
               <div class="card">
-                <div class="card-title">Daily Progress & Site Photo (${esc(user.name)} • ${esc(user.phone)})</div>
+                <div class="card-title">Daily Progress Report & Photo (${esc(user.name)} • ${esc(user.phone)})</div>
                 <form id="dprForm">
                   <div class="row-2">
                     <div class="field"><label class="label-sm">Date</label><input id="dDate" type="date" value="2026-12-08" /></div>
@@ -339,12 +439,12 @@
                     <input id="dPhoto" type="file" accept="image/*" capture="environment" />
                     ${state.draftPhotoUrl ? `<img class="photo-preview" src="${state.draftPhotoUrl}" alt="Preview" />` : ''}
                   </div>
-                  <button class="btn btn-amber" type="submit">Save DPR & Photo</button>
+                  <button class="btn btn-amber" type="submit">Save Daily Report</button>
                 </form>
               </div>
 
               <div class="card">
-                <div class="card-title">Site Photo Logs (${(activeSite.dailyLogs || []).length})</div>
+                <div class="card-title">Daily Reports & Photos (${(activeSite.dailyLogs || []).length})</div>
                 ${(activeSite.dailyLogs || []).map((l) => `
                   <div class="list-item">
                     <div style="flex:1;min-width:200px;">
@@ -359,7 +459,83 @@
                 `).join('')}
               </div>
             `;
-          } else if (state.siteTab === 'stages') {
+          } else if (state.siteTab === 'weekly') {
+            const labGross = (activeSite.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
+            const labAdv = (activeSite.labourLogs || []).reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
+            const labDue = labGross - labAdv;
+            const dprCount = (activeSite.dailyLogs || []).length;
+            const docCount = (activeSite.planDocs || []).length;
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Auto Weekly Report — ${esc(activeSite.name)}</div>
+                <div style="font-size:13px;line-height:1.8;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e2e8f0;margin-bottom:12px;">
+                  <div><strong>Client:</strong> ${esc(activeSite.clientName)} (${esc(activeSite.location)})</div>
+                  <div><strong>Contract Value:</strong> ₹${m.totalContract.toLocaleString('en-IN')} | <strong>Received (In):</strong> ₹${m.inAmt.toLocaleString('en-IN')} | <strong>Pending Balance:</strong> ₹${m.clientBal.toLocaleString('en-IN')}</div>
+                  <div><strong>Purchasing / Expenses:</strong> ₹${m.purOut.toLocaleString('en-IN')} | <strong>Labour Wages:</strong> ₹${labGross.toLocaleString('en-IN')} (Adv: ₹${labAdv.toLocaleString('en-IN')}, Due: ₹${labDue.toLocaleString('en-IN')})</div>
+                  <div><strong>Total Site Out:</strong> ₹${m.outAmt.toLocaleString('en-IN')} | <strong>Net Cash P&L:</strong> <strong style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">₹${m.netProfitLoss.toLocaleString('en-IN')}</strong></div>
+                  <div><strong>Daily Reports Logged:</strong> ${dprCount} | <strong>Plan & Elevation Docs:</strong> ${docCount} | <strong>Site Engineer Weekly:</strong> ₹${engWeekly.toLocaleString('en-IN')}</div>
+                </div>
+                <button class="btn btn-green" id="sendSiteWeeklyWa" type="button">Send Auto Weekly Report on WhatsApp</button>
+              </div>
+            `;
+          } else if (state.siteTab === 'purchase') {
+            const sitePurch = state.purchases.filter((x) => x.projectId === activeSite.id);
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Add Site Purchasing / Expense</div>
+                <form id="spExpForm" class="row-2">
+                  <div class="field"><label class="label-sm">Item / Purchase</label><input id="expItem" type="text" required placeholder="Cement / Steel / Sand / Hardware" /></div>
+                  <div class="field"><label class="label-sm">Amount (₹)</label><input id="expAmt" type="number" min="0" required value="500" /></div>
+                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Purchase</button></div>
+                </form>
+              </div>
+              <div class="card">
+                <div class="card-title">Site Purchases (${sitePurch.length}) — Total ₹${m.purOut.toLocaleString('en-IN')}</div>
+                ${sitePurch.map((x) => `<div class="list-item"><div><strong>${esc(x.date)}</strong> — ${esc(x.itemName)} <span style="font-size:11px;color:#64748b;">(By ${esc(x.addedBy)})</span></div><strong>₹${(Number(x.amount) || 0).toLocaleString('en-IN')}</strong></div>`).join('')}
+              </div>
+              <div class="card">
+                <div class="card-title">Add Labour / Team Entry (Mason, Plumber, Electrician, Carpenter)</div>
+                <form id="lbForm">
+                  <div class="row-3">
+                    <div class="field"><label class="label-sm">Date</label><input id="lbDate" type="date" value="2026-12-08" /></div>
+                    <div class="field"><label class="label-sm">Team Type</label><select id="lbType"><option>Mason</option><option>Helper</option><option>Plumber</option><option>Electrician</option><option>Carpenter</option></select></div>
+                    <div class="field"><label class="label-sm">Team / Name</label><input id="lbName" type="text" required placeholder="Selvam / Kannan" /></div>
+                  </div>
+                  <div class="row-3">
+                    <div class="field"><label class="label-sm">Workers</label><input id="lbCnt" type="number" min="1" value="2" /></div>
+                    <div class="field"><label class="label-sm">Day Wage (₹)</label><input id="lbRate" type="number" min="0" value="850" /></div>
+                    <div class="field"><label class="label-sm">Advance Paid (₹)</label><input id="lbAdv" type="number" min="0" value="0" /></div>
+                  </div>
+                  <button class="btn btn-primary" type="submit">+ Save Labour Entry</button>
+                </form>
+                <div style="margin-top:12px;">
+                  ${(activeSite.labourLogs || []).map((l) => {
+                    const g = (Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0);
+                    return `<div class="list-item"><div><strong>${esc(l.date)} • ${esc(l.teamType)} (${esc(l.teamName)})</strong> — ${esc(l.workersCount)} × ₹${(Number(l.ratePerDay) || 0).toLocaleString('en-IN')} = <strong>₹${g.toLocaleString('en-IN')}</strong></div></div>`;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          } else if (state.siteTab === 'materials') {
+            tabBody = `
+              <div class="card">
+                <div class="card-title">Add / Update Material Stock</div>
+                <form id="matForm" class="row-3">
+                  <div class="field"><label class="label-sm">Material Name</label><input id="matName" type="text" required placeholder="Cement (Bags) / Steel (Kg)" /></div>
+                  <div class="field"><label class="label-sm">Stock In</label><input id="matIn" type="number" min="0" value="50" /></div>
+                  <div class="field"><label class="label-sm">Used Qty</label><input id="matUsed" type="number" min="0" value="0" /></div>
+                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Material</button></div>
+                </form>
+              </div>
+              <div class="card">
+                <div class="card-title">Material Balance Stock (${(activeSite.materials || []).length})</div>
+                ${(activeSite.materials || []).map((mt) => {
+                  const bal = (Number(mt.stockIn) || 0) - (Number(mt.used) || 0);
+                  return `<div class="list-item"><div><strong>${esc(mt.name)}</strong> — In: ${Number(mt.stockIn) || 0} | Used: ${Number(mt.used) || 0}</div><strong>Balance: ${bal}</strong></div>`;
+                }).join('')}
+              </div>
+            `;
+          } else {
             tabBody = `
               <div class="card">
                 <div class="card-title">Add Work Stage</div>
@@ -388,57 +564,6 @@
                 `).join('')}
               </div>
             `;
-          } else if (state.siteTab === 'labour') {
-            const labGross = (activeSite.labourLogs || []).reduce((s, l) => s + ((Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0)), 0);
-            const labAdv = (activeSite.labourLogs || []).reduce((s, l) => s + (Number(l.advancePaid) || 0), 0);
-            const labDue = labGross - labAdv;
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Add Labour / Team Entry (Mason, Plumber, Electrician, Carpenter)</div>
-                <form id="lbForm">
-                  <div class="row-3">
-                    <div class="field"><label class="label-sm">Date</label><input id="lbDate" type="date" value="2026-12-08" /></div>
-                    <div class="field"><label class="label-sm">Team Type</label><select id="lbType"><option>Mason</option><option>Helper</option><option>Plumber</option><option>Electrician</option><option>Carpenter</option></select></div>
-                    <div class="field"><label class="label-sm">Team / Name</label><input id="lbName" type="text" required placeholder="Selvam / Kannan" /></div>
-                  </div>
-                  <div class="row-3">
-                    <div class="field"><label class="label-sm">Workers</label><input id="lbCnt" type="number" min="1" value="2" /></div>
-                    <div class="field"><label class="label-sm">Day Wage (₹)</label><input id="lbRate" type="number" min="0" value="850" /></div>
-                    <div class="field"><label class="label-sm">Advance Paid (₹)</label><input id="lbAdv" type="number" min="0" value="0" /></div>
-                  </div>
-                  <button class="btn btn-primary" type="submit">+ Save Labour Entry</button>
-                </form>
-              </div>
-              <div class="card">
-                <div class="card-title">Saturday Weekly Report — ${esc(activeSite.name)}</div>
-                <div style="font-size:13px;line-height:1.7;margin-bottom:10px;">
-                  Client Receivable: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong> • Labour Gross: <strong>₹${labGross.toLocaleString('en-IN')}</strong> • Advance: <strong>₹${labAdv.toLocaleString('en-IN')}</strong> • Net Due: <strong>₹${labDue.toLocaleString('en-IN')}</strong> • Site Engineer Weekly: <strong>₹${engWeekly.toLocaleString('en-IN')}</strong>
-                </div>
-                <button class="btn btn-green" id="sendSiteWeeklyWa" type="button">Share Weekly Report (WA)</button>
-                <div style="margin-top:12px;">
-                  ${(activeSite.labourLogs || []).map((l) => {
-                    const g = (Number(l.workersCount) || 0) * (Number(l.ratePerDay) || 0);
-                    return `<div class="list-item"><div><strong>${esc(l.date)} • ${esc(l.teamType)} (${esc(l.teamName)})</strong> — ${esc(l.workersCount)} × ₹${(Number(l.ratePerDay) || 0).toLocaleString('en-IN')} = <strong>₹${g.toLocaleString('en-IN')}</strong></div></div>`;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-          } else {
-            const sitePurch = state.purchases.filter((x) => x.projectId === activeSite.id);
-            tabBody = `
-              <div class="card">
-                <div class="card-title">Add Site Expense</div>
-                <form id="spExpForm" class="row-2">
-                  <div class="field"><label class="label-sm">Item / Expense</label><input id="expItem" type="text" required placeholder="Cement / Petrol / Material" /></div>
-                  <div class="field"><label class="label-sm">Amount (₹)</label><input id="expAmt" type="number" min="0" required value="500" /></div>
-                  <div class="field" style="grid-column:1/-1;"><button class="btn btn-amber" type="submit">+ Add Expense</button></div>
-                </form>
-              </div>
-              <div class="card">
-                <div class="card-title">Site Expenses (${sitePurch.length})</div>
-                ${sitePurch.map((x) => `<div class="list-item"><div><strong>${esc(x.date)}</strong> — ${esc(x.itemName)}</div><strong>₹${(Number(x.amount) || 0).toLocaleString('en-IN')}</strong></div>`).join('')}
-              </div>
-            `;
           }
 
           bodyHtml = `
@@ -447,11 +572,14 @@
               <div style="font-size:12px;color:#64748b;">Client: <strong>${esc(activeSite.clientName)}${activeSite.clientFatherName ? ' S/o ' + esc(activeSite.clientFatherName) : ''}</strong></div>
             </div>
             <div class="card" style="background:#eef2ff;border-color:#c7d2fe;">
-              <div style="font-size:16px;font-weight:800;color:#1e1b4b;">${esc(activeSite.name)}</div>
-              <div style="font-size:11px;font-weight:700;color:#4338ca;margin-top:3px;">${esc(activeSite.location)}</div>
-            </div>
-            <div class="subtabs">
-              ${SITE_TABS.map(([tid, tlbl]) => `<button class="stab ${state.siteTab === tid ? 'active' : ''}" data-stab="${esc(tid)}" type="button">${esc(tlbl)}</button>`).join('')}
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:16px;font-weight:800;color:#1e1b4b;">${esc(activeSite.name)}</div>
+                  <div style="font-size:11px;font-weight:700;color:#4338ca;margin-top:3px;">${esc(activeSite.location)}</div>
+                </div>
+                <div style="font-size:13px;font-weight:800;color:#312e81;">Progress: ${Number(activeSite.progressPct) || 0}%</div>
+              </div>
+              <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(activeSite.progressPct) || 0))}%;"></div></div>
             </div>
             ${tabBody}
           `;
@@ -464,15 +592,21 @@
           });
 
           bodyHtml = `
+            <div class="pending-row">
+              <div class="pending-box"><div class="pending-lbl">APPROVALS / DUE ↗</div><div class="pending-num">${pendingApprovals}</div></div>
+              <div class="pending-box"><div class="pending-lbl">LOW MATERIAL STOCK ↗</div><div class="pending-num">${pendingMaterials}</div></div>
+              <div class="pending-box"><div class="pending-lbl">OPEN STAGES ↗</div><div class="pending-num">${pendingTodos}</div></div>
+            </div>
+
             <div class="proj-toolbar">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <select id="filterSel" style="width:auto;font-weight:700;">
                   <option value="all" ${state.filterMode === 'all' ? 'selected' : ''}>All (${state.projects.length})</option>
                   <option value="due" ${state.filterMode === 'due' ? 'selected' : ''}>Balance Due</option>
                 </select>
-                <input id="siteSearch" type="search" style="width:170px;" placeholder="Search site..." value="${esc(state.searchQuery)}" />
+                <input id="siteSearch" type="search" style="width:180px;" placeholder="Search site..." value="${esc(state.searchQuery)}" />
               </div>
-              <button class="plus-btn" id="toggleAddProjBtn" type="button">+ Project</button>
+              <button class="plus-btn" id="toggleAddProjBtn" type="button">+ New Project</button>
             </div>
 
             ${state.showAddProject ? `
@@ -495,18 +629,22 @@
 
             ${filtered.map((p) => {
               const m = getSiteMetrics(p);
+              const plText = m.netProfitLoss >= 0 ? 'Profit ₹' + m.netProfitLoss.toLocaleString('en-IN') : 'Loss ₹' + Math.abs(m.netProfitLoss).toLocaleString('en-IN');
               return `
                 <div class="site-card" data-open-site="${esc(p.id)}">
                   <div class="site-top">
                     <div>
                       <div class="site-name">${esc(p.name)}</div>
-                      <div class="site-loc">${esc(p.location)}</div>
+                      <div class="site-loc">${esc(p.location)} • Client: ${esc(p.clientName)}</div>
                     </div>
-                    <div class="site-pct">${Number(p.progressPct) || 0}% &nbsp;›</div>
+                    <div class="site-pct">${Number(p.progressPct) || 0}% ›</div>
                   </div>
+                  <div class="prog-track"><div class="prog-fill" style="width:${Math.min(100, Math.max(0, Number(p.progressPct) || 0))}%;"></div></div>
                   <div class="site-io">
                     <span class="in-val">₹${m.inAmt.toLocaleString('en-IN')} In</span>
                     <span class="out-val">₹${m.outAmt.toLocaleString('en-IN')} Out</span>
+                    <span style="color:#d97706;">Bal ₹${m.clientBal.toLocaleString('en-IN')}</span>
+                    <span style="color:${m.netProfitLoss >= 0 ? '#059669' : '#e11d48'};">${plText}</span>
                   </div>
                 </div>
               `;
@@ -522,7 +660,7 @@
                   <div class="list-item">
                     <div>
                       <strong>${esc(p.clientName)}${p.clientFatherName ? ' S/o ' + esc(p.clientFatherName) : ''}</strong>
-                      <div style="font-size:11px;color:#64748b;">${esc(p.name)} • Balance: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong></div>
+                      <div style="font-size:11px;color:#64748b;">${esc(p.name)} • Contract: ₹${m.totalContract.toLocaleString('en-IN')} • Received: ₹${m.inAmt.toLocaleString('en-IN')} • Balance: <strong>₹${m.clientBal.toLocaleString('en-IN')}</strong></div>
                     </div>
                     <button class="btn btn-green" data-crm-wa="${esc(p.id)}" type="button">Send Balance WA</button>
                   </div>
@@ -555,66 +693,110 @@
 
             ${isOwner ? `
               <div class="card">
-                <div class="card-title">Authorized Mobile Users & Access</div>
-                <form id="addAuthUserForm" class="row-2" style="margin-bottom:12px;">
-                  <div class="field"><label class="label-sm">Name</label><input id="auName" type="text" required placeholder="Engineer Name" /></div>
-                  <div class="field"><label class="label-sm">Role</label><select id="auRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option></select></div>
+                <div class="card-title">Site Engineers & Authorized Users (Add / Edit Salary / Delete)</div>
+                <form id="addAuthUserForm" class="row-2" style="margin-bottom:14px;">
+                  <div class="field"><label class="label-sm">Name</label><input id="auName" type="text" required placeholder="Site Engineer Name" /></div>
+                  <div class="field"><label class="label-sm">Role</label><select id="auRole"><option>Site Engineer</option><option>Purchase / Office Boy</option><option>Supervisor</option><option>MD / Owner</option></select></div>
                   <div class="field"><label class="label-sm">Mobile Number</label><input id="auMob" type="tel" required placeholder="9876543210" /></div>
-                  <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="auSal" type="number" value="4500" /></div>
+                  <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="auSal" type="number" min="0" value="4500" /></div>
                   <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">+ Add Authorized User</button></div>
                 </form>
-                ${state.users.map((u) => `
-                  <div class="list-item">
-                    <div><strong>${esc(u.name)}</strong> (${esc(u.role)}) • Mob: <strong>${esc(u.phone)}</strong> • Weekly: ₹${(Number(u.salaryPerWeek) || 0).toLocaleString('en-IN')}</div>
-                    <button class="btn btn-green" data-share-app-link="${esc(u.id)}" type="button">Send Link</button>
-                  </div>
-                `).join('')}
+
+                ${state.users.map((u) => {
+                  const isEditing = state.editingUserId === u.id;
+                  if (isEditing) {
+                    return `
+                      <div class="list-item" style="display:block;">
+                        <form data-edit-user-form="${esc(u.id)}">
+                          <div class="row-2">
+                            <div class="field"><label class="label-sm">Name</label><input id="euName-${esc(u.id)}" type="text" value="${esc(u.name)}" required /></div>
+                            <div class="field">
+                              <label class="label-sm">Role</label>
+                              <select id="euRole-${esc(u.id)}">
+                                <option ${u.role === 'Site Engineer' ? 'selected' : ''}>Site Engineer</option>
+                                <option ${u.role === 'Purchase / Office Boy' ? 'selected' : ''}>Purchase / Office Boy</option>
+                                <option ${u.role === 'Supervisor' ? 'selected' : ''}>Supervisor</option>
+                                <option ${u.role === 'MD / Owner' ? 'selected' : ''}>MD / Owner</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="row-2">
+                            <div class="field"><label class="label-sm">Mobile Number</label><input id="euMob-${esc(u.id)}" type="tel" value="${esc(u.phone)}" required /></div>
+                            <div class="field"><label class="label-sm">Weekly Salary (₹)</label><input id="euSal-${esc(u.id)}" type="number" min="0" value="${Number(u.salaryPerWeek) || 0}" /></div>
+                          </div>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-green" type="submit">Save Changes</button>
+                            <button class="btn btn-soft" data-cancel-edit-user type="button">Cancel</button>
+                          </div>
+                        </form>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <div class="list-item">
+                      <div>
+                        <strong>${esc(u.name)}</strong> (${esc(u.role)}) • Mob: <strong>${esc(u.phone)}</strong> • Weekly Salary: <strong>₹${(Number(u.salaryPerWeek) || 0).toLocaleString('en-IN')}</strong>
+                      </div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn btn-amber" data-edit-user="${esc(u.id)}" type="button">Edit / Salary</button>
+                        <button class="btn btn-green" data-share-app-link="${esc(u.id)}" type="button">Send Link</button>
+                        ${state.users.length > 1 ? `<button class="btn btn-rose" data-del-user="${esc(u.id)}" type="button">Delete</button>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             ` : ''}
           `;
         }
 
+        const sideNavHtml = activeSite
+          ? `
+            <div class="side-sec-title">Active Site</div>
+            <div class="side-site-mini"><strong>${esc(activeSite.name)}</strong></div>
+            <button class="side-link" id="sideBackSites" type="button">← All Projects</button>
+            <div class="side-sec-title">Site Modules</div>
+            ${SITE_TABS.map(([tid, tlbl]) => `
+              <button class="side-link ${state.siteTab === tid ? 'active' : ''}" data-stab="${esc(tid)}" type="button">${esc(tlbl)}</button>
+            `).join('')}
+          `
+          : `
+            <div class="side-sec-title">Main Menu</div>
+            <button class="side-link ${state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects & P&L</button>
+            <button class="side-link ${state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">Clients & Balance</button>
+            <button class="side-link ${state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu & Muhurtham</button>
+            <button class="side-link ${state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI Estimate & Engineers</button>
+            <div class="side-sec-title">Quick Sites</div>
+            ${state.projects.map((p) => `
+              <button class="side-link" data-open-site="${esc(p.id)}" type="button">${esc(p.name)}</button>
+            `).join('')}
+          `;
+
         root.innerHTML = `
-          <div class="shell">
-            <header class="top-header">
-              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-                <button class="icon-btn" id="lockBtn" type="button">Lock</button>
-                <div class="brand-title">YATHUM ENGINEERING AND CON...</div>
+          <div class="app-frame">
+            <header class="top-bar">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="top-brand">YATHUM ENGINEERING & CONSTRUCTIONS</div>
+                <span style="font-size:11px;color:#cbd5e1;">${esc(user.name)} (${esc(user.role)})</span>
               </div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <span style="font-size:11px;font-weight:700;color:#475569;">${esc(user.name)}</span>
-                <button class="icon-btn" id="shareTopBtn" type="button">Share</button>
+              <div class="top-nav-group">
+                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button">Projects</button>
+                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button">CRM</button>
+                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button">Vasthu</button>
+                <button class="top-nav-btn ${!activeSite && state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button">AI & Team</button>
+                <button class="top-action-btn" id="shareTopBtn" type="button">WA Link</button>
+                <button class="top-nav-btn" id="lockBtn" type="button">Lock</button>
               </div>
             </header>
 
-            <div class="pending-row">
-              <div class="pending-box"><div class="pending-lbl">APPROVALS<br/>PENDING ↗</div><div class="pending-num">${pendingApprovals}</div></div>
-              <div class="pending-box"><div class="pending-lbl">MATERIAL<br/>PENDING ↗</div><div class="pending-num">${pendingMaterials}</div></div>
-              <div class="pending-box"><div class="pending-lbl">TO DO<br/>PENDING ↗</div><div class="pending-num">${pendingTodos}</div></div>
+            <div class="workspace-body">
+              <aside class="side-nav">
+                ${sideNavHtml}
+              </aside>
+              <main class="main-pane">
+                ${bodyHtml}
+              </main>
             </div>
-
-            <div class="action-strip">
-              <button class="strip-btn strip-gold" id="vasthuStripBtn" type="button">Vasthu & Muhurtham</button>
-              <button class="strip-btn" id="desktopStripBtn" type="button">Copy App Link</button>
-            </div>
-
-            <div class="quick-4">
-              <div class="q-item" id="qDpr"><div class="q-circle">DPR</div><div class="q-lbl">DPR</div></div>
-              <div class="q-item" id="qChats"><div class="q-circle">WA</div><div class="q-lbl">Chats</div></div>
-              <div class="q-item" id="qWallet"><div class="q-circle">₹</div><div class="q-lbl">My Wallet</div></div>
-              <div class="q-item" id="qAi"><div class="q-circle">AI</div><div class="q-lbl">AI & Vasthu</div></div>
-            </div>
-
-            <main class="content-area">
-              ${bodyHtml}
-            </main>
-
-            <nav class="bottom-nav">
-              <button class="bnav-btn ${!activeSite && state.bottomTab === 'crm' ? 'active' : ''}" data-bnav="crm" type="button"><span>CRM</span></button>
-              <button class="bnav-btn ${activeSite || state.bottomTab === 'projects' ? 'active' : ''}" data-bnav="projects" type="button"><span>Projects</span></button>
-              <button class="bnav-btn ${!activeSite && state.bottomTab === 'task' ? 'active' : ''}" data-bnav="task" type="button"><span>Vasthu</span></button>
-              <button class="bnav-btn ${!activeSite && state.bottomTab === 'finance' ? 'active' : ''}" data-bnav="finance" type="button"><span>More</span></button>
-            </nav>
           </div>
         `;
 
@@ -627,35 +809,6 @@
 
         const shareTopBtn = document.getElementById('shareTopBtn');
         if (shareTopBtn) shareTopBtn.onclick = () => openWA('Yathum App Link: ' + APP_URL, '');
-
-        const desktopStripBtn = document.getElementById('desktopStripBtn');
-        if (desktopStripBtn) {
-          desktopStripBtn.onclick = () => {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(APP_URL).catch(() => {});
-            }
-            window.alert('App Link: ' + APP_URL);
-          };
-        }
-
-        const vasthuStripBtn = document.getElementById('vasthuStripBtn');
-        if (vasthuStripBtn) vasthuStripBtn.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'task'; render(); };
-
-        const qDpr = document.getElementById('qDpr');
-        if (qDpr) qDpr.onclick = () => {
-          state.selectedProjectId = (state.projects[0] && state.projects[0].id) || '';
-          state.siteTab = 'dpr';
-          render();
-        };
-
-        const qChats = document.getElementById('qChats');
-        if (qChats) qChats.onclick = () => openWA('Yathum Constructions Update', '');
-
-        const qWallet = document.getElementById('qWallet');
-        if (qWallet) qWallet.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'crm'; render(); };
-
-        const qAi = document.getElementById('qAi');
-        if (qAi) qAi.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'finance'; render(); };
 
         document.querySelectorAll('[data-bnav]').forEach((b) => {
           b.onclick = () => {
@@ -675,6 +828,9 @@
 
         const backToSitesBtn = document.getElementById('backToSitesBtn');
         if (backToSitesBtn) backToSitesBtn.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'projects'; render(); };
+
+        const sideBackSites = document.getElementById('sideBackSites');
+        if (sideBackSites) sideBackSites.onclick = () => { state.selectedProjectId = ''; state.bottomTab = 'projects'; render(); };
 
         document.querySelectorAll('[data-stab]').forEach((st) => {
           st.onclick = () => { state.siteTab = st.getAttribute('data-stab'); render(); };
@@ -706,6 +862,7 @@
               progressPct: 0,
               agreementAmount: parseFloat(document.getElementById('npAgree').value) || 0,
               receivedAmount: parseFloat(document.getElementById('npRecv').value) || 0,
+              planDocs: [],
               stages: [],
               works: [],
               labourLogs: [],
@@ -747,6 +904,55 @@
             };
           }
 
+          const pdFile = document.getElementById('pdFile');
+          if (pdFile) {
+            pdFile.onchange = (e) => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const r = new FileReader();
+              r.onload = () => {
+                if (typeof r.result === 'string') {
+                  state.draftPlanDoc = {
+                    fileName: f.name,
+                    dataUrl: r.result,
+                    isImage: f.type.startsWith('image/')
+                  };
+                  render();
+                }
+              };
+              r.readAsDataURL(f);
+            };
+          }
+
+          const planDocForm = document.getElementById('planDocForm');
+          if (planDocForm) {
+            planDocForm.onsubmit = (e) => {
+              e.preventDefault();
+              const title = document.getElementById('pdTitle').value.trim();
+              if (!title) return;
+              activeSite.planDocs = activeSite.planDocs || [];
+              activeSite.planDocs.unshift({
+                id: 'doc-' + Date.now(),
+                title,
+                docType: document.getElementById('pdType').value,
+                fileName: state.draftPlanDoc.fileName || (title + '.png'),
+                dataUrl: state.draftPlanDoc.dataUrl || '',
+                uploadedBy: user.name,
+                date: '2026-12-08'
+              });
+              state.draftPlanDoc = { fileName: '', dataUrl: '', isImage: false };
+              render();
+            };
+          }
+
+          document.querySelectorAll('[data-del-doc]').forEach((b) => {
+            b.onclick = () => {
+              const did = b.getAttribute('data-del-doc');
+              activeSite.planDocs = (activeSite.planDocs || []).filter((d) => d.id !== did);
+              render();
+            };
+          });
+
           const dPhoto = document.getElementById('dPhoto');
           if (dPhoto) {
             dPhoto.onchange = (e) => {
@@ -785,7 +991,7 @@
           document.querySelectorAll('[data-wa-dpr]').forEach((b) => {
             b.onclick = () => {
               const log = (activeSite.dailyLogs || []).find((x) => x.id === b.getAttribute('data-wa-dpr'));
-              if (log) openWA('*YATHUM CONSTRUCTIONS — DPR*\nSite: ' + activeSite.name + '\nDate: ' + log.date + ' (' + log.session + ')\nWork: ' + log.workDone, activeSite.clientPhone);
+              if (log) openWA('*YATHUM CONSTRUCTIONS — Daily Report*\nSite: ' + activeSite.name + '\nDate: ' + log.date + ' (' + log.session + ')\nWork: ' + log.workDone, activeSite.clientPhone);
             };
           });
 
@@ -845,7 +1051,7 @@
           if (sendSiteWeeklyWa) {
             sendSiteWeeklyWa.onclick = () => {
               const m = getSiteMetrics(activeSite);
-              openWA('*YATHUM CONSTRUCTIONS — Weekly Report*\nSite: ' + activeSite.name + '\nClient Balance: ₹' + m.clientBal.toLocaleString('en-IN') + '\nLabour Wages: ₹' + m.labOut.toLocaleString('en-IN') + '\nSite Purchases: ₹' + m.purOut.toLocaleString('en-IN'), '');
+              openWA('*YATHUM CONSTRUCTIONS — Weekly Report*\nSite: ' + activeSite.name + '\nReceived (In): ₹' + m.inAmt.toLocaleString('en-IN') + '\nTotal Out: ₹' + m.outAmt.toLocaleString('en-IN') + '\nNet Cash P&L: ₹' + m.netProfitLoss.toLocaleString('en-IN') + '\nClient Balance: ₹' + m.clientBal.toLocaleString('en-IN'), '');
             };
           }
 
@@ -859,47 +1065,25 @@
               render();
             };
           }
+
+          const matForm = document.getElementById('matForm');
+          if (matForm) {
+            matForm.onsubmit = (e) => {
+              e.preventDefault();
+              const mn = document.getElementById('matName').value.trim();
+              if (!mn) return;
+              activeSite.materials = activeSite.materials || [];
+              activeSite.materials.unshift({
+                id: 'm-' + Date.now(),
+                name: mn,
+                stockIn: parseFloat(document.getElementById('matIn').value) || 0,
+                used: parseFloat(document.getElementById('matUsed').value) || 0
+              });
+              render();
+            };
+          }
         }
 
         document.querySelectorAll('[data-crm-wa]').forEach((b) => {
           b.onclick = () => {
-            const p = state.projects.find((x) => x.id === b.getAttribute('data-crm-wa'));
-            if (!p) return;
-            const m = getSiteMetrics(p);
-            openWA('*YATHUM CONSTRUCTIONS — Balance*\nClient: ' + p.clientName + '\nSite: ' + p.name + '\nPending Balance: ₹' + m.clientBal.toLocaleString('en-IN'), p.clientPhone);
-          };
-        });
-
-        const aiCalcBtn = document.getElementById('aiCalcBtn');
-        if (aiCalcBtn) {
-          aiCalcBtn.onclick = () => {
-            state.estimateOut = (parseFloat(document.getElementById('aiSqft').value) || 0) * (parseFloat(document.getElementById('aiRate').value) || 0);
-            render();
-          };
-        }
-
-        const addAuthUserForm = document.getElementById('addAuthUserForm');
-        if (addAuthUserForm) {
-          addAuthUserForm.onsubmit = (e) => {
-            e.preventDefault();
-            const nm = document.getElementById('auName').value.trim();
-            const mb = normPhone(document.getElementById('auMob').value);
-            if (!nm || mb.length < 10) return;
-            state.users.push({ id: 'u-' + Date.now(), name: nm, role: document.getElementById('auRole').value, phone: mb, salaryPerWeek: parseFloat(document.getElementById('auSal').value) || 0 });
-            render();
-          };
-        }
-
-        document.querySelectorAll('[data-share-app-link]').forEach((b) => {
-          b.onclick = () => {
-            const u = state.users.find((x) => x.id === b.getAttribute('data-share-app-link'));
-            if (u) openWA('Hello ' + u.name + ', Yathum App Link: ' + APP_URL + '\nLogin Mobile: ' + u.phone, u.phone);
-          };
-        });
-      }
-
-      render();
-    })();
-  </script>
-</body>
-</html>
+            const p
