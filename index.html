@@ -32,6 +32,7 @@
     .warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .lockbox { background: #f1f5f9; border: 1px dashed #64748b; color: #334155; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .folder { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
     .receipt { background: #fff; border: 2px solid #0f172a; border-radius: 10px; padding: 14px; margin-top: 10px; }
     .logo { width: 38px; height: 38px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; border: 1px solid #cbd5e1; }
@@ -57,8 +58,17 @@
       place: 'Devakottai, Tamil Nadu',
       gst: '33ABCDE1234F1Z5',
       logo: '',
-      materialsList: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood'],
-      contractorsList: ['Mason Team', 'Centring & Carpenter', 'Painting Team', 'Tiling Team', 'Electrical Sub'],
+      materialsList: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood', 'Interior'],
+      tradesList: [
+        'M-Sand & Sand (Civil Labour)',
+        'Steel & Centring (Carpenter)',
+        'Bar Bender',
+        'Paint / Painter',
+        'Tiles',
+        'Wood',
+        'Interior'
+      ],
+      contractorsList: ['Mason Team', 'Centring & Carpenter', 'Bar Bender Team', 'Painting Team', 'Tiling Team', 'Interior Team'],
       users: [
         { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', editMoney: true, active: true },
         { id: 'u2', name: 'Karthik', role: 'Site Engineer', phone: '9000000002', editMoney: false, active: true },
@@ -111,11 +121,13 @@
           trIn: 0,
           progress: 15,
           budgets: {
-            Paint: 180000,
-            'Steel & Centring (Carpenter)': 350000,
             'M-Sand & Sand (Civil Labour)': 240000,
+            'Steel & Centring (Carpenter)': 350000,
+            'Bar Bender': 180000,
+            'Paint / Painter': 180000,
             Tiles: 160000,
-            Wood: 220000
+            Wood: 220000,
+            Interior: 250000
           },
           pur: [],
           lab: [],
@@ -138,15 +150,17 @@
           trIn: 0,
           progress: 35,
           budgets: {
-            Paint: 140000,
-            'Steel & Centring (Carpenter)': 280000,
             'M-Sand & Sand (Civil Labour)': 190000,
+            'Steel & Centring (Carpenter)': 280000,
+            'Bar Bender': 140000,
+            'Paint / Painter': 140000,
             Tiles: 130000,
-            Wood: 175000
+            Wood: 175000,
+            Interior: 200000
           },
           pur: [{ item: 'Steel', trade: 'Steel & Centring (Carpenter)', phone: '9842000011', amt: 650, party: 'Hardware Shop' }],
           lab: [{ team: 'Mason Team', isExtra: false, trade: 'M-Sand & Sand (Civil Labour)', phone: '9842000022', workers: 3, wage: 900 }],
-          sub: [{ name: 'Electrical Sub', trade: 'Paint', phone: '9842000033', agreed: 150000, paid: 40000 }],
+          sub: [{ name: 'Electrical Sub', trade: 'Paint / Painter', phone: '9842000033', agreed: 150000, paid: 40000 }],
           exp: [],
           matTr: [],
           docs: [],
@@ -158,7 +172,7 @@
     };
 
     try {
-      var saved = localStorage.getItem('yathum_v30');
+      var saved = localStorage.getItem('yathum_v31');
       if (saved) {
         var p = JSON.parse(saved);
         if (p && p.sites) db = p;
@@ -166,7 +180,7 @@
     } catch (e) {}
 
     function saveDb() {
-      try { localStorage.setItem('yathum_v30', JSON.stringify(db)); } catch (e) {}
+      try { localStorage.setItem('yathum_v31', JSON.stringify(db)); } catch (e) {}
     }
 
     function rs(n) {
@@ -214,6 +228,14 @@
           }
         }
       } catch (e) {}
+    }
+
+    function getTradeOptionsHtml() {
+      var h = '';
+      for (var i = 0; i < db.tradesList.length; i++) {
+        h += '<option>' + db.tradesList[i] + '</option>';
+      }
+      return h;
     }
 
     function refreshWeeklyAuto(s, label) {
@@ -302,17 +324,20 @@
       }
 
       if (s) {
-        if (!s.budgets) s.budgets = { Paint: 150000, 'Steel & Centring (Carpenter)': 300000, 'M-Sand & Sand (Civil Labour)': 200000, Tiles: 150000, Wood: 200000 };
+        if (!s.budgets) s.budgets = {};
+        for (var tb0 = 0; tb0 < db.tradesList.length; tb0++) {
+          if (s.budgets[db.tradesList[tb0]] === undefined) s.budgets[db.tradesList[tb0]] = 150000;
+        }
         if (!s.matTr) s.matTr = [];
 
         side =
           '<button onclick="goBack()">&lt;- All Projects</button>' +
           '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="setStab(\'overview\')">Overview, Receipt & Transfer</button>' +
-          '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Plan / Elevation / Design File</button>' +
+          '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="setStab(\'files\')">Folders: Building / Photo / Weekly</button>' +
           '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="setStab(\'labour\')">Labour & Extra Work (' + s.lab.length + ')</button>' +
           '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="setStab(\'money\')">Material, Sub & Trade Budget</button>' +
           '<button class="' + (db.stab === 'mattr' ? 'on' : '') + '" onclick="setStab(\'mattr\')">Site Material Transfer (' + s.matTr.length + ')</button>' +
-          '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="setStab(\'dpr\')">Daily Progress & Photo (' + s.dpr.length + ')</button>' +
+          '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="setStab(\'dpr\')">DPR & Date Photo Folders (' + s.dpr.length + ')</button>' +
           '<button class="' + (db.stab === 'tasks' ? 'on' : '') + '" onclick="setStab(\'tasks\')">Target & Task (' + s.tasks.length + ')</button>' +
           '<button class="' + (db.stab === 'gst' ? 'on' : '') + '" onclick="setStab(\'gst\')">GST Bill (' + s.gstBills.length + ')</button>' +
           '<button class="' + (db.stab === 'bill' ? 'on' : '') + '" onclick="setStab(\'bill\')">Separate Weekly Reports</button>';
@@ -373,26 +398,29 @@
               '</div>';
           }
         } else if (db.stab === 'files') {
-          var fl = '';
+          var bldFiles = '', phoFiles = '', wkFiles = '';
           for (var f = 0; f < s.docs.length; f++) {
-            fl += '<div class="item"><strong>[' + s.docs[f].cat + ']</strong> ' + s.docs[f].title + ' (' + s.docs[f].fname + ')</div>';
+            var df = s.docs[f];
+            var line = '<div class="item"><strong>[' + df.cat + ']</strong> ' + df.title + ' (' + df.fname + ') - <em>' + df.date + '</em></div>';
+            if (df.folder === 'Site Photos Folder') phoFiles += line;
+            else if (df.folder === 'Weekly Report Files Folder') wkFiles += line;
+            else bldFiles += line;
           }
           body +=
             '<div class="card">' +
-              '<h4>Plan / Elevation / Design / Correction File</h4>' +
+              '<h4>Save File Into Specific Folder (Building / Site Photos / Weekly Report)</h4>' +
               '<div class="row">' +
-                '<div><label>Type</label><select id="fCat"><option>Plan</option><option>Elevation</option><option>Design</option><option>Correction Drawing</option></select></div>' +
-                '<div><label>Title</label><input id="fTitle" placeholder="Drawing name" /></div>' +
+                '<div><label>Target Folder</label><select id="fFolder"><option>Building & Drawing Files Folder</option><option>Site Photos Folder</option><option>Weekly Report Files Folder</option></select></div>' +
+                '<div><label>Document / File Type</label><select id="fCat"><option>Building Plan</option><option>Elevation</option><option>Interior Design</option><option>Correction Drawing</option><option>Site Photo</option><option>Weekly Report</option></select></div>' +
+                '<div><label>File Title</label><input id="fTitle" placeholder="e.g. Slab Plan / Week-1 Report" /></div>' +
+                '<div><label>Attach File</label><input id="fFile" type="file" /></div>' +
               '</div>' +
-              '<label>File</label><input id="fFile" type="file" />' +
-              '<button class="btn b1" onclick="addDoc()">Save File</button>' +
-              fl +
-            '</div>';
+              '<button class="btn b1" onclick="addDoc()">Save Into Folder</button>' +
+            '</div>' +
+            '<div class="folder"><strong>Folder 1: Building & Drawing Files</strong>' + (bldFiles || '<div class="item">No files yet</div>') + '</div>' +
+            '<div class="folder"><strong>Folder 2: Site Photos</strong>' + (phoFiles || '<div class="item">No photos yet</div>') + '</div>' +
+            '<div class="folder"><strong>Folder 3: Weekly Report Files</strong>' + (wkFiles || '<div class="item">No weekly report files yet</div>') + '</div>';
         } else if (db.stab === 'labour') {
-          var cOpts = '';
-          for (var co = 0; co < db.contractorsList.length; co++) {
-            cOpts += '<option>' + db.contractorsList[co] + '</option>';
-          }
           var lRows = '';
           for (var lb = 0; lb < s.lab.length; lb++) {
             var lw = (Number(s.lab[lb].workers) || 0) * (Number(s.lab[lb].wage) || 0);
@@ -407,12 +435,19 @@
           }
           body +=
             '<div class="card">' +
+              '<h4>Add New Labour / Trade Category (e.g. Interior, Plumbing, Electrical)</h4>' +
+              '<div class="row">' +
+                '<div><label>New Labour / Trade Name</label><input id="newLabTradeInp" placeholder="e.g. Interior Work / Plumbing" /></div>' +
+                '<div style="display:flex;align-items:flex-end;"><button class="btn b5" onclick="addNewLabourTrade()">+ Add Labour Category</button></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card">' +
               '<h4>Labour & Emergency Extra Work Entry (Total: ' + rs(labSum) + ')</h4>' +
               '<div class="row">' +
-                '<div><label>Contractor / Team OR Particular Worker Name</label><input id="lTm" placeholder="e.g. Raja (Emergency 2 Workers) or Mason Team" /></div>' +
+                '<div><label>Contractor / Team OR Particular Worker Name</label><input id="lTm" placeholder="e.g. Raja (2 Extra Workers) or Mason Team" /></div>' +
                 '<div><label>Entry Type</label><select id="lKind"><option value="team">Contractor / Team</option><option value="extra">Emergency / Extra Work (No Contractor)</option></select></div>' +
                 '<div><label>Contractor / Worker Mobile</label><input id="lPh" placeholder="9842000022" /></div>' +
-                '<div><label>Work Trade (Merges With Trade Material)</label><select id="lTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
+                '<div><label>Labour / Work Category</label><select id="lTr">' + getTradeOptionsHtml() + '</select></div>' +
                 '<div><label>Workers Count</label><input id="lWk" type="number" value="2" /></div>' +
                 '<div><label>Day Wage</label><input id="lWg" type="number" value="850" /></div>' +
               '</div>' +
@@ -429,10 +464,9 @@
             cSel += '<option>' + db.contractorsList[cs] + '</option>';
           }
 
-          var bKeys = ['Paint', 'Steel & Centring (Carpenter)', 'M-Sand & Sand (Civil Labour)', 'Tiles', 'Wood'];
           var bStatusHtml = '';
-          for (var bk = 0; bk < bKeys.length; bk++) {
-            var kName = bKeys[bk];
+          for (var bk = 0; bk < db.tradesList.length; bk++) {
+            var kName = db.tradesList[bk];
             var bCap = Number(s.budgets[kName]) || 0;
             var mUsed = getTradeMatSpend(s, kName);
             var lUsed = getTradeLabSpend(s, kName);
@@ -463,13 +497,13 @@
               '<h4>Add New Material Type / Add New Contractor</h4>' +
               '<div class="row">' +
                 '<div><label>New Material Name</label><input id="newMatInp" placeholder="e.g. Primer / Putty / Granite" /><button class="btn b5" onclick="addNewMatType()">+ Add Material</button></div>' +
-                '<div><label>New Contractor Name</label><input id="newConInp" placeholder="e.g. Aasari / Plumbing Team" /><button class="btn b5" onclick="addNewConType()">+ Add Contractor</button></div>' +
+                '<div><label>New Contractor Name</label><input id="newConInp" placeholder="e.g. Aasari / Interior Contractor" /><button class="btn b5" onclick="addNewConType()">+ Add Contractor</button></div>' +
               '</div>' +
             '</div>' +
             '<div class="card">' +
               '<h4>Trade Budget Fix (Material + Labour Combined Into Same Trade)</h4>' +
               '<div class="row">' +
-                '<div><label>Work Trade</label><select id="bTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
+                '<div><label>Work Trade</label><select id="bTr">' + getTradeOptionsHtml() + '</select></div>' +
                 '<div><label>Fixed Total Amount</label><input id="bAm" type="number" value="150000" /></div>' +
               '</div>' +
               '<button class="btn b1" onclick="saveTradeBudget()">Fix Trade Budget</button>' +
@@ -481,7 +515,7 @@
                 '<div><label>Supplier / Shop</label><input id="pSup" placeholder="Supplier name" /></div>' +
                 '<div><label>Supplier Mobile</label><input id="pPh" placeholder="9842000011" /></div>' +
                 '<div><label>Material</label><select id="pItm">' + mOpts + '</select></div>' +
-                '<div><label>Work Trade</label><select id="pTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
+                '<div><label>Work Trade</label><select id="pTr">' + getTradeOptionsHtml() + '</select></div>' +
                 '<div><label>Material Amount</label><input id="pAmt" type="number" value="1000" /></div>' +
               '</div>' +
               '<button class="btn b2" onclick="addPur()">Save Material Entry</button>' +
@@ -491,7 +525,7 @@
               '<div class="row">' +
                 '<div><label>Contractor Name / Type</label><input id="sNm" list="conDatalist" placeholder="Select or type contractor" /><datalist id="conDatalist">' + cSel + '</datalist></div>' +
                 '<div><label>Contractor Mobile</label><input id="sPh" placeholder="9842000033" /></div>' +
-                '<div><label>Work Trade</label><select id="sTr"><option>Paint</option><option>Steel & Centring (Carpenter)</option><option>M-Sand & Sand (Civil Labour)</option><option>Tiles</option><option>Wood</option></select></div>' +
+                '<div><label>Work Trade</label><select id="sTr">' + getTradeOptionsHtml() + '</select></div>' +
                 '<div><label>Agreed</label><input id="sAgr" type="number" value="100000" /></div>' +
                 '<div><label>Paid</label><input id="sPd" type="number" value="20000" /></div>' +
               '</div>' +
@@ -524,7 +558,7 @@
             '<div class="card">' +
               '<h4>Site-to-Site Material Transfer + Photo (Leftover Material)</h4>' +
               '<div class="row">' +
-                '<div><label>Material (Steel / Cement / M-Sand / Sand / Tiles / Paint / Wood)</label><input id="mName" placeholder="e.g. Steel Rods / Cement Bags" /></div>' +
+                '<div><label>Material (Steel / Cement / M-Sand / Sand / Tiles / Paint / Wood / Interior)</label><input id="mName" placeholder="e.g. Steel Rods / Cement Bags" /></div>' +
                 '<div><label>Quantity / Details</label><input id="mQty" placeholder="e.g. 15 Bundles / 20 Bags" /></div>' +
                 '<div><label>Move To Site</label><select id="mTo">' + toOpts + '</select></div>' +
                 '<div><label>Material Photo (Auto Upload)</label><input id="mPho" type="file" accept="image/*" onchange="autoUploadMatTrPhoto(this)" /></div>' +
@@ -534,19 +568,41 @@
               mtHtml +
             '</div>';
         } else if (db.stab === 'dpr') {
-          var dList = '';
+          var dateGroups = {};
           for (var d = 0; d < s.dpr.length; d++) {
-            dList += '<div class="item"><strong>' + s.dpr[d].date + '</strong> (' + s.dpr[d].by + ') - ' + s.dpr[d].work + (s.dpr[d].photo ? '<img class="thumb" src="' + s.dpr[d].photo + '" />' : '') + '</div>';
+            var dtKey = s.dpr[d].date || '2026-12-09';
+            if (!dateGroups[dtKey]) dateGroups[dtKey] = [];
+            dateGroups[dtKey].push(s.dpr[d]);
           }
+          var folderHtml = '';
+          var dKeys = Object.keys(dateGroups);
+          for (var dk = 0; dk < dKeys.length; dk++) {
+            var gDate = dKeys[dk];
+            var itemsInDate = dateGroups[gDate];
+            var inner = '';
+            for (var it = 0; it < itemsInDate.length; it++) {
+              var rec = itemsInDate[it];
+              inner += '<div class="item"><strong>File (' + gDate + ')</strong> - ' + rec.work + ' <em>(By ' + rec.by + ')</em>' + (rec.photo ? '<img class="thumb" src="' + rec.photo + '" />' : '') + '</div>';
+            }
+            folderHtml +=
+              '<div class="folder">' +
+                '<div><strong>Date Folder: ' + gDate + '</strong> (' + itemsInDate.length + ' file(s))</div>' +
+                inner +
+              '</div>';
+          }
+
           body +=
             '<div class="card">' +
-              '<h4>Daily Progress Report (Auto Photo Upload)</h4>' +
-              '<label>Today Work</label><textarea id="dTxt" rows="2"></textarea>' +
-              '<label>Site Photo (Auto Upload on Select)</label><input id="dPho" type="file" accept="image/*" onchange="autoUploadDprPhoto(this)" />' +
+              '<h4>Daily Progress Report -> Auto Saves Into Date Folder</h4>' +
+              '<div class="row">' +
+                '<div><label>DPR Date (Folder Name)</label><input id="dDate" type="date" value="2026-12-09" /></div>' +
+                '<div><label>Site Photo (Auto Upload Into Date Folder)</label><input id="dPho" type="file" accept="image/*" onchange="autoUploadDprPhoto(this)" /></div>' +
+              '</div>' +
+              '<label>Today Work Done</label><textarea id="dTxt" rows="2" placeholder="Work details for this date"></textarea>' +
               (db.draftPhoto ? '<img class="thumb" src="' + db.draftPhoto + '" />' : '') +
-              '<button class="btn b3" onclick="addDpr()">Save DPR</button>' +
-              dList +
-            '</div>';
+              '<button class="btn b3" onclick="addDpr()">Save DPR Into Date Folder</button>' +
+            '</div>' +
+            '<div class="card"><h4>Date-Wise Photo & DPR Folders</h4>' + (folderHtml || '<div class="item">No DPR folders yet</div>') + '</div>';
         } else if (db.stab === 'tasks') {
           var tList = '';
           for (var t = 0; t < s.tasks.length; t++) {
@@ -780,6 +836,17 @@
       sendWA(db.company + ' - Site Engineer Access Link:\n' + getEngineerLink());
     };
 
+    window.addNewLabourTrade = function () {
+      var inp = document.getElementById('newLabTradeInp');
+      var nm = inp ? inp.value.trim() : '';
+      if (!nm) return;
+      if (db.tradesList.indexOf(nm) === -1) db.tradesList.push(nm);
+      var s = curSite();
+      if (s && s.budgets && s.budgets[nm] === undefined) s.budgets[nm] = 150000;
+      db.msg = 'New Labour / Trade category added: ' + nm;
+      draw();
+    };
+
     window.addNewMatType = function () {
       var inp = document.getElementById('newMatInp');
       var nm = inp ? inp.value.trim() : '';
@@ -896,6 +963,8 @@
     window.addSite = function () {
       var nm = document.getElementById('nName').value.trim();
       if (!nm) return;
+      var bMap = {};
+      for (var i = 0; i < db.tradesList.length; i++) bMap[db.tradesList[i]] = 150000;
       db.sites.unshift({
         id: 's' + Date.now(),
         name: nm,
@@ -903,7 +972,7 @@
         place: 'DEVAKOTTAI',
         contract: Number(document.getElementById('nCon').value) || 0,
         received: 0, trOut: 0, trIn: 0, progress: 0,
-        budgets: { Paint: 150000, 'Steel & Centring (Carpenter)': 300000, 'M-Sand & Sand (Civil Labour)': 200000, Tiles: 150000, Wood: 200000 },
+        budgets: bMap,
         pur: [], lab: [], sub: [], exp: [], matTr: [], docs: [], dpr: [], tasks: [], gstBills: []
       });
       db.msg = 'Project added';
@@ -988,11 +1057,13 @@
 
     window.addDoc = function () {
       var s = curSite();
+      if (!s) return;
+      var folder = document.getElementById('fFolder').value;
       var inp = document.getElementById('fFile');
-      var fn = (inp && inp.files && inp.files[0]) ? inp.files[0].name : 'drawing-file';
+      var fn = (inp && inp.files && inp.files[0]) ? inp.files[0].name : 'file-record';
       var tt = document.getElementById('fTitle').value.trim() || fn;
-      s.docs.unshift({ cat: document.getElementById('fCat').value, title: tt, fname: fn });
-      db.msg = 'File saved';
+      s.docs.unshift({ folder: folder, cat: document.getElementById('fCat').value, title: tt, fname: fn, date: '2026-12-09' });
+      db.msg = 'Saved into ' + folder;
       draw();
     };
 
@@ -1004,10 +1075,11 @@
         db.draftPhoto = String(r.result || '');
         var s = curSite();
         if (s) {
+          var dt = (document.getElementById('dDate') && document.getElementById('dDate').value) || '2026-12-09';
           var w = (document.getElementById('dTxt') && document.getElementById('dTxt').value.trim()) || ('Site Photo (' + f.name + ')');
-          s.dpr.unshift({ date: '2026-12-09', work: w, by: me().name, photo: db.draftPhoto });
+          s.dpr.unshift({ date: dt, work: w, by: me().name, photo: db.draftPhoto });
           db.draftPhoto = '';
-          db.msg = 'Photo auto-uploaded to DPR';
+          db.msg = 'Photo auto-saved in Date Folder (' + dt + ')';
         }
         draw();
       };
@@ -1016,11 +1088,12 @@
 
     window.addDpr = function () {
       var s = curSite();
+      var dt = (document.getElementById('dDate') && document.getElementById('dDate').value) || '2026-12-09';
       var w = document.getElementById('dTxt').value.trim();
       if (!w && !db.draftPhoto) return;
-      s.dpr.unshift({ date: '2026-12-09', work: w || 'Site progress update', by: me().name, photo: db.draftPhoto || '' });
+      s.dpr.unshift({ date: dt, work: w || 'Site progress update', by: me().name, photo: db.draftPhoto || '' });
       db.draftPhoto = '';
-      db.msg = 'DPR saved';
+      db.msg = 'DPR saved in Date Folder (' + dt + ')';
       draw();
     };
 
@@ -1181,43 +1254,3 @@
       if (!f) return;
       var r = new FileReader();
       r.onload = function () { db.logo = String(r.result || ''); db.msg = 'Company logo uploaded'; draw(); };
-      r.readAsDataURL(f);
-    };
-
-    window.saveComp = function () {
-      db.company = document.getElementById('cName').value.trim() || db.company;
-      db.place = document.getElementById('cPlace').value.trim() || db.place;
-      db.msg = 'Company updated';
-      draw();
-    };
-
-    window.replaceUser = function (id) {
-      for (var i = 0; i < db.users.length; i++) {
-        if (db.users[i].id === id) {
-          var nn = prompt('New Name:', db.users[i].name);
-          var np = prompt('New Mobile (10 digits):', db.users[i].phone);
-          if (nn && nn.trim()) db.users[i].name = nn.trim();
-          if (np && clean(np).length >= 10) db.users[i].phone = clean(np);
-          db.msg = 'User details replaced';
-          draw();
-          return;
-        }
-      }
-    };
-
-    window.toggleEditPower = function (id) {
-      for (var i = 0; i < db.users.length; i++) {
-        if (db.users[i].id === id) {
-          db.users[i].editMoney = !db.users[i].editMoney;
-          db.msg = 'Payment/Owner edit power updated for ' + db.users[i].name;
-          draw();
-          return;
-        }
-      }
-    };
-
-    checkUrlEngineerParam();
-    draw();
-  </script>
-</body>
-</html>
