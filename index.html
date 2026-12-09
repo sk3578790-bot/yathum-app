@@ -597,7 +597,7 @@
           } else if (db.stab === 'money') {
             main += '<div class="card"><h4>Material Entry, Supplier & UPI Payment</h4><div class="row"><div><label>Material</label><select id="selMat">' + matOpts() + '</select></div><div><label>Supplier</label><input id="inSup" placeholder="Supplier name" /></div><div><label>Trade</label><select id="selPurTr">' + tradeOpts() + '</select></div><div><label>Amount (Rs.)</label><input id="inPurAmt" type="number" value="5000" /></div><div><label>Payment Mode</label><select id="selPurMd">' + modeOpts('GPay / UPI') + '</select></div><div><label>Supplier UPI ID / Mobile</label><input id="inPurUpi" placeholder="e.g. supplier@okicici or 98420..." /></div></div><button class="btn b2" onclick="act(\'addPur\')">Save Material & Payment</button>' +
               s.pur.map(function (p, i) {
-                return '<div class="item"><strong>' + p.item + '</strong> (' + p.party + ') - <strong>' + rs(p.amt) + '</strong> [' + (p.mode || 'GPay / UPI') + (p.upi ? ' | UPI: ' + p.upi : '') + ']<div class="item-act"><button class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI Link</button><button class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div></div>';
+                return '<div class="item"><strong>' + p.item + '</strong> (' + p.party + ') - <strong>' + rs(p.amt) + '</strong> [' + (p.mode || 'GPay / UPI') + (p.upi ? ' | UPI: ' + p.upi : '') + ']<div class="item-act">' + (p.upi ? '<button class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI Link</button>' : '') + '<button class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div></div>';
               }).join('') + '</div>' +
               '<div class="card"><h4>Sub-Contractor Bill & UPI Payment</h4><div class="row"><div><label>Contractor</label><input id="inSubNm" placeholder="Contractor" /></div><div><label>Trade</label><select id="selSubTr">' + tradeOpts() + '</select></div><div><label>Agreed (Rs.)</label><input id="inSubAg" type="number" value="100000" /></div><div><label>Paid Now (Rs.)</label><input id="inSubPd" type="number" value="20000" /></div><div><label>Payment Mode</label><select id="selSubMd">' + modeOpts('PhonePe / UPI') + '</select></div><div><label>Contractor UPI ID / Mobile</label><input id="inSubUpi" placeholder="e.g. contractor@ybl or mobile" /></div></div><button class="btn b3" onclick="act(\'addSub\')">Save Contractor</button>' +
               s.sub.map(function (sb, i) {
@@ -762,4 +762,4 @@
           var ph = clean(document.getElementById('inPh').value);
           var pin = String(document.getElementById('inPin').value || '').trim();
           if (!ph || !pin) { alert('Please enter both Mobile Number and PIN'); return; }
-          var found = db.use
+   
