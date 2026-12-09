@@ -77,8 +77,8 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v21';
-      var PREV_KEYS = ['yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
+      var STORAGE_KEY = 'yathum_pro_v22';
+      var PREV_KEYS = ['yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       var db = {
         uid: '',
@@ -875,4 +875,211 @@
           if (nClient && nClient.trim()) s.client = nClient.trim();
           if (nAddr !== null) s.clientAddress = nAddr.trim();
           if (nPhone !== null) s.clientPhone = nPhone.trim();
-          if (nCon !== null && !isNaN(Number(nCon))) s.contract = Number(nCon)
+          if (nCon !== null && !isNaN(Number(nCon))) s.contract = Number(nCon);
+          db.msg = 'Client name & address updated';
+        } else if (type === 'genAiNote' && s) {
+          var pr = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
+          var box = document.getElementById('aiSupportBox');
+          if (box) { box.style.display = 'block'; box.innerHTML = '<strong>AI Note:</strong> ' + esc(buildAiText(s, pr)); }
+          return;
+        } else if (type === 'addAiToDpr' && s) {
+          var pr2 = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
+          s.dpr.unshift({ date: todayIso(), work: buildAiText(s, pr2), by: u.name + ' (AI)', photo: '' });
+          db.msg = 'AI note added to DPR';
+        } else if (type === 'addAiToSch' && s) {
+          var pr3 = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
+          s.schedules.unshift({ date: todayIso(), title: buildAiText(s, pr3), status: 'Scheduled' });
+          db.msg = 'AI note added to Schedule';
+        } else if (type === 'genHubAi') {
+          var selId = document.getElementById('selAiSite') ? document.getElementById('selAiSite').value : '';
+          var targetS = db.sites.find(function (x) { return x.id === selId; }) || null;
+          var hPr = document.getElementById('inHubAiPrompt') ? document.getElementById('inHubAiPrompt').value : '';
+          var hBox = document.getElementById('hubAiOut');
+          if (hBox) { hBox.style.display = 'block'; hBox.innerHTML = '<strong>AI Summary:</strong> ' + esc(buildAiText(targetS, hPr)); }
+          return;
+        } else if (type === 'saveHubAiDpr') {
+          var selId2 = document.getElementById('selAiSite') ? document.getElementById('selAiSite').value : '';
+          var targetS2 = db.sites.find(function (x) { return x.id === selId2; }) || db.sites[0];
+          var hPr2 = document.getElementById('inHubAiPrompt') ? document.getElementById('inHubAiPrompt').value : '';
+          if (targetS2) {
+            targetS2.dpr.unshift({ date: todayIso(), work: buildAiText(targetS2, hPr2), by: u.name + ' (AI)', photo: '' });
+            db.msg = 'AI summary added to DPR';
+          }
+        } else if (type === 'addStaff' && isOwner) {
+          var stNm = document.getElementById('inStNm') ? document.getElementById('inStNm').value.trim() : '';
+          var stRl = document.getElementById('selStRl') ? document.getElementById('selStRl').value : 'Site Engineer';
+          var stSal = Number(document.getElementById('inStSal') ? document.getElementById('inStSal').value : 0) || 0;
+          var stUpi = document.getElementById('inStUpi') ? document.getElementById('inStUpi').value.trim() : '';
+          if (stNm) {
+            db.staff.push({ name: stNm, role: stRl, phone: digitsOnly(stUpi), upi: stUpi, salary: stSal, paid: 0 });
+            db.msg = 'Staff added (' + rs(stSal) + '/month)';
+          }
+        } else if (type === 'editStaffSalary' && isOwner && db.staff[val]) {
+          var st = db.staff[val];
+          var nSal = prompt('Monthly Salary (Rs.) for ' + st.name + ':', st.salary || 0);
+          var nPaid = prompt('Paid Amount (Rs.):', st.paid || 0);
+          var nUpi = prompt('UPI / Mobile:', st.upi || st.phone || '');
+          if (nSal !== null && !isNaN(Number(nSal))) st.salary = Number(nSal);
+          if (nPaid !== null && !isNaN(Number(nPaid))) st.paid = Number(nPaid);
+          if (nUpi !== null) st.upi = nUpi.trim();
+          db.msg = 'Monthly salary updated for ' + st.name;
+        } else if (type === 'delStaff' && isOwner) {
+          db.staff.splice(val, 1);
+          db.msg = 'Staff removed';
+        } else if (type === 'runAiPlan') {
+          var est = computeAiEstimate();
+          var outEl = document.getElementById('aiPlanOut');
+          if (outEl) {
+            outEl.style.display = 'block';
+            outEl.innerHTML =
+              '<div><strong>Scope:</strong> ' + esc(est.gathered) + '</div>' +
+              '<div style="font-size:12px;color:#475569;margin-top:4px;">Area: ' + est.sq + ' Sq.Ft x ' + rs(est.rt) + ' = ' + rs(est.base) + '</div>' +
+              '<div class="row3"><div class="kpi"><div>Budget (-12%)</div><strong>' + rs(est.budget) + '</strong></div><div class="kpi"><div>Standard</div><strong style="color:#059669;">' + rs(est.standard) + '</strong></div><div class="kpi"><div>Premium (+18%)</div><strong style="color:#4f46e5;">' + rs(est.premium) + '</strong></div></div>';
+          }
+          return;
+        } else if (type === 'saveAiEstToProject' && s && canMoney) {
+          var est2 = computeAiEstimate();
+          s.contract = est2.standard;
+          db.msg = 'Estimate (' + rs(est2.standard) + ') saved to project';
+        } else if (type === 'pdfClient' && s && canMoney) {
+          var l = ledger(s);
+          var rows = (s.receipts || []).map(function (r) { return '<tr><td>' + esc(r.note || 'Payment') + '</td><td>' + esc(r.date) + '</td><td>' + rs(r.amt) + '</td></tr>'; }).join('');
+          openPdfBill('CLIENT BILL', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Client:</strong> ' + esc(s.client), '<strong>Address:</strong> ' + esc(s.clientAddress || '-')], rows, 'Contract: <strong>' + rs(l.contract) + '</strong> | Given: <strong>' + rs(l.received) + '</strong> | Due: <strong>' + rs(l.clientDue) + '</strong>');
+          return;
+        } else if (type === 'pdfLab' && s && s.lab[val]) {
+          var lb = s.lab[val];
+          var amt = labourItemCost(lb);
+          openPdfBill('LABOUR / CONTRACT BILL', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Team:</strong> ' + esc(lb.team) + ' (' + esc(lb.trade || 'Trade') + ')'], '<tr><td>' + esc(lb.team) + ' - ' + esc(lb.workDone || 'Work') + '</td><td>' + esc(lb.date) + '</td><td><strong>' + rs(amt) + '</strong></td></tr>', 'Total Amount: <strong>' + rs(amt) + '</strong>');
+          return;
+        } else if (type === 'payPurUpi' && s && s.pur[val]) {
+          var pu = s.pur[val];
+          copyAndOpenUpi(pu.upi, pu.party, pu.amt, pu.item);
+          return;
+        } else if (type === 'payLabUpi' && s && s.lab[val]) {
+          var lu = s.lab[val];
+          copyAndOpenUpi(lu.upi, lu.team, labourItemCost(lu), lu.team);
+          return;
+        } else if (type === 'addSch' && s) {
+          var tx = document.getElementById('inSchTx').value.trim();
+          if (tx) { s.schedules.unshift({ date: document.getElementById('inSchDt').value || todayIso(), title: tx, status: document.getElementById('selSchSt').value }); db.msg = 'Schedule added'; }
+        } else if (type === 'delSch' && s) { s.schedules.splice(val, 1); db.msg = 'Schedule deleted'; }
+        else if (type === 'addRec' && s && canMoney) {
+          s.receipts.unshift({ date: document.getElementById('inRecDt').value || todayIso(), amt: Number(document.getElementById('inRecAmt').value) || 0, mode: 'Bank / UPI', note: document.getElementById('inRecNt').value.trim() });
+          syncReceipts(s); db.msg = 'Payment added';
+        } else if (type === 'editRec' && s && canMoney && s.receipts[val]) {
+          var rc = s.receipts[val], ndt = prompt('Date:', rc.date), nam = prompt('Amount:', rc.amt), nnt = prompt('Note:', rc.note || '');
+          if (ndt && ndt.trim()) rc.date = ndt.trim();
+          if (nam !== null && !isNaN(Number(nam))) rc.amt = Number(nam);
+          if (nnt !== null) rc.note = nnt;
+          syncReceipts(s); db.msg = 'Payment updated';
+        } else if (type === 'delRec' && s && canMoney) { s.receipts.splice(val, 1); syncReceipts(s); db.msg = 'Payment deleted'; }
+        else if (type === 'addPur' && s) {
+          s.pur.unshift({ date: todayIso(), item: document.getElementById('selMat').value, stockQty: document.getElementById('inStock').value.trim() || 'In Stock', party: document.getElementById('inSup').value.trim() || 'Supplier', amt: Number(document.getElementById('inPurAmt').value) || 0, mode: 'GPay / UPI', upi: document.getElementById('inPurUpi').value.trim() });
+          db.msg = 'Material & stock saved';
+        } else if (type === 'editPur' && s && s.pur[val]) {
+          var pr = s.pur[val], nst = prompt('Stock / Qty:', pr.stockQty || ''), npa = prompt('Supplier:', pr.party), nam = prompt('Amount:', pr.amt), nupi = prompt('UPI / Mobile:', pr.upi || '');
+          if (nst !== null) pr.stockQty = nst.trim();
+          if (npa && npa.trim()) pr.party = npa.trim();
+          if (nam !== null && !isNaN(Number(nam))) pr.amt = Number(nam);
+          if (nupi !== null) pr.upi = nupi.trim();
+          db.msg = 'Material updated';
+        } else if (type === 'delPur' && s) { s.pur.splice(val, 1); db.msg = 'Material deleted'; }
+        else if (type === 'addLab' && s) {
+          var lTrade = document.getElementById('selLabTrade') ? document.getElementById('selLabTrade').value : 'Mason Team';
+          var lName = document.getElementById('inLabNm') ? document.getElementById('inLabNm').value.trim() : '';
+          var lType = document.getElementById('selLabType') ? document.getElementById('selLabType').value : 'wage';
+          var lWork = document.getElementById('inLabWr') ? document.getElementById('inLabWr').value.trim() : 'Site work';
+          var lWk = Number(document.getElementById('inLabWk') ? document.getElementById('inLabWk').value : 1) || 1;
+          var lWg = Number(document.getElementById('inLabWg') ? document.getElementById('inLabWg').value : 0) || 0;
+          var lCon = Number(document.getElementById('inLabConAmt') ? document.getElementById('inLabConAmt').value : 0) || 0;
+          var lUpi = document.getElementById('inLabUpi') ? document.getElementById('inLabUpi').value.trim() : '';
+          var isCon = lType === 'contract' || lTrade.toLowerCase().indexOf('contract') !== -1;
+          s.lab.unshift({
+            date: todayIso(),
+            team: lName || lTrade,
+            trade: lTrade,
+            isContract: isCon,
+            workDone: lWork,
+            workers: isCon ? 0 : lWk,
+            wage: isCon ? 0 : lWg,
+            contractAmt: isCon ? lCon : 0,
+            mode: 'GPay / UPI',
+            upi: lUpi
+          });
+          db.msg = 'Labour / Contract entry saved';
+        } else if (type === 'editLab' && s && s.lab[val]) {
+          var lb2 = s.lab[val];
+          var ntm = prompt('Team / Contractor Name:', lb2.team);
+          if (ntm && ntm.trim()) lb2.team = ntm.trim();
+          if (lb2.isContract) {
+            var nca = prompt('Contract Amount (Rs.):', lb2.contractAmt || 0);
+            if (nca !== null && !isNaN(Number(nca))) lb2.contractAmt = Number(nca);
+          } else {
+            var nwk = prompt('Workers:', lb2.workers), nwg = prompt('Wage:', lb2.wage);
+            if (nwk !== null && !isNaN(Number(nwk))) lb2.workers = Number(nwk);
+            if (nwg !== null && !isNaN(Number(nwg))) lb2.wage = Number(nwg);
+          }
+          var nwr = prompt('Work Report:', lb2.workDone || ''), lupi = prompt('UPI / Mobile:', lb2.upi || '');
+          if (nwr !== null) lb2.workDone = nwr.trim();
+          if (lupi !== null) lb2.upi = lupi.trim();
+          db.msg = 'Labour / Contract entry updated';
+        } else if (type === 'delLab' && s) { s.lab.splice(val, 1); db.msg = 'Labour entry deleted'; }
+        else if (type === 'addAw' && s) {
+          s.addWorks.unshift({ date: todayIso(), type: document.getElementById('selAw').value, detail: document.getElementById('inAwDt').value.trim() || 'Work', amt: Number(document.getElementById('inAwAmt').value) || 0 });
+          db.msg = 'Additional work added';
+        } else if (type === 'delAw' && s) { s.addWorks.splice(val, 1); db.msg = 'Additional work deleted'; }
+        else if (type === 'addDpr' && s) {
+          s.dpr.unshift({ date: document.getElementById('inDprDt').value || todayIso(), work: document.getElementById('inDprTx').value.trim() || 'Progress', by: u.name, photo: db.draftPhoto || '' });
+          db.draftPhoto = ''; db.msg = 'DPR saved';
+        } else if (type === 'delDpr' && s) { s.dpr.splice(val, 1); db.msg = 'DPR deleted'; }
+        else if (type === 'addSite' && canMoney) {
+          var pn = document.getElementById('inPN').value.trim();
+          if (pn) {
+            db.sites.unshift({
+              id: 's' + Date.now(),
+              name: pn,
+              client: document.getElementById('inPC').value.trim() || 'Client',
+              clientPhone: '',
+              clientAddress: document.getElementById('inPAddr') ? document.getElementById('inPAddr').value.trim() : '',
+              contract: Number(document.getElementById('inPCon').value) || 2500000,
+              received: 0,
+              receipts: [],
+              schedules: [],
+              addWorks: [],
+              pur: [],
+              lab: [],
+              dpr: []
+            });
+            db.msg = 'Project created';
+          }
+        } else if (type === 'addOe') {
+          db.officeExp.unshift({ date: todayIso(), cat: document.getElementById('selOc').value, note: document.getElementById('inOn').value.trim() || 'Expense', amt: Number(document.getElementById('inOa').value) || 0 });
+          db.msg = 'Expense saved';
+        } else if (type === 'delOe') { db.officeExp.splice(val, 1); db.msg = 'Expense deleted'; }
+        else if (type === 'addUser' && isOwner) {
+          var un = document.getElementById('inUN').value.trim(), up = digitsOnly(document.getElementById('inUP').value), upin = document.getElementById('inUPin').value.trim() || '1234', ur = document.getElementById('selUR').value;
+          if (un && up.length >= 10) { db.users.push({ id: 'u' + Date.now(), name: un, role: ur, phone: up, pin: upin, editMoney: ur === 'MD / Owner' }); db.msg = 'User added'; }
+        } else if (type === 'editUserPin' && isOwner) {
+          var eusr = db.users.find(function (x) { return x.id === val; });
+          if (eusr) {
+            var npin = prompt('Set new PIN for ' + eusr.name + ':', eusr.pin);
+            var nph = prompt('Mobile number for ' + eusr.name + ':', eusr.phone);
+            if (npin && npin.trim()) eusr.pin = npin.trim();
+            if (nph && digitsOnly(nph).length >= 10) eusr.phone = digitsOnly(nph);
+            db.msg = 'PIN / Mobile updated for ' + eusr.name;
+          }
+        } else if (type === 'togglePerm' && isOwner) {
+          var usr = db.users.find(function (x) { return x.id === val; });
+          if (usr) { usr.editMoney = !usr.editMoney; db.msg = 'Money edit permission updated'; }
+        } else if (type === 'delUser' && isOwner) {
+          db.users = db.users.filter(function (x) { return x.id !== val; }); db.msg = 'User removed';
+        }
+
+        render();
+      };
+
+      bindLoginEvents();
+    })();
+  </script>
+</body>
+</html>
