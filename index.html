@@ -77,8 +77,8 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v20';
-      var PREV_KEYS = ['yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
+      var STORAGE_KEY = 'yathum_pro_v21';
+      var PREV_KEYS = ['yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       var db = {
         uid: '',
@@ -875,5 +875,4 @@
           if (nClient && nClient.trim()) s.client = nClient.trim();
           if (nAddr !== null) s.clientAddress = nAddr.trim();
           if (nPhone !== null) s.clientPhone = nPhone.trim();
-          if (nCon !== null && !isNaN(Number(nCon))) s.contract = Number(nCon);
-          db.msg
+          if (nCon !== null && !isNaN(Number(nCon))) s.contract = Number(nCon)
