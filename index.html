@@ -36,6 +36,7 @@
     .b5 { background: #e2e8f0; color: #0f172a; }
     .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .rem-box { background: #fef9c3; border: 1px solid #eab308; color: #713f12; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .ai-box { background: #ecfeff; border: 1px solid #06b6d4; color: #164e63; padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
     .lockbox { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .overridebox { background: #fffbeb; border: 1px solid #f59e0b; color: #78350f; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
@@ -71,7 +72,7 @@
         msg: '',
         autoNotif: '',
         notifHistory: [
-          '2026-12-09 | System Ready: Client receipt dates, statement copy, full edit/delete & protected master file active.'
+          '2026-12-09 | System Ready: Schedule alerts, Nalla Neram times, Client & Contractor bills, Access powers & System link active.'
         ],
         archiveSnapshots: [],
         draftPhoto: '',
@@ -109,31 +110,31 @@
           { date: TODAY_STR, cat: 'Petrol', note: 'Site visit', amt: 300, photo: '' }
         ],
         vasthu: [
-          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-10', day: 'வியாழன்', title: 'வளர்பிறை முகூர்த்த நாள் & வாஸ்து', note: 'வளர்பிறை சுப முகூர்த்த நாள் - மனை அளவீடு' },
-          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-14', day: 'திங்கள்', title: 'வளர்பிறை முகூர்த்த நாள்', note: 'வளர்பிறை காலை முகூர்த்த நேரம்' },
-          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-18', day: 'வெள்ளி', title: 'வாஸ்து & முகூர்த்த நாள்', note: 'கான்கிரீட் மற்றும் முக்கிய கட்டம்' },
-          { month: 'ஜனவரி 2027 (தை)', date: '2027-01-18', day: 'திங்கள்', title: 'வளர்பிறை தை முகூர்த்த நாள்', note: 'தை மாத வளர்பிறை சுப முகூர்த்த நாள்' },
-          { month: 'ஜனவரி 2027 (தை)', date: '2027-01-22', day: 'வெள்ளி', title: 'தை வாஸ்து & வளர்பிறை நாள்', note: 'தை வாஸ்து மற்றும் வளர்பிறை நாள்' },
-          { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-09', day: 'செவ்வாய்', title: 'வளர்பிறை மாசி முகூர்த்த நாள்', note: 'மாசி வளர்பிறை சுப முகூர்த்த நாள்' },
-          { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-19', day: 'வெள்ளி', title: 'மாசி வாஸ்து நாள்', note: 'மாசி மாத வாஸ்து நாள்' },
-          { month: 'மார்ச் 2027 (பங்குனி)', date: '2027-03-11', day: 'வியாழன்', title: 'வளர்பிறை பங்குனி முகூர்த்த நாள்', note: 'பங்குனி வளர்பிறை முகூர்த்த நாள்' },
-          { month: 'மார்ச் 2027 (பங்குனி)', date: '2027-03-19', day: 'வெள்ளி', title: 'பங்குனி வாஸ்து நாள்', note: 'பங்குனி வாஸ்து நாள்' },
-          { month: 'ஏப்ரல் 2027 (சித்திரை)', date: '2027-04-09', day: 'வெள்ளி', title: 'வளர்பிறை சித்திரை முகூர்த்த நாள்', note: 'சித்திரை வளர்பிறை முகூர்த்தம் & வாஸ்து' },
-          { month: 'மே 2027 (வைகாசி)', date: '2027-05-07', day: 'வெள்ளி', title: 'வளர்பிறை வைகாசி முகூர்த்த நாள்', note: 'வைகாசி வளர்பிறை முகூர்த்தம்' },
-          { month: 'மே 2027 (வைகாசி)', date: '2027-05-14', day: 'வெள்ளி', title: 'வைகாசி வாஸ்து நாள்', note: 'வைகாசி வாஸ்து நாள்' },
-          { month: 'ஜூன் 2027 (ஆனி)', date: '2027-06-06', day: 'ஞாயிறு', title: 'வளர்பிறை ஆனி முகூர்த்த நாள்', note: 'ஆனி வளர்பிறை முகூர்த்த நாள்' },
-          { month: 'ஜூன் 2027 (ஆனி)', date: '2027-06-18', day: 'வெள்ளி', title: 'ஆனி வாஸ்து நாள்', note: 'ஆனி வாஸ்து நாள்' },
-          { month: 'ஜூலை 2027 (ஆடி)', date: '2027-07-05', day: 'திங்கள்', title: 'வளர்பிறை ஆடி முகூர்த்த நாள்', note: 'ஆடி வளர்பிறை சுப நாள்' },
-          { month: 'ஜூலை 2027 (ஆடி)', date: '2027-07-16', day: 'வெள்ளி', title: 'ஆடி வாஸ்து நாள்', note: 'ஆடி வாஸ்து நாள்' },
-          { month: 'ஆகஸ்ட் 2027 (ஆவணி)', date: '2027-08-04', day: 'புதன்', title: 'வளர்பிறை ஆவணி முகூர்த்த நாள்', note: 'ஆவணி வளர்பிறை முகூர்த்தம்' },
-          { month: 'ஆகஸ்ட் 2027 (ஆவணி)', date: '2027-08-20', day: 'வெள்ளி', title: 'ஆவணி வாஸ்து நாள்', note: 'ஆவணி வாஸ்து நாள்' },
-          { month: 'செப்டம்பர் 2027 (புரட்டாசி)', date: '2027-09-02', day: 'வியாழன்', title: 'வளர்பிறை புரட்டாசி முகூர்த்த நாள்', note: 'புரட்டாசி வளர்பிறை முகூர்த்த நாள்' },
-          { month: 'செப்டம்பர் 2027 (புரட்டாசி)', date: '2027-09-17', day: 'வெள்ளி', title: 'புரட்டாசி வாஸ்து நாள்', note: 'புரட்டாசி வாஸ்து நாள்' },
-          { month: 'அக்டோபர் 2027 (ஐப்பசி)', date: '2027-10-01', day: 'வெள்ளி', title: 'வளர்பிறை ஐப்பசி முகூர்த்த நாள்', note: 'ஐப்பசி வளர்பிறை முகூர்த்தம்' },
-          { month: 'அக்டோபர் 2027 (ஐப்பசி)', date: '2027-10-15', day: 'வெள்ளி', title: 'ஐப்பசி வாஸ்து நாள்', note: 'ஐப்பசி வாஸ்து நாள்' },
-          { month: 'நவம்பர் 2027 (கார்த்திகை)', date: '2027-11-01', day: 'திங்கள்', title: 'வளர்பிறை கார்த்திகை முகூர்த்த நாள்', note: 'கார்த்திகை வளர்பிறை முகூர்த்தம்' },
-          { month: 'நவம்பர் 2027 (கார்த்திகை)', date: '2027-11-19', day: 'வெள்ளி', title: 'கார்த்திகை வாஸ்து நாள்', note: 'கார்த்திகை வாஸ்து நாள்' },
-          { month: 'டிசம்பர் 2027 (மார்கழி)', date: '2027-12-17', day: 'வெள்ளி', title: 'மார்கழி வாஸ்து & வளர்பிறை நாள்', note: 'டிசம்பர் 2027 வாஸ்து நாள்' }
+          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-10', day: 'வியாழன்', nallaNeram: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த நாள் & வாஸ்து', note: 'வளர்பிறை சுப முகூர்த்த நாள் - மனை அளவீடு' },
+          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-14', day: 'திங்கள்', nallaNeram: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த நாள்', note: 'வளர்பிறை காலை முகூர்த்த நேரம்' },
+          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-18', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வாஸ்து & முகூர்த்த நாள்', note: 'கான்கிரீட் மற்றும் முக்கிய கட்டம்' },
+          { month: 'ஜனவரி 2027 (தை)', date: '2027-01-18', day: 'திங்கள்', nallaNeram: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'வளர்பிறை தை முகூர்த்த நாள்', note: 'தை மாத வளர்பிறை சுப முகூர்த்த நாள்' },
+          { month: 'ஜனவரி 2027 (தை)', date: '2027-01-22', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'தை வாஸ்து & வளர்பிறை நாள்', note: 'தை வாஸ்து மற்றும் வளர்பிறை நாள்' },
+          { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-09', day: 'செவ்வாய்', nallaNeram: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'வளர்பிறை மாசி முகூர்த்த நாள்', note: 'மாசி வளர்பிறை சுப முகூர்த்த நாள்' },
+          { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-19', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'மாசி வாஸ்து நாள்', note: 'மாசி மாத வாஸ்து நாள்' },
+          { month: 'மார்ச் 2027 (பங்குனி)', date: '2027-03-11', day: 'வியாழன்', nallaNeram: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'வளர்பிறை பங்குனி முகூர்த்த நாள்', note: 'பங்குனி வளர்பிறை முகூர்த்த நாள்' },
+          { month: 'மார்ச் 2027 (பங்குனி)', date: '2027-03-19', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'பங்குனி வாஸ்து நாள்', note: 'பங்குனி வாஸ்து நாள்' },
+          { month: 'ஏப்ரல் 2027 (சித்திரை)', date: '2027-04-09', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வளர்பிறை சித்திரை முகூர்த்த நாள்', note: 'சித்திரை வளர்பிறை முகூர்த்தம் & வாஸ்து' },
+          { month: 'மே 2027 (வைகாசி)', date: '2027-05-07', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வளர்பிறை வைகாசி முகூர்த்த நாள்', note: 'வைகாசி வளர்பிறை முகூர்த்தம்' },
+          { month: 'மே 2027 (வைகாசி)', date: '2027-05-14', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வைகாசி வாஸ்து நாள்', note: 'வைகாசி வாஸ்து நாள்' },
+          { month: 'ஜூன் 2027 (ஆனி)', date: '2027-06-06', day: 'ஞாயிறு', nallaNeram: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'வளர்பிறை ஆனி முகூர்த்த நாள்', note: 'ஆனி வளர்பிறை முகூர்த்த நாள்' },
+          { month: 'ஜூன் 2027 (ஆனி)', date: '2027-06-18', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஆனி வாஸ்து நாள்', note: 'ஆனி வாஸ்து நாள்' },
+          { month: 'ஜூலை 2027 (ஆடி)', date: '2027-07-05', day: 'திங்கள்', nallaNeram: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'வளர்பிறை ஆடி முகூர்த்த நாள்', note: 'ஆடி வளர்பிறை சுப நாள்' },
+          { month: 'ஜூலை 2027 (ஆடி)', date: '2027-07-16', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஆடி வாஸ்து நாள்', note: 'ஆடி வாஸ்து நாள்' },
+          { month: 'ஆகஸ்ட் 2027 (ஆவணி)', date: '2027-08-04', day: 'புதன்', nallaNeram: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'வளர்பிறை ஆவணி முகூர்த்த நாள்', note: 'ஆவணி வளர்பிறை முகூர்த்தம்' },
+          { month: 'ஆகஸ்ட் 2027 (ஆவணி)', date: '2027-08-20', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஆவணி வாஸ்து நாள்', note: 'ஆவணி வாஸ்து நாள்' },
+          { month: 'செப்டம்பர் 2027 (புரட்டாசி)', date: '2027-09-02', day: 'வியாழன்', nallaNeram: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'வளர்பிறை புரட்டாசி முகூர்த்த நாள்', note: 'புரட்டாசி வளர்பிறை முகூர்த்த நாள்' },
+          { month: 'செப்டம்பர் 2027 (புரட்டாசி)', date: '2027-09-17', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'புரட்டாசி வாஸ்து நாள்', note: 'புரட்டாசி வாஸ்து நாள்' },
+          { month: 'அக்டோபர் 2027 (ஐப்பசி)', date: '2027-10-01', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வளர்பிறை ஐப்பசி முகூர்த்த நாள்', note: 'ஐப்பசி வளர்பிறை முகூர்த்தம்' },
+          { month: 'அக்டோபர் 2027 (ஐப்பசி)', date: '2027-10-15', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஐப்பசி வாஸ்து நாள்', note: 'ஐப்பசி வாஸ்து நாள்' },
+          { month: 'நவம்பர் 2027 (கார்த்திகை)', date: '2027-11-01', day: 'திங்கள்', nallaNeram: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'வளர்பிறை கார்த்திகை முகூர்த்த நாள்', note: 'கார்த்திகை வளர்பிறை முகூர்த்தம்' },
+          { month: 'நவம்பர் 2027 (கார்த்திகை)', date: '2027-11-19', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'கார்த்திகை வாஸ்து நாள்', note: 'கார்த்திகை வாஸ்து நாள்' },
+          { month: 'டிசம்பர் 2027 (மார்கழி)', date: '2027-12-17', day: 'வெள்ளி', nallaNeram: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'மார்கழி வாஸ்து & வளர்பிறை நாள்', note: 'டிசம்பர் 2027 வாஸ்து நாள்' }
         ],
         sites: [
           {
@@ -149,7 +150,7 @@
             trOut: 0,
             trIn: 0,
             schedules: [
-              { date: TODAY_STR, workTitle: 'Foundation & Plinth Masonry Schedule', masonCount: 2, helperCount: 4, status: 'In Progress' }
+              { date: TODAY_STR, workTitle: 'Concrete & Plinth Masonry Schedule', masonCount: 2, helperCount: 4, status: 'In Progress' }
             ],
             budgets: {
               'Paint / Painter': 180000,
@@ -206,7 +207,7 @@
       };
 
       try {
-        var raw = localStorage.getItem('yathum_pro_v7');
+        var raw = localStorage.getItem('yathum_pro_v8');
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.sites) && Array.isArray(parsed.users)) {
@@ -220,11 +221,14 @@
         if (params.get('role') === 'engineer' && !db.uid) {
           db.uid = 'u2';
           db.msg = 'Authenticated via Site Engineer Access Link (Sivalingam)';
+        } else if (params.get('role') === 'owner' && !db.uid) {
+          db.uid = 'u1';
+          db.msg = 'Authenticated via Owner Direct System Link (Sathish Kumar)';
         }
       } catch (e) {}
 
       function save() {
-        try { localStorage.setItem('yathum_pro_v7', JSON.stringify(db)); } catch (e) {}
+        try { localStorage.setItem('yathum_pro_v8', JSON.stringify(db)); } catch (e) {}
       }
 
       function pushNotif(text) {
@@ -240,6 +244,18 @@
       function imgHtml(src, cls) { return hasImg(src) ? '<img class="' + cls + '" src="' + src + '" alt="" />' : ''; }
       function curUser() { for (var i = 0; i < db.users.length; i++) if (db.users[i].id === db.uid) return db.users[i]; return null; }
       function getSite() { for (var i = 0; i < db.sites.length; i++) if (db.sites[i].id === db.sid) return db.sites[i]; return null; }
+
+      function getScheduleReminders(s) {
+        var list = (s && s.schedules) ? s.schedules : [];
+        var active = [];
+        for (var i = 0; i < list.length; i++) {
+          var sc = list[i];
+          if (sc.status !== 'Completed') {
+            active.push('[' + (sc.date || TODAY_STR) + '] ' + sc.workTitle + ' (' + sc.status + ')');
+          }
+        }
+        return active;
+      }
 
       function tradeOpts(selected) {
         var h = '';
@@ -325,6 +341,7 @@
       function buildClientStatementText(s, led) {
         var lines = [
           db.company + ' (' + db.place + ')',
+          'CLIENT PAYMENT STATEMENT / BILL',
           'Project: ' + s.name,
           'Client: ' + s.client,
           'Contract Value: ' + rs(led.contract),
@@ -341,6 +358,20 @@
           lines.push('Total Received: ' + rs(led.received));
         }
         return lines.join('\n');
+      }
+
+      function buildSubContractorBillText(s, sb) {
+        var bal = (Number(sb.agreed) || 0) - (Number(sb.paid) || 0);
+        return [
+          db.company + ' (' + db.place + ')',
+          'SUB-CONTRACTOR PAYMENT BILL',
+          'Project: ' + s.name,
+          'Contractor: ' + sb.name + ' (' + sb.trade + ')',
+          'Date: ' + (sb.date || TODAY_STR),
+          'Agreed Amount: ' + rs(sb.agreed),
+          'Paid / Advance: ' + rs(sb.paid),
+          'Balance Payable: ' + rs(bal)
+        ].join('\n');
       }
 
       function render() {
@@ -373,6 +404,12 @@
 
           if (db.msg) main += '<div class="msg">' + db.msg + '</div>';
           if (db.autoNotif) main += '<div class="notif">Live Notification: ' + db.autoNotif + '</div>';
+
+          var activeRems = s ? getScheduleReminders(s) : [];
+          if (activeRems.length) {
+            main += '<div class="rem-box">⏰ Schedule & Work Reminder (' + TODAY_STR + '): ' + activeRems.join(' | ') + ' <button class="btn b3" style="margin-left:8px;" onclick="act(\'pushScheduleAlert\')">Send Reminder to Notification</button></div>';
+          }
+
           if (!canEditMoney) main += '<div class="lockbox">Authorization (' + u.role + '): Schedule, DPR, Photo Folders, Material, Labour & Additional Works allowed. Contract / Client Payments / Fund Transfer / Owner Settings are Locked.</div>';
 
           if (s) {
@@ -387,8 +424,8 @@
             side =
               '<button onclick="act(\'back\')">&lt;- All Projects</button>' +
               '<button class="' + (db.stab === 'schedule' ? 'on' : '') + '" onclick="act(\'stab\',\'schedule\')">1. Work Schedule & AI Weekly</button>' +
-              '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="act(\'stab\',\'overview\')">2. Overview & Client Dates</button>' +
-              '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">3. Budget, Material & Contractor</button>' +
+              '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="act(\'stab\',\'overview\')">2. Overview & Client Bill</button>' +
+              '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">3. Budget, Material & Contractor Bill</button>' +
               '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">4. Labour & Extra Work</button>' +
               '<button class="' + (db.stab === 'addworks' ? 'on' : '') + '" onclick="act(\'stab\',\'addworks\')">5. Additional Works (' + s.addWorks.length + ')</button>' +
               '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="act(\'stab\',\'dpr\')">6. DPR Date Folders</button>' +
@@ -399,10 +436,10 @@
               var schHtml = '';
               for (var sci = 0; sci < s.schedules.length; sci++) {
                 var sc0 = s.schedules[sci];
-                schHtml += '<div class="item"><strong>[' + (sc0.date || TODAY_STR) + '] ' + sc0.workTitle + '</strong> — Status: <strong>' + sc0.status + '</strong><br/>Scheduled Masons: <strong>' + (sc0.masonCount || 0) + '</strong> | Scheduled Helpers/Labour: <strong>' + (sc0.helperCount || 0) + '</strong><div class="item-act"><button class="btn b5" onclick="act(\'editSch\',' + sci + ')">Edit</button><button class="btn b4" onclick="act(\'delSch\',' + sci + ')">Delete</button></div></div>';
+                schHtml += '<div class="item"><strong>[' + (sc0.date || TODAY_STR) + '] ' + sc0.workTitle + '</strong> — Status: <strong>' + sc0.status + '</strong><br/>Scheduled Masons: <strong>' + (sc0.masonCount || 0) + '</strong> | Scheduled Helpers/Labour: <strong>' + (sc0.helperCount || 0) + '</strong><div class="item-act"><button class="btn b3" onclick="act(\'notifySchItem\',' + sci + ')">Remind / Notify Date</button><button class="btn b5" onclick="act(\'editSch\',' + sci + ')">Edit</button><button class="btn b4" onclick="act(\'delSch\',' + sci + ')">Delete</button></div></div>';
               }
               main += '<div class="ai-box"><strong>🤖 Smart AI Weekly Labour & Work Schedule Summary (' + s.name + '):</strong><br/>• Total Logged Workers: <strong>' + ai.totalWorkers + '</strong> (Mason Teams: <strong>' + ai.masonEntries + '</strong> | Extra Labour: <strong>' + ai.extraWorkers + '</strong>)<br/>• Auto Labour Amount: <strong>' + rs(ai.labCost) + '</strong> | Scheduled & Completed Works (' + ai.worksCount + '): <strong>' + ai.worksSummary + '</strong></div>' +
-                '<div class="card"><h4>Work Schedule & Weekly Labour Plan (First View)</h4><div class="row"><div><label>Scheduled Work / Task</label><input id="inSchTitle" placeholder="e.g. Slab centring & plastering work" /></div><div><label>Status</label><select id="selSchStatus"><option>Scheduled</option><option>In Progress</option><option>Completed</option></select></div><div><label>Masons Count</label><input id="inSchMason" type="number" value="2" /></div><div><label>Labour / Helpers Count</label><input id="inSchHelper" type="number" value="4" /></div></div><button class="btn b1" onclick="act(\'addSch\')">+ Add / Update Schedule</button>' + schHtml + '</div>';
+                '<div class="card"><h4>Work Schedule & Weekly Labour Plan (First View)</h4><div class="row"><div><label>Schedule Date</label><input id="inSchDate" type="date" value="' + TODAY_STR + '" /></div><div><label>Status</label><select id="selSchStatus"><option>Scheduled</option><option>In Progress</option><option>Completed</option></select></div><div><label>Scheduled Work / Concrete Task</label><input id="inSchTitle" placeholder="e.g. Roof Concrete & Slab Work" /></div><div><label>Masons & Helpers</label><div class="row"><input id="inSchMason" type="number" value="2" /><input id="inSchHelper" type="number" value="4" /></div></div></div><button class="btn b1" onclick="act(\'addSch\')">+ Add Schedule & Trigger Reminder</button>' + schHtml + '</div>';
             } else if (db.stab === 'overview') {
               var toSiteOpts = '';
               for (var x = 0; x < db.sites.length; x++) if (db.sites[x].id !== s.id) toSiteOpts += '<option value="' + db.sites[x].id + '">' + db.sites[x].name + '</option>';
@@ -411,7 +448,7 @@
                 var rc0 = s.clientReceipts[rci];
                 recListHtml += '<div class="item"><strong>Date: ' + (rc0.date || TODAY_STR) + '</strong> — Amount Given: <strong style="color:#059669;">' + rs(rc0.amt) + '</strong> ' + (rc0.mode ? '(' + rc0.mode + ')' : '') + (rc0.note ? '<br/><span style="font-size:12px;color:#475569;">Note: ' + rc0.note + '</span>' : '') + (canEditMoney ? '<div class="item-act"><button class="btn b5" onclick="act(\'editReceipt\',' + rci + ')">Edit</button><button class="btn b4" onclick="act(\'delReceipt\',' + rci + ')">Delete</button></div>' : '') + '</div>';
               }
-              main += '<div class="card"><h3>' + s.name + '</h3><p>Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(led.contract) + '</strong> | Client Pending Due: <strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></p><div class="kpi-grid"><div class="kpi"><div style="font-size:11px;color:#475569;">Client Given</div><strong style="color:#059669;">' + rs(led.received) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Client Balance Due</div><strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Total Outflow</div><strong style="color:#dc2626;">' + rs(led.totalOut) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Net Balance</div><strong style="color:' + (led.netBal >= 0 ? '#059669' : '#dc2626') + ';">' + rs(led.netBal) + '</strong></div></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn b2" onclick="act(\'copyClientStatement\')">Copy Client Statement (To Send Client)</button><button class="btn b3" onclick="act(\'stab\',\'masterlock\')">Open Protected Last File</button></div></div>';
+              main += '<div class="card"><h3>' + s.name + '</h3><p>Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(led.contract) + '</strong> | Client Pending Due: <strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></p><div class="kpi-grid"><div class="kpi"><div style="font-size:11px;color:#475569;">Client Given</div><strong style="color:#059669;">' + rs(led.received) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Client Balance Due</div><strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Total Outflow</div><strong style="color:#dc2626;">' + rs(led.totalOut) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Net Balance</div><strong style="color:' + (led.netBal >= 0 ? '#059669' : '#dc2626') + ';">' + rs(led.netBal) + '</strong></div></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn b2" onclick="act(\'copyClientStatement\')">Copy Client Bill / Statement</button><button class="btn b1" onclick="act(\'shareClientWa\')">Share Client Bill (WhatsApp)</button><button class="btn b3" onclick="act(\'stab\',\'masterlock\')">Open Protected Last File</button></div></div>';
               if (canEditMoney) {
                 main += '<div class="card"><h4>Client Payment Received — Date Wise Entry</h4><div class="row"><div><label>Received Date</label><input id="inRecDate" type="date" value="' + TODAY_STR + '" /></div><div><label>Amount Received From Client (Rs.)</label><input id="inRecAmt" type="number" value="200000" /></div><div><label>Payment Mode</label><select id="selRecMode"><option>Bank / UPI</option><option>Cash</option><option>Cheque</option></select></div><div><label>Stage / Note (To Send Client)</label><input id="inRecNote" placeholder="e.g. Slab / Plastering stage payment" /></div></div><button class="btn b2" onclick="act(\'addReceipt\')">+ Add Client Payment Date & Amount</button>' + (recListHtml || '<div class="item">No date-wise receipt recorded yet</div>') + '</div>' +
                   '<div class="card"><h4>Contract Amount & Total Received Override</h4><div class="row"><div><label>Contract Amount</label><input id="inEditCon" type="number" value="' + s.contract + '" /></div><div><label>Total Client Received Amount</label><input id="inEditRec" type="number" value="' + s.received + '" /></div></div><button class="btn b1" onclick="act(\'savePay\')">Update Contract / Received</button></div>' +
@@ -441,7 +478,7 @@
                 snapHtml += '<div class="item"><strong>Snapshot #' + (db.archiveSnapshots.length - spi) + '</strong> (' + spItem.time + ') — ' + spItem.site + ' | Given: ' + rs(spItem.given) + ' | Due: ' + rs(spItem.due || 0) + ' | Outflow: ' + rs(spItem.outflow) + ' | Balance: ' + rs(spItem.bal) + '</div>';
               }
               main += (allowEditLast ? '<div class="overridebox">⚠️ EMERGENCY OWNER OVERRIDE ACTIVE: You can apply urgent correction here. Normal entries also auto-sync here.</div>' : '<div class="lockbox">🔒 PROTECTED VIEW-ONLY FILE (AUTO-SYNCED FROM DAILY ENTRIES — VISIBLE ONLY)</div>') +
-                '<div class="card"><h3>Last File: ' + s.name + ' — Protected Master & Weekly Report</h3><p>Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(led.contract) + '</strong> | Client Pending Due: <strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></p><div class="kpi-grid"><div class="kpi"><div style="font-size:11px;color:#475569;">Client Given</div><strong style="color:#059669;">' + rs(led.received) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Total Money Gone Out</div><strong style="color:#dc2626;">' + rs(led.totalOut) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Today Outflow</div><strong>' + rs(led.todayOut) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Balance In Hand</div><strong style="color:' + (led.netBal >= 0 ? '#059669' : '#dc2626') + ';">' + rs(led.netBal) + '</strong></div></div><div class="item" style="margin-top:10px;"><strong>AI Weekly Work & Labour Summary:</strong> ' + ai.totalWorkers + ' Workers (' + ai.masonEntries + ' Mason Teams, ' + ai.extraWorkers + ' Extra) | Labour Total: <strong>' + rs(ai.labCost) + '</strong><br/><strong>Overall Outflow Split:</strong> Material: <strong>' + rs(led.pur) + '</strong> | Labour: <strong>' + rs(led.lab) + '</strong> | Contractor Paid: <strong>' + rs(led.subPaid) + '</strong> | Add Works: <strong>' + rs(led.addWorkAmt) + '</strong></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' + (isOwner ? '<button class="btn b3" onclick="act(\'toggleEmergency\')">' + (db.emergencyOverride ? 'Lock View-Only Again' : 'Emergency Correction Mode') + '</button>' : '') + '<button class="btn b2" onclick="act(\'copyClientStatement\')">Copy Client Statement</button><button class="btn b2" onclick="act(\'saveSnapshot\')">Save Permanent Snapshot</button><button class="btn b1" onclick="act(\'copyBackupText\')">Copy Text for Mail / Drive</button></div></div>';
+                '<div class="card"><h3>Last File: ' + s.name + ' — Protected Master & Weekly Report</h3><p>Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(led.contract) + '</strong> | Client Pending Due: <strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></p><div class="kpi-grid"><div class="kpi"><div style="font-size:11px;color:#475569;">Client Given</div><strong style="color:#059669;">' + rs(led.received) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Total Money Gone Out</div><strong style="color:#dc2626;">' + rs(led.totalOut) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Today Outflow</div><strong>' + rs(led.todayOut) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Balance In Hand</div><strong style="color:' + (led.netBal >= 0 ? '#059669' : '#dc2626') + ';">' + rs(led.netBal) + '</strong></div></div><div class="item" style="margin-top:10px;"><strong>AI Weekly Work & Labour Summary:</strong> ' + ai.totalWorkers + ' Workers (' + ai.masonEntries + ' Mason Teams, ' + ai.extraWorkers + ' Extra) | Labour Total: <strong>' + rs(ai.labCost) + '</strong><br/><strong>Overall Outflow Split:</strong> Material: <strong>' + rs(led.pur) + '</strong> | Labour: <strong>' + rs(led.lab) + '</strong> | Contractor Paid: <strong>' + rs(led.subPaid) + '</strong> | Add Works: <strong>' + rs(led.addWorkAmt) + '</strong></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' + (isOwner ? '<button class="btn b3" onclick="act(\'toggleEmergency\')">' + (db.emergencyOverride ? 'Lock View-Only Again' : 'Emergency Correction Mode') + '</button>' : '') + '<button class="btn b2" onclick="act(\'copyClientStatement\')">Copy Client Bill</button><button class="btn b2" onclick="act(\'saveSnapshot\')">Save Permanent Snapshot</button><button class="btn b1" onclick="act(\'copyBackupText\')">Copy Text for Mail / Drive</button></div></div>';
               if (allowEditLast) {
                 main += '<div class="card"><h4>Emergency Correction (Client Given / Contract / Adjustment)</h4><div class="row"><div><label>Client Given (Received)</label><input id="inEmRec" type="number" value="' + s.received + '" /></div><div><label>Contract Amount</label><input id="inEmCon" type="number" value="' + s.contract + '" /></div></div><button class="btn b4" onclick="act(\'applyEmergencyEdit\')">Apply Emergency Correction & Lock</button></div>';
               }
@@ -470,12 +507,12 @@
               }
               var subListHtml = '';
               for (var sbi = 0; sbi < s.sub.length; sbi++) {
-                var sb0 = s.sub[sbi];
-                subListHtml += '<div class="item"><strong>' + sb0.name + '</strong> [' + sb0.trade + '] | Agreed: ' + rs(sb0.agreed) + ' | Paid: <strong>' + rs(sb0.paid) + '</strong><div class="item-act"><button class="btn b5" onclick="act(\'editSub\',' + sbi + ')">Edit</button><button class="btn b4" onclick="act(\'delSub\',' + sbi + ')">Delete</button></div></div>';
+                var sb0 = s.sub[sbi], sbBal = (Number(sb0.agreed) || 0) - (Number(sb0.paid) || 0);
+                subListHtml += '<div class="item"><strong>' + sb0.name + '</strong> [' + sb0.trade + '] | Agreed: ' + rs(sb0.agreed) + ' | Paid: <strong>' + rs(sb0.paid) + '</strong> | Due: <strong style="color:#d97706;">' + rs(sbBal) + '</strong><div class="item-act"><button class="btn b2" onclick="act(\'copySubBill\',' + sbi + ')">Copy Bill</button><button class="btn b1" onclick="act(\'shareSubWa\',' + sbi + ')">Share Bill (WhatsApp)</button><button class="btn b5" onclick="act(\'editSub\',' + sbi + ')">Edit</button><button class="btn b4" onclick="act(\'delSub\',' + sbi + ')">Delete</button></div></div>';
               }
               main += '<div class="card"><h4>Fix Trade Budget</h4><div class="row"><div><label>Trade</label><select id="selBudTr">' + tradeOpts() + '</select></div><div><label>Budget Amount</label><input id="inBudAmt" type="number" value="180000" /></div></div><button class="btn b1" onclick="act(\'saveBud\')">Save Trade Budget</button>' + bList + '</div>' +
                 '<div class="card"><h4>Add Material Entry</h4><div class="row"><div><label>Date</label><input id="inPurDate" type="date" value="' + TODAY_STR + '" /></div><div><label>Supplier</label><input id="inSup" placeholder="Shop name" /></div><div><label>Material</label><select id="selMat">' + matOpts() + '</select></div><div><label>Trade</label><select id="selPurTr">' + tradeOpts() + '</select></div><div><label>Amount</label><input id="inPurAmt" type="number" value="5000" /></div></div><button class="btn b2" onclick="act(\'addPur\')">Save Material</button>' + purListHtml + '</div>' +
-                '<div class="card"><h4>Sub-Contractor Payment</h4><div class="row"><div><label>Contractor</label><input id="inSubName" placeholder="Contractor name" /></div><div><label>Trade</label><select id="selSubTr">' + tradeOpts() + '</select></div><div><label>Agreed</label><input id="inSubAgr" type="number" value="100000" /></div><div><label>Paid / Advance</label><input id="inSubPaid" type="number" value="20000" /></div></div><button class="btn b3" onclick="act(\'addSub\')">Save Contractor</button>' + subListHtml + '</div>';
+                '<div class="card"><h4>Sub-Contractor Payment & Shareable Bill</h4><div class="row"><div><label>Contractor</label><input id="inSubName" placeholder="Contractor name" /></div><div><label>Trade</label><select id="selSubTr">' + tradeOpts() + '</select></div><div><label>Agreed</label><input id="inSubAgr" type="number" value="100000" /></div><div><label>Paid / Advance</label><input id="inSubPaid" type="number" value="20000" /></div></div><button class="btn b3" onclick="act(\'addSub\')">Save Contractor</button>' + subListHtml + '</div>';
             } else if (db.stab === 'labour') {
               var lList = '';
               for (var li = 0; li < s.lab.length; li++) {
@@ -510,14 +547,14 @@
               '<button class="' + (db.tab === 'estimate' ? 'on' : '') + '" onclick="act(\'tab\',\'estimate\')">Construction Estimate & Add Works</button>' +
               '<button class="' + (db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff File (' + db.staff.length + ')</button>' +
               '<button class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="act(\'tab\',\'office\')">Office & Vehicle Expense</button>' +
-              '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">தமிழ் வாஸ்து காலண்டர்</button>' +
-              '<button class="' + (db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Auth ID/Pass Folder & Link</button>';
+              '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">தமிழ் வாஸ்து & நல்ல நேரம்</button>' +
+              '<button class="' + (db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Auth Folder, Powers & Links</button>';
 
             if (db.tab === 'projects') {
               if (canEditMoney) main += '<div class="card"><h4>New Project</h4><div class="row"><div><label>Project Name</label><input id="inProjName" placeholder="Project name" /></div><div><label>Client</label><input id="inProjCli" placeholder="Client name" /></div></div><button class="btn b2" onclick="act(\'addSite\')">Create Project</button></div>';
               for (var si = 0; si < db.sites.length; si++) {
-                var sp0 = db.sites[si], spLed = siteLedger(sp0);
-                main += '<div class="card"><div style="cursor:pointer;" onclick="act(\'openSite\',\'' + sp0.id + '\')"><h4>' + sp0.name + '</h4><p>Client: ' + sp0.client + ' | Given: ' + rs(spLed.received) + ' | Client Due: ' + rs(spLed.clientPending) + ' | Net Balance: <strong>' + rs(spLed.netBal) + '</strong></p></div>' + (canEditMoney ? '<div class="item-act"><button class="btn b5" onclick="act(\'editSite\',\'' + sp0.id + '\')">Edit Project</button><button class="btn b4" onclick="act(\'delSite\',\'' + sp0.id + '\')">Delete Project</button></div>' : '') + '</div>';
+                var sp0 = db.sites[si], spLed = siteLedger(sp0), spRems = getScheduleReminders(sp0);
+                main += '<div class="card"><div style="cursor:pointer;" onclick="act(\'openSite\',\'' + sp0.id + '\')"><h4>' + sp0.name + '</h4><p>Client: ' + sp0.client + ' | Given: ' + rs(spLed.received) + ' | Client Due: ' + rs(spLed.clientPending) + ' | Net Balance: <strong>' + rs(spLed.netBal) + '</strong></p>' + (spRems.length ? '<div style="font-size:12px;color:#b45309;font-weight:bold;">⏰ Active Schedule: ' + spRems[0] + '</div>' : '') + '</div>' + (canEditMoney ? '<div class="item-act"><button class="btn b5" onclick="act(\'editSite\',\'' + sp0.id + '\')">Edit Project</button><button class="btn b4" onclick="act(\'delSite\',\'' + sp0.id + '\')">Delete Project</button></div>' : '') + '</div>';
               }
             } else if (db.tab === 'estimate') {
               main += '<div class="card"><h4>Construction Estimate + Additional Works Calculator</h4><div class="row"><div><label>Building Area (Sq.Ft)</label><input id="inEstAr" type="number" value="1277" /></div><div><label>Rate per Sq.Ft (Rs.)</label><input id="inEstRt" type="number" value="2584" /></div><div><label>செப்டிக் டேங்க் (Septic Tank Rs.)</label><input id="inEstSeptic" type="number" value="65000" /></div><div><label>காம்பவுண்ட் வால் (Compound Wall Rs.)</label><input id="inEstComp" type="number" value="120000" /></div><div><label>தண்ணி டேங்க் (Water Tank / Sump Rs.)</label><input id="inEstTank" type="number" value="55000" /></div><div><label>பேஸ்மெண்ட் ஹைட் உயர்த்துவது (Basement Height Rs.)</label><input id="inEstBaseH" type="number" value="60000" /></div></div><button class="btn b1" onclick="act(\'calcFullEst\')">Calculate Total Construction Estimate</button><div id="estFullBox" class="item" style="display:none;"></div></div>';
@@ -537,18 +574,22 @@
               main += '<div class="card"><h4>Office & Vehicle Expense</h4><div class="row"><div><label>Category</label><select id="selOeCat"><option>Petrol</option><option>Food</option><option>Garland</option><option>Workshop / Puncture</option></select></div><div><label>Note</label><input id="inOeNote" placeholder="Details" /></div><div><label>Amount</label><input id="inOeAmt" type="number" value="100" /></div><div><label>Photo</label><input type="file" accept="image/*" onchange="onOePhoto(this)" /></div></div>' + imgHtml(db.draftOePhoto, 'thumb') + '<button class="btn b1" onclick="act(\'addOe\')">Save Expense</button>' + oeHtml + '</div>';
             } else if (db.tab === 'vasthu') {
               var vGrid = '';
-              for (var v = 0; v < db.vasthu.length; v++) vGrid += '<div class="cal-box"><div style="font-size:11px;font-weight:bold;color:#4f46e5;">' + db.vasthu[v].month + '</div><div style="font-size:15px;font-weight:bold;margin:4px 0;">' + db.vasthu[v].date + ' (' + db.vasthu[v].day + ')</div><div style="font-size:12px;font-weight:bold;">' + db.vasthu[v].title + '</div><div style="font-size:12px;color:#475569;margin-top:4px;">' + db.vasthu[v].note + '</div></div>';
-              main += '<div class="card"><h4>தமிழ் வாஸ்து, முகூர்த்த & வளர்பிறை காலண்டர் (டிசம்பர் 2026 - டிசம்பர் 2027)</h4><div class="cal-grid">' + vGrid + '</div></div>';
+              for (var v = 0; v < db.vasthu.length; v++) {
+                vGrid += '<div class="cal-box"><div style="font-size:11px;font-weight:bold;color:#4f46e5;">' + db.vasthu[v].month + '</div><div style="font-size:15px;font-weight:bold;margin:4px 0;">' + db.vasthu[v].date + ' (' + db.vasthu[v].day + ')</div><div style="font-size:12px;font-weight:bold;color:#059669;">🕒 நல்ல நேரம்: ' + db.vasthu[v].nallaNeram + '</div><div style="font-size:12px;font-weight:bold;margin-top:4px;">' + db.vasthu[v].title + '</div><div style="font-size:12px;color:#475569;margin-top:4px;">' + db.vasthu[v].note + '</div></div>';
+              }
+              main += '<div class="card"><h4>தமிழ் வாஸ்து, முகூர்த்த, நல்ல நேரம் & வளர்பிறை காலண்டர் (டிசம்பர் 2026 - டிசம்பர் 2027)</h4><div class="cal-grid">' + vGrid + '</div></div>';
             } else if (db.tab === 'access') {
-              var engUrl = window.location.origin + window.location.pathname + '?role=engineer';
+              var baseUrl = window.location.origin + window.location.pathname;
+              var ownUrl = baseUrl + '?role=owner';
+              var engUrl = baseUrl + '?role=engineer';
               var uListHtml = '';
               for (var ui = 0; ui < db.users.length; ui++) {
                 var ux = db.users[ui], uxOwner = ux.role === 'MD / Owner';
-                uListHtml += '<div class="item"><strong>' + ux.name + '</strong> (' + ux.role + ') | Login ID/Mob: <strong>' + ux.phone + '</strong> | Password/PIN: <strong>' + (isOwner ? ux.pin : '••••') + '</strong> | Payment Edit: <strong>' + (uxOwner || ux.editMoney ? 'Authorized' : 'Restricted') + '</strong>' + (isOwner ? '<div class="item-act"><button class="btn b5" onclick="act(\'replaceUser\',\'' + ux.id + '\')">Edit / Replace</button> ' + (!uxOwner ? '<button class="btn b3" onclick="act(\'togglePerm\',\'' + ux.id + '\')">' + (ux.editMoney ? 'Revoke Payment Edit' : 'Authorize Payment Edit') + '</button> <button class="btn b4" onclick="act(\'delUser\',\'' + ux.id + '\')">Delete</button>' : '') + '</div>' : '') + '</div>';
+                uListHtml += '<div class="item"><strong>' + ux.name + '</strong> (' + ux.role + ') | Login ID/Mob: <strong>' + ux.phone + '</strong> | Password/PIN: <strong>' + (isOwner ? ux.pin : '••••') + '</strong> | Payment Edit Power: <strong>' + (uxOwner || ux.editMoney ? 'Authorized' : 'Restricted') + '</strong>' + (isOwner ? '<div class="item-act"><button class="btn b5" onclick="act(\'replaceUser\',\'' + ux.id + '\')">Edit / Replace</button> ' + (!uxOwner ? '<button class="btn b3" onclick="act(\'togglePerm\',\'' + ux.id + '\')">' + (ux.editMoney ? 'Revoke Payment Edit' : 'Authorize Payment Edit') + '</button> <button class="btn b4" onclick="act(\'delUser\',\'' + ux.id + '\')">Delete</button>' : '') + '</div>' : '') + '</div>';
               }
-              main += '<div class="card"><h4>Install as Standalone App (Phone & Desktop)</h4><button class="btn b2" onclick="act(\'installApp\')">📲 Install Standalone App</button></div>' +
-                '<div class="card"><h4>Site Engineer Direct Access Link</h4><input value="' + engUrl + '" readonly /><button class="btn b1" onclick="act(\'copyEng\')">Copy Link</button></div>' +
-                '<div class="folder"><h4>📁 Folder: Login ID & Password / PIN Directory</h4>' + uListHtml + '</div>' +
+              main += '<div class="card"><h4>System Direct Link & Standalone App (Desktop / Laptop / Phone)</h4><label>Your Owner / System Direct Link</label><input value="' + ownUrl + '" readonly /><button class="btn b2" onclick="act(\'copyOwnLink\')">Copy System Direct Link</button> <button class="btn b3" onclick="act(\'installApp\')">Install Standalone App</button><p style="font-size:12px;color:#475569;margin-top:6px;">சிஸ்டம் பிரவுசரில் இந்த லிங்கைத் திறந்து Bookmark / Install App செய்யலாம்; இல்லையெனில் <strong>9500203764</strong> (PIN <strong>1234</strong>) மூலம் எப்போதும் லாகின் செய்யலாம்.</p></div>' +
+                '<div class="card"><h4>Site Engineer Direct Access Link</h4><input value="' + engUrl + '" readonly /><button class="btn b1" onclick="act(\'copyEng\')">Copy Engineer Link</button></div>' +
+                '<div class="folder"><h4>📁 Folder: Login ID, Password / PIN & Access Powers</h4>' + uListHtml + '</div>' +
                 '<div class="card"><h4>Company Logo & Profile</h4><div class="row"><div><label>Company Name</label><input id="inCompName" value="' + db.company + '" /></div><div><label>Logo Image</label><input type="file" accept="image/*" onchange="onLogo(this)" /></div></div>' + imgHtml(db.logo, 'thumb') + (isOwner ? '<button class="btn b2" onclick="act(\'saveComp\')">Save Company</button>' : '') + '</div>';
             }
           }
@@ -609,7 +650,7 @@
         }
         if (type === 'installApp') {
           if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; render(); }); }
-          else { db.msg = 'Android/Chrome: Menu -> Install app / Add to Home screen | iPhone Safari: Share -> Add to Home Screen.'; render(); }
+          else { db.msg = 'Desktop/Chrome: Address bar Install icon or Menu -> Cast, save, and share -> Install page as app | Mobile: Add to Home Screen.'; render(); }
           return;
         }
         if (type === 'lock') { db.uid = ''; db.emergencyOverride = false; db.msg = ''; render(); return; }
@@ -619,12 +660,28 @@
         else if (type === 'openSite') {
           db.sid = val; db.stab = 'schedule'; db.msg = '';
           var os = getSite();
-          if (os) { var ai0 = aiWeeklySummary(os); pushNotif(os.name + ' | Schedule View Opened | Workers: ' + ai0.totalWorkers + ' | Labour Total: ' + rs(ai0.labCost)); }
+          if (os) {
+            var ai0 = aiWeeklySummary(os), rems = getScheduleReminders(os);
+            pushNotif(os.name + ' | Opened | Workers: ' + ai0.totalWorkers + (rems.length ? ' | Reminder: ' + rems[0] : ''));
+          }
         } else if (type === 'back') { db.sid = ''; db.msg = ''; }
-        else if (type === 'copyEng') {
+        else if (type === 'copyOwnLink') {
+          var oLink = window.location.origin + window.location.pathname + '?role=owner';
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(oLink).catch(function () {});
+          db.msg = 'System Direct Link Copied: ' + oLink;
+        } else if (type === 'copyEng') {
           var uLink = window.location.origin + window.location.pathname + '?role=engineer';
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(uLink).catch(function () {});
-          db.msg = 'Copied: ' + uLink;
+          db.msg = 'Engineer Link Copied: ' + uLink;
+        } else if (type === 'pushScheduleAlert' && s) {
+          var rems2 = getScheduleReminders(s);
+          var alertTxt = s.name + ' | Schedule Alert: ' + (rems2.join(' • ') || 'Check today work schedule');
+          pushNotif(alertTxt);
+          db.msg = 'Schedule reminder pushed to Live Notification';
+        } else if (type === 'notifySchItem' && s && s.schedules[val]) {
+          var scItem = s.schedules[val];
+          pushNotif(s.name + ' | Scheduled Date Alert [' + (scItem.date || TODAY_STR) + ']: ' + scItem.workTitle + ' (' + scItem.status + ')');
+          db.msg = 'Reminder sent for ' + scItem.workTitle;
         } else if (type === 'addReceipt' && s && canEditMoney) {
           var rdt = document.getElementById('inRecDate').value || TODAY_STR, ram = Number(document.getElementById('inRecAmt').value) || 0, rmd = document.getElementById('selRecMode').value, rnt = document.getElementById('inRecNote').value.trim();
           s.clientReceipts.unshift({ date: rdt, amt: ram, mode: rmd, note: rnt });
@@ -643,91 +700,19 @@
         } else if (type === 'copyClientStatement' && s) {
           var stText = buildClientStatementText(s, siteLedger(s));
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(stText).catch(function () {});
-          db.msg = 'Client payment statement copied — ready to send to client';
+          db.msg = 'Client bill / statement copied — ready to send to client';
+        } else if (type === 'shareClientWa' && s) {
+          var waText = encodeURIComponent(buildClientStatementText(s, siteLedger(s)));
+          window.open('https://wa.me/?text=' + waText, '_blank');
+          db.msg = 'Opening WhatsApp with Client Bill';
+        } else if (type === 'copySubBill' && s && s.sub[val]) {
+          var sbBill = buildSubContractorBillText(s, s.sub[val]);
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(sbBill).catch(function () {});
+          db.msg = 'Sub-Contractor bill copied';
+        } else if (type === 'shareSubWa' && s && s.sub[val]) {
+          var sbWa = encodeURIComponent(buildSubContractorBillText(s, s.sub[val]));
+          window.open('https://wa.me/?text=' + sbWa, '_blank');
+          db.msg = 'Opening WhatsApp with Sub-Contractor Bill';
         } else if (type === 'addSch' && s) {
           var wt = document.getElementById('inSchTitle').value.trim();
-          if (!wt) return;
-          s.schedules.unshift({ date: TODAY_STR, workTitle: wt, masonCount: Number(document.getElementById('inSchMason').value) || 0, helperCount: Number(document.getElementById('inSchHelper').value) || 0, status: document.getElementById('selSchStatus').value });
-          pushNotif(s.name + ' | Schedule Added: ' + wt); db.msg = 'Schedule item saved';
-        } else if (type === 'editSch' && s && s.schedules[val]) {
-          var scE = s.schedules[val], nTitle = prompt('Work Title:', scE.workTitle), nStatus = prompt('Status (Scheduled / In Progress / Completed):', scE.status);
-          if (nTitle && nTitle.trim()) scE.workTitle = nTitle.trim();
-          if (nStatus && nStatus.trim()) scE.status = nStatus.trim();
-          db.msg = 'Schedule updated';
-        } else if (type === 'delSch' && s && s.schedules[val]) {
-          if (confirm('Delete this schedule item?')) { s.schedules.splice(val, 1); db.msg = 'Schedule deleted'; }
-        } else if (type === 'editSite' && canEditMoney) {
-          for (var es = 0; es < db.sites.length; es++) if (db.sites[es].id === val) {
-            var en = prompt('Project Name:', db.sites[es].name), ec = prompt('Client Name:', db.sites[es].client);
-            if (en && en.trim()) db.sites[es].name = en.trim();
-            if (ec && ec.trim()) db.sites[es].client = ec.trim();
-            db.msg = 'Project updated'; break;
-          }
-        } else if (type === 'delSite' && canEditMoney) {
-          if (confirm('Delete this project?')) { db.sites = db.sites.filter(function (item) { return item.id !== val; }); db.msg = 'Project deleted'; }
-        } else if (type === 'editAw' && s && s.addWorks[val]) {
-          var awE = s.addWorks[val], nd = prompt('Work Detail:', awE.detail), na = prompt('Amount:', awE.amt);
-          if (nd && nd.trim()) awE.detail = nd.trim();
-          if (na !== null && !isNaN(Number(na))) awE.amt = Number(na);
-          db.msg = 'Additional work updated';
-        } else if (type === 'delAw' && s && s.addWorks[val]) {
-          if (confirm('Delete additional work entry?')) { s.addWorks.splice(val, 1); db.msg = 'Additional work deleted'; }
-        } else if (type === 'editPur' && s && s.pur[val]) {
-          var prE = s.pur[val], npa = prompt('Supplier:', prE.party), nam = prompt('Amount:', prE.amt);
-          if (npa && npa.trim()) prE.party = npa.trim();
-          if (nam !== null && !isNaN(Number(nam))) prE.amt = Number(nam);
-          db.msg = 'Material entry updated';
-        } else if (type === 'delPur' && s && s.pur[val]) {
-          if (confirm('Delete material entry?')) { s.pur.splice(val, 1); db.msg = 'Material entry deleted'; }
-        } else if (type === 'editSub' && s && s.sub[val]) {
-          var sbE = s.sub[val], nsa = prompt('Agreed Amount:', sbE.agreed), nsp = prompt('Paid / Advance:', sbE.paid);
-          if (nsa !== null && !isNaN(Number(nsa))) sbE.agreed = Number(nsa);
-          if (nsp !== null && !isNaN(Number(nsp))) sbE.paid = Number(nsp);
-          db.msg = 'Contractor entry updated';
-        } else if (type === 'delSub' && s && s.sub[val]) {
-          if (confirm('Delete contractor entry?')) { s.sub.splice(val, 1); db.msg = 'Contractor entry deleted'; }
-        } else if (type === 'editLab' && s && s.lab[val]) {
-          var lbE = s.lab[val], nwk = prompt('Workers Count:', lbE.workers), nwg = prompt('Day Wage:', lbE.wage), nwn = prompt('Work Note:', lbE.workNote || '');
-          if (nwk !== null && !isNaN(Number(nwk))) lbE.workers = Number(nwk);
-          if (nwg !== null && !isNaN(Number(nwg))) lbE.wage = Number(nwg);
-          if (nwn !== null) lbE.workNote = nwn;
-          db.msg = 'Labour entry updated';
-        } else if (type === 'delLab' && s && s.lab[val]) {
-          if (confirm('Delete labour entry?')) { s.lab.splice(val, 1); db.msg = 'Labour entry deleted'; }
-        } else if (type === 'editDpr' && s && s.dpr[val]) {
-          var nw = prompt('DPR Work Details:', s.dpr[val].work);
-          if (nw && nw.trim()) s.dpr[val].work = nw.trim();
-          db.msg = 'DPR updated';
-        } else if (type === 'delDpr' && s && s.dpr[val]) {
-          if (confirm('Delete DPR entry?')) { s.dpr.splice(val, 1); db.msg = 'DPR deleted'; }
-        } else if (type === 'editDoc' && s && s.docs[val]) {
-          var nt = prompt('File Title:', s.docs[val].title);
-          if (nt && nt.trim()) s.docs[val].title = nt.trim();
-          db.msg = 'File updated';
-        } else if (type === 'delDoc' && s && s.docs[val]) {
-          if (confirm('Delete file record?')) { s.docs.splice(val, 1); db.msg = 'File deleted'; }
-        } else if (type === 'editStaff' && db.staff[val]) {
-          var sfE = db.staff[val], nsal = prompt('Monthly Salary:', sfE.salary), npd = prompt('Paid Amount:', sfE.paid);
-          if (nsal !== null && !isNaN(Number(nsal))) sfE.salary = Number(nsal);
-          if (npd !== null && !isNaN(Number(npd))) sfE.paid = Number(npd);
-          db.msg = 'Staff updated';
-        } else if (type === 'delStaff' && db.staff[val]) {
-          if (confirm('Delete staff member?')) { db.staff.splice(val, 1); db.msg = 'Staff deleted'; }
-        } else if (type === 'editOe' && db.officeExp[val]) {
-          var oeE = db.officeExp[val], non = prompt('Note:', oeE.note), noa = prompt('Amount:', oeE.amt);
-          if (non && non.trim()) oeE.note = non.trim();
-          if (noa !== null && !isNaN(Number(noa))) oeE.amt = Number(noa);
-          db.msg = 'Expense updated';
-        } else if (type === 'delOe' && db.officeExp[val]) {
-          if (confirm('Delete expense entry?')) { db.officeExp.splice(val, 1); db.msg = 'Expense deleted'; }
-        } else if (type === 'delUser' && isOwner) {
-          if (confirm('Remove this user?')) { db.users = db.users.filter(function (x) { return x.id !== val; }); db.msg = 'User removed'; }
-        } else if (type === 'toggleEmergency' && isOwner) {
-          db.emergencyOverride = !db.emergencyOverride;
-          db.msg = db.emergencyOverride ? 'Emergency Correction Mode ON' : 'Protected View-Only Mode ON';
-        } else if (type === 'applyEmergencyEdit' && s && isOwner) {
-          s.received = Number(document.getElementById('inEmRec').value) || 0;
-          s.contract = Number(document.getElementById('inEmCon').value) || 0;
-          db.emergencyOverride = false;
-          var le = siteLedger(s);
-          pushNotif('EMERGENCY CORRECTION (
+          var sdt = document.getElementById('inSchDate').value || TODAY_ST
