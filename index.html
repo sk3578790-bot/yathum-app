@@ -53,6 +53,17 @@
   <div id="app">App is starting...</div>
 
   <script>
+    window.onerror = function (message, source, lineno) {
+      var el = document.getElementById('app');
+      if (el) {
+        el.innerHTML =
+          '<div style="padding:20px;font-family:Arial,sans-serif;color:#7f1d1d;background:#fef2f2;margin:16px;border:1px solid #fca5a5;border-radius:8px;">' +
+            '<strong>Script Error:</strong> ' + message + ' (Line: ' + lineno + ')' +
+            '<br/><br/><button onclick="localStorage.clear();location.reload();">Clear Data & Reload</button>' +
+          '</div>';
+      }
+    };
+
     (function () {
       var TODAY_STR = '2026-12-09';
       var deferredInstallPrompt = null;
@@ -207,7 +218,7 @@
       };
 
       try {
-        var raw = localStorage.getItem('yathum_pro_v8');
+        var raw = localStorage.getItem('yathum_pro_v9');
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.sites) && Array.isArray(parsed.users)) {
@@ -228,7 +239,7 @@
       } catch (e) {}
 
       function save() {
-        try { localStorage.setItem('yathum_pro_v8', JSON.stringify(db)); } catch (e) {}
+        try { localStorage.setItem('yathum_pro_v9', JSON.stringify(db)); } catch (e) {}
       }
 
       function pushNotif(text) {
@@ -378,7 +389,6 @@
         var app = document.getElementById('app');
         if (!app) return;
         try {
-          save();
           var u = curUser();
           if (!u) {
             app.innerHTML =
@@ -394,6 +404,7 @@
                   '<p style="font-size:11px;color:#64748b;margin-top:8px;">Owner ID: 9500203764 (PIN 1234) | Sivalingam: 9000000002 (2222) | Yadhav: 9000000003 (3333)</p>' +
                 '</div>' +
               '</div>';
+            save();
             return;
           }
 
@@ -598,6 +609,7 @@
             '<div class="top"><div>' + imgHtml(db.logo, 'logo') + '<strong>' + db.company + '</strong> <span style="font-size:12px;color:#cbd5e1;">(' + db.place + ')</span> | ' + u.name + ' - ' + u.role + '</div><div>' + (deferredInstallPrompt ? '<button class="btn b2" onclick="act(\'installApp\')">Install App</button> ' : '') + '<button class="btn b5" onclick="act(\'lock\')">Lock</button> <button class="btn b5" onclick="act(\'reset\')">Reset Cache</button></div></div>' +
             '<div class="nav"><button class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="act(\'tab\',\'projects\')">Projects</button><button class="' + (!s && db.tab === 'estimate' ? 'on' : '') + '" onclick="act(\'tab\',\'estimate\')">Construction Estimate</button><button class="' + (!s && db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff File</button><button class="' + (!s && db.tab === 'office' ? 'on' : '') + '" onclick="act(\'tab\',\'office\')">Office & Vehicle</button><button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">தமிழ் வாஸ்து</button><button class="' + (!s && db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Auth Folder & Link</button></div>' +
             '<div class="wrap"><div class="side">' + side + '</div><div class="main">' + main + '</div></div>';
+          save();
         } catch (err) {
           app.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;color:#7f1d1d;background:#fef2f2;margin:16px;border:1px solid #fca5a5;border-radius:8px;"><strong>Render Error:</strong> ' + (err && err.message ? err.message : String(err)) + '<br/><br/><button onclick="localStorage.clear();location.reload();">Clear Data & Reload</button></div>';
         }
@@ -707,12 +719,4 @@
           db.msg = 'Opening WhatsApp with Client Bill';
         } else if (type === 'copySubBill' && s && s.sub[val]) {
           var sbBill = buildSubContractorBillText(s, s.sub[val]);
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(sbBill).catch(function () {});
-          db.msg = 'Sub-Contractor bill copied';
-        } else if (type === 'shareSubWa' && s && s.sub[val]) {
-          var sbWa = encodeURIComponent(buildSubContractorBillText(s, s.sub[val]));
-          window.open('https://wa.me/?text=' + sbWa, '_blank');
-          db.msg = 'Opening WhatsApp with Sub-Contractor Bill';
-        } else if (type === 'addSch' && s) {
-          var wt = document.getElementById('inSchTitle').value.trim();
-          var sdt = document.getElementById('inSchDate').value || TODAY_ST
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboa
