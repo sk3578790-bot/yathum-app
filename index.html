@@ -3,26 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
   <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
     body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
-    .top { background: linear-gradient(90deg, #0f172a, #1e293b); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 3px solid #d97706; }
+    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 3px solid #d97706; }
     .nav { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
     .nav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .nav button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .wrap { display: flex; min-height: 85vh; }
-    .side { width: 275px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .side { width: 260px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
     .side button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .side button.on { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
     .side button.last-file { background: #fef3c7; border-color: #d97706; color: #78350f; }
     .side button.last-file.on { background: #d97706; color: #fff; }
     .main { flex: 1; padding: 16px; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row3, .cal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
-    @media (max-width: 760px) { .wrap { display: block; } .side { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; } .row, .row3, .kpi-grid, .cal-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) { .wrap { display: block; } .side { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; } .row, .kpi-grid { grid-template-columns: 1fr; } }
     label { display: block; font-size: 12px; font-weight: bold; margin-top: 6px; color: #334155; }
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; margin-top: 4px; margin-bottom: 8px; font-size: 13px; }
     .btn { padding: 6px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -32,30 +30,17 @@
     .b4 { background: #dc2626; color: #fff; }
     .b5 { background: #e2e8f0; color: #0f172a; }
     .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .rem-box { background: #fef9c3; border: 1px solid #eab308; color: #713f12; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .item-act { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
     .folder { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 10px; margin-top: 8px; }
-    .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
-    .logo { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; border: 1px solid #cbd5e1; }
-    img.thumb { max-width: 100%; max-height: 160px; border-radius: 6px; margin-top: 6px; display: block; border: 1px solid #cbd5e1; }
+    .logo { width: 32px; height: 32px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+    img.thumb { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
   </style>
 </head>
 <body>
   <div id="app">Loading Yathum App...</div>
-
   <script>
-    window.onerror = function (msg, url, line) {
-      var el = document.getElementById('app');
-      if (el) {
-        el.innerHTML = '<div style="margin:16px;padding:16px;background:#fef2f2;color:#7f1d1d;border:1px solid #fca5a5;border-radius:8px;">' +
-          '<strong>Error:</strong> ' + msg + ' (Line ' + line + ')<br/><br/>' +
-          '<button onclick="location.reload()">Reload Safely (Keep Data)</button></div>';
-      }
-    };
-
     (function () {
       var TODAY = '2026-12-09';
       var db = {
@@ -64,33 +49,15 @@
         sid: '',
         stab: 'allinone',
         masterSub: 'all',
-        emergencyOverride: false,
         msg: '',
-        notif: 'Ready: PDF Billing with Company Logo, 6-Section Live Summary, UPI Links & Protected Master Folders active.',
-        notifHistory: ['2026-12-09 | System initialized with PDF billing & Master archive folders.'],
-        snapshots: [],
         draftPhoto: '',
         draftOePhoto: '',
         logo: '',
         company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
         place: 'Devakottai, Tamil Nadu',
         materials: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood', 'Interior'],
-        trades: [
-          'Paint / Painter',
-          'M-Sand & Sand (Civil Labour)',
-          'Steel & Centring (Carpenter)',
-          'Bar Bender',
-          'Tiles',
-          'Wood',
-          'Interior',
-          'Additional Works (Septic / Compound / Tank / Basement)'
-        ],
-        addWorkTypes: [
-          '1. செப்டிக் டேங்க் (Septic Tank)',
-          '2. காம்பவுண்ட் வால் (Compound Wall)',
-          '3. தண்ணி டேங்க் (Water Tank / Sump)',
-          '4. பேஸ்மெண்ட் ஹைட் உயர்த்துவது (Basement Height Raising)'
-        ],
+        trades: ['Paint / Painter', 'M-Sand & Sand (Civil Labour)', 'Steel & Centring (Carpenter)', 'Bar Bender', 'Tiles', 'Wood', 'Interior', 'Additional Works'],
+        addWorkTypes: ['1. செப்டிக் டேங்க் (Septic Tank)', '2. காம்பவுண்ட் வால் (Compound Wall)', '3. தண்ணி டேங்க் (Water Tank / Sump)', '4. பேஸ்மெண்ட் ஹைட் (Basement Height)'],
         users: [
           { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', pin: '1234', editMoney: true },
           { id: 'u2', name: 'Sivalingam', role: 'Site Engineer', phone: '9000000002', pin: '2222', editMoney: false },
@@ -102,31 +69,11 @@
         ],
         officeExp: [{ date: TODAY, cat: 'Petrol', note: 'Site visit', amt: 300, mode: 'GPay / UPI', upi: '', photo: '' }],
         vasthu: [
-          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-10', day: 'வியாழன்', time: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த & வாஸ்து நாள்', note: 'மனை அளவீடு மற்றும் ஆரம்ப வேலைகள்' },
-          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-14', day: 'திங்கள்', time: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த நாள்', note: 'காலை சுப முகூர்த்த நேரம்' },
-          { month: 'டிசம்பர் 2026 (மார்கழி)', date: '2026-12-18', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வாஸ்து & சுப நாள்', note: 'கான்கிரீட் மற்றும் முக்கிய கட்டம்' },
-          { month: 'ஜனவரி 2027 (தை)', date: '2027-01-18', day: 'திங்கள்', time: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'தை வளர்பிறை முகூர்த்த நாள்', note: 'தை மாத வளர்பிறை முகூர்த்தம்' },
-          { month: 'ஜனவரி 2027 (தை)', date: '2027-01-22', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'தை வாஸ்து & வளர்பிறை நாள்', note: 'தை வாஸ்து நாள்' },
-          { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-09', day: 'செவ்வாய்', time: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'மாசி வளர்பிறை முகூர்த்த நாள்', note: 'மாசி வளர்பிறை சுப நாள்' },
-          { month: 'பிப்ரவரி 2027 (மாசி)', date: '2027-02-19', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'மாசி வாஸ்து நாள்', note: 'மாசி வாஸ்து நாள்' },
-          { month: 'மார்ச் 2027 (பங்குனி)', date: '2027-03-11', day: 'வியாழன்', time: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'பங்குனி வளர்பிறை முகூர்த்த நாள்', note: 'பங்குனி வளர்பிறை முகூர்த்தம்' },
-          { month: 'மார்ச் 2027 (பங்குனி)', date: '2027-03-19', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'பங்குனி வாஸ்து நாள்', note: 'பங்குனி வாஸ்து நாள்' },
-          { month: 'ஏப்ரல் 2027 (சித்திரை)', date: '2027-04-09', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'சித்திரை வளர்பிறை முகூர்த்த நாள்', note: 'சித்திரை வளர்பிறை முகூர்த்தம்' },
-          { month: 'மே 2027 (வைகாசி)', date: '2027-05-07', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வைகாசி வளர்பிறை முகூர்த்த நாள்', note: 'வைகாசி வளர்பிறை முகூர்த்தம்' },
-          { month: 'மே 2027 (வைகாசி)', date: '2027-05-14', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வைகாசி வாஸ்து நாள்', note: 'வைகாசி வாஸ்து நாள்' },
-          { month: 'ஜூன் 2027 (ஆனி)', date: '2027-06-06', day: 'ஞாயிறு', time: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'ஆனி வளர்பிறை முகூர்த்த நாள்', note: 'ஆனி வளர்பிறை முகூர்த்தம்' },
-          { month: 'ஜூன் 2027 (ஆனி)', date: '2027-06-18', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஆனி வாஸ்து நாள்', note: 'ஆனி வாஸ்து நாள்' },
-          { month: 'ஜூலை 2027 (ஆடி)', date: '2027-07-05', day: 'திங்கள்', time: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'ஆடி வளர்பிறை முகூர்த்த நாள்', note: 'ஆடி வளர்பிறை சுப நாள்' },
-          { month: 'ஜூலை 2027 (ஆடி)', date: '2027-07-16', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஆடி வாஸ்து நாள்', note: 'ஆடி வாஸ்து நாள்' },
-          { month: 'ஆகஸ்ட் 2027 (ஆவணி)', date: '2027-08-04', day: 'புதன்', time: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'ஆவணி வளர்பிறை முகூர்த்த நாள்', note: 'ஆவணி வளர்பிறை முகூர்த்தம்' },
-          { month: 'ஆகஸ்ட் 2027 (ஆவணி)', date: '2027-08-20', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஆவணி வாஸ்து நாள்', note: 'ஆவணி வாஸ்து நாள்' },
-          { month: 'செப்டம்பர் 2027 (புரட்டாசி)', date: '2027-09-02', day: 'வியாழன்', time: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'புரட்டாசி வளர்பிறை முகூர்த்த நாள்', note: 'புரட்டாசி வளர்பிறை முகூர்த்தம்' },
-          { month: 'செப்டம்பர் 2027 (புரட்டாசி)', date: '2027-09-17', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'புரட்டாசி வாஸ்து நாள்', note: 'புரட்டாசி வாஸ்து நாள்' },
-          { month: 'அக்டோபர் 2027 (ஐப்பசி)', date: '2027-10-01', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஐப்பசி வளர்பிறை முகூர்த்த நாள்', note: 'ஐப்பசி வளர்பிறை முகூர்த்தம்' },
-          { month: 'அக்டோபர் 2027 (ஐப்பசி)', date: '2027-10-15', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'ஐப்பசி வாஸ்து நாள்', note: 'ஐப்பசி வாஸ்து நாள்' },
-          { month: 'நவம்பர் 2027 (கார்த்திகை)', date: '2027-11-01', day: 'திங்கள்', time: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'கார்த்திகை வளர்பிறை முகூர்த்த நாள்', note: 'கார்த்திகை வளர்பிறை முகூர்த்தம்' },
-          { month: 'நவம்பர் 2027 (கார்த்திகை)', date: '2027-11-19', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'கார்த்திகை வாஸ்து நாள்', note: 'கார்த்திகை வாஸ்து நாள்' },
-          { month: 'டிசம்பர் 2027 (மார்கழி)', date: '2027-12-17', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'மார்கழி வாஸ்து & வளர்பிறை நாள்', note: 'டிசம்பர் 2027 வாஸ்து நாள்' }
+          { month: 'டிசம்பர் 2026', date: '2026-12-10', day: 'வியாழன்', time: 'காலை 09:00 - 10:00 | மாலை 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த & வாஸ்து நாள்' },
+          { month: 'டிசம்பர் 2026', date: '2026-12-14', day: 'திங்கள்', time: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த நாள்' },
+          { month: 'டிசம்பர் 2026', date: '2026-12-18', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'வாஸ்து & சுப நாள்' },
+          { month: 'ஜனவரி 2027', date: '2027-01-18', day: 'திங்கள்', time: 'காலை 07:30 - 08:30 | மாலை 04:30 - 05:30', title: 'தை வளர்பிறை முகூர்த்த நாள்' },
+          { month: 'ஜனவரி 2027', date: '2027-01-22', day: 'வெள்ளி', time: 'காலை 09:00 - 10:00 | மதியம் 12:15 - 01:15', title: 'தை வாஸ்து நாள்' }
         ],
         sites: [
           {
@@ -134,218 +81,42 @@
             name: '1,277 Sq.Ft House - Royal Garden, Puduvayal',
             client: 'Ganesan S/o Vadivelu',
             clientPhone: '9842000001',
-            clientTerms: 'Stage-wise payment against work completion; final settlement before handover.',
             contract: 3300000,
             received: 1000000,
             receipts: [
-              { date: '2026-10-15', amt: 500000, mode: 'Bank / UPI', note: 'Advance & Agreement' },
-              { date: '2026-11-20', amt: 500000, mode: 'Bank / UPI', note: 'Foundation & Plinth' }
+              { date: '2026-10-15', amt: 500000, mode: 'Bank / UPI', note: 'Advance' },
+              { date: '2026-11-20', amt: 500000, mode: 'Bank / UPI', note: 'Foundation' }
             ],
-            trOut: 0,
-            trIn: 0,
-            schedules: [
-              { date: TODAY, title: 'Concrete & Plinth Masonry Schedule', mason: 2, helper: 4, status: 'In Progress', overdue: false }
-            ],
-            budgets: {
-              'Paint / Painter': 180000,
-              'M-Sand & Sand (Civil Labour)': 240000,
-              'Steel & Centring (Carpenter)': 350000,
-              'Bar Bender': 180000,
-              Tiles: 160000,
-              Wood: 220000,
-              Interior: 250000,
-              'Additional Works (Septic / Compound / Tank / Basement)': 300000
-            },
-            addWorks: [
-              { date: TODAY, type: '1. செப்டிக் டேங்க் (Septic Tank)', detail: '6x8 Septic tank masonry & slab', amt: 65000, mode: 'Cash / Hand', upi: '' }
-            ],
-            pur: [{ date: TODAY, item: 'Cement', trade: 'M-Sand & Sand (Civil Labour)', party: 'Royal Traders', amt: 24000, mode: 'GPay / UPI', upi: 'royaltraders@okicici' }],
-            lab: [{ date: TODAY, team: 'Mason & Helper Team', isMason: true, isExtra: false, trade: 'M-Sand & Sand (Civil Labour)', workers: 4, wage: 850, mode: 'GPay / UPI', upi: 'mason.team@ybl', note: 'Foundation & plinth work' }],
-            sub: [{ date: TODAY, name: 'Selvam Painter', trade: 'Paint / Painter', agreed: 140000, paid: 25000, mode: 'PhonePe / UPI', upi: 'selvam.painter@ybl', note: 'Initial putty & primer' }],
-            docs: [],
+            schedules: [{ date: TODAY, title: 'Concrete & Plinth Masonry Schedule', mason: 2, helper: 4, status: 'In Progress' }],
+            addWorks: [{ date: TODAY, type: '1. செப்டிக் டேங்க் (Septic Tank)', detail: '6x8 Septic tank', amt: 65000 }],
+            pur: [{ date: TODAY, item: 'Cement', party: 'Royal Traders', amt: 24000, mode: 'GPay / UPI', upi: 'royaltraders@okicici' }],
+            lab: [{ date: TODAY, team: 'Mason & Helper Team', isExtra: false, trade: 'M-Sand & Sand (Civil Labour)', workers: 4, wage: 850, mode: 'GPay / UPI', upi: 'mason.team@ybl' }],
+            sub: [{ date: TODAY, name: 'Selvam Painter', trade: 'Paint / Painter', agreed: 140000, paid: 25000, mode: 'PhonePe / UPI', upi: 'selvam.painter@ybl' }],
             dpr: [{ date: TODAY, work: 'Royal Garden daily progress logged', by: 'Sathish Kumar', photo: '' }]
-          },
-          {
-            id: 's2',
-            name: "27'x41' Residential Project",
-            client: 'Murugan S.',
-            clientPhone: '9842000002',
-            clientTerms: 'Agreed lump-sum / stage payment schedule.',
-            contract: 2500000,
-            received: 1200000,
-            receipts: [
-              { date: '2026-11-05', amt: 700000, mode: 'Bank Transfer', note: 'Initial Advance' },
-              { date: '2026-12-01', amt: 500000, mode: 'UPI / Cheque', note: 'Stage Payment' }
-            ],
-            trOut: 0,
-            trIn: 0,
-            schedules: [
-              { date: '2026-12-05', title: 'Wall Putty & Primer Weekly Schedule', mason: 1, helper: 2, status: 'Overdue', overdue: true }
-            ],
-            budgets: {
-              'Paint / Painter': 140000,
-              'M-Sand & Sand (Civil Labour)': 190000,
-              'Steel & Centring (Carpenter)': 280000,
-              'Bar Bender': 140000,
-              Tiles: 130000,
-              Wood: 175000,
-              Interior: 200000,
-              'Additional Works (Septic / Compound / Tank / Basement)': 250000
-            },
-            addWorks: [],
-            pur: [{ date: TODAY, item: 'Paint', trade: 'Paint / Painter', party: 'Apex Paint Shop', amt: 12000, mode: 'GPay / UPI', upi: 'apexpaints@okhdfcbank' }],
-            lab: [{ date: TODAY, team: 'Raja (2 Extra Workers)', isMason: false, isExtra: true, trade: 'Paint / Painter', workers: 2, wage: 900, mode: 'Cash / Hand', upi: '', note: 'Extra putty touchup' }],
-            sub: [],
-            docs: [],
-            dpr: [{ date: TODAY, work: 'Site work started', by: 'Sathish Kumar', photo: '' }]
           }
         ]
       };
 
       try {
-        var keys = ['yathum_pro_v11', 'yathum_pro_v10', 'yathum_pro_v9'];
-        for (var k = 0; k < keys.length; k++) {
-          var saved = localStorage.getItem(keys[k]);
-          if (saved) {
-            var p = JSON.parse(saved);
-            if (p && Array.isArray(p.sites) && Array.isArray(p.users)) {
-              db = Object.assign({}, db, p);
-              break;
-            }
+        var raw = localStorage.getItem('yathum_clean_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sites) && Array.isArray(parsed.users)) {
+            db = Object.assign({}, db, parsed, { uid: '' });
           }
         }
       } catch (e) {}
 
-      // Always require exact Mobile Number + PIN login per user
-      db.uid = '';
-
       function save() {
-        try { localStorage.setItem('yathum_pro_v11', JSON.stringify(db)); } catch (e) {}
+        try { localStorage.setItem('yathum_clean_v1', JSON.stringify(db)); } catch (e) {}
       }
       function rs(n) { return 'Rs. ' + (Number(n) || 0).toLocaleString('en-IN'); }
       function clean(s) { return String(s || '').replace(/\D/g, ''); }
-      function esc(s) {
-        return String(s || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
+      function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
       function hasImg(src) { return typeof src === 'string' && src.indexOf('data:image/') === 0; }
       function imgHtml(src, cls) { return hasImg(src) ? '<img class="' + cls + '" src="' + src + '" alt="" />' : ''; }
       function user() { return db.users.find(function (x) { return x.id === db.uid; }) || null; }
       function site() { return db.sites.find(function (x) { return x.id === db.sid; }) || null; }
-
-      function pushNotif(txt) {
-        db.notif = txt;
-        if (!Array.isArray(db.notifHistory)) db.notifHistory = [];
-        db.notifHistory.unshift(TODAY + ' | ' + txt);
-        if (db.notifHistory.length > 30) db.notifHistory.length = 30;
-      }
-
-      function openPdfBill(title, metaLines, rowsHtml, summaryHtml) {
-        var win = window.open('', '_blank', 'width=820,height=900');
-        if (!win) {
-          db.msg = 'Please allow pop-ups to open the non-editable PDF / Print Bill';
-          render();
-          return;
-        }
-        var logoTag = hasImg(db.logo)
-          ? '<img src="' + db.logo + '" style="width:54px;height:54px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;padding:3px;background:#fff;" />'
-          : '<div style="width:54px;height:54px;border:2px solid #d97706;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#0f172a;background:#fffbeb;">YEC</div>';
-        win.document.write(
-          '<!DOCTYPE html><html><head><meta charset="utf-8"/><title>' + esc(title) + '</title>' +
-          '<style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a;background:#fff;user-select:none;}' +
-          '.hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d97706;padding-bottom:12px;margin-bottom:16px;}' +
-          '.brand{display:flex;align-items:center;gap:12px;}' +
-          'table{width:100%;border-collapse:collapse;margin-top:12px;}' +
-          'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:13px;}' +
-          'th{background:#f1f5f9;}' +
-          '.sum{margin-top:14px;background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:6px;font-size:13px;}' +
-          '.pbtn{margin-bottom:14px;padding:8px 14px;background:#0f172a;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}' +
-          '@media print{.pbtn{display:none;}body{padding:10px;}}</style></head><body>' +
-          '<button class="pbtn" onclick="window.print()">Save as PDF / Print Bill</button>' +
-          '<div class="hdr"><div class="brand">' + logoTag + '<div><h2 style="margin:0;">' + esc(db.company) + '</h2><div style="font-size:12px;color:#475569;">' + esc(db.place) + ' | Official Non-Editable Billing Copy</div></div></div>' +
-          '<div style="text-align:right;font-size:12px;"><strong>' + esc(title) + '</strong><br/>Date: ' + TODAY + '</div></div>' +
-          '<div style="font-size:13px;line-height:1.6;margin-bottom:10px;">' + metaLines.map(function (m) { return '<div>' + m + '</div>'; }).join('') + '</div>' +
-          '<table><thead><tr><th>Description</th><th>Date / Mode</th><th>Amount</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-          '<div class="sum">' + summaryHtml + '</div>' +
-          '</body></html>'
-        );
-        win.document.close();
-      }
-
-      function clientPdfBill(s, l) {
-        var rows = (s.receipts || []).map(function (r) {
-          return '<tr><td>Client Payment: ' + esc(r.note || 'Stage Payment') + '</td><td>' + esc(r.date || TODAY) + ' (' + esc(r.mode || 'Bank/UPI') + ')</td><td>' + rs(r.amt) + '</td></tr>';
-        }).join('');
-        if (!rows) rows = '<tr><td>Total Received till Date</td><td>' + TODAY + '</td><td>' + rs(l.received) + '</td></tr>';
-        var meta = [
-          '<strong>Project:</strong> ' + esc(s.name),
-          '<strong>Client:</strong> ' + esc(s.client) + (s.clientPhone ? ' | <strong>Phone:</strong> ' + esc(s.clientPhone) : ''),
-          '<strong>Terms:</strong> ' + esc(s.clientTerms || 'Stage-wise payment')
-        ];
-        var sum =
-          '<div><strong>Agreed Contract:</strong> ' + rs(l.contract) + '</div>' +
-          '<div><strong>Total Received:</strong> ' + rs(l.received) + '</div>' +
-          '<div><strong>Additional Works:</strong> ' + rs(l.addW) + '</div>' +
-          '<div><strong>Client Balance Due:</strong> ' + rs(l.clientDue) + '</div>';
-        openPdfBill('CLIENT BILL STATEMENT (PDF)', meta, rows, sum);
-      }
-
-      function labourPdfBill(s, lb) {
-        var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-        var rows = '<tr><td>' + esc(lb.team) + ' (' + esc(lb.trade || 'Labour') + ') — ' + (Number(lb.workers) || 0) + ' workers × ' + rs(lb.wage) + (lb.note ? ' | ' + esc(lb.note) : '') + '</td><td>' + esc(lb.date || TODAY) + ' (' + esc(lb.mode || 'Cash / Hand') + ')</td><td><strong>' + rs(amt) + '</strong></td></tr>';
-        var meta = [
-          '<strong>Project:</strong> ' + esc(s.name),
-          '<strong>Payee / Team:</strong> ' + esc(lb.team) + (lb.upi ? ' | <strong>UPI:</strong> ' + esc(lb.upi) : '')
-        ];
-        var sum = '<div><strong>Total Labour Payment Bill:</strong> ' + rs(amt) + '</div><div><strong>Payment Mode:</strong> ' + esc(lb.mode || 'Cash / Hand') + '</div>';
-        openPdfBill('LABOUR PAYMENT BILL (PDF)', meta, rows, sum);
-      }
-
-      function subPdfBill(s, sb) {
-        var due = (Number(sb.agreed) || 0) - (Number(sb.paid) || 0);
-        var rows = '<tr><td>' + esc(sb.name) + ' (' + esc(sb.trade || 'Contractor') + ') — Agreed: ' + rs(sb.agreed) + '</td><td>' + esc(sb.date || TODAY) + ' (' + esc(sb.mode || 'UPI') + ')</td><td><strong>Paid: ' + rs(sb.paid) + '</strong></td></tr>';
-        var meta = [
-          '<strong>Project:</strong> ' + esc(s.name),
-          '<strong>Sub-Contractor:</strong> ' + esc(sb.name) + (sb.upi ? ' | <strong>UPI:</strong> ' + esc(sb.upi) : '')
-        ];
-        var sum = '<div><strong>Agreed Amount:</strong> ' + rs(sb.agreed) + ' | <strong>Paid:</strong> ' + rs(sb.paid) + ' | <strong>Balance Due:</strong> ' + rs(due) + '</div>';
-        openPdfBill('SUB-CONTRACTOR BILL (PDF)', meta, rows, sum);
-      }
-
-      function makeUpiUri(upiOrPhone, name, amt, note) {
-        var raw = String(upiOrPhone || '').trim();
-        var pa = raw.indexOf('@') !== -1 ? raw : (clean(raw) ? clean(raw) + '@upi' : '');
-        if (!pa) return '';
-        var n = encodeURIComponent(name || db.company);
-        var am = encodeURIComponent(String(Number(amt) || 0));
-        var tn = encodeURIComponent(note || db.company);
-        return 'upi://pay?pa=' + encodeURIComponent(pa) + '&pn=' + n + (Number(amt) > 0 ? '&am=' + am : '') + '&cu=INR&tn=' + tn;
-      }
-
-      function copyAndOpenUpi(upiOrPhone, name, amt, note) {
-        var uri = makeUpiUri(upiOrPhone, name, amt, note);
-        if (!uri) {
-          db.msg = 'UPI ID or Mobile not entered for ' + (name || 'payee');
-          render();
-          return;
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(uri).catch(function () {});
-        }
-        try { window.open(uri, '_self'); } catch (e) {}
-        db.msg = 'UPI Link copied & triggered for ' + (name || 'payee') + ' (' + rs(amt) + ')';
-        render();
-      }
-
-      function modeOpts(sel) {
-        var modes = ['GPay / UPI', 'PhonePe / UPI', 'Mobile Banking / NEFT', 'Cash / Hand'];
-        return modes.map(function (m) {
-          return '<option' + (m === sel ? ' selected' : '') + '>' + m + '</option>';
-        }).join('');
-      }
 
       function syncReceipts(s) {
         if (Array.isArray(s.receipts) && s.receipts.length > 0) {
@@ -355,121 +126,41 @@
         }
       }
 
-      function addWorkSum(s) {
-        var t = 0;
-        (s.addWorks || []).forEach(function (w) { t += Number(w.amt) || 0; });
-        return t;
-      }
-
       function ledger(s) {
-        var pur = 0, lab = 0, extraLab = 0, subPaid = 0, subAgreed = 0, addW = addWorkSum(s), overdueCount = 0;
+        var pur = 0, lab = 0, extraLab = 0, subPaid = 0, subAgreed = 0, addW = 0, overdueCount = 0;
         (s.pur || []).forEach(function (x) { pur += Number(x.amt) || 0; });
         (s.lab || []).forEach(function (x) {
           var a = (Number(x.workers) || 0) * (Number(x.wage) || 0);
           lab += a;
           if (x.isExtra) extraLab += a;
         });
-        (s.sub || []).forEach(function (x) {
-          subAgreed += Number(x.agreed) || 0;
-          subPaid += Number(x.paid) || 0;
-        });
-        (s.schedules || []).forEach(function (sc) {
-          if (sc.status === 'Overdue' || sc.overdue) overdueCount += 1;
-        });
+        (s.sub || []).forEach(function (x) { subAgreed += Number(x.agreed) || 0; subPaid += Number(x.paid) || 0; });
+        (s.addWorks || []).forEach(function (w) { addW += Number(w.amt) || 0; });
+        (s.schedules || []).forEach(function (sc) { if (sc.status === 'Overdue') overdueCount += 1; });
         var rec = (Array.isArray(s.receipts) && s.receipts.length > 0)
           ? s.receipts.reduce(function (acc, r) { return acc + (Number(r.amt) || 0); }, 0)
           : (Number(s.received) || 0);
         var con = Number(s.contract) || 0;
         var out = pur + lab + subPaid + addW;
-        return {
-          contract: con,
-          received: rec,
-          clientDue: con - rec,
-          pur: pur,
-          lab: lab,
-          extraLab: extraLab,
-          subAgreed: subAgreed,
-          subPaid: subPaid,
-          subDue: subAgreed - subPaid,
-          addW: addW,
-          out: out,
-          bal: rec - out,
-          overdueCount: overdueCount
-        };
+        return { contract: con, received: rec, clientDue: con - rec, pur: pur, lab: lab, extraLab: extraLab, subAgreed: subAgreed, subPaid: subPaid, subDue: subAgreed - subPaid, addW: addW, out: out, bal: rec - out, overdueCount: overdueCount };
       }
 
-      function tradeOpts(sel) {
-        return db.trades.map(function (t) {
-          return '<option' + (t === sel ? ' selected' : '') + '>' + t + '</option>';
-        }).join('');
-      }
-      function matOpts() { return db.materials.map(function (m) { return '<option>' + m + '</option>'; }).join(''); }
-      function awOpts() { return db.addWorkTypes.map(function (w) { return '<option>' + w + '</option>'; }).join(''); }
-
-      function clientBillText(s, l) {
-        var lines = [
-          db.company + ' (' + db.place + ')',
-          'CLIENT BILL & PAYMENT STATEMENT',
-          'Project: ' + s.name,
-          'Client: ' + s.client + (s.clientPhone ? ' | Ph: ' + s.clientPhone : ''),
-          'Agreed Contract: ' + rs(l.contract),
-          'Total Received: ' + rs(l.received),
-          'Client Balance Due: ' + rs(l.clientDue),
-          'Additional Works Total: ' + rs(l.addW),
-          '--- Payment Dates ---'
-        ];
-        (s.receipts || []).forEach(function (r, i) {
-          lines.push((i + 1) + '. Date: ' + (r.date || TODAY) + ' | ' + rs(r.amt) + (r.mode ? ' (' + r.mode + ')' : '') + (r.note ? ' - ' + r.note : ''));
-        });
-        return lines.join('\n');
-      }
-
-      function subBillText(s, sb) {
-        var due = (Number(sb.agreed) || 0) - (Number(sb.paid) || 0);
-        return [
-          db.company + ' (' + db.place + ')',
-          'SUB-CONTRACTOR PAYMENT BILL',
-          'Project: ' + s.name,
-          'Contractor: ' + sb.name + ' (' + sb.trade + ')',
-          'Payment Mode: ' + (sb.mode || 'UPI') + (sb.upi ? ' | UPI: ' + sb.upi : ''),
-          'Agreed: ' + rs(sb.agreed) + ' | Paid: ' + rs(sb.paid) + ' | Balance Due: ' + rs(due)
-        ].join('\n');
-      }
-
-      function gCalLink(v) {
-        var dt = String(v.date || TODAY).replace(/-/g, '');
-        return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
-          '&text=' + encodeURIComponent(v.title + ' - ' + db.company) +
-          '&dates=' + dt + '/' + dt +
-          '&details=' + encodeURIComponent('Nalla Neram: ' + v.time + ' | ' + (v.note || ''));
-      }
-
-      function downloadIcs() {
-        var lines = [
-          'BEGIN:VCALENDAR',
-          'VERSION:2.0',
-          'PRODID:-//Yathum Engineering//Tamil Vasthu Calendar//EN'
-        ];
-        (db.vasthu || []).forEach(function (v, idx) {
-          var dt = String(v.date || TODAY).replace(/-/g, '');
-          lines.push('BEGIN:VEVENT');
-          lines.push('UID:yathum-vasthu-' + idx + '-' + dt + '@yathum.com');
-          lines.push('DTSTART;VALUE=DATE:' + dt);
-          lines.push('DTEND;VALUE=DATE:' + dt);
-          lines.push('SUMMARY:' + v.title);
-          lines.push('DESCRIPTION:Nalla Neram: ' + v.time + ' - ' + (v.note || ''));
-          lines.push('END:VEVENT');
-        });
-        lines.push('END:VCALENDAR');
-        var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'Yathum-Tamil-Vasthu-Calendar.ics';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      function openPdfBill(title, metaLines, rowsHtml, summaryHtml) {
+        var win = window.open('', '_blank', 'width=800,height=860');
+        if (!win) { db.msg = 'Please allow pop-up to view PDF Bill'; render(); return; }
+        var logoTag = hasImg(db.logo)
+          ? '<img src="' + db.logo + '" style="width:50px;height:50px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;" />'
+          : '<div style="width:50px;height:50px;border:2px solid #d97706;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;">YEC</div>';
+        win.document.write(
+          '<!DOCTYPE html><html><head><meta charset="utf-8"/><title>' + esc(title) + '</title>' +
+          '<style>body{font-family:Arial,sans-serif;padding:20px;user-select:none;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:13px;}th{background:#f1f5f9;}.sum{margin-top:12px;background:#f8fafc;padding:10px;border:1px solid #cbd5e1;border-radius:6px;}@media print{.pbtn{display:none;}}</style></head><body>' +
+          '<button class="pbtn" onclick="window.print()" style="padding:8px 14px;background:#0f172a;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;margin-bottom:12px;">Save as PDF / Print</button>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:12px;"><div style="display:flex;align-items:center;gap:10px;">' + logoTag + '<div><h2 style="margin:0;">' + esc(db.company) + '</h2><div style="font-size:12px;color:#475569;">' + esc(db.place) + ' | Protected Billing Copy</div></div></div><div style="font-size:12px;text-align:right;"><strong>' + esc(title) + '</strong><br/>' + TODAY + '</div></div>' +
+          '<div style="font-size:13px;line-height:1.5;">' + metaLines.join('<br/>') + '</div>' +
+          '<table><thead><tr><th>Particulars</th><th>Date / Mode</th><th>Amount</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+          '<div class="sum">' + summaryHtml + '</div></body></html>'
+        );
+        win.document.close();
       }
 
       function render() {
@@ -479,11 +170,11 @@
         if (!u) {
           app.innerHTML =
             '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
-              '<div class="card" style="max-width:400px;width:100%;border-top:4px solid #d97706;">' +
+              '<div class="card" style="max-width:380px;width:100%;border-top:4px solid #d97706;">' +
                 '<h3>' + db.company + '</h3>' +
-                '<div style="font-size:12px;color:#475569;margin-bottom:8px;">Strict User Login — Registered Mobile Number & PIN</div>' +
-                '<label>Mobile Number</label><input id="inPh" placeholder="Enter your registered mobile number" />' +
-                '<label>Password / PIN</label><input id="inPin" type="password" placeholder="Enter your PIN" />' +
+                '<div style="font-size:12px;color:#475569;margin-bottom:8px;">Strict Login — Mobile Number & PIN</div>' +
+                '<label>Mobile Number</label><input id="inPh" placeholder="Enter registered mobile" />' +
+                '<label>PIN</label><input id="inPin" type="password" placeholder="Enter PIN" />' +
                 '<button class="btn b1" style="width:100%;" onclick="act(\'login\')">Login & Open</button>' +
               '</div>' +
             '</div>';
@@ -493,230 +184,100 @@
 
         var isOwner = u.role === 'MD / Owner';
         var canMoney = isOwner || u.editMoney === true;
-        if (!isOwner && db.tab === 'access') db.tab = 'projects';
-        if (!isOwner && db.stab === 'masterlock') db.stab = 'allinone';
-
         var s = site();
         var side = '', main = '';
-
         if (db.msg) main += '<div class="msg">' + db.msg + '</div>';
-        if (db.notif) main += '<div class="notif">Notification: ' + db.notif + '</div>';
 
         if (s) {
-          if (!s.receipts) s.receipts = [];
-          if (!s.schedules) s.schedules = [];
-          if (!s.addWorks) s.addWorks = [];
-          if (!s.pur) s.pur = [];
-          if (!s.lab) s.lab = [];
-          if (!s.sub) s.sub = [];
-          if (!s.dpr) s.dpr = [];
           var l = ledger(s);
-
-          var remSch = (s.schedules || []).filter(function (sc) { return sc.status !== 'Completed'; });
-          if (remSch.length) {
-            main += '<div class="rem-box">Schedule Alert (' + TODAY + '): ' + remSch.map(function (sc) {
-              return '[' + (sc.date || TODAY) + '] ' + sc.title + ' (' + sc.status + ')';
-            }).join(' | ') + ' <button class="btn b3" onclick="act(\'remindSch\')">Notify Schedule</button></div>';
-          }
-
           side =
             '<button onclick="act(\'back\')">&lt;- All Projects</button>' +
-            '<button class="' + (db.stab === 'allinone' ? 'on' : '') + '" onclick="act(\'stab\',\'allinone\')">0. Project Full Summary (First View)</button>' +
+            '<button class="' + (db.stab === 'allinone' ? 'on' : '') + '" onclick="act(\'stab\',\'allinone\')">0. Project Summary (First View)</button>' +
             '<button class="' + (db.stab === 'schedule' ? 'on' : '') + '" onclick="act(\'stab\',\'schedule\')">1. Work Schedule (' + s.schedules.length + ')</button>' +
-            (canMoney ? '<button class="' + (db.stab === 'client' ? 'on' : '') + '" onclick="act(\'stab\',\'client\')">2. Client Profile & Payment Dates</button>' : '') +
-            '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">3. Material, UPI & Sub-Contractor</button>' +
-            '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">4. Labour, UPI & Extra Work</button>' +
-            '<button class="' + (db.stab === 'addworks' ? 'on' : '') + '" onclick="act(\'stab\',\'addworks\')">5. Additional Works (1-4)</button>' +
-            '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="act(\'stab\',\'dpr\')">6. DPR & Photo Folders (' + s.dpr.length + ')</button>' +
-            (isOwner ? '<button class="last-file ' + (db.stab === 'masterlock' ? 'on' : '') + '" onclick="act(\'stab\',\'masterlock\')">Last File: Protected Master</button>' : '');
+            (canMoney ? '<button class="' + (db.stab === 'client' ? 'on' : '') + '" onclick="act(\'stab\',\'client\')">2. Client & Payment Dates</button>' : '') +
+            '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">3. Material & Sub-Contractor</button>' +
+            '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">4. Labour & Extra Work</button>' +
+            '<button class="' + (db.stab === 'addworks' ? 'on' : '') + '" onclick="act(\'stab\',\'addworks\')">5. Additional Works (' + s.addWorks.length + ')</button>' +
+            '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="act(\'stab\',\'dpr\')">6. DPR & Photos (' + s.dpr.length + ')</button>' +
+            (isOwner ? '<button class="last-file ' + (db.stab === 'masterlock' ? 'on' : '') + '" onclick="act(\'stab\',\'masterlock\')">Last File: Master Folders</button>' : '');
 
           if (db.stab === 'allinone') {
-            var oeTotal = (db.officeExp || []).reduce(function (acc, o) { return acc + (Number(o.amt) || 0); }, 0);
             main +=
               '<div class="card">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                  '<div><h3 style="margin:0;">' + s.name + '</h3><div style="font-size:12px;color:#475569;margin-top:4px;">Client: <strong>' + s.client + '</strong> ' + (s.clientPhone ? '| Ph: ' + s.clientPhone : '') + (canMoney ? ' | Contract: <strong>' + rs(l.contract) + '</strong>' : '') + '</div></div>' +
+                  '<div><h3 style="margin:0;">' + s.name + '</h3><div style="font-size:12px;color:#475569;">Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(l.contract) + '</strong></div></div>' +
                   '<div class="item-act">' +
-                    (canMoney ? '<button class="btn b5" onclick="act(\'editProjectMeta\')">Edit Project & Client</button><button class="btn b3" onclick="act(\'pdfClientBill\')">PDF Bill (Logo)</button><button class="btn b2" onclick="act(\'copyClientBill\')">Copy Client Bill</button><button class="btn b1" onclick="act(\'shareClientWa\')">WhatsApp Bill</button>' : '') +
+                    (canMoney ? '<button class="btn b3" onclick="act(\'pdfClient\')">PDF Bill (Logo)</button><button class="btn b2" onclick="act(\'waClient\')">WhatsApp Bill</button>' : '') +
                   '</div>' +
                 '</div>' +
                 (canMoney
-                  ? '<div class="kpi-grid"><div class="kpi"><div style="font-size:11px;color:#475569;">Client Given</div><strong style="color:#059669;">' + rs(l.received) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Client Pending Due</div><strong style="color:#d97706;">' + rs(l.clientDue) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Total Outflow (Mat+Lab+Sub+Add)</div><strong style="color:#dc2626;">' + rs(l.out) + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Net Balance</div><strong style="color:' + (l.bal >= 0 ? '#059669' : '#dc2626') + ';">' + rs(l.bal) + '</strong></div></div>'
-                  : '<div class="kpi-grid"><div class="kpi"><div style="font-size:11px;color:#475569;">Schedules</div><strong>' + s.schedules.length + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Overdue</div><strong style="color:#dc2626;">' + l.overdueCount + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">Additional Works</div><strong>' + s.addWorks.length + '</strong></div><div class="kpi"><div style="font-size:11px;color:#475569;">DPR Logs</div><strong>' + s.dpr.length + '</strong></div></div>') +
-                (canMoney ? '<div class="item" style="margin-top:10px;font-size:12px;"><strong>Live Totals (All Sections):</strong> Material (' + s.pur.length + '): <strong>' + rs(l.pur) + '</strong> | Labour (' + s.lab.length + '): <strong>' + rs(l.lab) + '</strong> (Extra: <strong>' + rs(l.extraLab) + '</strong>) | Contractor Paid (' + s.sub.length + '): <strong>' + rs(l.subPaid) + '</strong> (Due: <strong>' + rs(l.subDue) + '</strong>) | Add Works (' + s.addWorks.length + '): <strong>' + rs(l.addW) + '</strong> | DPR (' + s.dpr.length + ') | Overdue: <strong style="color:#dc2626;">' + l.overdueCount + '</strong> | Office Exp: <strong>' + rs(oeTotal) + '</strong></div>' : '') +
-              '</div>' +
-              '<div class="row">' +
-                '<div class="card"><h4>Work Schedule & Overdue</h4>' +
-                  (s.schedules.length ? s.schedules.map(function (sc, i) {
-                    return '<div class="item"><strong>[' + (sc.date || TODAY) + ']</strong> ' + sc.title + ' — <strong>' + sc.status + '</strong><div class="item-act"><button class="btn b5" onclick="act(\'editSch\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delSch\',' + i + ')">Delete</button></div></div>';
-                  }).join('') : '<div class="item">No schedule yet</div>') +
-                  '<button class="btn b1" style="margin-top:8px;" onclick="act(\'stab\',\'schedule\')">Manage / Add Schedule -&gt;</button>' +
-                '</div>' +
-                (canMoney
-                  ? '<div class="card"><h4>Client Payment Dates & Profile</h4>' +
-                      '<div style="font-size:12px;margin-bottom:6px;">' + (s.clientTerms || 'Client terms not set') + '</div>' +
-                      (s.receipts.length ? s.receipts.map(function (r, i) {
-                        return '<div class="item"><strong>' + (r.date || TODAY) + '</strong> : <strong style="color:#059669;">' + rs(r.amt) + '</strong> ' + (r.mode ? '(' + r.mode + ')' : '') + ' ' + (r.note ? '- ' + r.note : '') + '<div class="item-act"><button class="btn b5" onclick="act(\'editRec\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delRec\',' + i + ')">Delete</button></div></div>';
-                      }).join('') : '<div class="item">Total Received: ' + rs(l.received) + '</div>') +
-                      '<button class="btn b2" style="margin-top:8px;" onclick="act(\'stab\',\'client\')">Add / Edit Client Payment -&gt;</button>' +
-                    '</div>'
-                  : '<div class="card"><h4>Additional Works (1-4) & DPR Photos</h4>' +
-                      (s.addWorks.length ? s.addWorks.map(function (aw, i) {
-                        return '<div class="item"><strong>' + aw.type + '</strong> - ' + aw.detail + '<div class="item-act"><button class="btn b5" onclick="act(\'editAw\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delAw\',' + i + ')">Delete</button></div></div>';
-                      }).join('') : '<div class="item">No additional work yet</div>') +
-                      '<div class="item-act" style="margin-top:8px;"><button class="btn b2" onclick="act(\'stab\',\'addworks\')">+ Add Additional Work</button><button class="btn b3" onclick="act(\'stab\',\'dpr\')">DPR & Photo Folder</button></div>' +
-                    '</div>') +
-              '</div>' +
-              '<div class="row">' +
-                '<div class="card"><h4>Weekly Report Snapshot (Material, Labour & Sub-Contractor)</h4>' +
-                  '<div class="item">Material Total: <strong>' + rs(l.pur) + '</strong> (' + s.pur.length + ' entries) | Labour Total: <strong>' + rs(l.lab) + '</strong> (' + s.lab.length + ' entries) | Contractor Paid: <strong>' + rs(l.subPaid) + '</strong> (' + s.sub.length + ' entries)</div>' +
-                  s.lab.slice(0, 3).map(function (lb, i) {
-                    var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-                    return '<div class="item"><strong>Labour:</strong> ' + lb.team + ' — ' + lb.workers + ' × ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong> [' + (lb.mode || 'Cash / Hand') + (lb.upi ? ' | UPI: ' + lb.upi : '') + ']<div class="item-act"><button class="btn b3" onclick="act(\'pdfLabBill\',' + i + ')">PDF Bill</button>' + (lb.upi ? '<button class="btn b2" onclick="act(\'payLabUpi\',' + i + ')">Pay / Copy UPI Link</button>' : '') + '<button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div></div>';
-                  }).join('') +
-                  '<div class="item-act" style="margin-top:8px;"><button class="btn b1" onclick="act(\'stab\',\'labour\')">Edit All Labour -&gt;</button><button class="btn b3" onclick="act(\'stab\',\'money\')">Edit Material & Contractor -&gt;</button></div>' +
-                '</div>' +
-                '<div class="card"><h4>Supplier List, UPI & Direct Edit</h4>' +
-                  (s.pur.length ? s.pur.map(function (p, i) {
-                    return '<div class="item"><strong>' + (p.party || 'Supplier') + '</strong> — ' + (p.item || '') + ' (' + (p.trade || '') + ') | <strong>' + rs(p.amt) + '</strong> [' + (p.mode || 'GPay / UPI') + (p.upi ? ' | UPI: ' + p.upi : '') + ']<div class="item-act">' + (p.upi ? '<button class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI Link</button>' : '') + '<button class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit Supplier / Amt</button><button class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div></div>';
-                  }).join('') : '<div class="item">No suppliers added yet</div>') +
-                  '<button class="btn b2" style="margin-top:8px;" onclick="act(\'stab\',\'money\')">+ Add Material / Supplier -&gt;</button>' +
-                '</div>' +
+                  ? '<div class="kpi-grid"><div class="kpi"><div>Client Given</div><strong style="color:#059669;">' + rs(l.received) + '</strong></div><div class="kpi"><div>Client Due</div><strong style="color:#d97706;">' + rs(l.clientDue) + '</strong></div><div class="kpi"><div>Total Outflow</div><strong style="color:#dc2626;">' + rs(l.out) + '</strong></div><div class="kpi"><div>Net Balance</div><strong>' + rs(l.bal) + '</strong></div></div>'
+                  : '<div class="kpi-grid"><div class="kpi"><div>Schedules</div><strong>' + s.schedules.length + '</strong></div><div class="kpi"><div>Overdue</div><strong>' + l.overdueCount + '</strong></div><div class="kpi"><div>Add Works</div><strong>' + s.addWorks.length + '</strong></div><div class="kpi"><div>DPR</div><strong>' + s.dpr.length + '</strong></div></div>') +
+                (canMoney ? '<div class="item" style="font-size:12px;"><strong>6-Section Live Totals:</strong> Schedule (' + s.schedules.length + ') | Client (' + s.receipts.length + ') | Material: <strong>' + rs(l.pur) + '</strong> | Labour: <strong>' + rs(l.lab) + '</strong> | Sub Paid: <strong>' + rs(l.subPaid) + '</strong> | Add Works: <strong>' + rs(l.addW) + '</strong> | DPR (' + s.dpr.length + ')</div>' : '') +
               '</div>';
           } else if (db.stab === 'schedule') {
-            main += '<div class="card"><h4>Work Schedule & Overdue Tracker</h4><div class="row"><div><label>Date</label><input id="inSchDt" type="date" value="' + TODAY + '" /></div><div><label>Status</label><select id="selSchSt"><option>Scheduled</option><option>In Progress</option><option>Overdue</option><option>Completed</option></select></div><div><label>Work / Task</label><input id="inSchTx" placeholder="Task details" /></div><div><label>Masons & Helpers</label><div class="row"><input id="inSchM" type="number" value="2" /><input id="inSchH" type="number" value="4" /></div></div></div><button class="btn b1" onclick="act(\'addSch\')">+ Add Schedule</button>' +
-              s.schedules.map(function (sc, i) {
-                return '<div class="item"><strong>[' + (sc.date || TODAY) + '] ' + sc.title + '</strong> — <strong>' + sc.status + '</strong><div class="item-act"><button class="btn b5" onclick="act(\'editSch\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delSch\',' + i + ')">Delete</button></div></div>';
-              }).join('') + '</div>';
+            main += '<div class="card"><h4>Work Schedule</h4><div class="row"><div><label>Date</label><input id="inSchDt" type="date" value="' + TODAY + '" /></div><div><label>Status</label><select id="selSchSt"><option>Scheduled</option><option>In Progress</option><option>Overdue</option><option>Completed</option></select></div></div><label>Task</label><input id="inSchTx" placeholder="Schedule work" /><button class="btn b1" onclick="act(\'addSch\')">+ Add Schedule</button>' +
+              s.schedules.map(function (sc, i) { return '<div class="item"><strong>[' + sc.date + ']</strong> ' + sc.title + ' — <strong>' + sc.status + '</strong> <button class="btn b4" onclick="act(\'delSch\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.stab === 'client' && canMoney) {
-            main += '<div class="card"><h4>Client Profile, Contract & Payment Dates</h4><p>Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(l.contract) + '</strong> | Received: <strong style="color:#059669;">' + rs(l.received) + '</strong> | Due: <strong style="color:#d97706;">' + rs(l.clientDue) + '</strong></p><button class="btn b5" onclick="act(\'editProjectMeta\')">Edit Client Profile & Contract</button> <button class="btn b3" onclick="act(\'pdfClientBill\')">PDF Bill (Logo)</button> <button class="btn b2" onclick="act(\'copyClientBill\')">Copy Client Bill</button> <button class="btn b1" onclick="act(\'shareClientWa\')">WhatsApp Bill</button></div>' +
-              '<div class="card"><h4>Add Payment Received Date & Amount</h4><div class="row"><div><label>Date</label><input id="inRecDt" type="date" value="' + TODAY + '" /></div><div><label>Amount (Rs.)</label><input id="inRecAmt" type="number" value="200000" /></div><div><label>Mode</label><select id="selRecMd"><option>Bank / UPI</option><option>GPay / PhonePe</option><option>Cash</option><option>Cheque</option></select></div><div><label>Note</label><input id="inRecNt" placeholder="Stage note" /></div></div><button class="btn b2" onclick="act(\'addRec\')">+ Add Payment Entry</button>' +
-              s.receipts.map(function (r, i) {
-                return '<div class="item"><strong>Date: ' + (r.date || TODAY) + '</strong> | <strong style="color:#059669;">' + rs(r.amt) + '</strong> ' + (r.mode ? '(' + r.mode + ')' : '') + ' ' + (r.note ? '- ' + r.note : '') + '<div class="item-act"><button class="btn b5" onclick="act(\'editRec\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delRec\',' + i + ')">Delete</button></div></div>';
-              }).join('') + '</div>';
+            main += '<div class="card"><h4>Client Payment Dates</h4><div class="row"><div><label>Date</label><input id="inRecDt" type="date" value="' + TODAY + '" /></div><div><label>Amount (Rs.)</label><input id="inRecAmt" type="number" value="200000" /></div></div><label>Note</label><input id="inRecNt" placeholder="Stage note" /><button class="btn b2" onclick="act(\'addRec\')">+ Add Payment</button>' +
+              s.receipts.map(function (r, i) { return '<div class="item"><strong>' + r.date + '</strong> : <strong style="color:#059669;">' + rs(r.amt) + '</strong> ' + (r.note || '') + ' <button class="btn b4" onclick="act(\'delRec\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.stab === 'money') {
-            main += '<div class="card"><h4>Material Entry, Supplier & UPI Payment</h4><div class="row"><div><label>Material</label><select id="selMat">' + matOpts() + '</select></div><div><label>Supplier</label><input id="inSup" placeholder="Supplier name" /></div><div><label>Trade</label><select id="selPurTr">' + tradeOpts() + '</select></div><div><label>Amount (Rs.)</label><input id="inPurAmt" type="number" value="5000" /></div><div><label>Payment Mode</label><select id="selPurMd">' + modeOpts('GPay / UPI') + '</select></div><div><label>Supplier UPI ID / Mobile</label><input id="inPurUpi" placeholder="e.g. supplier@okicici or 98420..." /></div></div><button class="btn b2" onclick="act(\'addPur\')">Save Material & Payment</button>' +
-              s.pur.map(function (p, i) {
-                return '<div class="item"><strong>' + p.item + '</strong> (' + p.party + ') - <strong>' + rs(p.amt) + '</strong> [' + (p.mode || 'GPay / UPI') + (p.upi ? ' | UPI: ' + p.upi : '') + ']<div class="item-act">' + (p.upi ? '<button class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI Link</button>' : '') + '<button class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div></div>';
-              }).join('') + '</div>' +
-              '<div class="card"><h4>Sub-Contractor Bill & UPI Payment</h4><div class="row"><div><label>Contractor</label><input id="inSubNm" placeholder="Contractor" /></div><div><label>Trade</label><select id="selSubTr">' + tradeOpts() + '</select></div><div><label>Agreed (Rs.)</label><input id="inSubAg" type="number" value="100000" /></div><div><label>Paid Now (Rs.)</label><input id="inSubPd" type="number" value="20000" /></div><div><label>Payment Mode</label><select id="selSubMd">' + modeOpts('PhonePe / UPI') + '</select></div><div><label>Contractor UPI ID / Mobile</label><input id="inSubUpi" placeholder="e.g. contractor@ybl or mobile" /></div></div><button class="btn b3" onclick="act(\'addSub\')">Save Contractor</button>' +
-              s.sub.map(function (sb, i) {
-                return '<div class="item"><strong>' + sb.name + '</strong> | Agreed: ' + rs(sb.agreed) + ' | Paid: <strong>' + rs(sb.paid) + '</strong> [' + (sb.mode || 'UPI') + (sb.upi ? ' | UPI: ' + sb.upi : '') + ']<div class="item-act"><button class="btn b3" onclick="act(\'pdfSubBill\',' + i + ')">PDF Bill</button><button class="btn b2" onclick="act(\'paySubUpi\',' + i + ')">Pay / Copy UPI Link</button><button class="btn b1" onclick="act(\'copySubBill\',' + i + ')">Copy Bill</button><button class="btn b5" onclick="act(\'editSub\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delSub\',' + i + ')">Delete</button></div></div>';
-              }).join('') + '</div>';
+            main += '<div class="card"><h4>Material & Sub-Contractor</h4><div class="row"><div><label>Material</label><select id="selMat">' + db.materials.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></div><div><label>Supplier</label><input id="inSup" placeholder="Supplier" /></div><div><label>Amount (Rs.)</label><input id="inPurAmt" type="number" value="10000" /></div><div><label>UPI / Mode</label><input id="inPurUpi" placeholder="upi@bank or GPay" /></div></div><button class="btn b2" onclick="act(\'addPur\')">Save Material</button>' +
+              s.pur.map(function (p, i) { return '<div class="item"><strong>' + p.item + '</strong> (' + p.party + ') - <strong>' + rs(p.amt) + '</strong> ' + (p.upi ? '| ' + p.upi : '') + ' <button class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.stab === 'labour') {
-            main += '<div class="card"><h4>Labour, Extra Work & UPI Payment</h4><div class="row"><div><label>Team / Name</label><input id="inLabNm" placeholder="Mason / Labour / Extra" /></div><div><label>Type</label><select id="selLabTp"><option value="mason">Mason Team</option><option value="labour">General Labour</option><option value="extra">Extra Work</option></select></div><div><label>Trade</label><select id="selLabTr">' + tradeOpts() + '</select></div><div><label>Workers × Wage</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div><div><label>Payment Mode</label><select id="selLabMd">' + modeOpts('GPay / UPI') + '</select></div><div><label>Worker / Team UPI ID / Mobile</label><input id="inLabUpi" placeholder="e.g. team@ybl or mobile" /></div></div><button class="btn b1" onclick="act(\'addLab\')">Save Labour & Payment</button>' +
+            main += '<div class="card"><h4>Labour & PDF Bill</h4><div class="row"><div><label>Team</label><input id="inLabNm" placeholder="Mason / Labour" /></div><div><label>Workers × Wage</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div></div><button class="btn b1" onclick="act(\'addLab\')">Save Labour</button>' +
               s.lab.map(function (lb, i) {
                 var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-                return '<div class="item"><strong>' + lb.team + '</strong> - ' + lb.workers + ' × ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong> [' + (lb.mode || 'Cash / Hand') + (lb.upi ? ' | UPI: ' + lb.upi : '') + ']<div class="item-act"><button class="btn b3" onclick="act(\'pdfLabBill\',' + i + ')">PDF Bill</button><button class="btn b2" onclick="act(\'payLabUpi\',' + i + ')">Pay / Copy UPI Link</button><button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div></div>';
+                return '<div class="item"><strong>' + lb.team + '</strong> — ' + lb.workers + ' × ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong> <button class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF Bill</button> <button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div>';
               }).join('') + '</div>';
           } else if (db.stab === 'addworks') {
-            main += '<div class="card"><h4>Additional Works (1-4)</h4><div class="row"><div><label>Work Type</label><select id="selAw">' + awOpts() + '</select></div><div><label>Amount (Rs.)</label><input id="inAwAmt" type="number" value="55000" /></div></div><label>Detail</label><input id="inAwDt" placeholder="Details" /><button class="btn b2" onclick="act(\'addAw\')">+ Add to Project</button>' +
-              s.addWorks.map(function (aw, i) { return '<div class="item"><strong>' + aw.type + '</strong> - ' + aw.detail + (canMoney ? ' | <strong>' + rs(aw.amt) + '</strong>' : '') + '<div class="item-act"><button class="btn b5" onclick="act(\'editAw\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delAw\',' + i + ')">Delete</button></div></div>'; }).join('') + '</div>';
+            main += '<div class="card"><h4>Additional Works (1-4)</h4><div class="row"><div><label>Type</label><select id="selAw">' + db.addWorkTypes.map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select></div><div><label>Amount (Rs.)</label><input id="inAwAmt" type="number" value="50000" /></div></div><label>Detail</label><input id="inAwDt" placeholder="Details" /><button class="btn b2" onclick="act(\'addAw\')">+ Add</button>' +
+              s.addWorks.map(function (aw, i) { return '<div class="item"><strong>' + aw.type + '</strong> - ' + aw.detail + ' | <strong>' + rs(aw.amt) + '</strong> <button class="btn b4" onclick="act(\'delAw\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.stab === 'dpr') {
-            main += '<div class="card"><h4>DPR & Photo Folder</h4><div class="row"><div><label>Date</label><input id="inDprDt" type="date" value="' + TODAY + '" /></div><div><label>Progress</label><input id="inDprTx" placeholder="Today progress" /></div></div><label>Photo</label><input type="file" accept="image/*" onchange="onPhoto(this)" />' + imgHtml(db.draftPhoto, 'thumb') + '<button class="btn b3" onclick="act(\'addDpr\')">Save DPR</button>' +
-              s.dpr.map(function (d, i) { return '<div class="folder"><strong>Date Folder: ' + (d.date || TODAY) + '</strong><div class="item">' + d.work + ' <em>(' + d.by + ')</em>' + imgHtml(d.photo, 'thumb') + '<div class="item-act"><button class="btn b5" onclick="act(\'editDpr\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delDpr\',' + i + ')">Delete</button></div></div></div>'; }).join('') + '</div>';
+            main += '<div class="card"><h4>DPR & Daily Photo</h4><div class="row"><div><label>Date</label><input id="inDprDt" type="date" value="' + TODAY + '" /></div><div><label>Work</label><input id="inDprTx" placeholder="Daily progress" /></div></div><label>Photo</label><input type="file" accept="image/*" onchange="onPhoto(this)" />' + imgHtml(db.draftPhoto, 'thumb') + '<button class="btn b3" onclick="act(\'addDpr\')">Save DPR</button>' +
+              s.dpr.map(function (d, i) { return '<div class="folder"><strong>Folder: ' + d.date + '</strong><div class="item">' + d.work + imgHtml(d.photo, 'thumb') + ' <button class="btn b4" onclick="act(\'delDpr\',' + i + ')">Delete</button></div></div>'; }).join('') + '</div>';
           } else if (db.stab === 'masterlock' && isOwner) {
-            var mSub = db.masterSub || 'all';
             var photosOnly = (s.dpr || []).filter(function (d) { return hasImg(d.photo); });
             main +=
-              '<div class="card">' +
-                '<h3>Protected Owner Last File & Archive Folders: ' + s.name + '</h3>' +
-                '<div class="item-act" style="margin-bottom:10px;">' +
-                  '<button class="btn ' + (mSub === 'all' ? 'b1' : 'b5') + '" onclick="act(\'msub\',\'all\')">All Folders</button>' +
-                  '<button class="btn ' + (mSub === 'weekly' ? 'b1' : 'b5') + '" onclick="act(\'msub\',\'weekly\')">1. Weekly & Multi-Month Reports</button>' +
-                  '<button class="btn ' + (mSub === 'photos' ? 'b1' : 'b5') + '" onclick="act(\'msub\',\'photos\')">2. Daily Photo Folder (' + photosOnly.length + ')</button>' +
-                  '<button class="btn ' + (mSub === 'matfolder' ? 'b1' : 'b5') + '" onclick="act(\'msub\',\'matfolder\')">3. Material & Cost Folders</button>' +
-                '</div>' +
-                ((mSub === 'all' || mSub === 'weekly')
-                  ? '<div class="folder"><strong>Folder 1 — Weekly & Multi-Month Cumulative Reports</strong>' +
-                      '<div class="item"><strong>Cumulative Summary (All Weeks / Months):</strong> Contract: <strong>' + rs(l.contract) + '</strong> | Given: <strong style="color:#059669;">' + rs(l.received) + '</strong> | Due: <strong style="color:#d97706;">' + rs(l.clientDue) + '</strong> | Outflow: <strong style="color:#dc2626;">' + rs(l.out) + '</strong> | Net Balance: <strong>' + rs(l.bal) + '</strong></div>' +
-                      (s.lab || []).map(function (lb, i) {
-                        var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-                        return '<div class="item"><strong>[' + (lb.date || TODAY) + ']</strong> ' + lb.team + ' — ' + rs(amt) + ' (' + (lb.mode || 'Cash') + ') <button class="btn b3" onclick="act(\'pdfLabBill\',' + i + ')">PDF</button></div>';
-                      }).join('') +
-                    '</div>' : '') +
-                ((mSub === 'all' || mSub === 'photos')
-                  ? '<div class="folder"><strong>Folder 2 — Daily Photo Archive</strong>' +
-                      (photosOnly.length ? photosOnly.map(function (d) {
-                        return '<div class="item"><strong>Date Folder: ' + (d.date || TODAY) + '</strong> — ' + d.work + imgHtml(d.photo, 'thumb') + '</div>';
-                      }).join('') : '<div class="item">No daily photos saved yet. Add photos in 6. DPR & Photo Folders.</div>') +
-                    '</div>' : '') +
-                ((mSub === 'all' || mSub === 'matfolder')
-                  ? '<div class="folder"><strong>Folder 3 — Material, Contractor & Additional Works Folders</strong>' +
-                      '<div class="item"><strong>Material Folder (' + s.pur.length + '):</strong> Total <strong>' + rs(l.pur) + '</strong> — ' + (s.pur.map(function (p) { return p.item + ' (' + p.party + ': ' + rs(p.amt) + ')'; }).join(', ') || 'None') + '</div>' +
-                      '<div class="item"><strong>Sub-Contractor Folder (' + s.sub.length + '):</strong> Agreed <strong>' + rs(l.subAgreed) + '</strong> | Paid <strong>' + rs(l.subPaid) + '</strong> | Due <strong>' + rs(l.subDue) + '</strong></div>' +
-                      '<div class="item"><strong>Additional Works Folder (' + s.addWorks.length + '):</strong> Total <strong>' + rs(l.addW) + '</strong></div>' +
-                    '</div>' : '') +
-                '<div class="item-act" style="margin-top:10px;"><button class="btn b3" onclick="act(\'pdfClientBill\')">Client PDF Bill (Logo)</button><button class="btn b2" onclick="act(\'copyClientBill\')">Copy Client Bill</button></div>' +
+              '<div class="card"><h3>Last File — Protected Master Folders</h3>' +
+              '<div class="folder"><strong>Folder 1 — Weekly & Multi-Month Cumulative Report</strong><div class="item">Contract: <strong>' + rs(l.contract) + '</strong> | Given: <strong style="color:#059669;">' + rs(l.received) + '</strong> | Due: <strong>' + rs(l.clientDue) + '</strong> | Outflow: <strong style="color:#dc2626;">' + rs(l.out) + '</strong> | Balance: <strong>' + rs(l.bal) + '</strong></div></div>' +
+              '<div class="folder"><strong>Folder 2 — Daily Photos (' + photosOnly.length + ')</strong>' + (photosOnly.map(function (d) { return '<div class="item"><strong>' + d.date + '</strong> - ' + d.work + imgHtml(d.photo, 'thumb') + '</div>'; }).join('') || '<div class="item">No photos saved yet</div>') + '</div>' +
+              '<div class="folder"><strong>Folder 3 — Material & Cost Totals</strong><div class="item">Material: <strong>' + rs(l.pur) + '</strong> | Labour: <strong>' + rs(l.lab) + '</strong> | Sub Paid: <strong>' + rs(l.subPaid) + '</strong> | Add Works: <strong>' + rs(l.addW) + '</strong></div></div>' +
               '</div>';
           }
         } else {
           side =
             '<button class="' + (db.tab === 'projects' ? 'on' : '') + '" onclick="act(\'tab\',\'projects\')">Projects (' + db.sites.length + ')</button>' +
-            '<button class="' + (db.tab === 'estimate' ? 'on' : '') + '" onclick="act(\'tab\',\'estimate\')">Smart & Agreement Estimate</button>' +
-            (isOwner ? '<button class="' + (db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff File & Salary (' + db.staff.length + ')</button>' : '') +
+            (isOwner ? '<button class="' + (db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff (' + db.staff.length + ')</button>' : '') +
             '<button class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="act(\'tab\',\'office\')">Office Expense</button>' +
-            '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">தமிழ் வாஸ்து & Google Cal (' + db.vasthu.length + ')</button>' +
+            '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">வாஸ்து (' + db.vasthu.length + ')</button>' +
             (isOwner ? '<button class="' + (db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Owner Access & Logo</button>' : '');
 
           if (db.tab === 'projects') {
             if (canMoney) {
-              main += '<div class="card"><h4>Create New Project</h4><div class="row"><div><label>Project Name</label><input id="inPN" placeholder="Project name" /></div><div><label>Client Name</label><input id="inPC" placeholder="Client name" /></div><div><label>Contract Amount (Rs.)</label><input id="inPCon" type="number" value="2500000" /></div><div><label>Notes</label><input id="inPT" placeholder="Notes" /></div></div><button class="btn b2" onclick="act(\'addSite\')">+ Create Project</button></div>';
+              main += '<div class="card"><h4>Create Project</h4><div class="row"><div><label>Project</label><input id="inPN" placeholder="Project name" /></div><div><label>Client</label><input id="inPC" placeholder="Client name" /></div><div><label>Contract (Rs.)</label><input id="inPCon" type="number" value="2500000" /></div><div><label>Note</label><input id="inPT" placeholder="Note" /></div></div><button class="btn b2" onclick="act(\'addSite\')">+ Create</button></div>';
             }
             db.sites.forEach(function (sp) {
               var sl = ledger(sp);
-              main += '<div class="card"><h4>' + sp.name + '</h4><p>Client: <strong>' + sp.client + '</strong>' + (canMoney ? ' | Contract: ' + rs(sl.contract) + ' | Given: <strong style="color:#059669;">' + rs(sl.received) + '</strong> | Due: <strong style="color:#d97706;">' + rs(sl.clientDue) + '</strong> | Outflow: <strong style="color:#dc2626;">' + rs(sl.out) + '</strong> | Balance: <strong>' + rs(sl.bal) + '</strong>' : '') + '</p><div class="item-act"><button class="btn b1" onclick="act(\'openSite\',\'' + sp.id + '\')">Open Project</button>' + (canMoney ? '<button class="btn b5" onclick="act(\'editSiteRow\',\'' + sp.id + '\')">Edit</button><button class="btn b4" onclick="act(\'delSiteRow\',\'' + sp.id + '\')">Delete</button>' : '') + '</div></div>';
+              main += '<div class="card"><h4>' + sp.name + '</h4><p>Client: <strong>' + sp.client + '</strong>' + (canMoney ? ' | Contract: ' + rs(sl.contract) + ' | Given: <strong style="color:#059669;">' + rs(sl.received) + '</strong> | Due: <strong>' + rs(sl.clientDue) + '</strong> | Outflow: <strong style="color:#dc2626;">' + rs(sl.out) + '</strong>' : '') + '</p><button class="btn b1" onclick="act(\'openSite\',\'' + sp.id + '\')">Open Project</button></div>';
             });
-          } else if (db.tab === 'estimate') {
-            main +=
-              '<div class="card">' +
-                '<h4>Smart Agreement & Range Estimator (Budget / Standard / Premium)</h4>' +
-                '<div class="row">' +
-                  '<div><label>Area (Sq.Ft)</label><input id="inSq" type="number" value="1277" /></div>' +
-                  '<div><label>Base Rate / Sq.Ft (Rs.)</label><input id="inRt" type="number" value="2584" /></div>' +
-                '</div>' +
-                '<label>Upload Agreement File (.txt / .md / .csv) OR Paste Client Agreement & Materials Scope</label>' +
-                '<input type="file" accept=".txt,.md,.csv,.json,text/*" onchange="onAgrFile(this)" />' +
-                '<textarea id="inAgr" rows="4" placeholder="Paste agreement clauses / materials here (e.g., TMT steel, cement, M-sand, vitrified tiles, teak main door, interior cupboards, septic tank, compound wall, sump...)"></textarea>' +
-                '<button class="btn b1" onclick="act(\'calcSmartEst\')">Analyze Agreement & Generate Range Estimate</button>' +
-                '<div id="estOut" class="item" style="display:none;"></div>' +
-              '</div>';
           } else if (db.tab === 'staff' && isOwner) {
-            main += '<div class="card"><h4>Staff File, Monthly Salary & UPI</h4><div class="row"><div><label>Name</label><input id="inSN" placeholder="Name" /></div><div><label>Role</label><input id="inSR" value="Site Engineer" /></div><div><label>Mobile</label><input id="inSP" placeholder="Mobile" /></div><div><label>UPI ID / Mobile</label><input id="inSUpi" placeholder="e.g. name@okaxis" /></div><div><label>Monthly Salary (Rs.)</label><input id="inSS" type="number" value="15000" /></div><div><label>Payment Mode</label><select id="selSMode">' + modeOpts('GPay / UPI') + '</select></div></div><button class="btn b1" onclick="act(\'addStaff\')">+ Add Staff</button>' +
-              db.staff.map(function (st, i) {
-                return '<div class="item"><strong>' + st.name + '</strong> (' + st.role + ') | Salary: <strong>' + rs(st.salary) + '</strong> | Paid: ' + rs(st.paid) + ' [' + (st.payMode || 'GPay / UPI') + (st.upi ? ' | UPI: ' + st.upi : '') + ']<div class="item-act"><button class="btn b2" onclick="act(\'payStaffUpi\',' + i + ')">Pay / Copy UPI Link</button><button class="btn b5" onclick="act(\'editStaff\',' + i + ')">Edit Salary / UPI</button><button class="btn b4" onclick="act(\'delStaff\',' + i + ')">Delete</button></div></div>';
-              }).join('') + '</div>';
+            main += '<div class="card"><h4>Staff & Salary</h4>' + db.staff.map(function (st) { return '<div class="item"><strong>' + st.name + '</strong> (' + st.role + ') — Salary: <strong>' + rs(st.salary) + '</strong></div>'; }).join('') + '</div>';
           } else if (db.tab === 'office') {
-            main += '<div class="card"><h4>Office & Vehicle Expense</h4><div class="row"><div><label>Category</label><select id="selOc"><option>Petrol</option><option>Food</option><option>Garland</option><option>Workshop / Puncture</option></select></div><div><label>Note</label><input id="inOn" placeholder="Details" /></div><div><label>Amount (Rs.)</label><input id="inOa" type="number" value="200" /></div><div><label>Payment Mode</label><select id="selOMd">' + modeOpts('GPay / UPI') + '</select></div><div><label>UPI ID / Mobile (Optional)</label><input id="inOUpi" placeholder="e.g. station@ybl" /></div><div><label>Photo</label><input type="file" accept="image/*" onchange="onOePhoto(this)" /></div></div>' + imgHtml(db.draftOePhoto, 'thumb') + '<button class="btn b1" onclick="act(\'addOe\')">Save Expense</button>' +
-              db.officeExp.map(function (o, i) {
-                return '<div class="item">[' + o.date + '] <strong>' + o.cat + '</strong> - ' + o.note + ' : <strong>' + rs(o.amt) + '</strong> [' + (o.mode || 'GPay / UPI') + (o.upi ? ' | UPI: ' + o.upi : '') + ']' + imgHtml(o.photo, 'thumb') + '<div class="item-act">' + (o.upi ? '<button class="btn b2" onclick="act(\'payOeUpi\',' + i + ')">Pay / Copy UPI Link</button>' : '') + '<button class="btn b5" onclick="act(\'editOe\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delOe\',' + i + ')">Delete</button></div></div>';
-              }).join('') + '</div>';
+            main += '<div class="card"><h4>Office Expense</h4><div class="row"><div><label>Category</label><select id="selOc"><option>Petrol</option><option>Food</option><option>Garland</option></select></div><div><label>Amount (Rs.)</label><input id="inOa" type="number" value="200" /></div></div><label>Note</label><input id="inOn" placeholder="Details" /><button class="btn b1" onclick="act(\'addOe\')">Save Expense</button>' +
+              db.officeExp.map(function (o, i) { return '<div class="item">[' + o.date + '] <strong>' + o.cat + '</strong> - ' + o.note + ' : <strong>' + rs(o.amt) + '</strong> <button class="btn b4" onclick="act(\'delOe\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.tab === 'vasthu') {
-            main += '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h4 style="margin:0;">தமிழ் வாஸ்து & நல்ல நேரம் (' + db.vasthu.length + ' நாட்கள்)</h4><div class="item-act"><button class="btn b2" onclick="act(\'dlIcs\')">Download Google / Phone Calendar (.ics)</button>' + (isOwner ? '<button class="btn b1" onclick="act(\'addVasthu\')">+ Add Vasthu Day</button>' : '') + '</div></div>' +
-              '<div class="cal-grid">' +
-              db.vasthu.map(function (v) {
-                return '<div class="cal-box"><div style="font-size:11px;font-weight:bold;color:#4f46e5;">' + v.month + '</div><strong>' + v.date + ' (' + v.day + ')</strong><br/>🕒 ' + v.time + '<br/><strong>' + v.title + '</strong><div style="font-size:12px;color:#475569;margin-top:4px;">' + (v.note || '') + '</div><div class="item-act"><a class="btn b5" style="text-decoration:none;" target="_blank" href="' + gCalLink(v) + '">+ Google Calendar</a></div></div>';
-              }).join('') + '</div></div>';
+            main += '<div class="card"><h4>தமிழ் வாஸ்து & நல்ல நேரம்</h4>' + db.vasthu.map(function (v) { return '<div class="item"><strong>' + v.date + ' (' + v.day + ')</strong> - ' + v.title + '<br/><small>' + v.time + '</small></div>'; }).join('') + '</div>';
           } else if (db.tab === 'access' && isOwner) {
             main +=
-              '<div class="card"><h4>Company Logo & Branding for PDF Bills</h4>' +
-                '<label>Upload Company Logo (Appears on Client & Labour PDF Bills)</label>' +
-                '<input type="file" accept="image/*" onchange="onLogo(this)" />' +
-                imgHtml(db.logo, 'logo') +
-              '</div>' +
-              '<div class="card"><h4>Owner Access Powers & Strict User Login Credentials (Visible Only to Owner)</h4>' +
-              db.users.map(function (us) {
-                var uo = us.role === 'MD / Owner';
-                var moneyPower = uo || us.editMoney === true;
-                return '<div class="item"><strong>' + us.name + '</strong> (' + us.role + ') | Mob: <strong>' + us.phone + '</strong> | PIN: <strong>' + us.pin + '</strong> | Power: <strong>' + (moneyPower ? 'Full / Payment Edit' : 'Operational Only (Schedule, Material, Labour, Add Works, DPR)') + '</strong>' +
-                  '<div class="item-act"><button class="btn b5" onclick="act(\'editUser\',\'' + us.id + '\')">Edit User / Mobile / PIN</button>' + (!uo ? '<button class="btn b3" onclick="act(\'togglePerm\',\'' + us.id + '\')">' + (us.editMoney ? 'Revoke Money Edit' : 'Authorize Money Edit') + '</button><button class="btn b4" onclick="act(\'delUser\',\'' + us.id + '\')">Delete</button>' : '') + '</div></div>';
-              }).join('') + '</div>';
+              '<div class="card"><h4>Company Logo for PDF Bills</h4><input type="file" accept="image/*" onchange="onLogo(this)" />' + imgHtml(db.logo, 'logo') + '</div>' +
+              '<div class="card"><h4>Login Users (Owner Only)</h4>' + db.users.map(function (us) { return '<div class="item"><strong>' + us.name + '</strong> (' + us.role + ') | Mob: <strong>' + us.phone + '</strong> | PIN: <strong>' + us.pin + '</strong></div>'; }).join('') + '</div>';
           }
         }
 
         app.innerHTML =
-          '<div class="top"><div>' + imgHtml(db.logo, 'logo') + '<strong>' + db.company + '</strong> | ' + u.name + ' — <strong>' + u.role + '</strong></div><div><button class="btn b5" onclick="act(\'lock\')">Lock</button></div></div>' +
-          '<div class="nav"><button class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="act(\'tab\',\'projects\')">Projects</button><button class="' + (!s && db.tab === 'estimate' ? 'on' : '') + '" onclick="act(\'tab\',\'estimate\')">Estimate</button>' + (isOwner ? '<button class="' + (!s && db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff</button>' : '') + '<button class="' + (!s && db.tab === 'office' ? 'on' : '') + '" onclick="act(\'tab\',\'office\')">Office</button><button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">வாஸ்து</button>' + (isOwner ? '<button class="' + (!s && db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Owner Access</button>' : '') + '</div>' +
+          '<div class="top"><div>' + imgHtml(db.logo, 'logo') + '<strong>' + db.company + '</strong> | ' + u.name + ' (' + u.role + ')</div><div><button class="btn b5" onclick="act(\'lock\')">Lock</button></div></div>' +
+          '<div class="nav"><button class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="act(\'tab\',\'projects\')">Projects</button>' + (isOwner ? '<button class="' + (!s && db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff</button>' : '') + '<button class="' + (!s && db.tab === 'office' ? 'on' : '') + '" onclick="act(\'tab\',\'office\')">Office</button><button class="' + (!s && db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">வாஸ்து</button>' + (isOwner ? '<button class="' + (!s && db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Owner Access</button>' : '') + '</div>' +
           '<div class="wrap"><div class="side">' + side + '</div><div class="main">' + main + '</div></div>';
         save();
       }
@@ -725,7 +286,7 @@
         var f = inp && inp.files && inp.files[0];
         if (!f) return;
         var r = new FileReader();
-        r.onload = function () { db.logo = String(r.result || ''); db.msg = 'Company logo saved for PDF bills'; render(); };
+        r.onload = function () { db.logo = String(r.result || ''); db.msg = 'Logo saved'; render(); };
         r.readAsDataURL(f);
       };
       window.onPhoto = function (inp) {
@@ -735,31 +296,73 @@
         r.onload = function () { db.draftPhoto = String(r.result || ''); db.msg = 'Photo ready'; render(); };
         r.readAsDataURL(f);
       };
-      window.onOePhoto = function (inp) {
-        var f = inp && inp.files && inp.files[0];
-        if (!f) return;
-        var r = new FileReader();
-        r.onload = function () { db.draftOePhoto = String(r.result || ''); db.msg = 'Expense photo ready'; render(); };
-        r.readAsDataURL(f);
-      };
-      window.onAgrFile = function (inp) {
-        var f = inp && inp.files && inp.files[0];
-        if (!f) return;
-        var r = new FileReader();
-        r.onload = function () {
-          var ta = document.getElementById('inAgr');
-          if (ta) ta.value = String(r.result || '');
-          db.msg = 'Agreement file loaded into analyzer';
-          render();
-        };
-        r.readAsText(f);
-      };
 
       window.act = function (type, val) {
         var u = user(), isOwner = u && u.role === 'MD / Owner', canMoney = isOwner || (u && u.editMoney === true), s = site();
-
         if (type === 'login') {
           var ph = clean(document.getElementById('inPh').value);
           var pin = String(document.getElementById('inPin').value || '').trim();
-          if (!ph || !pin) { alert('Please enter both Mobile Number and PIN'); return; }
-   
+          var found = db.users.find(function (x) { return clean(x.phone) === ph && String(x.pin || '').trim() === pin; });
+          if (!found) { alert('Mobile or PIN incorrect'); return; }
+          db.uid = found.id; db.tab = 'projects'; db.sid = ''; db.msg = 'Logged in as ' + found.name; render(); return;
+        }
+        if (type === 'lock') { db.uid = ''; db.sid = ''; db.msg = ''; render(); return; }
+        if (type === 'tab') { db.sid = ''; db.tab = val; db.msg = ''; }
+        else if (type === 'stab') { db.stab = val; db.msg = ''; }
+        else if (type === 'openSite') { db.sid = val; db.stab = 'allinone'; db.msg = ''; }
+        else if (type === 'back') { db.sid = ''; db.msg = ''; }
+        else if (type === 'pdfClient' && s && canMoney) {
+          var l = ledger(s);
+          var rows = (s.receipts || []).map(function (r) { return '<tr><td>' + esc(r.note || 'Payment') + '</td><td>' + esc(r.date) + ' (' + esc(r.mode || 'UPI') + ')</td><td>' + rs(r.amt) + '</td></tr>'; }).join('');
+          openPdfBill('CLIENT BILL (PDF)', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Client:</strong> ' + esc(s.client)], rows, 'Contract: <strong>' + rs(l.contract) + '</strong> | Given: <strong>' + rs(l.received) + '</strong> | Due: <strong>' + rs(l.clientDue) + '</strong>');
+          return;
+        } else if (type === 'pdfLab' && s && s.lab[val]) {
+          var lb = s.lab[val], amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
+          openPdfBill('LABOUR BILL (PDF)', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Team:</strong> ' + esc(lb.team)], '<tr><td>' + esc(lb.team) + ' (' + lb.workers + ' × ' + rs(lb.wage) + ')</td><td>' + esc(lb.date) + '</td><td><strong>' + rs(amt) + '</strong></td></tr>', 'Total Labour Bill: <strong>' + rs(amt) + '</strong>');
+          return;
+        } else if (type === 'waClient' && s && canMoney) {
+          var l2 = ledger(s);
+          var txt = db.company + '\nProject: ' + s.name + '\nClient: ' + s.client + '\nContract: ' + rs(l2.contract) + '\nGiven: ' + rs(l2.received) + '\nDue: ' + rs(l2.clientDue);
+          window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+          return;
+        } else if (type === 'addSch' && s) {
+          var tx = document.getElementById('inSchTx').value.trim();
+          if (tx) { s.schedules.unshift({ date: document.getElementById('inSchDt').value || TODAY, title: tx, status: document.getElementById('selSchSt').value }); db.msg = 'Schedule added'; }
+        } else if (type === 'delSch' && s) { s.schedules.splice(val, 1); db.msg = 'Schedule deleted'; }
+        else if (type === 'addRec' && s && canMoney) {
+          s.receipts.unshift({ date: document.getElementById('inRecDt').value || TODAY, amt: Number(document.getElementById('inRecAmt').value) || 0, mode: 'Bank / UPI', note: document.getElementById('inRecNt').value.trim() });
+          syncReceipts(s); db.msg = 'Payment added';
+        } else if (type === 'addPur' && s) {
+          s.pur.unshift({ date: TODAY, item: document.getElementById('selMat').value, party: document.getElementById('inSup').value.trim() || 'Supplier', amt: Number(document.getElementById('inPurAmt').value) || 0, upi: document.getElementById('inPurUpi').value.trim() });
+          db.msg = 'Material saved';
+        } else if (type === 'delPur' && s) { s.pur.splice(val, 1); db.msg = 'Material deleted'; }
+        else if (type === 'addLab' && s) {
+          s.lab.unshift({ date: TODAY, team: document.getElementById('inLabNm').value.trim() || 'Labour Team', workers: Number(document.getElementById('inLabWk').value) || 1, wage: Number(document.getElementById('inLabWg').value) || 0 });
+          db.msg = 'Labour saved';
+        } else if (type === 'delLab' && s) { s.lab.splice(val, 1); db.msg = 'Labour deleted'; }
+        else if (type === 'addAw' && s) {
+          s.addWorks.unshift({ date: TODAY, type: document.getElementById('selAw').value, detail: document.getElementById('inAwDt').value.trim() || 'Work', amt: Number(document.getElementById('inAwAmt').value) || 0 });
+          db.msg = 'Additional work added';
+        } else if (type === 'delAw' && s) { s.addWorks.splice(val, 1); db.msg = 'Additional work deleted'; }
+        else if (type === 'addDpr' && s) {
+          s.dpr.unshift({ date: document.getElementById('inDprDt').value || TODAY, work: document.getElementById('inDprTx').value.trim() || 'Progress', by: u.name, photo: db.draftPhoto || '' });
+          db.draftPhoto = ''; db.msg = 'DPR saved';
+        } else if (type === 'delDpr' && s) { s.dpr.splice(val, 1); db.msg = 'DPR deleted'; }
+        else if (type === 'addSite' && canMoney) {
+          var pn = document.getElementById('inPN').value.trim();
+          if (pn) {
+            db.sites.unshift({ id: 's' + Date.now(), name: pn, client: document.getElementById('inPC').value.trim() || 'Client', contract: Number(document.getElementById('inPCon').value) || 2500000, received: 0, receipts: [], schedules: [], addWorks: [], pur: [], lab: [], sub: [], dpr: [] });
+            db.msg = 'Project created';
+          }
+        } else if (type === 'addOe') {
+          db.officeExp.unshift({ date: TODAY, cat: document.getElementById('selOc').value, note: document.getElementById('inOn').value.trim() || 'Expense', amt: Number(document.getElementById('inOa').value) || 0 });
+          db.msg = 'Expense saved';
+        } else if (type === 'delOe') { db.officeExp.splice(val, 1); db.msg = 'Expense deleted'; }
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
