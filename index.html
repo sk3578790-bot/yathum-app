@@ -32,7 +32,6 @@
     .b4 { background: #dc2626; color: #fff; }
     .b5 { background: #e2e8f0; color: #0f172a; }
     .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .err { background: #fee2e2; color: #991b1b; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
@@ -41,6 +40,7 @@
     .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
     .logo { width: 32px; height: 32px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
     img.thumb { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #eef2ff; color: #3730a3; margin-left: 4px; }
   </style>
 </head>
 <body>
@@ -62,6 +62,12 @@
 
   <script>
     (function () {
+      var deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
       function todayIso() {
         var d = new Date();
         var y = d.getFullYear();
@@ -71,7 +77,8 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v18';
+      var STORAGE_KEY = 'yathum_pro_v20';
+      var PREV_KEYS = ['yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       var db = {
         uid: '',
@@ -79,12 +86,29 @@
         sid: '',
         stab: 'allinone',
         msg: '',
-        notif: 'Client & Address Edit + Staff/Site Engineer Salary Edit + AI Assistant + Auto-Updating Vasthu Calendar ready.',
+        notif: 'Direct Mobile Link Sender (WhatsApp & SMS) + One-Tap App Shortcut + Full Mason/Contract/Trade Labour List + Auto Doc AI Assistant active.',
         draftPhoto: '',
         logo: '',
+        shareUrl: '',
+        forwardPhone: '',
+        docName: '',
+        docText: '',
+        docAnalysis: null,
         company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
         place: 'Devakottai, Tamil Nadu',
         materials: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood', 'Interior'],
+        trades: [
+          'Mason Team',
+          'Mason Contract Team',
+          'M-Sand & Sand (Civil Labour)',
+          'Steel & Centring (Carpenter)',
+          'Bar Bender',
+          'Tiles',
+          'Wood',
+          'Paint / Painter',
+          'Interior',
+          'Additional Works'
+        ],
         addWorkTypes: [
           '1. Septic Tank',
           '2. Compound Wall',
@@ -150,7 +174,10 @@
               { date: TODAY, item: 'Cement', stockQty: '45 Bags in Stock', party: 'Royal Traders', amt: 24000, mode: 'GPay / UPI', upi: 'royaltraders@okicici' }
             ],
             lab: [
-              { date: TODAY, team: 'Mason & Helper Team', workDone: 'Plinth masonry & footing work', workers: 4, wage: 850, mode: 'GPay / UPI', upi: 'mason.team@ybl' }
+              { date: TODAY, team: 'Mason Team', trade: 'Mason Team', isContract: false, workDone: 'Plinth masonry & footing work', workers: 4, wage: 850, contractAmt: 0, mode: 'GPay / UPI', upi: 'mason.team@ybl' },
+              { date: TODAY, team: 'Mason Contract Team', trade: 'Mason Contract Team', isContract: true, workDone: 'Brickwork & plastering contract', workers: 0, wage: 0, contractAmt: 95000, mode: 'GPay / UPI', upi: 'mason.contract@ybl' },
+              { date: TODAY, team: 'Murugan Painter', trade: 'Paint / Painter', isContract: false, workDone: 'Putty & primer preparation', workers: 2, wage: 900, contractAmt: 0, mode: 'GPay / UPI', upi: 'murugan.paint@ybl' },
+              { date: TODAY, team: 'Kannan Tiles Team', trade: 'Tiles', isContract: true, workDone: 'Floor & wall tile laying', workers: 0, wage: 0, contractAmt: 60000, mode: 'GPay / UPI', upi: 'kannan.tiles@ybl' }
             ],
             dpr: [
               { date: TODAY, work: 'Royal Garden daily progress logged', by: 'Sathish Kumar', photo: '' }
@@ -159,18 +186,57 @@
         ]
       };
 
+      function mergeArraysByKey(baseArr, savedArr, keyFn) {
+        var map = {};
+        var out = [];
+        (baseArr || []).forEach(function (item) {
+          var k = keyFn(item);
+          map[k] = out.length;
+          out.push(item);
+        });
+        (savedArr || []).forEach(function (item) {
+          var k = keyFn(item);
+          if (Object.prototype.hasOwnProperty.call(map, k)) {
+            out[map[k]] = Object.assign({}, out[map[k]], item);
+          } else {
+            out.push(item);
+          }
+        });
+        return out;
+      }
+
       try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.sites) && Array.isArray(parsed.users) && parsed.users.length > 0) {
-            db = Object.assign({}, db, parsed, { uid: '' });
+        var keysToCheck = [STORAGE_KEY].concat(PREV_KEYS);
+        for (var kIdx = 0; kIdx < keysToCheck.length; kIdx++) {
+          var raw = localStorage.getItem(keysToCheck[kIdx]);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              db.logo = parsed.logo || db.logo;
+              db.company = parsed.company || db.company;
+              db.place = parsed.place || db.place;
+              db.shareUrl = parsed.shareUrl || db.shareUrl;
+              db.forwardPhone = parsed.forwardPhone || db.forwardPhone;
+              db.users = mergeArraysByKey(db.users, parsed.users, function (x) { return x.id || x.phone; });
+              db.staff = mergeArraysByKey(db.staff, parsed.staff, function (x) { return x.name + '|' + x.role; });
+              db.vasthu = mergeArraysByKey(db.vasthu, parsed.vasthu, function (x) { return x.date + '|' + x.title; });
+              if (Array.isArray(parsed.officeExp) && parsed.officeExp.length) {
+                db.officeExp = parsed.officeExp;
+              }
+              if (Array.isArray(parsed.sites) && parsed.sites.length) {
+                db.sites = mergeArraysByKey(db.sites, parsed.sites, function (x) { return x.id || x.name; });
+              }
+              break;
+            }
           }
         }
       } catch (e) {}
 
       function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+        try {
+          var payload = Object.assign({}, db, { uid: '' });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {}
       }
 
       function rs(n) {
@@ -179,6 +245,13 @@
 
       function digitsOnly(s) {
         return String(s || '').replace(/[^0-9]/g, '');
+      }
+
+      function formatIntlMobile(rawNum) {
+        var d = digitsOnly(rawNum);
+        if (!d) return '';
+        if (d.length === 10) return '91' + d;
+        return d;
       }
 
       function esc(s) {
@@ -219,13 +292,21 @@
         }
       }
 
+      function labourItemCost(lb) {
+        if (lb && lb.isContract) {
+          return Number(lb.contractAmt) || 0;
+        }
+        return (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
+      }
+
       function ledger(s) {
         var pur = 0, lab = 0, workersCount = 0, addW = 0;
         (s.pur || []).forEach(function (x) { pur += Number(x.amt) || 0; });
         (s.lab || []).forEach(function (x) {
-          var wk = Number(x.workers) || 0;
-          workersCount += wk;
-          lab += wk * (Number(x.wage) || 0);
+          if (!x.isContract) {
+            workersCount += Number(x.workers) || 0;
+          }
+          lab += labourItemCost(x);
         });
         (s.addWorks || []).forEach(function (w) { addW += Number(w.amt) || 0; });
         var rec = (Array.isArray(s.receipts) && s.receipts.length > 0)
@@ -234,6 +315,23 @@
         var con = Number(s.contract) || 0;
         var out = pur + lab + addW;
         return { contract: con, received: rec, clientDue: con - rec, pur: pur, lab: lab, workersCount: workersCount, addW: addW, out: out, bal: rec - out };
+      }
+
+      function getAppUrl() {
+        if (db.shareUrl && db.shareUrl.trim()) return db.shareUrl.trim();
+        var loc = window.location && window.location.href ? window.location.href : '';
+        if (loc && loc.indexOf('http') === 0) return loc;
+        return 'https://yathum.com/app';
+      }
+
+      function buildForwardMessage(targetSite) {
+        var url = getAppUrl();
+        var base = db.company + ' (' + db.place + ')\nApp Link: ' + url +
+          '\n\nOpen Link -> Save Shortcut / App:\n- Android (Chrome): Menu -> Install app / Add to Home screen\n- iPhone (Safari): Share -> Add to Home Screen\n\nLogin: Registered Mobile + Owner PIN';
+        if (targetSite) {
+          base += '\nProject: ' + targetSite.name + '\nClient: ' + targetSite.client;
+        }
+        return base;
       }
 
       function makeUpiUri(upiOrPhone, name, amt, note) {
@@ -275,33 +373,77 @@
         win.document.close();
       }
 
+      function analyzeDocumentContent(fileName, textContent) {
+        var cleanTxt = String(textContent || '').trim();
+        var lower = cleanTxt.toLowerCase();
+        var sqMatch = cleanTxt.match(/(\d[\d,]*)\s*(?:sq\.?\s*ft|sqft|சதுர\s*அடி)/i);
+        var sqFt = sqMatch ? Number(String(sqMatch[1]).replace(/,/g, '')) : 0;
+        var amtMatches = cleanTxt.match(/(?:rs\.?|inr|₹)?\s*(\d{5,9})(?!\d)/gi) || [];
+        var nums = amtMatches.map(function (m) { return Number(String(m).replace(/[^0-9]/g, '')); }).filter(function (n) { return n >= 10000; });
+        var detectedAmt = nums.length ? Math.max.apply(null, nums) : 0;
+        var rate = (sqFt > 0 && detectedAmt > sqFt * 500) ? Math.round(detectedAmt / sqFt) : 2584;
+        if (!detectedAmt && sqFt > 0) detectedAmt = sqFt * rate;
+
+        var scopes = [];
+        var rules = [
+          { k: 'mason', l: 'Mason Team' },
+          { k: 'contract', l: 'Contract Work' },
+          { k: 'steel', l: 'Steel' },
+          { k: 'cement', l: 'Cement' },
+          { k: 'sand', l: 'Sand / M-Sand' },
+          { k: 'tile', l: 'Tiles' },
+          { k: 'wood', l: 'Wood' },
+          { k: 'paint', l: 'Paint' },
+          { k: 'interior', l: 'Interior' },
+          { k: 'septic', l: 'Septic Tank' },
+          { k: 'compound', l: 'Compound Wall' },
+          { k: 'sump', l: 'Water Sump / Tank' }
+        ];
+        for (var i = 0; i < rules.length; i++) {
+          if (lower.indexOf(rules[i].k) !== -1) scopes.push(rules[i].l);
+        }
+
+        return {
+          fileName: fileName || 'Uploaded Document',
+          sqFt: sqFt,
+          rate: rate,
+          detectedAmt: detectedAmt,
+          scopes: scopes.length ? scopes : ['General Construction Scope'],
+          summary: (fileName ? 'File: ' + fileName + ' | ' : '') +
+            (sqFt ? 'Area: ' + sqFt + ' Sq.Ft | ' : '') +
+            (detectedAmt ? 'Value: ' + rs(detectedAmt) + ' | ' : '') +
+            'Scope: ' + (scopes.length ? scopes.join(', ') : 'General Scope')
+        };
+      }
+
       function buildAiText(targetSite, promptText) {
         var custom = String(promptText || '').trim();
+        var docPart = db.docAnalysis ? (' [Doc: ' + db.docAnalysis.summary + ']') : '';
         if (targetSite) {
           var l = ledger(targetSite);
-          var lastLab = (targetSite.lab && targetSite.lab[0]) ? (targetSite.lab[0].team + ' - ' + targetSite.lab[0].workDone) : 'No labour';
+          var lastLab = (targetSite.lab && targetSite.lab[0]) ? (targetSite.lab[0].team + ' - ' + (targetSite.lab[0].workDone || '')) : 'No labour';
           var lastPur = (targetSite.pur && targetSite.pur[0]) ? (targetSite.pur[0].item + ' ' + (targetSite.pur[0].stockQty || '')) : 'No stock';
           return (custom ? custom + ' | ' : '') +
             targetSite.name + ' | Client: ' + targetSite.client +
             (targetSite.clientAddress ? ' (' + targetSite.clientAddress + ')' : '') +
             ' | Labour: ' + l.workersCount + ' (' + lastLab + ')' +
             ' | Stock: ' + lastPur +
-            ' | Due: ' + rs(l.clientDue);
+            ' | Due: ' + rs(l.clientDue) + docPart;
         }
         var nv = autoVasthu()[0];
         return (custom ? custom + ' | ' : '') +
           'Projects: ' + db.sites.length +
           ' | Staff: ' + db.staff.length +
-          (nv ? ' | Next Vasthu: ' + nv.date + ' (' + nv.title + ')' : '');
+          (nv ? ' | Next Vasthu: ' + nv.date + ' (' + nv.title + ')' : '') + docPart;
       }
 
       function computeAiEstimate() {
         var sqEl = document.getElementById('inPlanSq');
         var rtEl = document.getElementById('inPlanRt');
         var txEl = document.getElementById('inPlanTxt');
-        var sq = Number(sqEl && sqEl.value) || 0;
-        var rt = Number(rtEl && rtEl.value) || 0;
-        var txt = String((txEl && txEl.value) || '').toLowerCase();
+        var sq = Number(sqEl && sqEl.value) || (db.docAnalysis && db.docAnalysis.sqFt) || 1277;
+        var rt = Number(rtEl && rtEl.value) || (db.docAnalysis && db.docAnalysis.rate) || 2584;
+        var txt = String(((txEl && txEl.value) || '') + ' ' + (db.docText || '')).toLowerCase();
         var base = sq * rt;
         var extras = 0;
         var gathered = [];
@@ -317,7 +459,7 @@
           { k: 'septic', a: 65000, l: 'Septic Tank' },
           { k: 'compound', a: 120000, l: 'Compound Wall' },
           { k: 'sump', a: 55000, l: 'Sump / Tank' },
-          { k: 'portico', a: 90000, l: 'Portico' }
+          { k: 'contract', a: 95000, l: 'Contract Scope' }
         ];
         for (var i = 0; i < rules.length; i++) {
           if (txt.indexOf(rules[i].k) !== -1) {
@@ -336,6 +478,15 @@
           standard: stdTotal,
           premium: Math.round(stdTotal * 1.18)
         };
+      }
+
+      function renderDocAnalysisHtml() {
+        if (!db.docAnalysis) return '';
+        var a = db.docAnalysis;
+        return '<div class="folder"><strong>Auto Document / Agreement Readout: ' + esc(a.fileName) + '</strong>' +
+          '<div class="item"><strong>Detected Area:</strong> ' + (a.sqFt ? a.sqFt + ' Sq.Ft' : 'Not explicitly in text') +
+          ' | <strong>Detected / Est. Value:</strong> ' + (a.detectedAmt ? rs(a.detectedAmt) : 'Rs. 0') +
+          ' | <strong>Scope / Clauses:</strong> ' + esc(a.scopes.join(', ')) + '</div></div>';
       }
 
       function bindLoginEvents() {
@@ -405,34 +556,36 @@
             '<button class="' + (db.stab === 'schedule' ? 'on' : '') + '" onclick="act(\'stab\',\'schedule\')">1. Work Schedule (' + s.schedules.length + ')</button>' +
             (canMoney ? '<button class="' + (db.stab === 'client' ? 'on' : '') + '" onclick="act(\'stab\',\'client\')">2. Client, Address &amp; Payment</button>' : '') +
             '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">3. Material, Stock &amp; UPI</button>' +
-            '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">4. Labour Report &amp; UPI</button>' +
+            '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">4. Labour &amp; Contract (' + s.lab.length + ')</button>' +
             '<button class="' + (db.stab === 'addworks' ? 'on' : '') + '" onclick="act(\'stab\',\'addworks\')">5. Additional Works (' + s.addWorks.length + ')</button>' +
             '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="act(\'stab\',\'dpr\')">6. DPR &amp; Photos (' + s.dpr.length + ')</button>' +
-            '<button class="' + (db.stab === 'aiplan' ? 'on' : '') + '" onclick="act(\'stab\',\'aiplan\')">7. AI Assistant &amp; Plan Cost</button>' +
+            '<button class="' + (db.stab === 'aiplan' ? 'on' : '') + '" onclick="act(\'stab\',\'aiplan\')">7. AI Doc &amp; Cost Assistant</button>' +
             (isOwner ? '<button class="last-file ' + (db.stab === 'masterlock' ? 'on' : '') + '" onclick="act(\'stab\',\'masterlock\')">Last File: Master Archive</button>' : '');
 
           if (db.stab === 'allinone') {
             main +=
               '<div class="card">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                  '<div><h3 style="margin:0;">' + esc(s.name) + '</h3><div style="font-size:12px;color:#475569;">Client: <strong>' + esc(s.client) + '</strong>' + (s.clientPhone ? ' (' + esc(s.clientPhone) + ')' : '') + ' | Address: <strong>' + esc(s.clientAddress || 'Not added') + '</strong> | Labour: <strong>' + l.workersCount + '</strong> | Material: <strong>' + rs(l.pur) + '</strong></div></div>' +
+                  '<div><h3 style="margin:0;">' + esc(s.name) + '</h3><div style="font-size:12px;color:#475569;">Client: <strong>' + esc(s.client) + '</strong>' + (s.clientPhone ? ' (' + esc(s.clientPhone) + ')' : '') + ' | Address: <strong>' + esc(s.clientAddress || 'Not added') + '</strong> | Workers: <strong>' + l.workersCount + '</strong> | Labour/Contract Cost: <strong>' + rs(l.lab) + '</strong> | Material Cost: <strong>' + rs(l.pur) + '</strong></div></div>' +
                   '<div class="item-act">' +
                     (canMoney ? '<button class="btn b5" onclick="act(\'editClientInfo\')">Edit Client &amp; Address</button>' : '') +
-                    '<button class="btn b1" onclick="act(\'stab\',\'aiplan\')">AI Assistant</button>' +
-                    (canMoney ? '<button class="btn b3" onclick="act(\'pdfClient\')">PDF Bill</button><button class="btn b2" onclick="act(\'waClient\')">WhatsApp Bill</button>' : '') +
+                    '<button class="btn b1" onclick="act(\'stab\',\'aiplan\')">AI Doc Assistant</button>' +
+                    '<button class="btn b2" onclick="act(\'forwardSiteWa\')">Forward / WhatsApp</button>' +
+                    (canMoney ? '<button class="btn b3" onclick="act(\'pdfClient\')">PDF Bill</button>' : '') +
                   '</div>' +
                 '</div>' +
                 (canMoney
                   ? '<div class="kpi-grid"><div class="kpi"><div>Client Given</div><strong style="color:#059669;">' + rs(l.received) + '</strong></div><div class="kpi"><div>Client Due</div><strong style="color:#d97706;">' + rs(l.clientDue) + '</strong></div><div class="kpi"><div>Total Outflow</div><strong style="color:#dc2626;">' + rs(l.out) + '</strong></div><div class="kpi"><div>Net Balance</div><strong>' + rs(l.bal) + '</strong></div></div>'
-                  : '<div class="kpi-grid"><div class="kpi"><div>Active Workers</div><strong>' + l.workersCount + '</strong></div><div class="kpi"><div>Material Entries</div><strong>' + s.pur.length + '</strong></div><div class="kpi"><div>Add Works</div><strong>' + s.addWorks.length + '</strong></div><div class="kpi"><div>DPR Logs</div><strong>' + s.dpr.length + '</strong></div></div>') +
+                  : '<div class="kpi-grid"><div class="kpi"><div>Active Workers</div><strong>' + l.workersCount + '</strong></div><div class="kpi"><div>Labour / Contract</div><strong>' + rs(l.lab) + '</strong></div><div class="kpi"><div>Material Entries</div><strong>' + s.pur.length + '</strong></div><div class="kpi"><div>DPR Logs</div><strong>' + s.dpr.length + '</strong></div></div>') +
               '</div>' +
               '<div class="row">' +
-                '<div class="card"><h4>Site Labour &amp; Work Report</h4>' +
+                '<div class="card"><h4>Labour, Mason &amp; Contract Teams</h4>' +
                   (s.lab.length ? s.lab.map(function (lb, i) {
-                    var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-                    return '<div class="item"><strong>' + esc(lb.team) + '</strong> - ' + lb.workers + ' x ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong><br/><small>' + esc(lb.workDone || '') + (lb.upi ? ' | UPI: ' + esc(lb.upi) : '') + '</small>' +
+                    var amt = labourItemCost(lb);
+                    var modeLbl = lb.isContract ? ('Contract Team (' + esc(lb.trade || 'Contract') + ')') : (lb.workers + ' Workers x ' + rs(lb.wage) + ' (' + esc(lb.trade || 'Labour') + ')');
+                    return '<div class="item"><strong>' + esc(lb.team) + '</strong> <span class="badge">' + (lb.isContract ? 'Contract' : 'Day Wage') + '</span> - <strong>' + rs(amt) + '</strong><br/><small>' + modeLbl + ' | ' + esc(lb.workDone || '') + (lb.upi ? ' | UPI: ' + esc(lb.upi) : '') + '</small>' +
                       '<div class="item-act">' + (lb.upi ? '<button class="btn b2" onclick="act(\'payLabUpi\',' + i + ')">Pay / Copy UPI</button>' : '') + '<button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button><button class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF</button><button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div></div>';
-                  }).join('') : '<div class="item">No labour entries yet</div>') +
+                  }).join('') : '<div class="item">No labour or contract entries yet</div>') +
                 '</div>' +
                 '<div class="card"><h4>Material, Stock &amp; UPI</h4>' +
                   (s.pur.length ? s.pur.map(function (p, i) {
@@ -458,15 +611,28 @@
                 '<div class="item-act"><button class="btn b1" onclick="act(\'editClientInfo\')">Edit Client Name &amp; Address</button></div></div>' +
               '</div>' +
               '<div class="card"><h4>Client Payment Dates</h4><div class="row"><div><label>Date</label><input id="inRecDt" type="date" value="' + TODAY + '" /></div><div><label>Amount (Rs.)</label><input id="inRecAmt" type="number" value="200000" /></div></div><label>Note</label><input id="inRecNt" placeholder="Stage note" /><button class="btn b2" onclick="act(\'addRec\')">+ Add Payment</button>' +
-              s.receipts.map(function (r, i) { return '<div class="item"><strong>' + esc(r.date) + '</strong> : <strong style="color:#059669;">' + rs(r.amt) + '</strong> ' + esc(r.note || '') + ' <button class="btn b5" onclick="act(\'editRec\',' + i + ')">Edit</button> <button class="btn b4" onclick="act(\'delRec\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
+              s.receipts.map(function (r, i) { return '<div class="item"><strong>' + esc(r.date) + '</strong> : <strong style="color:#059669;">' + rs(r.amt) + '</strong> ' + (r.note || '') + ' <button class="btn b5" onclick="act(\'editRec\',' + i + ')">Edit</button> <button class="btn b4" onclick="act(\'delRec\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.stab === 'money') {
             main += '<div class="card"><h4>Material, Stock &amp; UPI</h4><div class="row"><div><label>Material</label><select id="selMat">' + db.materials.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></div><div><label>Stock / Quantity</label><input id="inStock" placeholder="e.g. 50 Bags" /></div><div><label>Supplier</label><input id="inSup" placeholder="Supplier" /></div><div><label>Amount (Rs.)</label><input id="inPurAmt" type="number" value="10000" /></div><div><label>UPI ID / Mobile</label><input id="inPurUpi" placeholder="upi@bank or phone" /></div></div><button class="btn b2" onclick="act(\'addPur\')">Save Material &amp; Stock</button>' +
               s.pur.map(function (p, i) { return '<div class="item"><strong>' + esc(p.item) + '</strong> (' + esc(p.stockQty || 'Stock') + ') - ' + esc(p.party) + ' - <strong>' + rs(p.amt) + '</strong> ' + (p.upi ? '| UPI: ' + esc(p.upi) : '') + ' <button class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI</button> <button class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit</button> <button class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.stab === 'labour') {
-            main += '<div class="card"><h4>Labour Report &amp; UPI</h4><div class="row"><div><label>Team / Name</label><input id="inLabNm" placeholder="Mason / Labour" /></div><div><label>Work Report</label><input id="inLabWr" placeholder="Work done" /></div><div><label>Workers x Wage</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div><div><label>UPI ID / Mobile</label><input id="inLabUpi" placeholder="upi@bank or phone" /></div></div><button class="btn b1" onclick="act(\'addLab\')">Save Labour Report</button>' +
+            main +=
+              '<div class="card"><h4>Labour Team, Mason Contract &amp; Trade List</h4>' +
+              '<div class="row">' +
+                '<div><label>Trade / Category</label><select id="selLabTrade">' + db.trades.map(function (tr) { return '<option>' + tr + '</option>'; }).join('') + '</select></div>' +
+                '<div><label>Team / Contractor Name</label><input id="inLabNm" placeholder="e.g. Mason Team / Contract Team" /></div>' +
+                '<div><label>Entry Type</label><select id="selLabType"><option value="wage">Day Wage (Workers x Wage)</option><option value="contract">Contract Amount (Lump Sum)</option></select></div>' +
+                '<div><label>Work Report</label><input id="inLabWr" placeholder="Work done / contract scope" /></div>' +
+                '<div><label>Workers x Wage (Day Wage)</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div>' +
+                '<div><label>Contract Amount (Rs.)</label><input id="inLabConAmt" type="number" value="75000" /></div>' +
+                '<div><label>UPI ID / Mobile</label><input id="inLabUpi" placeholder="upi@bank or phone" /></div>' +
+              '</div>' +
+              '<button class="btn b1" onclick="act(\'addLab\')">Save Labour / Contract</button>' +
               s.lab.map(function (lb, i) {
-                var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-                return '<div class="item"><strong>' + esc(lb.team) + '</strong> (' + esc(lb.workDone || 'Work') + ') - ' + lb.workers + ' x ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong> ' + (lb.upi ? '| UPI: ' + esc(lb.upi) : '') + ' <button class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF</button> <button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button> <button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div>';
+                var amt = labourItemCost(lb);
+                var desc = lb.isContract ? ('Contract: ' + rs(lb.contractAmt)) : (lb.workers + ' Workers x ' + rs(lb.wage));
+                return '<div class="item"><strong>' + esc(lb.team) + '</strong> (' + esc(lb.trade || 'Trade') + ') - ' + desc + ' = <strong>' + rs(amt) + '</strong><br/><small>' + esc(lb.workDone || '') + (lb.upi ? ' | UPI: ' + esc(lb.upi) : '') + '</small>' +
+                  '<div class="item-act">' + (lb.upi ? '<button class="btn b2" onclick="act(\'payLabUpi\',' + i + ')">Pay / Copy UPI</button>' : '') + '<button class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF</button><button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button><button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div></div>';
               }).join('') + '</div>';
           } else if (db.stab === 'addworks') {
             main += '<div class="card"><h4>Additional Works</h4><div class="row"><div><label>Type</label><select id="selAw">' + db.addWorkTypes.map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select></div><div><label>Amount (Rs.)</label><input id="inAwAmt" type="number" value="50000" /></div></div><label>Detail</label><input id="inAwDt" placeholder="Details" /><button class="btn b2" onclick="act(\'addAw\')">+ Add</button>' +
@@ -477,7 +643,11 @@
           } else if (db.stab === 'aiplan') {
             main +=
               '<div class="card">' +
-                '<h4>AI Assistant &amp; Plan Cost Estimator</h4>' +
+                '<h4>AI Assistant — Auto Document / Agreement Reader &amp; Cost Estimator</h4>' +
+                '<div style="font-size:12px;color:#475569;margin-bottom:8px;">Upload Agreement / Plan / Scope file (.txt, .csv, .md, .pdf, image) — AI automatically reads &amp; extracts key details right away.</div>' +
+                '<label>Upload Agreement / Document / Plan File (Auto-Start)</label>' +
+                '<input type="file" accept=".txt,.md,.csv,.json,.pdf,image/*" onchange="onDocUpload(this)" />' +
+                renderDocAnalysisHtml() +
                 '<label>AI Support Prompt</label><input id="inAiPrompt" placeholder="Enter note or focus" />' +
                 '<div class="item-act" style="margin-bottom:10px;">' +
                   '<button class="btn b1" onclick="act(\'genAiNote\')">Generate AI Note</button>' +
@@ -486,8 +656,8 @@
                 '</div>' +
                 '<div id="aiSupportBox" class="item" style="display:none;"></div>' +
                 '<hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />' +
-                '<div class="row"><div><label>Built-up Area (Sq.Ft)</label><input id="inPlanSq" type="number" value="1277" /></div><div><label>Base Rate / Sq.Ft (Rs.)</label><input id="inPlanRt" type="number" value="2584" /></div></div>' +
-                '<label>Plan / Scope Keywords</label><textarea id="inPlanTxt" rows="3" placeholder="steel, cement, sand, tile, wood, paint, interior, septic, compound..."></textarea>' +
+                '<div class="row"><div><label>Built-up Area (Sq.Ft)</label><input id="inPlanSq" type="number" value="' + ((db.docAnalysis && db.docAnalysis.sqFt) || 1277) + '" /></div><div><label>Base Rate / Sq.Ft (Rs.)</label><input id="inPlanRt" type="number" value="' + ((db.docAnalysis && db.docAnalysis.rate) || 2584) + '" /></div></div>' +
+                '<label>Plan / Agreement Scope Text</label><textarea id="inPlanTxt" rows="3" placeholder="mason, contract, steel, cement, sand, tile, wood, paint, interior, septic, compound...">' + esc(db.docText || '') + '</textarea>' +
                 '<div class="item-act"><button class="btn b1" onclick="act(\'runAiPlan\')">Calculate Estimate</button>' + (canMoney ? '<button class="btn b2" onclick="act(\'saveAiEstToProject\')">Save to Project</button>' : '') + '</div>' +
                 '<div id="aiPlanOut" class="item" style="display:none;"></div>' +
               '</div>';
@@ -495,9 +665,9 @@
             main +=
               '<div class="card"><h3>Last File - Protected Owner Archive</h3>' +
               '<div class="folder"><strong>Financial Summary</strong><div class="item">Contract: <strong>' + rs(l.contract) + '</strong> | Given: <strong style="color:#059669;">' + rs(l.received) + '</strong> | Due: <strong>' + rs(l.clientDue) + '</strong> | Outflow: <strong style="color:#dc2626;">' + rs(l.out) + '</strong> | Balance: <strong>' + rs(l.bal) + '</strong></div></div>' +
-              '<div class="folder"><strong>Labour &amp; Material</strong>' +
-                s.lab.map(function (lb) { return '<div class="item">Labour: <strong>' + esc(lb.team) + '</strong> - ' + esc(lb.workDone || '') + ' - ' + rs((Number(lb.workers) || 0) * (Number(lb.wage) || 0)) + '</div>'; }).join('') +
-                s.pur.map(function (p) { return '<div class="item">Material: <strong>' + esc(p.item) + '</strong> (' + esc(p.stockQty || '') + ') - ' + rs(p.amt) + '</div>'; }).join('') +
+              '<div class="folder"><strong>Labour, Contract &amp; Material</strong>' +
+                s.lab.map(function (lb) { return '<div class="item"><strong>' + esc(lb.team) + '</strong> (' + esc(lb.trade || 'Trade') + ') - ' + esc(lb.workDone || '') + ' - <strong>' + rs(labourItemCost(lb)) + '</strong></div>'; }).join('') +
+                s.pur.map(function (p) { return '<div class="item">Material: <strong>' + esc(p.item) + '</strong> (' + esc(p.stockQty || '') + ') - <strong>' + rs(p.amt) + '</strong></div>'; }).join('') +
               '</div>' +
               '<div class="folder"><strong>DPR &amp; Photos</strong>' +
                 s.dpr.map(function (d) { return '<div class="item"><strong>' + esc(d.date) + '</strong> - ' + esc(d.work) + imgHtml(d.photo, 'thumb') + '</div>'; }).join('') +
@@ -511,7 +681,7 @@
             '<button class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="act(\'tab\',\'office\')">Office Expense</button>' +
             '<button class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">வாஸ்து (' + vList.length + ')</button>' +
             '<button class="' + (db.tab === 'ai_hub' ? 'on' : '') + '" onclick="act(\'tab\',\'ai_hub\')">AI Assistant</button>' +
-            '<button class="' + (db.tab === 'shortcut' ? 'on' : '') + '" onclick="act(\'tab\',\'shortcut\')">Mobile Shortcut</button>' +
+            '<button class="' + (db.tab === 'shortcut' ? 'on' : '') + '" onclick="act(\'tab\',\'shortcut\')">Mobile Shortcut &amp; Forward</button>' +
             (isOwner ? '<button class="' + (db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Owner Access</button>' : '');
 
           if (db.tab === 'projects') {
@@ -520,7 +690,7 @@
             }
             db.sites.forEach(function (sp) {
               var sl = ledger(sp);
-              main += '<div class="card"><h4>' + esc(sp.name) + '</h4><p>Client: <strong>' + esc(sp.client) + '</strong>' + (sp.clientAddress ? ' | Address: <strong>' + esc(sp.clientAddress) + '</strong>' : '') + ' | Labour: <strong>' + sl.workersCount + '</strong> | Material: <strong>' + rs(sl.pur) + '</strong>' + (canMoney ? ' | Given: <strong style="color:#059669;">' + rs(sl.received) + '</strong> | Due: <strong>' + rs(sl.clientDue) + '</strong>' : '') + '</p><button class="btn b1" onclick="act(\'openSite\',\'' + sp.id + '\')">Open Project</button></div>';
+              main += '<div class="card"><h4>' + esc(sp.name) + '</h4><p>Client: <strong>' + esc(sp.client) + '</strong>' + (sp.clientAddress ? ' | Address: <strong>' + esc(sp.clientAddress) + '</strong>' : '') + ' | Workers: <strong>' + sl.workersCount + '</strong> | Labour/Contract: <strong>' + rs(sl.lab) + '</strong> | Material: <strong>' + rs(sl.pur) + '</strong>' + (canMoney ? ' | Given: <strong style="color:#059669;">' + rs(sl.received) + '</strong> | Due: <strong>' + rs(sl.clientDue) + '</strong>' : '') + '</p><button class="btn b1" onclick="act(\'openSite\',\'' + sp.id + '\')">Open Project</button></div>';
             });
           } else if (db.tab === 'staff' && isOwner) {
             main +=
@@ -542,16 +712,38 @@
               }).join('') + '</div></div>';
           } else if (db.tab === 'ai_hub') {
             main +=
-              '<div class="card"><h4>AI Assistant</h4>' +
+              '<div class="card"><h4>AI Assistant — Auto Document / Agreement Upload &amp; Project Support</h4>' +
+              '<label>Upload Agreement / Plan / Scope File (Auto-Starts Reading)</label>' +
+              '<input type="file" accept=".txt,.md,.csv,.json,.pdf,image/*" onchange="onDocUpload(this)" />' +
+              renderDocAnalysisHtml() +
               '<label>Select Project</label><select id="selAiSite">' + db.sites.map(function (sp) { return '<option value="' + sp.id + '">' + esc(sp.name) + '</option>'; }).join('') + '</select>' +
               '<label>AI Support Note</label><input id="inHubAiPrompt" placeholder="Enter note" />' +
               '<div class="item-act"><button class="btn b1" onclick="act(\'genHubAi\')">Generate AI Summary</button><button class="btn b2" onclick="act(\'saveHubAiDpr\')">Add to Project DPR</button></div>' +
               '<div id="hubAiOut" class="item" style="display:none;"></div></div>';
           } else if (db.tab === 'shortcut') {
+            var currentUrl = getAppUrl();
+            var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(currentUrl);
             main +=
-              '<div class="card"><h4>Mobile Shortcut Guide</h4>' +
-              '<div class="item"><strong>Android (Chrome):</strong> Open URL -&gt; tap menu -&gt; <strong>Add to Home screen</strong>.</div>' +
-              '<div class="item"><strong>iPhone (Safari):</strong> Open URL -&gt; tap <strong>Share</strong> -&gt; <strong>Add to Home Screen</strong>.</div></div>';
+              '<div class="card">' +
+                '<h4>Mobile Shortcut, Direct Number Link Sender &amp; App Install</h4>' +
+                '<div class="item-act" style="margin-bottom:10px;">' +
+                  '<button class="btn b2" onclick="act(\'triggerInstall\')">Install App / Save Shortcut</button>' +
+                  '<button class="btn b1" onclick="act(\'copyForwardLink\')">Copy Link &amp; Shortcut Guide</button>' +
+                  '<button class="btn b3" onclick="act(\'nativeShare\')">System Share</button>' +
+                '</div>' +
+                '<div class="row">' +
+                  '<div><label>Send Link to Mobile Number</label><input id="inFwdPh" value="' + esc(db.forwardPhone || '') + '" placeholder="e.g. 9500203764" /></div>' +
+                  '<div><label>Hosted HTTPS App URL</label><input id="inShareUrl" value="' + esc(currentUrl) + '" placeholder="https://yathum.com/app" /></div>' +
+                '</div>' +
+                '<div class="item-act" style="margin-bottom:10px;">' +
+                  '<button class="btn b2" onclick="act(\'sendLinkWaToNum\')">Send Link via WhatsApp to Number</button>' +
+                  '<button class="btn b1" onclick="act(\'sendLinkSmsToNum\')">Send Link via SMS to Number</button>' +
+                  '<button class="btn b5" onclick="act(\'saveShareUrl\')">Save Number &amp; Link</button>' +
+                '</div>' +
+                '<div class="item"><strong>Scan QR on Mobile:</strong><br/><img src="' + esc(qrUrl) + '" alt="QR Code" style="width:130px;height:130px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;" /></div>' +
+                '<div class="item"><strong>Android (Chrome):</strong> Tap <strong>Install App / Save Shortcut</strong> or Chrome Menu -&gt; <strong>Add to Home screen</strong>.</div>' +
+                '<div class="item"><strong>iPhone (Safari):</strong> Open HTTPS link -&gt; tap <strong>Share</strong> -&gt; <strong>Add to Home Screen</strong>.</div>' +
+              '</div>';
           } else if (db.tab === 'access' && isOwner) {
             main +=
               '<div class="card"><h4>Company Logo</h4><input type="file" accept="image/*" onchange="onLogo(this)" />' + imgHtml(db.logo, 'logo') + '</div>' +
@@ -598,6 +790,22 @@
         r.readAsDataURL(f);
       };
 
+      window.onDocUpload = function (inp) {
+        var f = inp && inp.files && inp.files[0];
+        if (!f) return;
+        db.docName = f.name;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var rawText = String(reader.result || '');
+          var readable = rawText.replace(/[^\x20-\x7E\n\r\t\u0B80-\u0BFF]/g, ' ').replace(/\s+/g, ' ').trim();
+          db.docText = readable.slice(0, 3000) || f.name;
+          db.docAnalysis = analyzeDocumentContent(f.name, db.docText);
+          db.msg = 'Document uploaded & AI analysis started automatically: ' + f.name;
+          render();
+        };
+        reader.readAsText(f);
+      };
+
       window.act = function (type, val) {
         var u = currentUser();
         var isOwner = u && u.role === 'MD / Owner';
@@ -609,7 +817,57 @@
         else if (type === 'stab') { db.stab = val; db.msg = ''; }
         else if (type === 'openSite') { db.sid = val; db.stab = 'allinone'; db.msg = ''; }
         else if (type === 'back') { db.sid = ''; db.msg = ''; }
-        else if (type === 'editClientInfo' && s && canMoney) {
+        else if (type === 'saveShareUrl') {
+          var su = document.getElementById('inShareUrl');
+          var fp = document.getElementById('inFwdPh');
+          if (su) db.shareUrl = su.value.trim();
+          if (fp) db.forwardPhone = digitsOnly(fp.value);
+          db.msg = 'Mobile number & app link saved';
+        } else if (type === 'sendLinkWaToNum') {
+          var fpEl = document.getElementById('inFwdPh');
+          var suEl = document.getElementById('inShareUrl');
+          if (suEl && suEl.value.trim()) db.shareUrl = suEl.value.trim();
+          if (fpEl) db.forwardPhone = digitsOnly(fpEl.value);
+          var intlPh = formatIntlMobile(db.forwardPhone);
+          var txtMsg = encodeURIComponent(buildForwardMessage(s));
+          var waUrl = intlPh ? ('https://wa.me/' + intlPh + '?text=' + txtMsg) : ('https://wa.me/?text=' + txtMsg);
+          window.open(waUrl, '_blank');
+          return;
+        } else if (type === 'sendLinkSmsToNum') {
+          var fpEl2 = document.getElementById('inFwdPh');
+          var suEl2 = document.getElementById('inShareUrl');
+          if (suEl2 && suEl2.value.trim()) db.shareUrl = suEl2.value.trim();
+          if (fpEl2) db.forwardPhone = digitsOnly(fpEl2.value);
+          var rawSmsPh = digitsOnly(db.forwardPhone);
+          var smsBody = encodeURIComponent(buildForwardMessage(s));
+          window.open(rawSmsPh ? ('sms:' + rawSmsPh + '?body=' + smsBody) : ('sms:?body=' + smsBody), '_self');
+          return;
+        } else if (type === 'triggerInstall') {
+          if (deferredInstallPrompt && deferredInstallPrompt.prompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; });
+            db.msg = 'App install prompt opened';
+          } else {
+            db.msg = 'Use browser menu -> Add to Home Screen / Install App on mobile';
+          }
+        } else if (type === 'copyForwardLink') {
+          var msgTxt = buildForwardMessage(s);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msgTxt).catch(function () {});
+          }
+          db.msg = 'Forward link & shortcut guide copied';
+        } else if (type === 'forwardSiteWa' && s) {
+          window.open('https://wa.me/?text=' + encodeURIComponent(buildForwardMessage(s)), '_blank');
+          return;
+        } else if (type === 'nativeShare') {
+          var shareText = buildForwardMessage(s);
+          if (navigator.share) {
+            navigator.share({ title: db.company, text: shareText, url: getAppUrl() }).catch(function () {});
+          } else {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareText).catch(function () {});
+            db.msg = 'Forward text copied';
+          }
+        } else if (type === 'editClientInfo' && s && canMoney) {
           var nClient = prompt('Client Name:', s.client || '');
           var nAddr = prompt('Client Address:', s.clientAddress || '');
           var nPhone = prompt('Client Phone:', s.clientPhone || '');
@@ -618,185 +876,4 @@
           if (nAddr !== null) s.clientAddress = nAddr.trim();
           if (nPhone !== null) s.clientPhone = nPhone.trim();
           if (nCon !== null && !isNaN(Number(nCon))) s.contract = Number(nCon);
-          db.msg = 'Client name & address updated';
-        } else if (type === 'genAiNote' && s) {
-          var pr = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
-          var box = document.getElementById('aiSupportBox');
-          if (box) { box.style.display = 'block'; box.innerHTML = '<strong>AI Note:</strong> ' + esc(buildAiText(s, pr)); }
-          return;
-        } else if (type === 'addAiToDpr' && s) {
-          var pr2 = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
-          s.dpr.unshift({ date: todayIso(), work: buildAiText(s, pr2), by: u.name + ' (AI)', photo: '' });
-          db.msg = 'AI note added to DPR';
-        } else if (type === 'addAiToSch' && s) {
-          var pr3 = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
-          s.schedules.unshift({ date: todayIso(), title: buildAiText(s, pr3), status: 'Scheduled' });
-          db.msg = 'AI note added to Schedule';
-        } else if (type === 'genHubAi') {
-          var selId = document.getElementById('selAiSite') ? document.getElementById('selAiSite').value : '';
-          var targetS = db.sites.find(function (x) { return x.id === selId; }) || null;
-          var hPr = document.getElementById('inHubAiPrompt') ? document.getElementById('inHubAiPrompt').value : '';
-          var hBox = document.getElementById('hubAiOut');
-          if (hBox) { hBox.style.display = 'block'; hBox.innerHTML = '<strong>AI Summary:</strong> ' + esc(buildAiText(targetS, hPr)); }
-          return;
-        } else if (type === 'saveHubAiDpr') {
-          var selId2 = document.getElementById('selAiSite') ? document.getElementById('selAiSite').value : '';
-          var targetS2 = db.sites.find(function (x) { return x.id === selId2; }) || db.sites[0];
-          var hPr2 = document.getElementById('inHubAiPrompt') ? document.getElementById('inHubAiPrompt').value : '';
-          if (targetS2) {
-            targetS2.dpr.unshift({ date: todayIso(), work: buildAiText(targetS2, hPr2), by: u.name + ' (AI)', photo: '' });
-            db.msg = 'AI summary added to DPR';
-          }
-        } else if (type === 'addStaff' && isOwner) {
-          var stNm = document.getElementById('inStNm') ? document.getElementById('inStNm').value.trim() : '';
-          var stRl = document.getElementById('selStRl') ? document.getElementById('selStRl').value : 'Site Engineer';
-          var stSal = Number(document.getElementById('inStSal') ? document.getElementById('inStSal').value : 0) || 0;
-          var stUpi = document.getElementById('inStUpi') ? document.getElementById('inStUpi').value.trim() : '';
-          if (stNm) {
-            db.staff.push({ name: stNm, role: stRl, phone: digitsOnly(stUpi), upi: stUpi, salary: stSal, paid: 0 });
-            db.msg = 'Staff added (' + rs(stSal) + '/month)';
-          }
-        } else if (type === 'editStaffSalary' && isOwner && db.staff[val]) {
-          var st = db.staff[val];
-          var nSal = prompt('Monthly Salary (Rs.) for ' + st.name + ':', st.salary || 0);
-          var nPaid = prompt('Paid Amount (Rs.):', st.paid || 0);
-          var nUpi = prompt('UPI / Mobile:', st.upi || st.phone || '');
-          if (nSal !== null && !isNaN(Number(nSal))) st.salary = Number(nSal);
-          if (nPaid !== null && !isNaN(Number(nPaid))) st.paid = Number(nPaid);
-          if (nUpi !== null) st.upi = nUpi.trim();
-          db.msg = 'Monthly salary updated for ' + st.name;
-        } else if (type === 'delStaff' && isOwner) {
-          db.staff.splice(val, 1);
-          db.msg = 'Staff removed';
-        } else if (type === 'runAiPlan') {
-          var est = computeAiEstimate();
-          var outEl = document.getElementById('aiPlanOut');
-          if (outEl) {
-            outEl.style.display = 'block';
-            outEl.innerHTML =
-              '<div><strong>Scope:</strong> ' + esc(est.gathered) + '</div>' +
-              '<div style="font-size:12px;color:#475569;margin-top:4px;">Area: ' + est.sq + ' Sq.Ft x ' + rs(est.rt) + ' = ' + rs(est.base) + '</div>' +
-              '<div class="row3"><div class="kpi"><div>Budget (-12%)</div><strong>' + rs(est.budget) + '</strong></div><div class="kpi"><div>Standard</div><strong style="color:#059669;">' + rs(est.standard) + '</strong></div><div class="kpi"><div>Premium (+18%)</div><strong style="color:#4f46e5;">' + rs(est.premium) + '</strong></div></div>';
-          }
-          return;
-        } else if (type === 'saveAiEstToProject' && s && canMoney) {
-          var est2 = computeAiEstimate();
-          s.contract = est2.standard;
-          db.msg = 'Estimate (' + rs(est2.standard) + ') saved to project';
-        } else if (type === 'pdfClient' && s && canMoney) {
-          var l = ledger(s);
-          var rows = (s.receipts || []).map(function (r) { return '<tr><td>' + esc(r.note || 'Payment') + '</td><td>' + esc(r.date) + '</td><td>' + rs(r.amt) + '</td></tr>'; }).join('');
-          openPdfBill('CLIENT BILL', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Client:</strong> ' + esc(s.client), '<strong>Address:</strong> ' + esc(s.clientAddress || '-')], rows, 'Contract: <strong>' + rs(l.contract) + '</strong> | Given: <strong>' + rs(l.received) + '</strong> | Due: <strong>' + rs(l.clientDue) + '</strong>');
-          return;
-        } else if (type === 'pdfLab' && s && s.lab[val]) {
-          var lb = s.lab[val];
-          var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-          openPdfBill('LABOUR BILL', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Team:</strong> ' + esc(lb.team)], '<tr><td>' + esc(lb.team) + ' (' + lb.workers + ' x ' + rs(lb.wage) + ')</td><td>' + esc(lb.date) + '</td><td><strong>' + rs(amt) + '</strong></td></tr>', 'Total Labour: <strong>' + rs(amt) + '</strong>');
-          return;
-        } else if (type === 'waClient' && s && canMoney) {
-          var l2 = ledger(s);
-          window.open('https://wa.me/?text=' + encodeURIComponent(db.company + '\nProject: ' + s.name + '\nClient: ' + s.client + (s.clientAddress ? '\nAddress: ' + s.clientAddress : '') + '\nContract: ' + rs(l2.contract) + '\nGiven: ' + rs(l2.received) + '\nDue: ' + rs(l2.clientDue)), '_blank');
-          return;
-        } else if (type === 'payPurUpi' && s && s.pur[val]) {
-          var pu = s.pur[val];
-          copyAndOpenUpi(pu.upi, pu.party, pu.amt, pu.item);
-          return;
-        } else if (type === 'payLabUpi' && s && s.lab[val]) {
-          var lu = s.lab[val];
-          copyAndOpenUpi(lu.upi, lu.team, (Number(lu.workers) || 0) * (Number(lu.wage) || 0), lu.team);
-          return;
-        } else if (type === 'addSch' && s) {
-          var tx = document.getElementById('inSchTx').value.trim();
-          if (tx) { s.schedules.unshift({ date: document.getElementById('inSchDt').value || todayIso(), title: tx, status: document.getElementById('selSchSt').value }); db.msg = 'Schedule added'; }
-        } else if (type === 'delSch' && s) { s.schedules.splice(val, 1); db.msg = 'Schedule deleted'; }
-        else if (type === 'addRec' && s && canMoney) {
-          s.receipts.unshift({ date: document.getElementById('inRecDt').value || todayIso(), amt: Number(document.getElementById('inRecAmt').value) || 0, mode: 'Bank / UPI', note: document.getElementById('inRecNt').value.trim() });
-          syncReceipts(s); db.msg = 'Payment added';
-        } else if (type === 'editRec' && s && canMoney && s.receipts[val]) {
-          var rc = s.receipts[val], ndt = prompt('Date:', rc.date), nam = prompt('Amount:', rc.amt), nnt = prompt('Note:', rc.note || '');
-          if (ndt && ndt.trim()) rc.date = ndt.trim();
-          if (nam !== null && !isNaN(Number(nam))) rc.amt = Number(nam);
-          if (nnt !== null) rc.note = nnt;
-          syncReceipts(s); db.msg = 'Payment updated';
-        } else if (type === 'delRec' && s && canMoney) { s.receipts.splice(val, 1); syncReceipts(s); db.msg = 'Payment deleted'; }
-        else if (type === 'addPur' && s) {
-          s.pur.unshift({ date: todayIso(), item: document.getElementById('selMat').value, stockQty: document.getElementById('inStock').value.trim() || 'In Stock', party: document.getElementById('inSup').value.trim() || 'Supplier', amt: Number(document.getElementById('inPurAmt').value) || 0, mode: 'GPay / UPI', upi: document.getElementById('inPurUpi').value.trim() });
-          db.msg = 'Material & stock saved';
-        } else if (type === 'editPur' && s && s.pur[val]) {
-          var pr = s.pur[val], nst = prompt('Stock / Qty:', pr.stockQty || ''), npa = prompt('Supplier:', pr.party), nam = prompt('Amount:', pr.amt), nupi = prompt('UPI / Mobile:', pr.upi || '');
-          if (nst !== null) pr.stockQty = nst.trim();
-          if (npa && npa.trim()) pr.party = npa.trim();
-          if (nam !== null && !isNaN(Number(nam))) pr.amt = Number(nam);
-          if (nupi !== null) pr.upi = nupi.trim();
-          db.msg = 'Material updated';
-        } else if (type === 'delPur' && s) { s.pur.splice(val, 1); db.msg = 'Material deleted'; }
-        else if (type === 'addLab' && s) {
-          s.lab.unshift({ date: todayIso(), team: document.getElementById('inLabNm').value.trim() || 'Labour Team', workDone: document.getElementById('inLabWr').value.trim() || 'Site work', workers: Number(document.getElementById('inLabWk').value) || 1, wage: Number(document.getElementById('inLabWg').value) || 0, mode: 'GPay / UPI', upi: document.getElementById('inLabUpi').value.trim() });
-          db.msg = 'Labour report saved';
-        } else if (type === 'editLab' && s && s.lab[val]) {
-          var lb2 = s.lab[val], nwk = prompt('Workers:', lb2.workers), nwg = prompt('Wage:', lb2.wage), nwr = prompt('Work Report:', lb2.workDone || ''), lupi = prompt('UPI / Mobile:', lb2.upi || '');
-          if (nwk !== null && !isNaN(Number(nwk))) lb2.workers = Number(nwk);
-          if (nwg !== null && !isNaN(Number(nwg))) lb2.wage = Number(nwg);
-          if (nwr !== null) lb2.workDone = nwr.trim();
-          if (lupi !== null) lb2.upi = lupi.trim();
-          db.msg = 'Labour report updated';
-        } else if (type === 'delLab' && s) { s.lab.splice(val, 1); db.msg = 'Labour deleted'; }
-        else if (type === 'addAw' && s) {
-          s.addWorks.unshift({ date: todayIso(), type: document.getElementById('selAw').value, detail: document.getElementById('inAwDt').value.trim() || 'Work', amt: Number(document.getElementById('inAwAmt').value) || 0 });
-          db.msg = 'Additional work added';
-        } else if (type === 'delAw' && s) { s.addWorks.splice(val, 1); db.msg = 'Additional work deleted'; }
-        else if (type === 'addDpr' && s) {
-          s.dpr.unshift({ date: document.getElementById('inDprDt').value || todayIso(), work: document.getElementById('inDprTx').value.trim() || 'Progress', by: u.name, photo: db.draftPhoto || '' });
-          db.draftPhoto = ''; db.msg = 'DPR saved';
-        } else if (type === 'delDpr' && s) { s.dpr.splice(val, 1); db.msg = 'DPR deleted'; }
-        else if (type === 'addSite' && canMoney) {
-          var pn = document.getElementById('inPN').value.trim();
-          if (pn) {
-            db.sites.unshift({
-              id: 's' + Date.now(),
-              name: pn,
-              client: document.getElementById('inPC').value.trim() || 'Client',
-              clientPhone: '',
-              clientAddress: document.getElementById('inPAddr') ? document.getElementById('inPAddr').value.trim() : '',
-              contract: Number(document.getElementById('inPCon').value) || 2500000,
-              received: 0,
-              receipts: [],
-              schedules: [],
-              addWorks: [],
-              pur: [],
-              lab: [],
-              dpr: []
-            });
-            db.msg = 'Project created';
-          }
-        } else if (type === 'addOe') {
-          db.officeExp.unshift({ date: todayIso(), cat: document.getElementById('selOc').value, note: document.getElementById('inOn').value.trim() || 'Expense', amt: Number(document.getElementById('inOa').value) || 0 });
-          db.msg = 'Expense saved';
-        } else if (type === 'delOe') { db.officeExp.splice(val, 1); db.msg = 'Expense deleted'; }
-        else if (type === 'addUser' && isOwner) {
-          var un = document.getElementById('inUN').value.trim(), up = digitsOnly(document.getElementById('inUP').value), upin = document.getElementById('inUPin').value.trim() || '1234', ur = document.getElementById('selUR').value;
-          if (un && up.length >= 10) { db.users.push({ id: 'u' + Date.now(), name: un, role: ur, phone: up, pin: upin, editMoney: ur === 'MD / Owner' }); db.msg = 'User added'; }
-        } else if (type === 'editUserPin' && isOwner) {
-          var eusr = db.users.find(function (x) { return x.id === val; });
-          if (eusr) {
-            var npin = prompt('Set new PIN for ' + eusr.name + ':', eusr.pin);
-            var nph = prompt('Mobile number for ' + eusr.name + ':', eusr.phone);
-            if (npin && npin.trim()) eusr.pin = npin.trim();
-            if (nph && digitsOnly(nph).length >= 10) eusr.phone = digitsOnly(nph);
-            db.msg = 'PIN / Mobile updated for ' + eusr.name;
-          }
-        } else if (type === 'togglePerm' && isOwner) {
-          var usr = db.users.find(function (x) { return x.id === val; });
-          if (usr) { usr.editMoney = !usr.editMoney; db.msg = 'Money edit permission updated'; }
-        } else if (type === 'delUser' && isOwner) {
-          db.users = db.users.filter(function (x) { return x.id !== val; }); db.msg = 'User removed';
-        }
-
-        render();
-      };
-
-      bindLoginEvents();
-    })();
-  </script>
-</body>
-</html>
+          db.msg
