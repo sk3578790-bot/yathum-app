@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YATHUM APP" />
   <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
     body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
@@ -11,7 +15,7 @@
     .nav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .nav button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .wrap { display: flex; min-height: 85vh; }
-    .side { width: 275px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .side { width: 280px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
     .side button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .side button.on { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
     .side button.last-file { background: #fef3c7; border-color: #d97706; color: #78350f; }
@@ -24,7 +28,7 @@
     @media (max-width: 760px) { .wrap { display: block; } .side { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; } .row, .cal-grid, .kpi-grid { grid-template-columns: 1fr; } }
     label { display: block; font-size: 12px; font-weight: bold; margin-top: 6px; color: #334155; }
     input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; margin-top: 4px; margin-bottom: 8px; font-size: 13px; }
-    .btn { padding: 8px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .btn { padding: 6px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .b1 { background: #4f46e5; color: #fff; }
     .b2 { background: #059669; color: #fff; }
     .b3 { background: #d97706; color: #fff; }
@@ -32,10 +36,12 @@
     .b5 { background: #e2e8f0; color: #0f172a; }
     .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .ai-box { background: #ecfeff; border: 1px solid #06b6d4; color: #164e63; padding: 10px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
     .lockbox { background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .overridebox { background: #fffbeb; border: 1px solid #f59e0b; color: #78350f; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
     .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .item-act { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
     .folder { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
     .logo { width: 34px; height: 34px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; border: 1px solid #cbd5e1; }
@@ -47,18 +53,67 @@
 
   <script>
     (function () {
+      try {
+        var iconSvg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+          '<rect width="192" height="192" rx="36" fill="#0f172a"/>' +
+          '<rect x="14" y="14" width="164" height="164" rx="28" fill="none" stroke="#d97706" stroke-width="6"/>' +
+          '<text x="96" y="88" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="42" font-weight="bold">YATHUM</text>' +
+          '<text x="96" y="132" text-anchor="middle" fill="#fbbf24" font-family="Arial,sans-serif" font-size="24" font-weight="bold">ENGINEERING</text>' +
+          '</svg>';
+        var iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        var appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.href = iconUrl;
+        document.head.appendChild(appleLink);
+
+        var manifestObj = {
+          name: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
+          short_name: 'YATHUM APP',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        var manBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        var manLink = document.createElement('link');
+        manLink.rel = 'manifest';
+        manLink.href = URL.createObjectURL(manBlob);
+        document.head.appendChild(manLink);
+
+        if ('serviceWorker' in navigator) {
+          var swCode =
+            'self.addEventListener("install",function(e){self.skipWaiting();});' +
+            'self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim());});' +
+            'self.addEventListener("fetch",function(e){});';
+          var swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function () {});
+        }
+      } catch (e) {}
+
+      var deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        render();
+      });
+
       var TODAY_STR = '2026-12-09';
 
       var db = {
         uid: '',
         tab: 'projects',
         sid: '',
-        stab: 'overview',
+        stab: 'schedule',
         emergencyOverride: false,
         msg: '',
         autoNotif: '',
         notifHistory: [
-          '2026-12-09 | System Ready: All site daily updates & protected master files active.'
+          '2026-12-09 | System Ready: Client receipt dates, statement copy & protected master file active.'
         ],
         archiveSnapshots: [],
         draftPhoto: '',
@@ -130,8 +185,15 @@
             client: 'Ganesan S/o Vadivelu',
             contract: 3300000,
             received: 1000000,
+            clientReceipts: [
+              { date: '2026-10-15', amt: 500000, mode: 'Bank / UPI', note: 'Advance & Agreement Payment' },
+              { date: '2026-11-20', amt: 500000, mode: 'Bank / UPI', note: 'Foundation & Plinth Stage Payment' }
+            ],
             trOut: 0,
             trIn: 0,
+            schedules: [
+              { date: TODAY_STR, workTitle: 'Foundation & Plinth Masonry Schedule', masonCount: 2, helperCount: 4, status: 'In Progress' }
+            ],
             budgets: {
               'Paint / Painter': 180000,
               'M-Sand & Sand (Civil Labour)': 240000,
@@ -146,7 +208,7 @@
               { date: TODAY_STR, workType: 'செப்டிக் டேங்க் (Septic Tank)', detail: '6x8 Septic tank masonry & slab', amt: 65000 }
             ],
             pur: [{ date: TODAY_STR, item: 'Cement', trade: 'M-Sand & Sand (Civil Labour)', party: 'Royal Traders', amt: 24000 }],
-            lab: [{ date: TODAY_STR, team: 'Mason Team', isExtra: false, trade: 'M-Sand & Sand (Civil Labour)', workers: 4, wage: 850, donePct: 30, workNote: 'Foundation & plinth work' }],
+            lab: [{ date: TODAY_STR, team: 'Mason & Helper Team', isMason: true, isExtra: false, trade: 'M-Sand & Sand (Civil Labour)', workers: 4, wage: 850, donePct: 30, workNote: 'Foundation & plinth work' }],
             sub: [{ date: TODAY_STR, name: 'Selvam Painter', trade: 'Paint / Painter', agreed: 140000, paid: 25000, donePct: 20, workNote: 'Initial wall inspection & putty sample' }],
             docs: [],
             dpr: [{ date: TODAY_STR, work: 'Royal Garden daily progress & material/labour logged', by: 'Sathish Kumar', photo: '' }]
@@ -157,8 +219,15 @@
             client: 'Murugan S.',
             contract: 2500000,
             received: 1200000,
+            clientReceipts: [
+              { date: '2026-11-05', amt: 700000, mode: 'Bank Transfer', note: 'Initial Advance' },
+              { date: '2026-12-01', amt: 500000, mode: 'UPI / Cheque', note: 'Stage Payment' }
+            ],
             trOut: 0,
             trIn: 0,
+            schedules: [
+              { date: TODAY_STR, workTitle: 'Wall Putty & Primer Weekly Schedule', masonCount: 1, helperCount: 2, status: 'Scheduled' }
+            ],
             budgets: {
               'Paint / Painter': 140000,
               'M-Sand & Sand (Civil Labour)': 190000,
@@ -171,7 +240,7 @@
             },
             addWorks: [],
             pur: [{ date: TODAY_STR, item: 'Paint', trade: 'Paint / Painter', party: 'Apex Paint Shop', amt: 12000 }],
-            lab: [{ date: TODAY_STR, team: 'Raja (2 Extra Workers)', isExtra: true, trade: 'Paint / Painter', workers: 2, wage: 900, donePct: 40, workNote: 'Primer coat & putty touchup' }],
+            lab: [{ date: TODAY_STR, team: 'Raja (2 Extra Workers)', isMason: false, isExtra: true, trade: 'Paint / Painter', workers: 2, wage: 900, donePct: 40, workNote: 'Primer coat & putty touchup' }],
             sub: [],
             docs: [],
             dpr: [{ date: TODAY_STR, work: 'Site work started', by: 'Sathish Kumar', photo: '' }]
@@ -180,7 +249,7 @@
       };
 
       try {
-        var raw = localStorage.getItem('yathum_pro_v2');
+        var raw = localStorage.getItem('yathum_pro_v4');
         if (raw) {
           var parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.sites) && Array.isArray(parsed.users)) {
@@ -188,7 +257,7 @@
           }
         }
       } catch (e) {
-        try { localStorage.removeItem('yathum_pro_v2'); } catch (e2) {}
+        try { localStorage.removeItem('yathum_pro_v4'); } catch (e2) {}
       }
 
       try {
@@ -200,14 +269,14 @@
       } catch (e) {}
 
       function save() {
-        try { localStorage.setItem('yathum_pro_v2', JSON.stringify(db)); } catch (e) {}
+        try { localStorage.setItem('yathum_pro_v4', JSON.stringify(db)); } catch (e) {}
       }
 
       function pushNotif(text) {
         db.autoNotif = text;
         if (!Array.isArray(db.notifHistory)) db.notifHistory = [];
         db.notifHistory.unshift(TODAY_STR + ' | ' + text);
-        if (db.notifHistory.length > 30) db.notifHistory.length = 30;
+        if (db.notifHistory.length > 35) db.notifHistory.length = 35;
       }
 
       function rs(n) {
@@ -273,6 +342,51 @@
         return tot;
       }
 
+      function receiptsSum(s) {
+        var list = s.clientReceipts || [];
+        if (!list.length) return Number(s.received) || 0;
+        var tot = 0;
+        for (var i = 0; i < list.length; i++) tot += Number(list[i].amt) || 0;
+        return tot;
+      }
+
+      function syncReceivedFromReceipts(s) {
+        if (Array.isArray(s.clientReceipts) && s.clientReceipts.length > 0) {
+          var tot = 0;
+          for (var i = 0; i < s.clientReceipts.length; i++) tot += Number(s.clientReceipts[i].amt) || 0;
+          s.received = tot;
+        }
+      }
+
+      function aiWeeklySummary(s) {
+        var totalWorkers = 0, masonEntries = 0, extraWorkers = 0, labCost = 0;
+        var worksList = [];
+        for (var i = 0; i < s.lab.length; i++) {
+          var l = s.lab[i];
+          var wk = Number(l.workers) || 0;
+          var wg = Number(l.wage) || 0;
+          totalWorkers += wk;
+          labCost += wk * wg;
+          if (l.isMason) masonEntries += 1;
+          if (l.isExtra) extraWorkers += wk;
+          if (l.workNote) worksList.push(l.workNote + ' (' + l.trade + ')');
+        }
+        for (var j = 0; j < s.dpr.length; j++) {
+          if (s.dpr[j].work) worksList.push(s.dpr[j].work);
+        }
+        for (var k = 0; k < (s.schedules || []).length; k++) {
+          if (s.schedules[k].workTitle) worksList.push(s.schedules[k].workTitle + ' [' + s.schedules[k].status + ']');
+        }
+        return {
+          totalWorkers: totalWorkers,
+          masonEntries: masonEntries,
+          extraWorkers: extraWorkers,
+          labCost: labCost,
+          worksCount: worksList.length,
+          worksSummary: worksList.length ? worksList.join(' • ') : 'No work items scheduled yet'
+        };
+      }
+
       function tradeSpend(s, tr) {
         var m = 0, l = 0, extraLab = 0, subPaid = 0, subAgreed = 0, workersTotal = 0;
         for (var i = 0; i < s.pur.length; i++) {
@@ -296,14 +410,8 @@
         }
         var aw = (tr.indexOf('Additional Works') === 0) ? addWorkSum(s) : 0;
         return {
-          mat: m,
-          lab: l,
-          extraLab: extraLab,
-          subAgreed: subAgreed,
-          subPaid: subPaid,
-          addWorkAmt: aw,
-          workersTotal: workersTotal,
-          outflow: m + l + subPaid + aw
+          mat: m, lab: l, extraLab: extraLab, subAgreed: subAgreed, subPaid: subPaid,
+          addWorkAmt: aw, workersTotal: workersTotal, outflow: m + l + subPaid + aw
         };
       }
 
@@ -326,22 +434,38 @@
           if (!s.sub[k].date || s.sub[k].date === TODAY_STR) todayOut += sa;
         }
         var awTot = addWorkSum(s);
-        var recv = Number(s.received) || 0;
+        var recv = (Array.isArray(s.clientReceipts) && s.clientReceipts.length > 0) ? receiptsSum(s) : (Number(s.received) || 0);
+        var contractAmt = Number(s.contract) || 0;
         var totalOut = pur + lab + subPaid + awTot;
         var netBal = recv - totalOut;
         return {
-          contract: Number(s.contract) || 0,
+          contract: contractAmt,
           received: recv,
-          clientPending: (Number(s.contract) || 0) - recv,
-          pur: pur,
-          lab: lab,
-          extraLab: extraLab,
-          subPaid: subPaid,
-          addWorkAmt: awTot,
-          totalOut: totalOut,
-          todayOut: todayOut,
-          netBal: netBal
+          clientPending: contractAmt - recv,
+          pur: pur, lab: lab, extraLab: extraLab, subPaid: subPaid,
+          addWorkAmt: awTot, totalOut: totalOut, todayOut: todayOut, netBal: netBal
         };
+      }
+
+      function buildClientStatementText(s, led) {
+        var lines = [
+          db.company + ' (' + db.place + ')',
+          'Project: ' + s.name,
+          'Client: ' + s.client,
+          'Contract Value: ' + rs(led.contract),
+          'Total Received So Far: ' + rs(led.received),
+          'Balance Receivable From Client: ' + rs(led.clientPending),
+          '--- Payment Dates & Amounts Received ---'
+        ];
+        var list = s.clientReceipts || [];
+        if (list.length) {
+          for (var i = 0; i < list.length; i++) {
+            lines.push((i + 1) + '. Date: ' + (list[i].date || TODAY_STR) + ' | Amount: ' + rs(list[i].amt) + ' | ' + (list[i].mode || '') + (list[i].note ? ' (' + list[i].note + ')' : ''));
+          }
+        } else {
+          lines.push('Total Received: ' + rs(led.received) + ' (Date wise entries can be added in Overview)');
+        }
+        return lines.join('\n');
       }
 
       function render() {
@@ -376,7 +500,7 @@
         if (db.msg) main += '<div class="msg">' + db.msg + '</div>';
         if (db.autoNotif) main += '<div class="notif">Live Notification: ' + db.autoNotif + '</div>';
         if (!canEditMoney) {
-          main += '<div class="lockbox">Authorization (' + u.role + '): DPR, Photo Folders, Material, Labour & Additional Works allowed. Contract / Received / Fund Transfer / Owner Settings are Locked.</div>';
+          main += '<div class="lockbox">Authorization (' + u.role + '): Schedule, DPR, Photo Folders, Material, Labour & Additional Works allowed. Contract / Client Payments / Fund Transfer / Owner Settings are Locked.</div>';
         }
 
         if (s) {
@@ -385,45 +509,110 @@
             if (s.budgets[db.tradesList[b0]] === undefined) s.budgets[db.tradesList[b0]] = 180000;
           }
           if (!s.addWorks) s.addWorks = [];
+          if (!s.schedules) s.schedules = [];
+          if (!s.clientReceipts) s.clientReceipts = [];
           var led = siteLedger(s);
+          var ai = aiWeeklySummary(s);
 
           side =
             '<button onclick="act(\'back\')">&lt;- All Projects</button>' +
-            '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="act(\'stab\',\'overview\')">Overview & Transfer</button>' +
-            '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">Trade Budget, Material & Contractor</button>' +
-            '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">Labour & Extra Work</button>' +
-            '<button class="' + (db.stab === 'addworks' ? 'on' : '') + '" onclick="act(\'stab\',\'addworks\')">Additional Works (' + s.addWorks.length + ')</button>' +
-            '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="act(\'stab\',\'dpr\')">DPR Date Folders</button>' +
-            '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="act(\'stab\',\'files\')">Building / Photo / Weekly Folders</button>' +
+            '<button class="' + (db.stab === 'schedule' ? 'on' : '') + '" onclick="act(\'stab\',\'schedule\')">1. Work Schedule & AI Weekly</button>' +
+            '<button class="' + (db.stab === 'overview' ? 'on' : '') + '" onclick="act(\'stab\',\'overview\')">2. Overview & Client Dates</button>' +
+            '<button class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">3. Budget, Material & Contractor</button>' +
+            '<button class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">4. Labour & Extra Work</button>' +
+            '<button class="' + (db.stab === 'addworks' ? 'on' : '') + '" onclick="act(\'stab\',\'addworks\')">5. Additional Works (' + s.addWorks.length + ')</button>' +
+            '<button class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="act(\'stab\',\'dpr\')">6. DPR Date Folders</button>' +
+            '<button class="' + (db.stab === 'files' ? 'on' : '') + '" onclick="act(\'stab\',\'files\')">7. Building / Photo / Weekly Folders</button>' +
             '<button class="last-file ' + (db.stab === 'masterlock' ? 'on' : '') + '" onclick="act(\'stab\',\'masterlock\')">🔒 Last File: Protected Ledger & Weekly</button>';
 
-          if (db.stab === 'overview') {
+          if (db.stab === 'schedule') {
+            var schHtml = '';
+            for (var sci = 0; sci < s.schedules.length; sci++) {
+              var sc0 = s.schedules[sci];
+              schHtml +=
+                '<div class="item">' +
+                  '<strong>[' + (sc0.date || TODAY_STR) + '] ' + sc0.workTitle + '</strong> — Status: <strong>' + sc0.status + '</strong><br/>' +
+                  'Scheduled Masons: <strong>' + (sc0.masonCount || 0) + '</strong> | Scheduled Helpers/Labour: <strong>' + (sc0.helperCount || 0) + '</strong>' +
+                  '<div class="item-act">' +
+                    '<button class="btn b5" onclick="act(\'editSch\',' + sci + ')">Edit</button>' +
+                    '<button class="btn b4" onclick="act(\'delSch\',' + sci + ')">Delete</button>' +
+                  '</div>' +
+                '</div>';
+            }
+            main +=
+              '<div class="ai-box">' +
+                '<strong>🤖 Smart AI Weekly Labour & Work Schedule Summary (' + s.name + '):</strong><br/>' +
+                '• Total Logged Workers: <strong>' + ai.totalWorkers + '</strong> (Mason Teams: <strong>' + ai.masonEntries + '</strong> | Extra Labour: <strong>' + ai.extraWorkers + '</strong>)<br/>' +
+                '• Auto Labour Amount: <strong>' + rs(ai.labCost) + '</strong> | Scheduled & Completed Works (' + ai.worksCount + '): <strong>' + ai.worksSummary + '</strong>' +
+              '</div>' +
+              '<div class="card">' +
+                '<h4>Work Schedule & Weekly Labour Plan (First View)</h4>' +
+                '<div class="row">' +
+                  '<div><label>Scheduled Work / Task</label><input id="inSchTitle" placeholder="e.g. Slab centring & plastering work" /></div>' +
+                  '<div><label>Status</label><select id="selSchStatus"><option>Scheduled</option><option>In Progress</option><option>Completed</option></select></div>' +
+                  '<div><label>Masons Count</label><input id="inSchMason" type="number" value="2" /></div>' +
+                  '<div><label>Labour / Helpers Count</label><input id="inSchHelper" type="number" value="4" /></div>' +
+                '</div>' +
+                '<button class="btn b1" onclick="act(\'addSch\')">+ Add / Update Schedule</button>' +
+                schHtml +
+              '</div>';
+          } else if (db.stab === 'overview') {
             var toSiteOpts = '';
             for (var x = 0; x < db.sites.length; x++) {
               if (db.sites[x].id !== s.id) toSiteOpts += '<option value="' + db.sites[x].id + '">' + db.sites[x].name + '</option>';
             }
+            var recListHtml = '';
+            for (var rci = 0; rci < s.clientReceipts.length; rci++) {
+              var rc0 = s.clientReceipts[rci];
+              recListHtml +=
+                '<div class="item">' +
+                  '<strong>Date: ' + (rc0.date || TODAY_STR) + '</strong> — Amount Given: <strong style="color:#059669;">' + rs(rc0.amt) + '</strong>' +
+                  (rc0.mode ? ' (' + rc0.mode + ')' : '') +
+                  (rc0.note ? '<br/><span style="font-size:12px;color:#475569;">Note: ' + rc0.note + '</span>' : '') +
+                  (canEditMoney ?
+                    '<div class="item-act">' +
+                      '<button class="btn b5" onclick="act(\'editReceipt\',' + rci + ')">Edit</button>' +
+                      '<button class="btn b4" onclick="act(\'delReceipt\',' + rci + ')">Delete</button>' +
+                    '</div>' : '') +
+                '</div>';
+            }
+
             main +=
               '<div class="card">' +
                 '<h3>' + s.name + '</h3>' +
-                '<p>Client: ' + s.client + ' | Contract: ' + rs(led.contract) + ' | Client Due: ' + rs(led.clientPending) + '</p>' +
+                '<p>Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(led.contract) + '</strong> | Client Pending Due: <strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></p>' +
                 '<div class="kpi-grid">' +
                   '<div class="kpi"><div style="font-size:11px;color:#475569;">Client Given</div><strong style="color:#059669;">' + rs(led.received) + '</strong></div>' +
+                  '<div class="kpi"><div style="font-size:11px;color:#475569;">Client Balance Due</div><strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></div>' +
                   '<div class="kpi"><div style="font-size:11px;color:#475569;">Total Outflow</div><strong style="color:#dc2626;">' + rs(led.totalOut) + '</strong></div>' +
-                  '<div class="kpi"><div style="font-size:11px;color:#475569;">Additional Works</div><strong>' + rs(led.addWorkAmt) + '</strong></div>' +
                   '<div class="kpi"><div style="font-size:11px;color:#475569;">Net Balance</div><strong style="color:' + (led.netBal >= 0 ? '#059669' : '#dc2626') + ';">' + rs(led.netBal) + '</strong></div>' +
                 '</div>' +
-                '<div style="margin-top:10px;"><button class="btn b3" onclick="act(\'stab\',\'masterlock\')">Open Protected Last File</button></div>' +
+                '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
+                  '<button class="btn b2" onclick="act(\'copyClientStatement\')">Copy Client Statement (To Send Client)</button>' +
+                  '<button class="btn b3" onclick="act(\'stab\',\'masterlock\')">Open Protected Last File</button>' +
+                '</div>' +
               '</div>';
 
             if (canEditMoney) {
               main +=
                 '<div class="card">' +
-                  '<h4>Owner Payment & Contract Edit</h4>' +
+                  '<h4>Client Payment Received — Date Wise Entry (எந்த தேதியில் எவ்வளவு வாங்கினோம்)</h4>' +
+                  '<div class="row">' +
+                    '<div><label>Received Date</label><input id="inRecDate" type="date" value="' + TODAY_STR + '" /></div>' +
+                    '<div><label>Amount Received From Client (Rs.)</label><input id="inRecAmt" type="number" value="200000" /></div>' +
+                    '<div><label>Payment Mode</label><select id="selRecMode"><option>Bank / UPI</option><option>Cash</option><option>Cheque</option></select></div>' +
+                    '<div><label>Stage / Note (To Send Client)</label><input id="inRecNote" placeholder="e.g. Slab / Plastering stage payment" /></div>' +
+                  '</div>' +
+                  '<button class="btn b2" onclick="act(\'addReceipt\')">+ Add Client Payment Date & Amount</button>' +
+                  (recListHtml || '<div class="item">No date-wise receipt recorded yet</div>') +
+                '</div>' +
+                '<div class="card">' +
+                  '<h4>Contract Amount & Total Received Override</h4>' +
                   '<div class="row">' +
                     '<div><label>Contract Amount</label><input id="inEditCon" type="number" value="' + s.contract + '" /></div>' +
-                    '<div><label>Client Received Amount</label><input id="inEditRec" type="number" value="' + s.received + '" /></div>' +
+                    '<div><label>Total Client Received Amount</label><input id="inEditRec" type="number" value="' + s.received + '" /></div>' +
                   '</div>' +
-                  '<button class="btn b1" onclick="act(\'savePay\')">Update Payment</button>' +
+                  '<button class="btn b1" onclick="act(\'savePay\')">Update Contract / Received</button>' +
                 '</div>' +
                 '<div class="card">' +
                   '<h4>Transfer Fund to Another Site</h4>' +
@@ -432,6 +621,12 @@
                     '<div><label>Amount</label><input id="inTrAmt" type="number" value="25000" /></div>' +
                   '</div>' +
                   '<button class="btn b3" onclick="act(\'transfer\')">Transfer Amount</button>' +
+                '</div>';
+            } else {
+              main +=
+                '<div class="card">' +
+                  '<h4>Client Payment Dates & Amounts (Read Only)</h4>' +
+                  (recListHtml || '<div class="item">No payment entries yet</div>') +
                 '</div>';
             }
           } else if (db.stab === 'addworks') {
@@ -442,6 +637,10 @@
                 '<div class="item">' +
                   '<strong>' + aw0.workType + '</strong> (' + (aw0.date || TODAY_STR) + ')<br/>' +
                   'Detail: ' + aw0.detail + ' | Amount: <strong>' + rs(aw0.amt) + '</strong>' +
+                  '<div class="item-act">' +
+                    '<button class="btn b5" onclick="act(\'editAw\',' + awi + ')">Edit</button>' +
+                    '<button class="btn b4" onclick="act(\'delAw\',' + awi + ')">Delete</button>' +
+                  '</div>' +
                 '</div>';
             }
             main +=
@@ -451,13 +650,18 @@
                   '<div><label>Additional Work Type</label><select id="selAwType">' + addWorkOpts() + '</select></div>' +
                   '<div><label>Amount (Rs.)</label><input id="inAwAmt" type="number" value="55000" /></div>' +
                 '</div>' +
-                '<label>Work Dimensions / Details (e.g. Basement +1.5ft height / Compound 40ft / Water sump 5000L)</label>' +
+                '<label>Work Dimensions / Details</label>' +
                 '<input id="inAwDetail" placeholder="Enter exact work details" />' +
                 '<button class="btn b2" onclick="act(\'addWorkItem\')">Save Additional Work & Sync to Last File</button>' +
                 awHtml +
               '</div>';
           } else if (db.stab === 'masterlock') {
             var allowEditLast = isOwner && db.emergencyOverride;
+            var recLockHtml = '';
+            for (var rli = 0; rli < s.clientReceipts.length; rli++) {
+              var rl0 = s.clientReceipts[rli];
+              recLockHtml += '<div class="item"><strong>Date: ' + (rl0.date || TODAY_STR) + '</strong> | Given: <strong style="color:#059669;">' + rs(rl0.amt) + '</strong> ' + (rl0.mode ? '[' + rl0.mode + ']' : '') + (rl0.note ? ' — ' + rl0.note : '') + '</div>';
+            }
             var tradeBreakHtml = '';
             for (var tb = 0; tb < db.tradesList.length; tb++) {
               var trN = db.tradesList[tb];
@@ -479,7 +683,7 @@
             var snapHtml = '';
             for (var spi = 0; spi < (db.archiveSnapshots || []).length; spi++) {
               var spItem = db.archiveSnapshots[spi];
-              snapHtml += '<div class="item"><strong>Snapshot #' + (db.archiveSnapshots.length - spi) + '</strong> (' + spItem.time + ') — ' + spItem.site + ' | Given: ' + rs(spItem.given) + ' | Outflow: ' + rs(spItem.outflow) + ' | Balance: ' + rs(spItem.bal) + '</div>';
+              snapHtml += '<div class="item"><strong>Snapshot #' + (db.archiveSnapshots.length - spi) + '</strong> (' + spItem.time + ') — ' + spItem.site + ' | Given: ' + rs(spItem.given) + ' | Due: ' + rs(spItem.due || 0) + ' | Outflow: ' + rs(spItem.outflow) + ' | Balance: ' + rs(spItem.bal) + '</div>';
             }
 
             main +=
@@ -488,7 +692,7 @@
                 : '<div class="lockbox">🔒 PROTECTED VIEW-ONLY FILE (AUTO-SYNCED FROM DAILY ENTRIES — VISIBLE ONLY)</div>') +
               '<div class="card">' +
                 '<h3>Last File: ' + s.name + ' — Protected Master & Weekly Report</h3>' +
-                '<p>Client: <strong>' + s.client + '</strong> | Auto-Updated Daily & Weekly</p>' +
+                '<p>Client: <strong>' + s.client + '</strong> | Contract: <strong>' + rs(led.contract) + '</strong> | Client Pending Due: <strong style="color:#d97706;">' + rs(led.clientPending) + '</strong></p>' +
                 '<div class="kpi-grid">' +
                   '<div class="kpi"><div style="font-size:11px;color:#475569;">Client Given</div><strong style="color:#059669;">' + rs(led.received) + '</strong></div>' +
                   '<div class="kpi"><div style="font-size:11px;color:#475569;">Total Money Gone Out</div><strong style="color:#dc2626;">' + rs(led.totalOut) + '</strong></div>' +
@@ -496,14 +700,12 @@
                   '<div class="kpi"><div style="font-size:11px;color:#475569;">Balance In Hand</div><strong style="color:' + (led.netBal >= 0 ? '#059669' : '#dc2626') + ';">' + rs(led.netBal) + '</strong></div>' +
                 '</div>' +
                 '<div class="item" style="margin-top:10px;">' +
-                  '<strong>Overall Outflow Split:</strong><br/>' +
-                  'Material: <strong>' + rs(led.pur) + '</strong> | ' +
-                  'Labour (incl. Extra Work ' + rs(led.extraLab) + '): <strong>' + rs(led.lab) + '</strong> | ' +
-                  'Contractor Paid: <strong>' + rs(led.subPaid) + '</strong> | ' +
-                  'Additional Works: <strong>' + rs(led.addWorkAmt) + '</strong>' +
+                  '<strong>AI Weekly Work & Labour Summary:</strong> ' + ai.totalWorkers + ' Workers (' + ai.masonEntries + ' Mason Teams, ' + ai.extraWorkers + ' Extra) | Labour Total: <strong>' + rs(ai.labCost) + '</strong><br/>' +
+                  '<strong>Overall Outflow Split:</strong> Material: <strong>' + rs(led.pur) + '</strong> | Labour: <strong>' + rs(led.lab) + '</strong> | Contractor Paid: <strong>' + rs(led.subPaid) + '</strong> | Add Works: <strong>' + rs(led.addWorkAmt) + '</strong>' +
                 '</div>' +
                 '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
                   (isOwner ? '<button class="btn b3" onclick="act(\'toggleEmergency\')">' + (db.emergencyOverride ? 'Lock View-Only Again' : 'Emergency Correction Mode') + '</button>' : '') +
+                  '<button class="btn b2" onclick="act(\'copyClientStatement\')">Copy Client Statement</button>' +
                   '<button class="btn b2" onclick="act(\'saveSnapshot\')">Save Permanent Snapshot</button>' +
                   '<button class="btn b1" onclick="act(\'copyBackupText\')">Copy Text for Mail / Drive</button>' +
                 '</div>' +
@@ -522,32 +724,35 @@
             }
 
             main +=
-              '<div class="folder">' +
-                '<h4>Category-Wise Paid / Outflow Details</h4>' +
-                tradeBreakHtml +
-              '</div>' +
-              '<div class="folder">' +
-                '<h4>Auto Weekly & Daily Progress Log</h4>' +
-                (dprAutoHtml || '<div class="item">No DPR entries yet</div>') +
-              '</div>' +
-              '<div class="card">' +
-                '<h4>Permanent Saved Snapshots (Never Deleted)</h4>' +
-                (snapHtml || '<div class="item">Click "Save Permanent Snapshot" anytime to archive a frozen record.</div>') +
-              '</div>' +
-              '<div class="card">' +
-                '<h4>Continuous Auto Notification Stream</h4>' +
-                nHistHtml +
-              '</div>';
+              '<div class="folder"><h4>Client Payment Dates & Amounts Received (Balance Due: ' + rs(led.clientPending) + ')</h4>' + (recLockHtml || '<div class="item">Total Received: ' + rs(led.received) + '</div>') + '</div>' +
+              '<div class="folder"><h4>Category-Wise Paid / Outflow Details</h4>' + tradeBreakHtml + '</div>' +
+              '<div class="folder"><h4>Auto Weekly & Daily Progress Log</h4>' + (dprAutoHtml || '<div class="item">No DPR entries yet</div>') + '</div>' +
+              '<div class="card"><h4>Permanent Saved Snapshots (Never Deleted)</h4>' + (snapHtml || '<div class="item">No snapshot yet</div>') + '</div>' +
+              '<div class="card"><h4>Continuous Auto Notification Stream</h4>' + nHistHtml + '</div>';
           } else if (db.stab === 'money') {
             var bList = '';
             for (var bi = 0; bi < db.tradesList.length; bi++) {
               var trName = db.tradesList[bi];
               var cap = Number(s.budgets[trName]) || 0;
               var sp = tradeSpend(s, trName);
-              bList +=
+              bList += '<div class="item"><strong>' + trName + '</strong> | Budget: ' + rs(cap) + ' | Outflow: <strong>' + rs(sp.outflow) + '</strong></div>';
+            }
+            var purListHtml = '';
+            for (var pri = 0; pri < s.pur.length; pri++) {
+              var pr0 = s.pur[pri];
+              purListHtml +=
                 '<div class="item">' +
-                  '<strong>' + trName + '</strong> | Budget: ' + rs(cap) +
-                  ' | Outflow: <strong>' + rs(sp.outflow) + '</strong>' +
+                  '<strong>[' + (pr0.date || TODAY_STR) + '] ' + pr0.item + '</strong> (' + pr0.party + ') — ' + pr0.trade + ' | <strong>' + rs(pr0.amt) + '</strong>' +
+                  '<div class="item-act"><button class="btn b5" onclick="act(\'editPur\',' + pri + ')">Edit</button><button class="btn b4" onclick="act(\'delPur\',' + pri + ')">Delete</button></div>' +
+                '</div>';
+            }
+            var subListHtml = '';
+            for (var sbi = 0; sbi < s.sub.length; sbi++) {
+              var sb0 = s.sub[sbi];
+              subListHtml +=
+                '<div class="item">' +
+                  '<strong>' + sb0.name + '</strong> [' + sb0.trade + '] | Agreed: ' + rs(sb0.agreed) + ' | Paid: <strong>' + rs(sb0.paid) + '</strong>' +
+                  '<div class="item-act"><button class="btn b5" onclick="act(\'editSub\',' + sbi + ')">Edit</button><button class="btn b4" onclick="act(\'delSub\',' + sbi + ')">Delete</button></div>' +
                 '</div>';
             }
             main +=
@@ -561,7 +766,7 @@
                 bList +
               '</div>' +
               '<div class="card">' +
-                '<h4>Add Material Entry (Auto Updates Last File & Notification)</h4>' +
+                '<h4>Add Material Entry</h4>' +
                 '<div class="row">' +
                   '<div><label>Date</label><input id="inPurDate" type="date" value="' + TODAY_STR + '" /></div>' +
                   '<div><label>Supplier</label><input id="inSup" placeholder="Shop name" /></div>' +
@@ -570,9 +775,10 @@
                   '<div><label>Amount</label><input id="inPurAmt" type="number" value="5000" /></div>' +
                 '</div>' +
                 '<button class="btn b2" onclick="act(\'addPur\')">Save Material</button>' +
+                purListHtml +
               '</div>' +
               '<div class="card">' +
-                '<h4>Sub-Contractor Payment (Auto Updates Last File & Notification)</h4>' +
+                '<h4>Sub-Contractor Payment</h4>' +
                 '<div class="row">' +
                   '<div><label>Contractor</label><input id="inSubName" placeholder="Contractor name" /></div>' +
                   '<div><label>Trade</label><select id="selSubTr">' + tradeOpts() + '</select></div>' +
@@ -580,6 +786,7 @@
                   '<div><label>Paid / Advance</label><input id="inSubPaid" type="number" value="20000" /></div>' +
                 '</div>' +
                 '<button class="btn b3" onclick="act(\'addSub\')">Save Contractor</button>' +
+                subListHtml +
               '</div>';
           } else if (db.stab === 'labour') {
             var lList = '';
@@ -588,44 +795,41 @@
               var lw = (Number(l0.workers) || 0) * (Number(l0.wage) || 0);
               lList +=
                 '<div class="item">' +
-                  '<strong>[' + (l0.date || TODAY_STR) + '] ' + l0.team + '</strong> ' + (l0.isExtra ? '[Extra Work]' : '[Labour]') +
+                  '<strong>[' + (l0.date || TODAY_STR) + '] ' + l0.team + '</strong> ' + (l0.isMason ? '[Mason]' : '') + (l0.isExtra ? '[Extra Work]' : '[Labour]') +
                   ' [' + l0.trade + '] - <strong>' + l0.workers + ' × ' + rs(l0.wage) + ' = ' + rs(lw) + '</strong>' +
+                  (l0.workNote ? ' — ' + l0.workNote : '') +
+                  '<div class="item-act"><button class="btn b5" onclick="act(\'editLab\',' + li + ')">Edit</button><button class="btn b4" onclick="act(\'delLab\',' + li + ')">Delete</button></div>' +
                 '</div>';
             }
             main +=
               '<div class="card">' +
-                '<h4>Labour & Extra Work (Auto Multiply + Last File Sync)</h4>' +
+                '<h4>Labour, Mason & Extra Work (Auto Multiply + Schedule Sync)</h4>' +
                 '<div class="row">' +
                   '<div><label>Date</label><input id="inLabDate" type="date" value="' + TODAY_STR + '" /></div>' +
-                  '<div><label>Name / Team</label><input id="inLabName" placeholder="e.g. Raja (Extra) or Mason Team" /></div>' +
-                  '<div><label>Type</label><select id="selLabType"><option value="team">Labour Team</option><option value="extra">Emergency / Extra Work</option></select></div>' +
+                  '<div><label>Name / Team</label><input id="inLabName" placeholder="e.g. Mason Team or Raja Extra" /></div>' +
+                  '<div><label>Category</label><select id="selLabCat"><option value="mason">Mason / Civil Team</option><option value="labour">General Labour</option><option value="extra">Emergency / Extra Work</option></select></div>' +
                   '<div><label>Trade</label><select id="selLabTr">' + tradeOpts() + '</select></div>' +
                   '<div><label>Workers × Wage</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div>' +
+                  '<div><label>Work Done Note</label><input id="inLabNote" placeholder="e.g. Wall plastering / slab work" /></div>' +
                 '</div>' +
                 '<button class="btn b1" onclick="act(\'addLab\')">Save Labour</button>' +
                 lList +
               '</div>';
           } else if (db.stab === 'dpr') {
-            var byDate = {};
-            for (var di = 0; di < s.dpr.length; di++) {
-              var dk = s.dpr[di].date || TODAY_STR;
-              if (!byDate[dk]) byDate[dk] = [];
-              byDate[dk].push(s.dpr[di]);
-            }
             var fHtml = '';
-            var dks = Object.keys(byDate);
-            for (var k = 0; k < dks.length; k++) {
-              var dt = dks[k];
-              var arr = byDate[dt];
-              var items = '';
-              for (var a = 0; a < arr.length; a++) {
-                items += '<div class="item">' + arr[a].work + ' <em>(' + arr[a].by + ')</em>' + imgHtml(arr[a].photo, 'thumb') + '</div>';
-              }
-              fHtml += '<div class="folder"><strong>Date Folder: ' + dt + '</strong>' + items + '</div>';
+            for (var di = 0; di < s.dpr.length; di++) {
+              var dp0 = s.dpr[di];
+              fHtml +=
+                '<div class="folder">' +
+                  '<strong>Date Folder: ' + (dp0.date || TODAY_STR) + '</strong>' +
+                  '<div class="item">' + dp0.work + ' <em>(' + dp0.by + ')</em>' + imgHtml(dp0.photo, 'thumb') +
+                    '<div class="item-act"><button class="btn b5" onclick="act(\'editDpr\',' + di + ')">Edit</button><button class="btn b4" onclick="act(\'delDpr\',' + di + ')">Delete</button></div>' +
+                  '</div>' +
+                '</div>';
             }
             main +=
               '<div class="card">' +
-                '<h4>DPR & Date Photo Folder (Auto Syncs to Last File)</h4>' +
+                '<h4>DPR & Date Photo Folder</h4>' +
                 '<div class="row">' +
                   '<div><label>Date</label><input id="inDprDate" type="date" value="' + TODAY_STR + '" /></div>' +
                   '<div><label>Work Details</label><input id="inDprWork" placeholder="Today progress" /></div>' +
@@ -639,7 +843,10 @@
             var f1 = '', f2 = '', f3 = '';
             for (var fi = 0; fi < s.docs.length; fi++) {
               var d0 = s.docs[fi];
-              var rowH = '<div class="item"><strong>' + d0.title + '</strong> (' + d0.fname + ') - ' + d0.date + '</div>';
+              var rowH =
+                '<div class="item"><strong>' + d0.title + '</strong> (' + d0.fname + ') - ' + d0.date +
+                  '<div class="item-act"><button class="btn b5" onclick="act(\'editDoc\',' + fi + ')">Edit</button><button class="btn b4" onclick="act(\'delDoc\',' + fi + ')">Delete</button></div>' +
+                '</div>';
               if (d0.folder === 'Site Photos') f2 += rowH;
               else if (d0.folder === 'Weekly Report') f3 += rowH;
               else f1 += rowH;
@@ -683,9 +890,16 @@
               var sp0 = db.sites[si];
               var spLed = siteLedger(sp0);
               main +=
-                '<div class="card" style="cursor:pointer;" onclick="act(\'openSite\',\'' + sp0.id + '\')">' +
-                  '<h4>' + sp0.name + '</h4>' +
-                  '<p>Client: ' + sp0.client + ' | Given: ' + rs(spLed.received) + ' | Outflow: ' + rs(spLed.totalOut) + ' | Net Balance: <strong>' + rs(spLed.netBal) + '</strong></p>' +
+                '<div class="card">' +
+                  '<div style="cursor:pointer;" onclick="act(\'openSite\',\'' + sp0.id + '\')">' +
+                    '<h4>' + sp0.name + '</h4>' +
+                    '<p>Client: ' + sp0.client + ' | Given: ' + rs(spLed.received) + ' | Client Due: ' + rs(spLed.clientPending) + ' | Net Balance: <strong>' + rs(spLed.netBal) + '</strong></p>' +
+                  '</div>' +
+                  (canEditMoney ?
+                    '<div class="item-act">' +
+                      '<button class="btn b5" onclick="act(\'editSite\',\'' + sp0.id + '\')">Edit Project</button>' +
+                      '<button class="btn b4" onclick="act(\'delSite\',\'' + sp0.id + '\')">Delete Project</button>' +
+                    '</div>' : '') +
                 '</div>';
             }
           } else if (db.tab === 'estimate') {
@@ -707,7 +921,11 @@
             var stHtml = '';
             for (var sti = 0; sti < db.staff.length; sti++) {
               var sf = db.staff[sti];
-              stHtml += '<div class="item"><strong>' + sf.name + '</strong> (' + sf.role + ') | Mob: ' + sf.phone + ' | Salary: ' + rs(sf.salary) + ' | Paid: ' + rs(sf.paid) + ' | Due: <strong>' + rs((Number(sf.salary) || 0) - (Number(sf.paid) || 0)) + '</strong></div>';
+              stHtml +=
+                '<div class="item">' +
+                  '<strong>' + sf.name + '</strong> (' + sf.role + ') | Mob: ' + sf.phone + ' | Salary: ' + rs(sf.salary) + ' | Paid: ' + rs(sf.paid) + ' | Due: <strong>' + rs((Number(sf.salary) || 0) - (Number(sf.paid) || 0)) + '</strong>' +
+                  '<div class="item-act"><button class="btn b5" onclick="act(\'editStaff\',' + sti + ')">Edit</button><button class="btn b4" onclick="act(\'delStaff\',' + sti + ')">Delete</button></div>' +
+                '</div>';
             }
             main +=
               '<div class="card">' +
@@ -725,7 +943,11 @@
             var oeHtml = '';
             for (var oi = 0; oi < db.officeExp.length; oi++) {
               var oe0 = db.officeExp[oi];
-              oeHtml += '<div class="item"><strong>[' + oe0.cat + ']</strong> ' + oe0.note + ' - ' + rs(oe0.amt) + imgHtml(oe0.photo, 'thumb') + '</div>';
+              oeHtml +=
+                '<div class="item">' +
+                  '<strong>[' + oe0.cat + ']</strong> ' + oe0.note + ' - ' + rs(oe0.amt) + imgHtml(oe0.photo, 'thumb') +
+                  '<div class="item-act"><button class="btn b5" onclick="act(\'editOe\',' + oi + ')">Edit</button><button class="btn b4" onclick="act(\'delOe\',' + oi + ')">Delete</button></div>' +
+                '</div>';
             }
             main +=
               '<div class="card">' +
@@ -763,21 +985,22 @@
                   '<strong>' + ux.name + '</strong> (' + ux.role + ') | Login ID/Mob: <strong>' + ux.phone + '</strong> | Password/PIN: <strong>' + (isOwner ? ux.pin : '••••') + '</strong>' +
                   ' | Payment Edit: <strong>' + (uxOwner || ux.editMoney ? 'Authorized' : 'Restricted') + '</strong>' +
                   (isOwner ?
-                    '<div style="margin-top:6px;"><button class="btn b5" onclick="act(\'replaceUser\',\'' + ux.id + '\')">Replace Name/Phone</button> ' +
-                    (!uxOwner ? '<button class="btn b3" onclick="act(\'togglePerm\',\'' + ux.id + '\')">' + (ux.editMoney ? 'Revoke Payment Edit' : 'Authorize Payment Edit') + '</button>' : '') +
+                    '<div class="item-act"><button class="btn b5" onclick="act(\'replaceUser\',\'' + ux.id + '\')">Edit / Replace</button> ' +
+                    (!uxOwner ? '<button class="btn b3" onclick="act(\'togglePerm\',\'' + ux.id + '\')">' + (ux.editMoney ? 'Revoke Payment Edit' : 'Authorize Payment Edit') + '</button> <button class="btn b4" onclick="act(\'delUser\',\'' + ux.id + '\')">Delete</button>' : '') +
                     '</div>' : '') +
                 '</div>';
             }
             main +=
               '<div class="card">' +
+                '<h4>Install as Standalone App (Phone & Desktop)</h4>' +
+                '<button class="btn b2" onclick="act(\'installApp\')">📲 Install Standalone App</button>' +
+              '</div>' +
+              '<div class="card">' +
                 '<h4>Site Engineer Direct Access Link</h4>' +
                 '<input value="' + engUrl + '" readonly />' +
                 '<button class="btn b1" onclick="act(\'copyEng\')">Copy Link</button>' +
               '</div>' +
-              '<div class="folder">' +
-                '<h4>📁 Folder: Login ID & Password / PIN Directory</h4>' +
-                uListHtml +
-              '</div>' +
+              '<div class="folder"><h4>📁 Folder: Login ID & Password / PIN Directory</h4>' + uListHtml + '</div>' +
               '<div class="card">' +
                 '<h4>Company Logo & Profile</h4>' +
                 '<div class="row">' +
@@ -793,7 +1016,11 @@
         app.innerHTML =
           '<div class="top">' +
             '<div>' + imgHtml(db.logo, 'logo') + '<strong>' + db.company + '</strong> <span style="font-size:12px;color:#cbd5e1;">(' + db.place + ')</span> | ' + u.name + ' - ' + u.role + '</div>' +
-            '<div><button class="btn b5" onclick="act(\'lock\')">Lock</button> <button class="btn b5" onclick="act(\'reset\')">Reset Cache</button></div>' +
+            '<div>' +
+              (deferredInstallPrompt ? '<button class="btn b2" onclick="act(\'installApp\')">Install App</button> ' : '') +
+              '<button class="btn b5" onclick="act(\'lock\')">Lock</button> ' +
+              '<button class="btn b5" onclick="act(\'reset\')">Reset Cache</button>' +
+            '</div>' +
           '</div>' +
           '<div class="nav">' +
             '<button class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="act(\'tab\',\'projects\')">Projects</button>' +
@@ -844,10 +1071,7 @@
           var lpin = String(document.getElementById('inLoginPin').value || '').trim();
           for (var i = 0; i < db.users.length; i++) {
             if (clean(db.users[i].phone) === lph) {
-              if (db.users[i].pin && lpin && db.users[i].pin !== lpin) {
-                alert('Incorrect Password / PIN');
-                return;
-              }
+              if (db.users[i].pin && lpin && db.users[i].pin !== lpin) { alert('Incorrect Password / PIN'); return; }
               db.uid = db.users[i].id;
               db.msg = 'Authenticated as ' + db.users[i].name + ' (' + db.users[i].role + ')';
               render();
@@ -858,202 +1082,9 @@
           return;
         }
 
-        if (type === 'lock') { db.uid = ''; db.emergencyOverride = false; db.msg = ''; render(); return; }
-        if (type === 'tab') { db.sid = ''; db.tab = val; db.msg = ''; }
-        else if (type === 'stab') { db.stab = val; db.msg = ''; }
-        else if (type === 'openSite') {
-          db.sid = val;
-          db.stab = 'overview';
-          db.msg = '';
-          var os = getSite();
-          if (os) {
-            var l0 = siteLedger(os);
-            pushNotif(os.name + ' | Given: ' + rs(l0.received) + ' | Outflow: ' + rs(l0.totalOut) + ' | Balance: ' + rs(l0.netBal));
-          }
-        } else if (type === 'back') { db.sid = ''; db.msg = ''; }
-        else if (type === 'reset') {
-          try { localStorage.clear(); } catch (e) {}
-          location.reload();
-          return;
-        } else if (type === 'copyEng') {
-          var uLink = window.location.origin + window.location.pathname + '?role=engineer';
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(uLink).catch(function () {});
-          db.msg = 'Copied: ' + uLink;
-        } else if (type === 'toggleEmergency' && isOwner) {
-          db.emergencyOverride = !db.emergencyOverride;
-          db.msg = db.emergencyOverride ? 'Emergency Correction Mode ON' : 'Protected View-Only Mode ON';
-        } else if (type === 'applyEmergencyEdit' && s && isOwner) {
-          s.received = Number(document.getElementById('inEmRec').value) || 0;
-          s.contract = Number(document.getElementById('inEmCon').value) || 0;
-          db.emergencyOverride = false;
-          var le = siteLedger(s);
-          pushNotif('EMERGENCY CORRECTION (' + s.name + ') | Given: ' + rs(le.received) + ' | Outflow: ' + rs(le.totalOut) + ' | Balance: ' + rs(le.netBal));
-          db.msg = 'Emergency correction applied & file locked back to View-Only';
-        } else if (type === 'saveSnapshot' && s) {
-          var ls = siteLedger(s);
-          if (!Array.isArray(db.archiveSnapshots)) db.archiveSnapshots = [];
-          db.archiveSnapshots.unshift({
-            time: TODAY_STR + ' (Saved)',
-            site: s.name,
-            given: ls.received,
-            outflow: ls.totalOut,
-            bal: ls.netBal
-          });
-          db.msg = 'Permanent snapshot saved safely';
-        } else if (type === 'copyBackupText' && s) {
-          var lb = siteLedger(s);
-          var txt = db.company + ' | ' + s.name + ' | Client: ' + s.client + ' | Given: ' + rs(lb.received) + ' | Outflow: ' + rs(lb.totalOut) + ' (Mat ' + rs(lb.pur) + ', Lab ' + rs(lb.lab) + ', Sub ' + rs(lb.subPaid) + ', AddWorks ' + rs(lb.addWorkAmt) + ') | Balance: ' + rs(lb.netBal);
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
-          db.msg = 'Backup text copied — paste into Mail or Drive anytime';
-        } else if (type === 'calcFullEst') {
-          var ar = Number(document.getElementById('inEstAr').value) || 0;
-          var rt = Number(document.getElementById('inEstRt').value) || 0;
-          var sep = Number(document.getElementById('inEstSeptic').value) || 0;
-          var cmp = Number(document.getElementById('inEstComp').value) || 0;
-          var tnk = Number(document.getElementById('inEstTank').value) || 0;
-          var bsh = Number(document.getElementById('inEstBaseH').value) || 0;
-          var mainA = ar * rt;
-          var addA = sep + cmp + tnk + bsh;
-          var grand = mainA + addA;
-          var box = document.getElementById('estFullBox');
-          box.style.display = 'block';
-          box.innerHTML =
-            'Main Building (' + ar + ' × ' + rs(rt) + '): <strong>' + rs(mainA) + '</strong><br/>' +
-            'Additional Works (Septic ' + rs(sep) + ' + Compound ' + rs(cmp) + ' + Water Tank ' + rs(tnk) + ' + Basement Height ' + rs(bsh) + '): <strong>' + rs(addA) + '</strong><br/>' +
-            'Grand Total Estimate: <strong style="color:#059669;">' + rs(grand) + '</strong>';
-          return;
-        } else if (type === 'addWorkItem' && s) {
-          var awt = document.getElementById('selAwType').value;
-          var awa = Number(document.getElementById('inAwAmt').value) || 0;
-          var awd = document.getElementById('inAwDetail').value.trim() || awt;
-          if (!s.addWorks) s.addWorks = [];
-          s.addWorks.unshift({ date: TODAY_STR, workType: awt, detail: awd, amt: awa });
-          var la = siteLedger(s);
-          pushNotif(s.name + ' | Additional Work (' + awt + '): ' + rs(awa) + ' | Total Outflow: ' + rs(la.totalOut) + ' | Balance: ' + rs(la.netBal));
-          db.msg = 'Additional work saved & synced to Last File';
-        } else if (type === 'saveComp' && isOwner) {
-          db.company = document.getElementById('inCompName').value.trim() || db.company;
-          db.msg = 'Company updated';
-        } else if (type === 'addStaff') {
-          var sn = document.getElementById('inStName').value.trim();
-          if (sn) {
-            db.staff.unshift({
-              name: sn, role: document.getElementById('inStRole').value.trim() || 'Staff',
-              phone: clean(document.getElementById('inStPh').value), salary: Number(document.getElementById('inStSal').value) || 0, paid: 0
-            });
-            db.msg = 'Staff added';
-          }
-        } else if (type === 'addOe') {
-          var oeA = Number(document.getElementById('inOeAmt').value) || 0;
-          var oeC = document.getElementById('selOeCat').value;
-          db.officeExp.unshift({ date: TODAY_STR, cat: oeC, note: document.getElementById('inOeNote').value.trim() || 'Expense', amt: oeA, photo: db.draftOePhoto || '' });
-          db.draftOePhoto = '';
-          pushNotif('Office/Vehicle (' + oeC + ') spent ' + rs(oeA));
-          db.msg = 'Expense saved';
-        } else if (type === 'savePay' && s && canEditMoney) {
-          s.contract = Number(document.getElementById('inEditCon').value) || 0;
-          s.received = Number(document.getElementById('inEditRec').value) || 0;
-          var l1 = siteLedger(s);
-          pushNotif(s.name + ' | Client Given: ' + rs(l1.received) + ' | Total Outflow: ' + rs(l1.totalOut) + ' | Balance: ' + rs(l1.netBal));
-          db.msg = 'Payment updated & synced to Last File';
-        } else if (type === 'transfer' && s && canEditMoney) {
-          var toId = document.getElementById('selTrSite').value;
-          var trAmt = Number(document.getElementById('inTrAmt').value) || 0;
-          if (toId && trAmt > 0) {
-            for (var tx = 0; tx < db.sites.length; tx++) {
-              if (db.sites[tx].id === toId) {
-                s.trOut = (Number(s.trOut) || 0) + trAmt;
-                db.sites[tx].trIn = (Number(db.sites[tx].trIn) || 0) + trAmt;
-                pushNotif(rs(trAmt) + ' transferred from ' + s.name + ' to ' + db.sites[tx].name);
-                db.msg = rs(trAmt) + ' transferred';
-                break;
-              }
-            }
-          }
-        } else if (type === 'replaceUser' && isOwner) {
-          for (var ru = 0; ru < db.users.length; ru++) {
-            if (db.users[ru].id === val) {
-              var nn = prompt('New Name:', db.users[ru].name);
-              var np = prompt('New Mobile:', db.users[ru].phone);
-              if (nn && nn.trim()) db.users[ru].name = nn.trim();
-              if (np && clean(np).length >= 10) db.users[ru].phone = clean(np);
-              db.msg = 'User replaced';
-              break;
-            }
-          }
-        } else if (type === 'togglePerm' && isOwner) {
-          for (var tp = 0; tp < db.users.length; tp++) {
-            if (db.users[tp].id === val) {
-              db.users[tp].editMoney = !db.users[tp].editMoney;
-              db.msg = 'Authorization updated for ' + db.users[tp].name;
-              break;
-            }
-          }
-        } else if (type === 'addSite' && canEditMoney) {
-          var pn = document.getElementById('inProjName').value.trim();
-          if (!pn) return;
-          var bObj = {};
-          for (var bi2 = 0; bi2 < db.tradesList.length; bi2++) bObj[db.tradesList[bi2]] = 180000;
-          db.sites.unshift({
-            id: 's' + Date.now(), name: pn, client: document.getElementById('inProjCli').value.trim() || 'Client',
-            contract: 2500000, received: 0, trOut: 0, trIn: 0, budgets: bObj,
-            addWorks: [], pur: [], lab: [], sub: [], docs: [], dpr: []
-          });
-          db.msg = 'Project created';
-        } else if (type === 'saveBud' && s) {
-          var bt = document.getElementById('selBudTr').value;
-          s.budgets[bt] = Number(document.getElementById('inBudAmt').value) || 0;
-          db.msg = 'Budget fixed for ' + bt;
-        } else if (type === 'addPur' && s) {
-          var pDt = document.getElementById('inPurDate').value || TODAY_STR;
-          var pt = document.getElementById('selPurTr').value;
-          var pa = Number(document.getElementById('inPurAmt').value) || 0;
-          var pm = document.getElementById('selMat').value;
-          s.pur.unshift({ date: pDt, party: document.getElementById('inSup').value.trim() || 'Supplier', item: pm, trade: pt, amt: pa });
-          var l2 = siteLedger(s);
-          pushNotif(s.name + ' | ' + pm + ' (' + pt + ') spent ' + rs(pa) + ' | Today Outflow: ' + rs(l2.todayOut) + ' | Net Balance: ' + rs(l2.netBal));
-          db.msg = 'Material saved & synced to Last File';
-        } else if (type === 'addSub' && s) {
-          var stTr = document.getElementById('selSubTr').value;
-          var subNm = document.getElementById('inSubName').value.trim() || 'Contractor';
-          var subAg = Number(document.getElementById('inSubAgr').value) || 0;
-          var subPd = Number(document.getElementById('inSubPaid').value) || 0;
-          s.sub.unshift({ date: TODAY_STR, name: subNm, trade: stTr, agreed: subAg, paid: subPd });
-          var l3 = siteLedger(s);
-          pushNotif(s.name + ' | ' + subNm + ' (' + stTr + ') paid ' + rs(subPd) + ' (Bal: ' + rs(subAg - subPd) + ') | Net Balance: ' + rs(l3.netBal));
-          db.msg = 'Contractor saved & synced to Last File';
-        } else if (type === 'addLab' && s) {
-          var lDt = document.getElementById('inLabDate').value || TODAY_STR;
-          var lt = document.getElementById('selLabTr').value;
-          var lk = document.getElementById('selLabType').value;
-          var lnm = document.getElementById('inLabName').value.trim() || (lk === 'extra' ? 'Extra Worker' : 'Team');
-          var lwk = Number(document.getElementById('inLabWk').value) || 1;
-          var lwg = Number(document.getElementById('inLabWg').value) || 0;
-          var labA = lwk * lwg;
-          s.lab.unshift({ date: lDt, team: lnm, isExtra: lk === 'extra', trade: lt, workers: lwk, wage: lwg });
-          var l4 = siteLedger(s);
-          pushNotif(s.name + ' | ' + lnm + ' (' + lt + ') ' + lwk + '×' + rs(lwg) + '=' + rs(labA) + ' | Today Outflow: ' + rs(l4.todayOut) + ' | Net Balance: ' + rs(l4.netBal));
-          db.msg = 'Labour saved & synced to Last File';
-        } else if (type === 'addDpr' && s) {
-          var dd = document.getElementById('inDprDate').value || TODAY_STR;
-          var dw = document.getElementById('inDprWork').value.trim() || 'Site update';
-          s.dpr.unshift({ date: dd, work: dw, by: u.name, photo: db.draftPhoto || '' });
-          db.draftPhoto = '';
-          pushNotif(s.name + ' | DPR (' + dd + '): ' + dw);
-          db.msg = 'DPR saved in Date Folder & synced to Last File';
-        } else if (type === 'addDoc' && s) {
-          var df = document.getElementById('selDocFolder').value;
-          var finp = document.getElementById('inDocFile');
-          var fn = (finp && finp.files && finp.files[0]) ? finp.files[0].name : 'file';
-          var dt = document.getElementById('inDocTitle').value.trim() || fn;
-          s.docs.unshift({ folder: df, title: dt, fname: fn, date: TODAY_STR });
-          db.msg = 'Saved into folder: ' + df;
-        }
-        render();
-      };
-
-      render();
-    })();
-  </script>
-</body>
-</html>
+        if (type === 'installApp') {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; render(); });
+          } else {
+            db.msg = 'Android/Chrome: Browser menu (⋮) -> "Install app" or 
