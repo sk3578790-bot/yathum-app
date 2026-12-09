@@ -67,22 +67,19 @@
         return y + '-' + m + '-' + d;
       }
       var TODAY = getTodayIso();
-      var STORAGE_KEY = 'yathum_pro_v16';
+      var STORAGE_KEY = 'yathum_pro_v17';
       var db = {
         uid: '',
         tab: 'projects',
         sid: '',
         stab: 'allinone',
-        masterSub: 'all',
         msg: '',
         notif: 'Client & Address Edit + Staff/Site Engineer Salary Edit + AI Assistant + Auto-Updating Vasthu Calendar ready.',
         draftPhoto: '',
-        draftOePhoto: '',
         logo: '',
         company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
         place: 'Devakottai, Tamil Nadu',
         materials: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood', 'Interior'],
-        trades: ['Paint / Painter', 'M-Sand & Sand (Civil Labour)', 'Steel & Centring (Carpenter)', 'Bar Bender', 'Tiles', 'Wood', 'Interior', 'Additional Works'],
         addWorkTypes: ['1. செப்டிக் டேங்க் (Septic Tank)', '2. காம்பவுண்ட் வால் (Compound Wall)', '3. தண்ணி டேங்க் (Water Tank / Sump)', '4. பேஸ்மெண்ட் ஹைட் உயர்த்துவது (Basement Height)'],
         users: [
           { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', pin: '1234', editMoney: true },
@@ -186,24 +183,21 @@
       }
 
       function ledger(s) {
-        var pur = 0, lab = 0, workersCount = 0, extraLab = 0, subPaid = 0, subAgreed = 0, addW = 0, overdueCount = 0;
+        var pur = 0, lab = 0, workersCount = 0, subPaid = 0, addW = 0;
         (s.pur || []).forEach(function (x) { pur += Number(x.amt) || 0; });
         (s.lab || []).forEach(function (x) {
           var wk = Number(x.workers) || 0;
-          var a = wk * (Number(x.wage) || 0);
           workersCount += wk;
-          lab += a;
-          if (x.isExtra) extraLab += a;
+          lab += wk * (Number(x.wage) || 0);
         });
-        (s.sub || []).forEach(function (x) { subAgreed += Number(x.agreed) || 0; subPaid += Number(x.paid) || 0; });
+        (s.sub || []).forEach(function (x) { subPaid += Number(x.paid) || 0; });
         (s.addWorks || []).forEach(function (w) { addW += Number(w.amt) || 0; });
-        (s.schedules || []).forEach(function (sc) { if (sc.status === 'Overdue') overdueCount += 1; });
         var rec = (Array.isArray(s.receipts) && s.receipts.length > 0)
           ? s.receipts.reduce(function (acc, r) { return acc + (Number(r.amt) || 0); }, 0)
           : (Number(s.received) || 0);
         var con = Number(s.contract) || 0;
         var out = pur + lab + subPaid + addW;
-        return { contract: con, received: rec, clientDue: con - rec, pur: pur, lab: lab, workersCount: workersCount, extraLab: extraLab, subAgreed: subAgreed, subPaid: subPaid, subDue: subAgreed - subPaid, addW: addW, out: out, bal: rec - out, overdueCount: overdueCount };
+        return { contract: con, received: rec, clientDue: con - rec, pur: pur, lab: lab, workersCount: workersCount, addW: addW, out: out, bal: rec - out };
       }
 
       function makeUpiUri(upiOrPhone, name, amt, note) {
@@ -253,12 +247,51 @@
             ' | Stock/Mat: ' + lastPur +
             ' | Due: ' + rs(l.clientDue);
         }
-        var totalSites = db.sites.length;
         var nextVasthu = getAutoVasthuList()[0];
         return (custom ? custom + ' — ' : '') +
-          'Active Projects: ' + totalSites +
+          'Active Projects: ' + db.sites.length +
           ' | Staff Count: ' + db.staff.length +
           (nextVasthu ? ' | Next Vasthu: ' + nextVasthu.date + ' (' + nextVasthu.title + ')' : '');
+      }
+
+      function computeAiEstimate() {
+        var sq = Number(document.getElementById('inPlanSq') && document.getElementById('inPlanSq').value) || 0;
+        var rt = Number(document.getElementById('inPlanRt') && document.getElementById('inPlanRt').value) || 0;
+        var txt = String((document.getElementById('inPlanTxt') && document.getElementById('inPlanTxt').value) || '').toLowerCase();
+        var base = sq * rt;
+        var extras = 0;
+        var gathered = [];
+        var rules = [
+          { k: 'steel', a: sq * 110, l: 'Steel' },
+          { k: 'cement', a: sq * 85, l: 'Cement' },
+          { k: 'sand', a: sq * 75, l: 'Sand' },
+          { k: 'tile', a: sq * 100, l: 'Tiles' },
+          { k: 'granite', a: sq * 80, l: 'Granite' },
+          { k: 'wood', a: sq * 120, l: 'Wood' },
+          { k: 'paint', a: sq * 70, l: 'Paint' },
+          { k: 'interior', a: sq * 150, l: 'Interior' },
+          { k: 'septic', a: 65000, l: 'Septic Tank' },
+          { k: 'compound', a: 120000, l: 'Compound Wall' },
+          { k: 'sump', a: 55000, l: 'Sump / Tank' },
+          { k: 'portico', a: 90000, l: 'Portico' }
+        ];
+        rules.forEach(function (r) {
+          if (txt.indexOf(r.k) !== -1) {
+            extras += r.a;
+            gathered.push(r.l);
+          }
+        });
+        var stdTotal = base + Math.round(extras * 0.25);
+        return {
+          sq: sq,
+          rt: rt,
+          base: base,
+          extras: extras,
+          gathered: gathered.length ? gathered.join(', ') : 'Standard Residential Scope',
+          budget: Math.round(stdTotal * 0.88),
+          standard: stdTotal,
+          premium: Math.round(stdTotal * 1.18)
+        };
       }
 
       function render() {
@@ -318,7 +351,7 @@
                 '<div class="card"><h4>Site Labour &amp; Weekly Work Report (Live Edit)</h4>' +
                   (s.lab.length ? s.lab.map(function (lb, i) {
                     var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-                    return '<div class="item"><strong>Site: ' + esc(s.name) + '</strong> | <strong>' + esc(lb.team) + '</strong> — <strong>' + lb.workers + ' Workers</strong> × ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong><br/><small>Work Report: ' + esc(lb.workDone || 'Site work') + ' | Mode: ' + esc(lb.mode || 'GPay / UPI') + (lb.upi ? ' | UPI: ' + esc(lb.upi) : '') + '</small>' +
+                    return '<div class="item"><strong>Site: ' + esc(s.name) + '</strong> | <strong>' + esc(lb.team) + '</strong> — <strong>' + lb.workers + ' Workers</strong> x ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong><br/><small>Work Report: ' + esc(lb.workDone || 'Site work') + ' | Mode: ' + esc(lb.mode || 'GPay / UPI') + (lb.upi ? ' | UPI: ' + esc(lb.upi) : '') + '</small>' +
                       '<div class="item-act">' + (lb.upi ? '<button class="btn b2" onclick="act(\'payLabUpi\',' + i + ')">Pay / Copy UPI</button>' : '') + '<button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit Labour / Report / UPI</button><button class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF Bill</button><button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div></div>';
                   }).join('') : '<div class="item">No labour entries yet</div>') +
                 '</div>' +
@@ -351,10 +384,10 @@
             main += '<div class="card"><h4>Material, Stock &amp; UPI Payment</h4><div class="row"><div><label>Material</label><select id="selMat">' + db.materials.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></div><div><label>Stock / Quantity</label><input id="inStock" placeholder="e.g. 50 Bags / 2 Ton" /></div><div><label>Supplier</label><input id="inSup" placeholder="Supplier" /></div><div><label>Amount (Rs.)</label><input id="inPurAmt" type="number" value="10000" /></div><div><label>UPI ID / Mobile</label><input id="inPurUpi" placeholder="upi@bank or phone" /></div></div><button class="btn b2" onclick="act(\'addPur\')">Save Material &amp; Stock</button>' +
               s.pur.map(function (p, i) { return '<div class="item"><strong>' + p.item + '</strong> (' + (p.stockQty || 'Stock') + ') - ' + p.party + ' - <strong>' + rs(p.amt) + '</strong> ' + (p.upi ? '| UPI: ' + p.upi : '') + ' <button class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI</button> <button class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit</button> <button class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
           } else if (db.stab === 'labour') {
-            main += '<div class="card"><h4>Labour Report, Wage &amp; UPI</h4><div class="row"><div><label>Team / Name</label><input id="inLabNm" placeholder="Mason / Labour" /></div><div><label>Work Report</label><input id="inLabWr" placeholder="Today work done" /></div><div><label>Workers × Wage</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div><div><label>UPI ID / Mobile</label><input id="inLabUpi" placeholder="upi@bank or phone" /></div></div><button class="btn b1" onclick="act(\'addLab\')">Save Labour Report</button>' +
+            main += '<div class="card"><h4>Labour Report, Wage &amp; UPI</h4><div class="row"><div><label>Team / Name</label><input id="inLabNm" placeholder="Mason / Labour" /></div><div><label>Work Report</label><input id="inLabWr" placeholder="Today work done" /></div><div><label>Workers x Wage</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div><div><label>UPI ID / Mobile</label><input id="inLabUpi" placeholder="upi@bank or phone" /></div></div><button class="btn b1" onclick="act(\'addLab\')">Save Labour Report</button>' +
               s.lab.map(function (lb, i) {
                 var amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-                return '<div class="item"><strong>' + lb.team + '</strong> (' + (lb.workDone || 'Work') + ') — ' + lb.workers + ' × ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong> ' + (lb.upi ? '| UPI: ' + lb.upi : '') + ' <button class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF Bill</button> <button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button> <button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div>';
+                return '<div class="item"><strong>' + lb.team + '</strong> (' + (lb.workDone || 'Work') + ') — ' + lb.workers + ' x ' + rs(lb.wage) + ' = <strong>' + rs(amt) + '</strong> ' + (lb.upi ? '| UPI: ' + lb.upi : '') + ' <button class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF Bill</button> <button class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button> <button class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div>';
               }).join('') + '</div>';
           } else if (db.stab === 'addworks') {
             main += '<div class="card"><h4>Additional Works (1-4)</h4><div class="row"><div><label>Type</label><select id="selAw">' + db.addWorkTypes.map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select></div><div><label>Amount (Rs.)</label><input id="inAwAmt" type="number" value="50000" /></div></div><label>Detail</label><input id="inAwDt" placeholder="Details" /><button class="btn b2" onclick="act(\'addAw\')">+ Add</button>' +
@@ -451,7 +484,7 @@
             main +=
               '<div class="card">' +
                 '<h4>Mobile Home Screen Shortcut (Owner &amp; Site Engineer)</h4>' +
-                '<div class="item"><strong>1. Android (Chrome):</strong> Open the app URL in Chrome -&gt; tap <strong>⋮ (3 dots)</strong> top-right -&gt; tap <strong>Add to Home screen</strong> -&gt; tap <strong>Install / Add</strong>. Icon appears on mobile home screen.</div>' +
+                '<div class="item"><strong>1. Android (Chrome):</strong> Open the app URL in Chrome -&gt; tap <strong>3 dots</strong> top-right -&gt; tap <strong>Add to Home screen</strong> -&gt; tap <strong>Install / Add</strong>. Icon appears on mobile home screen.</div>' +
                 '<div class="item"><strong>2. iPhone (Safari):</strong> Open the app URL in Safari -&gt; tap <strong>Share</strong> icon -&gt; scroll &amp; tap <strong>Add to Home Screen</strong> -&gt; tap <strong>Add</strong>.</div>' +
                 '<div class="item"><strong>3. Staff Follow-up Flow:</strong> Site Engineer &amp; Office staff tap the home screen shortcut -&gt; enter their registered Mobile Number &amp; PIN (set &amp; controlled by Owner) -&gt; open Project -&gt; update Schedule, Material Stock, Labour Report &amp; DPR photos directly.</div>' +
               '</div>';
@@ -492,41 +525,6 @@
         r.readAsDataURL(f);
       };
 
-      function computeAiEstimate() {
-        var sq = Number(document.getElementById('inPlanSq').value) || 0;
-        var rt = Number(document.getElementById('inPlanRt').value) || 0;
-        var txt = String((document.getElementById('inPlanTxt') && document.getElementById('inPlanTxt').value) || '').toLowerCase();
-        var base = sq * rt;
-        var extras = 0, gathered = [];
-        var checks = [
-          { keys: ['steel', 'tmt', 'rod'], amt: sq * 110, lbl: 'TMT Steel' },
-          { keys: ['cement'], amt: sq * 85, lbl: 'Cement' },
-          { keys: ['sand', 'm-sand', 'river sand'], amt: sq * 75, lbl: 'Sand / M-Sand' },
-          { keys: ['tile', 'granite', 'vitrified'], amt: sq * 100, lbl: 'Tiles & Granite' },
-          { keys: ['wood', 'teak', 'door', 'window'], amt: sq * 120, lbl: 'Wood & Joinery' },
-          { keys: ['paint', 'putty', 'primer'], amt: sq * 70, lbl: 'Paint & Putty' },
-          { keys: ['interior', 'cupboard', 'wardrobe', 'kitchen'], amt: sq * 150, lbl: 'Interior Works' },
-          { keys: ['septic', 'compound', 'sump', 'tank', 'portico', 'basement'], amt: 95000, lbl: 'Site / Tank / Wall / Portico' }
-        ];
-        checks.forEach(function (c) {
-          if (c.keys.some(function (k) { return txt.indexOf(k) !== -1; })) {
-            extras += c.amt;
-            gathered.push(c.lbl);
-          }
-        });
-        var stdTotal = base + Math.round(extras * 0.25);
-        return {
-          sq: sq,
-          rt: rt,
-          base: base,
-          extras: extras,
-          gathered: gathered.length ? gathered.join(', ') : 'Standard Residential Scope',
-          budget: Math.round(stdTotal * 0.88),
-          standard: stdTotal,
-          premium: Math.round(stdTotal * 1.18)
-        };
-      }
-
       window.act = function (type, val) {
         var u = user(), isOwner = u && u.role === 'MD / Owner', canMoney = isOwner || (u && u.editMoney === true), s = site();
         if (type === 'login') {
@@ -553,9 +551,8 @@
           db.msg = 'Client name & address updated';
         } else if (type === 'genAiNote' && s) {
           var pr = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
-          var aiTxt = buildAiSupportText(s, pr);
           var box = document.getElementById('aiSupportBox');
-          if (box) { box.style.display = 'block'; box.innerHTML = '<strong>AI Support Note:</strong> ' + esc(aiTxt); }
+          if (box) { box.style.display = 'block'; box.innerHTML = '<strong>AI Support Note:</strong> ' + esc(buildAiSupportText(s, pr)); }
           return;
         } else if (type === 'addAiToDpr' && s) {
           var pr2 = document.getElementById('inAiPrompt') ? document.getElementById('inAiPrompt').value : '';
@@ -604,11 +601,13 @@
         } else if (type === 'runAiPlan') {
           var est = computeAiEstimate();
           var outEl = document.getElementById('aiPlanOut');
-          outEl.style.display = 'block';
-          outEl.innerHTML =
-            '<div><strong>Gathered Plan / Agreement Scope:</strong> ' + esc(est.gathered) + '</div>' +
-            '<div style="font-size:12px;color:#475569;margin-top:4px;">Area: ' + est.sq + ' Sq.Ft × ' + rs(est.rt) + ' = ' + rs(est.base) + (est.extras ? ' | Scope Weight: ' + rs(est.extras) : '') + '</div>' +
-            '<div class="row3"><div class="kpi"><div>Budget (-12%)</div><strong>' + rs(est.budget) + '</strong></div><div class="kpi"><div>Auto-Estimate (Standard)</div><strong style="color:#059669;">' + rs(est.standard) + '</strong></div><div class="kpi"><div>Premium (+18%)</div><strong style="color:#4f46e5;">' + rs(est.premium) + '</strong></div></div>';
+          if (outEl) {
+            outEl.style.display = 'block';
+            outEl.innerHTML =
+              '<div><strong>Gathered Plan / Agreement Scope:</strong> ' + esc(est.gathered) + '</div>' +
+              '<div style="font-size:12px;color:#475569;margin-top:4px;">Area: ' + est.sq + ' Sq.Ft x ' + rs(est.rt) + ' = ' + rs(est.base) + (est.extras ? ' | Scope Weight: ' + rs(est.extras) : '') + '</div>' +
+              '<div class="row3"><div class="kpi"><div>Budget (-12%)</div><strong>' + rs(est.budget) + '</strong></div><div class="kpi"><div>Auto-Estimate (Standard)</div><strong style="color:#059669;">' + rs(est.standard) + '</strong></div><div class="kpi"><div>Premium (+18%)</div><strong style="color:#4f46e5;">' + rs(est.premium) + '</strong></div></div>';
+          }
           return;
         } else if (type === 'saveAiEstToProject' && s && canMoney) {
           var est2 = computeAiEstimate();
@@ -621,7 +620,7 @@
           return;
         } else if (type === 'pdfLab' && s && s.lab[val]) {
           var lb = s.lab[val], amt = (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-          openPdfBill('LABOUR BILL (PDF)', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Team:</strong> ' + esc(lb.team)], '<tr><td>' + esc(lb.team) + ' (' + lb.workers + ' × ' + rs(lb.wage) + ')</td><td>' + esc(lb.date) + '</td><td><strong>' + rs(amt) + '</strong></td></tr>', 'Total Labour: <strong>' + rs(amt) + '</strong>');
+          openPdfBill('LABOUR BILL (PDF)', ['<strong>Project:</strong> ' + esc(s.name), '<strong>Team:</strong> ' + esc(lb.team)], '<tr><td>' + esc(lb.team) + ' (' + lb.workers + ' x ' + rs(lb.wage) + ')</td><td>' + esc(lb.date) + '</td><td><strong>' + rs(amt) + '</strong></td></tr>', 'Total Labour: <strong>' + rs(amt) + '</strong>');
           return;
         } else if (type === 'waClient' && s && canMoney) {
           var l2 = ledger(s);
@@ -679,4 +678,18 @@
           s.dpr.unshift({ date: document.getElementById('inDprDt').value || getTodayIso(), work: document.getElementById('inDprTx').value.trim() || 'Progress', by: u.name, photo: db.draftPhoto || '' });
           db.draftPhoto = ''; db.msg = 'DPR saved';
         } else if (type === 'delDpr' && s) { s.dpr.splice(val, 1); db.msg = 'DPR deleted'; }
-        e
+        else if (type === 'addSite' && canMoney) {
+          var pn = document.getElementById('inPN').value.trim();
+          if (pn) {
+            db.sites.unshift({
+              id: 's' + Date.now(),
+              name: pn,
+              client: document.getElementById('inPC').value.trim() || 'Client',
+              clientPhone: '',
+              clientAddress: (document.getElementById('inPAddr') && document.getElementById('inPAddr').value.trim()) || '',
+              contract: Number(document.getElementById('inPCon').value) || 2500000,
+              received: 0,
+              receipts: [],
+              schedules: [],
+              addWorks: [],
+              pur: 
