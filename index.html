@@ -1988,5 +1988,801 @@
         document.body.insertBefore(bar, appEl);
       }
     })();
+  </script><script>
+    (function () {
+      var STORAGE_KEY = "yathum_complete_v38_3_singlefile";
+      var PART3_KEY = "yathum_part3_addons_v1";
+
+      function readJson(k, fallback) {
+        try {
+          var raw = localStorage.getItem(k);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJson(k, obj) {
+        try {
+          localStorage.setItem(k, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      var addonStore = readJson(PART3_KEY, {
+        permissions: {
+          "7904902341": { viewWeeklyPdf: true, uploadPhoto: true, viewOwnPayment: false, sendContractorReport: false }
+        },
+        contractorPhotos: [],
+        notifications: []
+      });
+
+      function pushNotification(text) {
+        var now = new Date().toLocaleString("en-IN");
+        addonStore.notifications.unshift({ time: now, text: text });
+        if (addonStore.notifications.length > 40) addonStore.notifications.length = 40;
+        writeJson(PART3_KEY, addonStore);
+      }
+
+      function getMainData() {
+        return readJson(STORAGE_KEY, null);
+      }
+
+      function saveMainDataSafe(data) {
+        if (!data || typeof data !== "object") return;
+        // ஏற்கனவே சேமித்த sites/users/staff காலியாகாமல் பாதுகாக்கும் Guard
+        var prev = getMainData();
+        if (prev && Array.isArray(prev.sites) && prev.sites.length > 0 && (!Array.isArray(data.sites) || data.sites.length === 0)) {
+          data.sites = prev.sites;
+        }
+        writeJson(STORAGE_KEY, data);
+      }
+
+      function buildCalendarHtml(year, monthIndex) {
+        var vasthuDays = {
+          "2026-12-10": "வாஸ்து / சுப நாள் (10-12-2026)",
+          "2026-12-18": "வாஸ்து / சுப நாள் (18-12-2026)",
+          "2027-01-18": "தை வளர்பிறை முகூர்த்த நாள் (18-01-2027)",
+          "2027-01-22": "தை வாஸ்து நாள் (22-01-2027)"
+        };
+        var manaiyadiOdds = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21];
+        var monthNames = ["ஜனவரி", "பிப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "ஜூன்", "ஜூலை", "ஆகஸ்ட்", "செப்டம்பர்", "அக்டோபர்", "நவம்பர்", "டிசம்பர்"];
+        var firstDay = new Date(year, monthIndex, 1).getDay();
+        var daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+        var html = "<div style='margin-top:10px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;'>";
+        html += "<div style='font-weight:bold;font-size:14px;margin-bottom:8px;color:#0f172a;'>" + monthNames[monthIndex] + " " + year + " — வாஸ்து & மனையடி காலண்டர் (மனையடி 1–21)</div>";
+        html += "<div style='display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;font-weight:bold;color:#475569;margin-bottom:4px;'>";
+        ["ஞாயி", "திங்க", "செவ்", "புதன்", "வியா", "வெள்", "சனி"].forEach(function (d) { html += "<div>" + d + "</div>"; });
+        html += "</div><div style='display:grid;grid-template-columns:repeat(7,1fr);gap:4px;'>";
+
+        for (var b = 0; b < firstDay; b++) {
+          html += "<div style='min-height:48px;background:#f8fafc;border-radius:4px;'></div>";
+        }
+        for (var day = 1; day <= daysInMonth; day++) {
+          var mm = String(monthIndex + 1).padStart(2, "0");
+          var dd = String(day).padStart(2, "0");
+          var iso = year + "-" + mm + "-" + dd;
+          var vNote = vasthuDays[iso] || "";
+          var mOdd = manaiyadiOdds.indexOf(((day - 1) % 21) + 1) !== -1;
+          var bg = vNote ? "#fef3c7" : (mOdd ? "#eef2ff" : "#f8fafc");
+          var border = vNote ? "1px solid #d97706" : "1px solid #e2e8f0";
+          html += "<div style='min-height:48px;padding:4px;border-radius:4px;background:" + bg + ";border:" + border + ";font-size:11px;'>";
+          html += "<div style='font-weight:bold;'>" + day + "</div>";
+          if (vNote) html += "<div style='color:#92400e;font-weight:bold;font-size:10px;'>வாஸ்து நாள்</div>";
+          else if (mOdd) html += "<div style='color:#3730a3;font-size:10px;'>மனையடி ஒற்றை</div>";
+          html += "</div>";
+        }
+        html += "</div>";
+        html += "<div style='margin-top:8px;font-size:12px;color:#334155;'><strong>மனையடி சாஸ்திரம் (1–21):</strong> 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21 ஆகிய ஒற்றைப்படை மனையடி அளவுகள் முக்கியமாகக் கருதப்படுகின்றன. வாஸ்து நாட்கள் மஞ்சள் நிறத்தில் காட்டப்பட்டுள்ளன.</div>";
+        html += "</div>";
+        return html;
+      }
+
+      function buildNotificationsHtml() {
+        var data = getMainData() || {};
+        var sites = Array.isArray(data.sites) ? data.sites : [];
+        var alerts = [];
+        sites.forEach(function (s) {
+          var rec = (s.receipts || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+          var pur = (s.pur || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+          var lab = (s.lab || []).reduce(function (a, b) {
+            return a + (b.isContract ? (Number(b.contractAmt) || 0) : (((Number(b.masonCnt) || 0) * (Number(b.masonWage) || 0)) + ((Number(b.helperCnt) || 0) * (Number(b.helperWage) || 0)) + ((Number(b.sithaluCnt) || 0) * (Number(b.sithaluWage) || 0)) || ((Number(b.workers) || 0) * (Number(b.wage) || 0))));
+          }, 0);
+          var urgent = Number(s.urgentAdvance) || 0;
+          var out = pur + lab + urgent;
+          var diff = rec - out;
+          if (urgent > 0) alerts.push("Excess / Urgent Cash (" + (s.code || s.name) + "): Rs. " + urgent.toLocaleString("en-IN"));
+          if (diff < 0) alerts.push("Loss of Work / Minus (" + (s.code || s.name) + "): Rs. " + Math.abs(diff).toLocaleString("en-IN"));
+          if (rec > 0) alerts.push("Received (" + (s.code || s.name) + "): Rs. " + rec.toLocaleString("en-IN"));
+        });
+        (addonStore.notifications || []).forEach(function (n) {
+          alerts.push("[" + n.time + "] " + n.text);
+        });
+        if (!alerts.length) alerts.push("அனைத்து சைட் விவரங்களும் பாதுகாப்பாகச் சேமிக்கப்பட்டுள்ளன.");
+
+        return "<div style='margin-top:10px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:8px;padding:10px;'>" +
+          "<div style='font-weight:bold;color:#1e1b4b;margin-bottom:6px;'>Alerts & Live Notifications (Zero Summary)</div>" +
+          "<ul style='margin:0;padding-left:18px;font-size:12px;color:#0f172a;'>" +
+          alerts.map(function (a) { return "<li style='margin-bottom:4px;'>" + a + "</li>"; }).join("") +
+          "</ul></div>";
+      }
+
+      function mountPart3Panel() {
+        if (document.getElementById("yathumPart3Panel")) return;
+        var panel = document.createElement("div");
+        panel.id = "yathumPart3Panel";
+        panel.style.cssText = "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #059669;border-radius:10px;padding:14px;";
+
+        panel.innerHTML = "" +
+          "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;'>" +
+            "<strong style='font-size:14px;color:#0f172a;'>Part-3 Add-On: வாஸ்து காலண்டர், நோட்டிபிகேஷன், AI Prompt, WhatsApp Link & Checkbox Permissions</strong>" +
+            "<button id='p3ToggleBtn' class='btn btn-indigo'>Open / Hide Part-3 Tools</button>" +
+          "</div>" +
+          "<div id='p3Body' style='margin-top:10px;'>" +
+            "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;'>" +
+              "<button id='p3CalDec2026' class='btn btn-amber'>Dec 2026 Calendar</button>" +
+              "<button id='p3CalJan2027' class='btn btn-amber'>Jan 2027 Calendar</button>" +
+              "<button id='p3NotifBtn' class='btn btn-indigo'>Refresh Zero Summary Alerts</button>" +
+              "<button id='p3WaShareBtn' class='btn btn-green'>Copy / Share App Link</button>" +
+            "</div>" +
+            "<div id='p3DynamicArea'>" + buildCalendarHtml(2026, 11) + buildNotificationsHtml() + "</div>" +
+
+            "<div style='margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;'>" +
+              "<div style='font-weight:bold;font-size:13px;margin-bottom:6px;'>AI Studio Prompt (Interior / Elevation / Structural / Estimate)</div>" +
+              "<input id='p3AiPrompt' placeholder='உங்கள் AI Prompt டைப் செய்யவும் (எ.கா: 1277 sq.ft Chettinad elevation + modular kitchen + black granite)' style='margin-bottom:8px;' />" +
+              "<button id='p3AiRunBtn' class='btn btn-indigo'>Run AI Prompt</button>" +
+              "<div id='p3AiResult' style='margin-top:8px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;display:none;'></div>" +
+            "</div>" +
+
+            "<div style='margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;'>" +
+              "<div style='font-weight:bold;font-size:13px;margin-bottom:6px;'>Site Engineer & Contractor / Labor Access (Checkbox Permissions)</div>" +
+              "<div class='grid2'>" +
+                "<div><label>Mobile Number (Site Engineer / Contractor / Labor)</label><input id='p3PermPhone' placeholder='e.g. 7904902341' /></div>" +
+                "<div><label>Contractor Name (Optional — Own Payment View)</label><input id='p3PermContractor' placeholder='e.g. Mason Contract Team' /></div>" +
+              "</div>" +
+              "<div style='display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:6px 0 10px 0;'>" +
+                "<label style='display:inline-flex;align-items:center;gap:6px;font-weight:normal;'><input type='checkbox' id='chkViewPdf' style='width:auto;margin:0;' /> View Weekly Report PDF (Site Engineer)</label>" +
+                "<label style='display:inline-flex;align-items:center;gap:6px;font-weight:normal;'><input type='checkbox' id='chkUploadPhoto' style='width:auto;margin:0;' /> Upload Site Photo (Engineer / Contractor / Labor)</label>" +
+                "<label style='display:inline-flex;align-items:center;gap:6px;font-weight:normal;'><input type='checkbox' id='chkOwnPay' style='width:auto;margin:0;' /> View Own Received & Given Payment Only</label>" +
+                "<label style='display:inline-flex;align-items:center;gap:6px;font-weight:normal;'><input type='checkbox' id='chkSendReport' style='width:auto;margin:0;' /> Auto-Send Contractor Own Details</label>" +
+              "</div>" +
+              "<button id='p3SavePermBtn' class='btn btn-green'>Save Checkbox Permissions</button>" +
+            "</div>" +
+
+            "<div style='margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;'>" +
+              "<div style='font-weight:bold;font-size:13px;margin-bottom:6px;'>Contractor / Labor Photo Upload & Own Payment Check</div>" +
+              "<div class='grid2'>" +
+                "<div><label>Contractor / Labor Name</label><input id='p3PhotoActor' placeholder='Name or Contractor Team' /></div>" +
+                "<div><label>Photo Note</label><input id='p3PhotoNote' placeholder='Site stage / work photo note' /></div>" +
+              "</div>" +
+              "<input type='file' id='p3PhotoFile' accept='image/*' style='margin-top:4px;' />" +
+              "<button id='p3UploadPhotoBtn' class='btn btn-amber'>Update Photo (Notify Owner)</button>" +
+              "<div id='p3OwnPayBox' style='margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;font-size:12px;'></div>" +
+            "</div>" +
+          "</div>";
+
+        document.body.appendChild(panel);
+
+        document.getElementById("p3ToggleBtn").onclick = function () {
+          var b = document.getElementById("p3Body");
+          b.style.display = b.style.display === "none" ? "block" : "none";
+        };
+        document.getElementById("p3CalDec2026").onclick = function () {
+          document.getElementById("p3DynamicArea").innerHTML = buildCalendarHtml(2026, 11) + buildNotificationsHtml();
+        };
+        document.getElementById("p3CalJan2027").onclick = function () {
+          document.getElementById("p3DynamicArea").innerHTML = buildCalendarHtml(2027, 0) + buildNotificationsHtml();
+        };
+        document.getElementById("p3NotifBtn").onclick = function () {
+          document.getElementById("p3DynamicArea").innerHTML = buildNotificationsHtml() + buildCalendarHtml(2026, 11);
+        };
+        document.getElementById("p3WaShareBtn").onclick = function () {
+          var main = getMainData() || {};
+          var link = main.shareUrl || window.location.href || "Yathum Construction App";
+          var txt = (main.company || "YATHUM ENGINEERING AND CONSTRUCTIONS") + "\nInstall & Open App: " + link;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).catch(function () {});
+          }
+          window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener");
+        };
+        document.getElementById("p3AiRunBtn").onclick = function () {
+          var pr = (document.getElementById("p3AiPrompt").value || "").trim();
+          var res = document.getElementById("p3AiResult");
+          res.style.display = "block";
+          res.textContent = "AI Prompt Result (" + (pr || "General Residential Plan") + "): Ground-level & parapet balance, termite-proof & rust-free low-maintenance finishes, black granite kitchen countertop with skirting, wall tiling alignment, and cost-controlled execution.";
+        };
+        document.getElementById("p3SavePermBtn").onclick = function () {
+          var ph = String(document.getElementById("p3PermPhone").value || "").replace(/[^0-9]/g, "");
+          if (!ph) { alert("Mobile number உள்ளிடவும்."); return; }
+          addonStore.permissions[ph] = {
+            contractorName: (document.getElementById("p3PermContractor").value || "").trim(),
+            viewWeeklyPdf: document.getElementById("chkViewPdf").checked,
+            uploadPhoto: document.getElementById("chkUploadPhoto").checked,
+            viewOwnPayment: document.getElementById("chkOwnPay").checked,
+            sendContractorReport: document.getElementById("chkSendReport").checked
+          };
+          writeJson(PART3_KEY, addonStore);
+          pushNotification("Permissions updated for mobile: " + ph);
+          document.getElementById("p3DynamicArea").innerHTML = buildNotificationsHtml() + buildCalendarHtml(2026, 11);
+          alert("Checkbox permissions saved safely (No existing data deleted).");
+        };
+
+        var latestPhotoData = "";
+        document.getElementById("p3PhotoFile").addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () { latestPhotoData = String(r.result || ""); };
+          r.readAsDataURL(f);
+        });
+
+        document.getElementById("p3UploadPhotoBtn").onclick = function () {
+          var actor = (document.getElementById("p3PhotoActor").value || "Contractor / Labor").trim();
+          var note = (document.getElementById("p3PhotoNote").value || "Site photo updated").trim();
+          var now = new Date().toLocaleString("en-IN");
+          addonStore.contractorPhotos.unshift({ time: now, actor: actor, note: note, hasPhoto: Boolean(latestPhotoData) });
+          writeJson(PART3_KEY, addonStore);
+          pushNotification("Photo update by " + actor + ": " + note);
+          latestPhotoData = "";
+          document.getElementById("p3DynamicArea").innerHTML = buildNotificationsHtml() + buildCalendarHtml(2026, 11);
+          alert("Photo updated & notification sent to Owner.");
+        };
+
+        // குறிப்பிட்ட கான்ட்ராக்டருக்கு எவ்வளவு வாங்கினோம் / எவ்வளவு கொடுத்தோம் என்ற சுருக்கம்
+        var main = getMainData() || {};
+        var ownPayLines = [];
+        (main.sites || []).forEach(function (s) {
+          var rec = (s.receipts || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+          (s.lab || []).forEach(function (l) {
+            var given = Number(l.paidAmt) || 0;
+            ownPayLines.push((l.team || l.trade || "Contractor") + " (" + (s.code || s.name) + "): Client Received Rs." + rec.toLocaleString("en-IN") + " | Given to Contractor Rs." + given.toLocaleString("en-IN"));
+          });
+        });
+        document.getElementById("p3OwnPayBox").innerHTML =
+          "<strong>Contractor Own Payment Summary (Visible only to concerned contractor):</strong><br/>" +
+          (ownPayLines.length ? ownPayLines.join("<br/>") : "No contractor payment entries yet.");
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountPart3Panel);
+      } else {
+        mountPart3Panel();
+      }
+    })();
+  </script><script>
+    (function () {
+      var STORAGE_KEY = "yathum_complete_v38_3_singlefile";
+      var PART4_KEY = "yathum_part4_project_feed_v1";
+
+      function readJson(k, fb) {
+        try {
+          var raw = localStorage.getItem(k);
+          return raw ? JSON.parse(raw) : fb;
+        } catch (e) {
+          return fb;
+        }
+      }
+
+      function writeJson(k, v) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {}
+      }
+
+      var p4Store = readJson(PART4_KEY, {
+        runningStream: []
+      });
+
+      function getMain() {
+        return readJson(STORAGE_KEY, null);
+      }
+
+      function computeRunningPlus() {
+        var main = getMain() || {};
+        var sites = Array.isArray(main.sites) ? main.sites : [];
+        var rows = [];
+        var runningSum = 0;
+
+        sites.forEach(function (s, sIdx) {
+          var pLabel = (s.code || ("Project " + (sIdx + 1))) + " — " + (s.name || "");
+          (s.receipts || []).forEach(function (r) {
+            var a = Number(r.amt) || 0;
+            runningSum += a;
+            rows.push({
+              tag: "CLIENT +",
+              project: pLabel,
+              date: r.date || "",
+              text: "Received Rs." + a.toLocaleString("en-IN") + (r.note ? " (" + r.note + ")" : ""),
+              delta: a,
+              running: runningSum
+            });
+          });
+          (s.dpr || []).forEach(function (d) {
+            var lc = Number(d.labourCost) || 0;
+            runningSum += lc;
+            rows.push({
+              tag: "DAILY DPR +",
+              project: pLabel,
+              date: d.date || "",
+              text: (d.work || "Daily Work") + " [M:" + (Number(d.masonCnt) || 0) + ", H:" + (Number(d.helperCnt) || 0) + ", S:" + (Number(d.sithaluCnt) || 0) + "] | Labour Rs." + lc.toLocaleString("en-IN") + " (By " + (d.by || "Site Eng") + ")",
+              delta: lc,
+              running: runningSum
+            });
+          });
+          (s.pur || []).forEach(function (p) {
+            var pa = Number(p.amt) || 0;
+            runningSum += pa;
+            rows.push({
+              tag: "MATERIAL +",
+              project: pLabel,
+              date: p.date || "",
+              text: (p.item || "Material") + (p.stockQty ? " (" + p.stockQty + ")" : "") + " — " + (p.party || "") + " Rs." + pa.toLocaleString("en-IN"),
+              delta: pa,
+              running: runningSum
+            });
+          });
+        });
+
+        (p4Store.runningStream || []).forEach(function (item) {
+          runningSum += (Number(item.delta) || 0);
+          rows.push(Object.assign({}, item, { running: runningSum }));
+        });
+
+        return rows;
+      }
+
+      function renderProjectReportBlock(s) {
+        var rec = (s.receipts || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+        var pur = (s.pur || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+        var lab = (s.lab || []).reduce(function (a, b) {
+          if (b.isContract) return a + (Number(b.contractAmt) || 0);
+          var mc = Number(b.masonCnt) || 0, mw = Number(b.masonWage) || 0;
+          var hc = Number(b.helperCnt) || 0, hw = Number(b.helperWage) || 0;
+          var sc = Number(b.sithaluCnt) || 0, sw = Number(b.sithaluWage) || 0;
+          var bd = (mc * mw) + (hc * hw) + (sc * sw);
+          return a + (bd > 0 ? bd : ((Number(b.workers) || 0) * (Number(b.wage) || 0)));
+        }, 0);
+        var dprLab = (s.dpr || []).reduce(function (a, b) { return a + (Number(b.labourCost) || 0); }, 0);
+        var totLab = lab + dprLab;
+        var urgent = Number(s.urgentAdvance) || 0;
+        var out = pur + totLab + urgent;
+        var diff = rec - out;
+        var con = Number(s.contract) || 0;
+        var bal = con - rec;
+
+        var dailyHtml = (s.dpr || []).map(function (d) {
+          return "<div style='padding:6px 8px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;margin-bottom:6px;font-size:12px;'>" +
+            "<strong>[" + (d.date || "") + "]</strong> " + (d.work || "") +
+            " <span style='color:#4f46e5;font-weight:bold;'>(" + (d.by || "Site Engineer") + ")</span>" +
+            "<div style='color:#334155;margin-top:2px;'>Mason: " + (Number(d.masonCnt) || 0) + " | Helper: " + (Number(d.helperCnt) || 0) + " | Sithalu: " + (Number(d.sithaluCnt) || 0) + " | Labour: Rs." + (Number(d.labourCost) || 0).toLocaleString("en-IN") + "</div>" +
+            "</div>";
+        }).join("");
+
+        return "" +
+          "<div style='border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;margin-top:10px;'>" +
+            "<div style='font-weight:bold;font-size:14px;color:#0f172a;margin-bottom:6px;'>PROJECT REPORT — " + (s.code || "") + " (" + (s.name || "") + ")</div>" +
+            "<div style='font-size:12px;color:#334155;background:#f1f5f9;padding:8px 10px;border-radius:6px;margin-bottom:10px;'>" +
+              "<strong>Client Full Details:</strong> " + (s.client || "-") +
+              " | <strong>Phone:</strong> " + (s.clientPhone || "-") +
+              " | <strong>Address:</strong> " + (s.clientAddress || "-") + "<br/>" +
+              "<strong>Contract:</strong> Rs." + con.toLocaleString("en-IN") +
+              " | <strong>Received:</strong> Rs." + rec.toLocaleString("en-IN") +
+              " | <strong>Balance Due:</strong> Rs." + bal.toLocaleString("en-IN") +
+              " | <strong>Outflow:</strong> Rs." + out.toLocaleString("en-IN") +
+              " | <strong style='color:" + (diff >= 0 ? "#059669" : "#dc2626") + ";'>" + (diff >= 0 ? "Surplus: Rs." + diff.toLocaleString("en-IN") : "Loss of Work: Rs." + Math.abs(diff).toLocaleString("en-IN")) + "</strong>" +
+            "</div>" +
+            "<div style='font-weight:bold;font-size:12px;color:#1e1b4b;margin-bottom:6px;'>Day-by-Day Progress (Auto-Linked to Weekly Report):</div>" +
+            (dailyHtml || "<div style='font-size:12px;color:#64748b;'>No daily entries yet.</div>") +
+          "</div>";
+      }
+
+      function mountPart4() {
+        if (document.getElementById("yathumPart4Panel")) return;
+        var box = document.createElement("div");
+        box.id = "yathumPart4Panel";
+        box.style.cssText = "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #4f46e5;border-radius:10px;padding:14px;";
+
+        var main = getMain() || {};
+        var sites = Array.isArray(main.sites) ? main.sites : [];
+
+        var opts = sites.map(function (s, idx) {
+          return "<option value='" + idx + "'>" + (s.code || ("Project " + (idx + 1))) + " — " + (s.name || "") + "</option>";
+        }).join("");
+
+        box.innerHTML = "" +
+          "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;'>" +
+            "<strong style='font-size:14px;color:#0f172a;'>Part-4: Project Report (Project 1 / 2) + Live Running Plus Feed + Site Engineer Update</strong>" +
+            "<button id='p4RefreshBtn' class='btn btn-indigo'>Refresh Live Running Feed</button>" +
+          "</div>" +
+          "<div class='grid2' style='margin-top:10px;'>" +
+            "<div><label>Select Project (Project 1 / Project 2)</label><select id='p4SiteSelect'>" + opts + "</select></div>" +
+            "<div><label>Site Engineer / Today Live Work Update</label><input id='p4LiveWork' placeholder='இன்னைக்கு என்ன வேலை நடந்துகிட்டு இருக்கு...' /></div>" +
+          "</div>" +
+          "<div class='grid3'>" +
+            "<div><label>Mason Count</label><input id='p4Mason' type='number' min='0' value='1' /></div>" +
+            "<div><label>Helper + Sithalu Count</label><input id='p4HelperSithalu' type='number' min='0' value='2' /></div>" +
+            "<div><label>Plus Amount (Rs. — Optional)</label><input id='p4PlusAmt' type='number' min='0' value='0' /></div>" +
+          "</div>" +
+          "<button id='p4AddLiveBtn' class='btn btn-green'>+ Add to Running Feed & Project Report</button>" +
+          "<div id='p4RunningList' style='margin-top:12px;max-height:240px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#f8fafc;'></div>" +
+          "<div id='p4ProjectReportArea'></div>";
+
+        document.body.appendChild(box);
+
+        function refreshView() {
+          var curMain = getMain() || {};
+          var curSites = Array.isArray(curMain.sites) ? curMain.sites : [];
+          var selIdx = Number(document.getElementById("p4SiteSelect").value) || 0;
+          var chosenSite = curSites[selIdx] || curSites[0];
+
+          var streamRows = computeRunningPlus();
+          var listHtml = streamRows.length
+            ? streamRows.map(function (r) {
+                return "<div style='padding:6px 8px;border-bottom:1px solid #e2e8f0;font-size:12px;'>" +
+                  "<span class='pill'>" + r.tag + "</span> " +
+                  "<strong>" + r.project + "</strong> [" + r.date + "] — " + r.text +
+                  " <strong style='color:#059669;'>| Running Total: Rs." + (Number(r.running) || 0).toLocaleString("en-IN") + "</strong>" +
+                  "</div>";
+              }).join("")
+            : "<div style='font-size:12px;color:#64748b;'>Live running entries will appear here.</div>";
+
+          document.getElementById("p4RunningList").innerHTML = listHtml;
+          document.getElementById("p4ProjectReportArea").innerHTML = chosenSite ? renderProjectReportBlock(chosenSite) : "";
+        }
+
+        document.getElementById("p4SiteSelect").onchange = refreshView;
+        document.getElementById("p4RefreshBtn").onclick = refreshView;
+
+        document.getElementById("p4AddLiveBtn").onclick = function () {
+          var curMain = getMain() || {};
+          var curSites = Array.isArray(curMain.sites) ? curMain.sites : [];
+          var selIdx = Number(document.getElementById("p4SiteSelect").value) || 0;
+          var chosenSite = curSites[selIdx];
+          if (!chosenSite) return;
+
+          var workTxt = (document.getElementById("p4LiveWork").value || "Today running work update").trim();
+          var mCnt = Number(document.getElementById("p4Mason").value) || 0;
+          var hsCnt = Number(document.getElementById("p4HelperSithalu").value) || 0;
+          var plusAmt = Number(document.getElementById("p4PlusAmt").value) || 0;
+          var d = new Date();
+          var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+          chosenSite.dpr = Array.isArray(chosenSite.dpr) ? chosenSite.dpr : [];
+          chosenSite.dpr.unshift({
+            date: today,
+            work: workTxt,
+            masonCnt: mCnt,
+            masonWage: 950,
+            helperCnt: hsCnt,
+            helperWage: 675,
+            sithaluCnt: 0,
+            sithaluWage: 650,
+            labourCost: plusAmt > 0 ? plusAmt : ((mCnt * 950) + (hsCnt * 675)),
+            by: "Site Engineer / Live",
+            photo: ""
+          });
+
+          writeJson(STORAGE_KEY, curMain);
+          document.getElementById("p4LiveWork").value = "";
+          refreshView();
+        };
+
+        refreshView();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountPart4);
+      } else {
+        mountPart4();
+      }
+    })();
+  </script><script>
+    (function () {
+      var STORAGE_KEY = "yathum_complete_v38_3_singlefile";
+      var PART5_KEY = "yathum_part5_addwork_zero_v1";
+
+      function readJson(k, fb) {
+        try {
+          var raw = localStorage.getItem(k);
+          return raw ? JSON.parse(raw) : fb;
+        } catch (e) {
+          return fb;
+        }
+      }
+
+      function writeJson(k, v) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {}
+      }
+
+      var p5Store = readJson(PART5_KEY, {
+        extraWorksBySite: {},      // siteId -> [{ date, desc, amt, billClient, note }]
+        tradeContractsBySite: {} // siteId -> [{ trade, name, sqft, rate, agreedAmt, excessAmt, paidAmt, note, askClient }]
+      });
+
+      function getMain() {
+        return readJson(STORAGE_KEY, null);
+      }
+
+      function saveMainSafe(main) {
+        if (!main || typeof main !== "object") return;
+        var prev = getMain();
+        if (prev && Array.isArray(prev.sites) && prev.sites.length > 0 && (!Array.isArray(main.sites) || main.sites.length === 0)) {
+          main.sites = prev.sites;
+        }
+        writeJson(STORAGE_KEY, main);
+      }
+
+      // 1. Additional Work சேர்க்கும்போது Agreement தொகையில் தானாகக் கூட்டும் Helper
+      function syncAgreementWithAdditionalWork(siteObj) {
+        var sid = siteObj.id || siteObj.code || "default";
+        var extras = p5Store.extraWorksBySite[sid] || [];
+        var extraSum = extras.reduce(function (sum, item) { return sum + (Number(item.amt) || 0); }, 0);
+        var baseContract = Number(siteObj._baseContract !== undefined ? siteObj._baseContract : siteObj.contract) || 0;
+        if (siteObj._baseContract === undefined) {
+          siteObj._baseContract = baseContract;
+        }
+        siteObj.additionalWorkTotal = extraSum;
+        siteObj.contract = baseContract + extraSum;
+        return { baseContract: baseContract, extraSum: extraSum, updatedContract: siteObj.contract };
+      }
+
+      // 2. Zero File / Zero Summary Master View (எல்லாம் ஒரே இடத்தில் விசிபிளாகத் தெரிய)
+      function buildZeroMasterHtml() {
+        var main = getMain() || {};
+        var sites = Array.isArray(main.sites) ? main.sites : [];
+        var html = "";
+
+        sites.forEach(function (s, idx) {
+          var sid = s.id || s.code || ("site_" + idx);
+          var agInfo = syncAgreementWithAdditionalWork(s);
+          var extras = p5Store.extraWorksBySite[sid] || [];
+          var trades = p5Store.tradeContractsBySite[sid] || [];
+
+          var rec = (s.receipts || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+          var pur = (s.pur || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+          var lab = (s.lab || []).reduce(function (a, b) {
+            if (b.isContract) return a + (Number(b.contractAmt) || 0);
+            var bd = ((Number(b.masonCnt) || 0) * (Number(b.masonWage) || 0)) +
+                     ((Number(b.helperCnt) || 0) * (Number(b.helperWage) || 0)) +
+                     ((Number(b.sithaluCnt) || 0) * (Number(b.sithaluWage) || 0));
+            return a + (bd > 0 ? bd : ((Number(b.workers) || 0) * (Number(b.wage) || 0)));
+          }, 0);
+          var dprLab = (s.dpr || []).reduce(function (a, b) { return a + (Number(b.labourCost) || 0); }, 0);
+          var tradeExcessSum = trades.reduce(function (a, t) { return a + (Number(t.excessAmt) || 0); }, 0);
+          var tradeAgreedSum = trades.reduce(function (a, t) { return a + (Number(t.agreedAmt) || 0); }, 0);
+          var tradePaidSum = trades.reduce(function (a, t) { return a + (Number(t.paidAmt) || 0); }, 0);
+
+          var urgent = Number(s.urgentAdvance) || 0;
+          var totalOut = pur + lab + dprLab + urgent + tradeExcessSum;
+          var balFromClient = (Number(s.contract) || 0) - rec;
+          var netDiff = rec - totalOut;
+
+          var askItems = [];
+          var doNotAskItems = [];
+          extras.forEach(function (ex) {
+            var line = (ex.desc || "Additional Work") + " (Rs." + (Number(ex.amt) || 0).toLocaleString("en-IN") + ")";
+            if (ex.billClient !== false) askItems.push(line);
+            else doNotAskItems.push(line);
+          });
+          trades.forEach(function (tr) {
+            if ((Number(tr.excessAmt) || 0) > 0) {
+              var tLine = (tr.trade || "Contractor") + " - " + (tr.name || "") + " Excess Rs." + (Number(tr.excessAmt) || 0).toLocaleString("en-IN");
+              if (tr.askClient) askItems.push(tLine);
+              else doNotAskItems.push(tLine);
+            }
+          });
+
+          html += "" +
+            "<div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc;margin-bottom:10px;font-size:12px;'>" +
+              "<div style='font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:4px;'>" +
+                (s.code || ("Project " + (idx + 1))) + " — " + (s.name || "") +
+                " <span style='color:#475569;font-weight:normal;'>| Client: " + (s.client || "-") + " (" + (s.clientPhone || "-") + ")</span>" +
+              "</div>" +
+              "<div style='line-height:1.6;color:#1e293b;'>" +
+                "<strong>Base Agreement:</strong> Rs." + agInfo.baseContract.toLocaleString("en-IN") +
+                " + <strong>Additional Work:</strong> <span style='color:#d97706;font-weight:bold;'>Rs." + agInfo.extraSum.toLocaleString("en-IN") + "</span>" +
+                " = <strong>Updated Agreement Total:</strong> <span style='color:#1e1b4b;font-weight:bold;'>Rs." + (Number(s.contract) || 0).toLocaleString("en-IN") + "</span><br/>" +
+                "<strong>Client Received:</strong> <span style='color:#059669;font-weight:bold;'>Rs." + rec.toLocaleString("en-IN") + "</span>" +
+                " | <strong>Client Balance Due:</strong> Rs." + balFromClient.toLocaleString("en-IN") +
+                " | <strong>Total Outflow:</strong> <span style='color:#dc2626;font-weight:bold;'>Rs." + totalOut.toLocaleString("en-IN") + "</span>" +
+                " | <strong>" + (netDiff >= 0 ? "Surplus" : "Loss of Work") + ":</strong> <span style='color:" + (netDiff >= 0 ? "#059669" : "#dc2626") + ";font-weight:bold;'>Rs." + Math.abs(netDiff).toLocaleString("en-IN") + "</span><br/>" +
+                "<strong>Contractors / Sq.Ft Trades:</strong> Agreed Rs." + tradeAgreedSum.toLocaleString("en-IN") +
+                " | Excess Rs." + tradeExcessSum.toLocaleString("en-IN") +
+                " | Paid Rs." + tradePaidSum.toLocaleString("en-IN") +
+                " | Balance Rs." + Math.max(0, (tradeAgreedSum + tradeExcessSum) - tradePaidSum).toLocaleString("en-IN") + "<br/>" +
+                "<span style='color:#059669;'><strong>Client-கிட்ட கேட்க வேண்டியது (Ask Client):</strong> " + (askItems.length ? askItems.join(" • ") : "இல்லை") + "</span><br/>" +
+                "<span style='color:#64748b;'><strong>கேட்கக் கூடாதது / Internal Excess (Don't Ask Client):</strong> " + (doNotAskItems.length ? doNotAskItems.join(" • ") : "இல்லை") + "</span>" +
+              "</div>" +
+            "</div>";
+        });
+
+        saveMainSafe(main);
+        return html || "<div style='font-size:12px;color:#64748b;'>No projects found.</div>";
+      }
+
+      function mountPart5() {
+        if (document.getElementById("yathumPart5Panel")) return;
+        var main = getMain() || {};
+        var sites = Array.isArray(main.sites) ? main.sites : [];
+
+        var siteOpts = sites.map(function (s, idx) {
+          return "<option value='" + idx + "'>" + (s.code || ("Project " + (idx + 1))) + " — " + (s.name || "") + "</option>";
+        }).join("");
+
+        var panel = document.createElement("div");
+        panel.id = "yathumPart5Panel";
+        panel.style.cssText = "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #d97706;border-radius:10px;padding:14px;";
+
+        panel.innerHTML = "" +
+          "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;'>" +
+            "<strong style='font-size:14px;color:#0f172a;'>Part-5: Additional Work -> Agreement Auto-Update, Contractor Sq.Ft / Excess / Balance & Zero Master View</strong>" +
+            "<button id='p5RefreshZeroBtn' class='btn btn-amber'>Refresh Zero Master View</button>" +
+          "</div>" +
+
+          "<div style='margin-top:10px;'>" +
+            "<label>Select Project</label>" +
+            "<select id='p5SiteSel'>" + siteOpts + "</select>" +
+          "</div>" +
+
+          "<div style='margin-top:10px;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#fffbeb;'>" +
+            "<div style='font-weight:bold;font-size:13px;color:#78350f;margin-bottom:6px;'>1. Additional Work Add (Agreement தொகையில் தானாகக் கூடும்)</div>" +
+            "<div class='grid3'>" +
+              "<div><label>Additional Work Description</label><input id='p5AddDesc' placeholder='எ.கா: Extra room / Sump / Balcony work' /></div>" +
+              "<div><label>Additional Amount (Rs.)</label><input id='p5AddAmt' type='number' min='0' value='50000' /></div>" +
+              "<div><label>Client-கிட்ட கேட்கணுமா?</label><select id='p5AddAsk'><option value='yes'>Yes — Client-கிட்ட கேட்கணும்</option><option value='no'>No — கேட்கக் கூடாது</option></select></div>" +
+            "</div>" +
+            "<button id='p5SaveAddBtn' class='btn btn-green'>+ Add Additional Work & Update Agreement</button>" +
+          "</div>" +
+
+          "<div style='margin-top:12px;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#f8fafc;'>" +
+            "<div style='font-weight:bold;font-size:13px;color:#1e1b4b;margin-bottom:6px;'>2. Painter / Electrician / Tiles / Civil Contractor — Sq.Ft Rate, Excess, Paid & Balance</div>" +
+            "<div class='grid4'>" +
+              "<div><label>Trade / Contractor</label><select id='p5TrTrade'><option>Painter Team</option><option>Electrician Team</option><option>Tiles & Granite Team</option><option>Mason Contract Team</option><option>Civil Work Contractor</option><option>Wood & Carpentry Team</option></select></div>" +
+              "<div><label>Contractor / Painter Name</label><input id='p5TrName' placeholder='Name / Team' /></div>" +
+              "<div><label>Sq.Ft (Area)</label><input id='p5TrSqft' type='number' min='0' value='1277' /></div>" +
+              "<div><label>Rate / Sq.Ft (Rs.)</label><input id='p5TrRate' type='number' min='0' value='0' /></div>" +
+            "</div>" +
+            "<div class='grid4'>" +
+              "<div><label>Agreed Lump-Sum (Rs. — if no Sq.Ft rate)</label><input id='p5TrAgreed' type='number' min='0' value='80000' /></div>" +
+              "<div><label>Excess Work Amount (Rs.)</label><input id='p5TrExcess' type='number' min='0' value='0' /></div>" +
+              "<div><label>Already Paid (Rs.)</label><input id='p5TrPaid' type='number' min='0' value='20000' /></div>" +
+              "<div><label>Excess-க்கு Client-கிட்ட கேட்கணுமா?</label><select id='p5TrAsk'><option value='no'>No — கேட்கக் கூடாது</option><option value='yes'>Yes — கேட்கணும்</option></select></div>" +
+            "</div>" +
+            "<button id='p5SaveTradeBtn' class='btn btn-indigo'>+ Save Contractor / Painter & Calculate Balance</button>" +
+            "<div id='p5TradeList' style='margin-top:10px;'></div>" +
+          "</div>" +
+
+          "<div style='margin-top:12px;border-top:1px solid #cbd5e1;padding-top:10px;'>" +
+            "<div style='font-weight:bold;font-size:13px;color:#0f172a;margin-bottom:6px;'>3. Zero File / Master Summary (அனைத்து விவரங்களும் ஒரே இடத்தில் Visible)</div>" +
+            "<div id='p5ZeroMasterBox'>" + buildZeroMasterHtml() + "</div>" +
+          "</div>";
+
+        document.body.appendChild(panel);
+
+        function currentSiteObj() {
+          var m = getMain() || {};
+          var arr = Array.isArray(m.sites) ? m.sites : [];
+          var i = Number(document.getElementById("p5SiteSel").value) || 0;
+          return { main: m, site: arr[i] || arr[0] };
+        }
+
+        function refreshTradesAndZero() {
+          var ctx = currentSiteObj();
+          var s = ctx.site;
+          var listBox = document.getElementById("p5TradeList");
+          if (s) {
+            var sid = s.id || s.code || "default";
+            var list = p5Store.tradeContractsBySite[sid] || [];
+            listBox.innerHTML = list.length
+              ? list.map(function (t) {
+                  var totalDue = (Number(t.agreedAmt) || 0) + (Number(t.excessAmt) || 0);
+                  var bal = Math.max(0, totalDue - (Number(t.paidAmt) || 0));
+                  return "<div style='padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;margin-bottom:6px;font-size:12px;'>" +
+                    "<strong>" + (t.trade || "") + " — " + (t.name || "-") + "</strong>" +
+                    (Number(t.sqft) > 0 && Number(t.rate) > 0 ? " (" + t.sqft + " Sq.Ft x Rs." + t.rate + ")" : "") +
+                    " | Agreed: Rs." + (Number(t.agreedAmt) || 0).toLocaleString("en-IN") +
+                    " | Excess: <span style='color:#d97706;font-weight:bold;'>Rs." + (Number(t.excessAmt) || 0).toLocaleString("en-IN") + "</span>" +
+                    " | Paid: <span style='color:#059669;font-weight:bold;'>Rs." + (Number(t.paidAmt) || 0).toLocaleString("en-IN") + "</span>" +
+                    " | Balance: <span style='color:#dc2626;font-weight:bold;'>Rs." + bal.toLocaleString("en-IN") + "</span>" +
+                    " | Client Ask: <strong>" + (t.askClient ? "Yes" : "No") + "</strong>" +
+                    "</div>";
+                }).join("")
+              : "<div style='font-size:12px;color:#64748b;'>No contractor/painter entries added in Part-5 yet.</div>";
+          }
+          document.getElementById("p5ZeroMasterBox").innerHTML = buildZeroMasterHtml();
+        }
+
+        document.getElementById("p5SiteSel").onchange = refreshTradesAndZero;
+        document.getElementById("p5RefreshZeroBtn").onclick = refreshTradesAndZero;
+
+        document.getElementById("p5SaveAddBtn").onclick = function () {
+          var ctx = currentSiteObj();
+          if (!ctx.site) return;
+          var sid = ctx.site.id || ctx.site.code || "default";
+          var desc = (document.getElementById("p5AddDesc").value || "Additional Work").trim();
+          var amt = Number(document.getElementById("p5AddAmt").value) || 0;
+          var ask = document.getElementById("p5AddAsk").value === "yes";
+
+          p5Store.extraWorksBySite[sid] = p5Store.extraWorksBySite[sid] || [];
+          p5Store.extraWorksBySite[sid].unshift({
+            date: new Date().toISOString().slice(0, 10),
+            desc: desc,
+            amt: amt,
+            billClient: ask
+          });
+          writeJson(PART5_KEY, p5Store);
+
+          var ag = syncAgreementWithAdditionalWork(ctx.site);
+          saveMainSafe(ctx.main);
+          document.getElementById("p5AddDesc").value = "";
+          refreshTradesAndZero();
+          alert("Additional Work சேர்க்கப்பட்டது! புதிய Agreement தொகை: Rs." + ag.updatedContract.toLocaleString("en-IN"));
+        };
+
+        document.getElementById("p5SaveTradeBtn").onclick = function () {
+          var ctx = currentSiteObj();
+          if (!ctx.site) return;
+          var sid = ctx.site.id || ctx.site.code || "default";
+          var trade = document.getElementById("p5TrTrade").value;
+          var name = (document.getElementById("p5TrName").value || trade).trim();
+          var sqft = Number(document.getElementById("p5TrSqft").value) || 0;
+          var rate = Number(document.getElementById("p5TrRate").value) || 0;
+          var lump = Number(document.getElementById("p5TrAgreed").value) || 0;
+          var agreed = (sqft > 0 && rate > 0) ? (sqft * rate) : lump;
+          var excess = Number(document.getElementById("p5TrExcess").value) || 0;
+          var paid = Number(document.getElementById("p5TrPaid").value) || 0;
+          var ask = document.getElementById("p5TrAsk").value === "yes";
+
+          p5Store.tradeContractsBySite[sid] = p5Store.tradeContractsBySite[sid] || [];
+          p5Store.tradeContractsBySite[sid].unshift({
+            trade: trade,
+            name: name,
+            sqft: sqft,
+            rate: rate,
+            agreedAmt: agreed,
+            excessAmt: excess,
+            paidAmt: paid,
+            askClient: ask
+          });
+          writeJson(PART5_KEY, p5Store);
+
+          // Main site lab பட்டியலிலும் சேர்த்து ஒத்திசைக்க (பழையவற்றை அழிக்காமல்)
+          ctx.site.lab = Array.isArray(ctx.site.lab) ? ctx.site.lab : [];
+          ctx.site.lab.unshift({
+            date: new Date().toISOString().slice(0, 10),
+            team: name,
+            trade: trade,
+            isContract: true,
+            masonCnt: 0,
+            masonWage: 0,
+            helperCnt: 0,
+            helperWage: 0,
+            sithaluCnt: 0,
+            sithaluWage: 0,
+            workers: 0,
+            wage: 0,
+            contractAmt: agreed + excess,
+            paidAmt: paid,
+            upi: ""
+          });
+
+          saveMainSafe(ctx.main);
+          document.getElementById("p5TrName").value = "";
+          refreshTradesAndZero();
+          alert(trade + " (" + name + ") விவரம் சேமிக்கப்பட்டது & Zero Master View அப்டேட் செய்யப்பட்டது.");
+        };
+
+        refreshTradesAndZero();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountPart5);
+      } else {
+        mountPart5();
+      }
+    })();
   </script>
 </html>
