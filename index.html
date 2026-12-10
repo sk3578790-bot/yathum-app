@@ -1,1001 +1,371 @@
-<!DOCTYPE html>
-<html lang="ta">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Yathum App" />
-  <link id="dynamicManifest" rel="manifest" href="" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
-  <style>
-    html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: rgba(79, 70, 229, 0.15); }
-    button, input, select, textarea { font-family: inherit; touch-action: manipulation; }
-    input, select, textarea { font-size: 16px; }
-    .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 3px solid #d97706; }
-    .nav { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .nav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .nav button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
-    .wrap { display: flex; min-height: 85vh; }
-    .side { width: 280px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
-    .side button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .side button.on { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
-    .side button.last-file { background: #fef3c7; border-color: #d97706; color: #78350f; }
-    .side button.last-file.on { background: #d97706; color: #fff; }
-    .main { flex: 1; padding: 16px; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row3, .cal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
-    @media (max-width: 760px) { .wrap { display: block; } .side { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; } .row, .row3, .kpi-grid, .cal-grid { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 12px; font-weight: bold; margin-top: 6px; color: #334155; }
-    input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; margin-top: 4px; margin-bottom: 8px; font-size: 13px; }
-    .btn { padding: 6px 10px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .b1 { background: #4f46e5; color: #fff; }
-    .b2 { background: #059669; color: #fff; }
-    .b3 { background: #d97706; color: #fff; }
-    .b4 { background: #dc2626; color: #fff; }
-    .b5 { background: #e2e8f0; color: #0f172a; }
-    .msg { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .notif { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
-    .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
-    .item-act { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .folder { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 10px; margin-top: 8px; }
-    .cal-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; border-top: 4px solid #4f46e5; }
-    .logo { width: 32px; height: 32px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
-    img.thumb { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #eef2ff; color: #3730a3; margin-left: 4px; }
-  </style>
-</head>
-<body>
-  <div id="app"></div>
-
-  <script>
-    (function () {
-      function todayIso() {
-        var d = new Date();
-        var y = d.getFullYear();
-        var m = d.getMonth() + 1;
-        var day = d.getDate();
-        return y + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
-      }
-
-      var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v38';
-      var SESSION_KEY = 'yathum_session_v38';
-      var BOUND_USER_KEY = 'yathum_bound_user_v38';
-      var PREV_KEYS = ['yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
-
-      var deferredInstallPrompt = null;
-      var isStandaloneApp = false;
-      try {
-        isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.navigator && window.navigator.standalone === true);
-      } catch (e) {}
-
-      function isInAppBrowser() {
-        var ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
-        return /WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(ua);
-      }
-
-      function setupPwaManifestAndIcon() {
-        try {
-          var c = document.createElement('canvas');
-          c.width = 192;
-          c.height = 192;
-          var ctx = c.getContext('2d');
-          if (ctx) {
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, 0, 192, 192);
-            ctx.strokeStyle = '#d97706';
-            ctx.lineWidth = 10;
-            ctx.strokeRect(10, 10, 172, 172);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 56px Arial';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('YEC', 96, 86);
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 20px Arial';
-            ctx.fillText('YATHUM', 96, 136);
-          }
-          var iconDataUrl = c.toDataURL('image/png');
-          var appleLink = document.getElementById('dynamicAppleIcon');
-          if (appleLink) appleLink.setAttribute('href', iconDataUrl);
-
-          var startUrl = (window.location && window.location.href && window.location.href.indexOf('http') === 0)
-            ? window.location.href.split('#')[0]
-            : './';
-          var manifestObj = {
-            name: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
-            short_name: 'Yathum App',
-            start_url: startUrl,
-            display: 'standalone',
-            background_color: '#0f172a',
-            theme_color: '#0f172a',
-            icons: [
-              { src: iconDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-              { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-            ]
-          };
-          var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          var mUrl = URL.createObjectURL(blob);
-          var mLink = document.getElementById('dynamicManifest');
-          if (mLink) mLink.setAttribute('href', mUrl);
-        } catch (e) {}
-      }
-
-      function setupOfflineServiceWorker() {
-        try {
-          if (!('serviceWorker' in navigator)) return;
-          if (!window.location || window.location.protocol !== 'https:') return;
-          var swCode =
-            "var CACHE='yathum-offline-v38';" +
-            "self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(['./',location.href]).catch(function(){});}));});" +
-            "self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});" +
-            "self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(function(cached){return fetch(e.request).then(function(res){if(res&&res.status===200){var cl=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cl);});}return res;}).catch(function(){return cached||caches.match('./');});}));});";
-          var swBlob = new Blob([swCode], { type: 'application/javascript' });
-          var swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(function () {});
-        } catch (e) {}
-      }
-
-      setupPwaManifestAndIcon();
-      setupOfflineServiceWorker();
-
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        try {
-          if (currentUser()) render();
-          else {
-            var instBtn = document.getElementById('btnInstallPwa');
-            if (instBtn) {
-              instBtn.style.background = '#059669';
-              instBtn.textContent = '1. Install App Now (Chrome Home Screen)';
-            }
-          }
-        } catch (err) {}
-      });
-
-      window.addEventListener('appinstalled', function () {
-        deferredInstallPrompt = null;
-        isStandaloneApp = true;
-        db.msg = 'App Installed on Home Screen! இப்போது உங்கள் Registered Mobile Number & PIN போட்டு Login செய்யவும்.';
-        try { render(); } catch (e) {}
-      });
-
-      window.triggerInstallApp = function () {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          deferredInstallPrompt.userChoice.then(function (choice) {
-            deferredInstallPrompt = null;
-            if (choice && choice.outcome === 'accepted') {
-              db.msg = 'App Installing to Home Screen... இப்போது கீழே உங்கள் Registered Mobile Number & PIN உள்ளிடவும்.';
-            }
-            render();
-          }).catch(function () {});
-          return;
-        }
-        alert(
-          'Chrome-ல் Home Screen App ஆக இன்ஸ்டால் செய்ய:\n\n' +
-          '1. மேலே வலது பக்கத்தில் உள்ள Chrome 3 புள்ளி (⋮) Menu-வை அழுத்தவும்.\n' +
-          '2. "Install app" அல்லது "Add to Home screen" என்பதை தேர்வு செய்யவும்.\n' +
-          '3. Install ஆன பிறகு Home Screen-லிருந்து App-ஐ திறந்து உங்கள் Mobile Number & PIN உள்ளிடவும்.'
-        );
-      };
-
-      window.openInChromeBrowser = function () {
-        try {
-          var cleanUrl = (window.location && window.location.href && window.location.href.indexOf('http') === 0)
-            ? window.location.href
-            : getAppUrl();
-          var noProto = cleanUrl.replace(/^https?:\/\//i, '');
-          var scheme = cleanUrl.indexOf('https://') === 0 ? 'https' : 'http';
-          var intentUrl = 'intent://' + noProto + '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
-          window.location.href = intentUrl;
-        } catch (e) {}
-      };
-
-      window.copyCurrentAppLink = function () {
-        var u = getAppUrl();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(u).catch(function () {});
-        }
-        alert('App Link Copy செய்யப்பட்டது:\n' + u + '\n\nChrome Browser திறந்து Paste செய்து Install & Login செய்யவும்.');
-      };
-
-      var db = {
-        uid: '',
-        tab: 'projects',
-        sid: '',
-        stab: 'allinone',
-        msg: '',
-        notif: 'Auto-Calculation & Payable/Due Notification Active — Enter any work/material/payment to auto-calculate totals.',
-        draftPhoto: '',
-        logo: '',
-        shareUrl: '',
-        forwardPhone: '',
-        syncUrl: '',
-        lastSyncTime: '',
-        docName: '',
-        docText: '',
-        docAnalysis: null,
-        editUserId: '',
-        company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
-        place: 'Devakottai, Tamil Nadu',
-        materials: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood', 'Interior'],
-        trades: [
-          'Mason Team',
-          'Mason Contract Team',
-          'M-Sand & Sand (Civil Labour)',
-          'Steel & Centring (Carpenter)',
-          'Bar Bender',
-          'Tiles',
-          'Wood',
-          'Paint / Painter',
-          'Interior',
-          'Additional Works'
-        ],
-        addWorkTypes: [
-          '1. Septic Tank',
-          '2. Compound Wall',
-          '3. Water Tank / Sump',
-          '4. Basement Height'
-        ],
-        users: [
-          { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', pin: '1234', editMoney: true },
-          { id: 'u2', name: 'Sivalingam', role: 'Site Engineer', phone: '7904902341', pin: '2222', editMoney: false },
-          { id: 'u3', name: 'Yadhav', role: 'Office / Purchase', phone: '8428293034', pin: '3333', editMoney: false }
-        ],
-        staff: [
-          { name: 'Sivalingam', role: 'Site Engineer', phone: '7904902341', upi: '7904902341@okaxis', salary: 18000, paid: 0 },
-          { name: 'Yadhav', role: 'Office / Purchase', phone: '8428293034', upi: '8428293034@ybl', salary: 12000, paid: 0 }
-        ],
-        officeExp: [
-          { date: TODAY, cat: 'Petrol', note: 'Site visit', amt: 300 }
-        ],
-        vasthu: [
-          { month: 'டிசம்பர் 2026', date: '2026-12-10', day: 'வியாழன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த & வாஸ்து நாள்', note: 'மனை அளவீடு & ஆரம்ப வேலை' },
-          { month: 'டிசம்பர் 2026', date: '2026-12-14', day: 'திங்கள்', time: '07:30 - 08:30 | 04:30 - 05:30', title: 'வளர்பிறை முகூர்த்த நாள்', note: 'காலை சுப முகூர்த்தம்' },
-          { month: 'டிசம்பர் 2026', date: '2026-12-18', day: 'வெள்ளி', time: '09:00 - 10:00 | 12:15 - 01:15', title: 'வாஸ்து & சுப நாள்', note: 'கான்கிரீட் & முக்கிய கட்டம்' },
-          { month: 'டிசம்பர் 2026', date: '2026-12-23', day: 'புதன்', time: '09:00 - 10:00', title: 'சுப முகூர்த்த நாள்', note: 'அடித்தளம் & கம்பி கட்டும் பணி' },
-          { month: 'ஜனவரி 2027', date: '2027-01-18', day: 'திங்கள்', time: '07:30 - 08:30 | 04:30 - 05:30', title: 'தை வளர்பிறை முகூர்த்த நாள்', note: 'தை மாத சுப நாள்' },
-          { month: 'ஜனவரி 2027', date: '2027-01-22', day: 'வெள்ளி', time: '09:00 - 10:00 | 12:15 - 01:15', title: 'தை வாஸ்து நாள்', note: 'தை வாஸ்து நாள்' },
-          { month: 'ஜனவரி 2027', date: '2027-01-27', day: 'புதன்', time: '09:00 - 10:00', title: 'தை சுப நாள்', note: 'கட்டுமான தொடக்கம்' },
-          { month: 'பிப்ரவரி 2027', date: '2027-02-11', day: 'வியாழன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'மாசி வளர்பிறை வாஸ்து நாள்', note: 'மாசி வாஸ்து & பூமி பூஜை' },
-          { month: 'பிப்ரவரி 2027', date: '2027-02-15', day: 'திங்கள்', time: '07:30 - 08:30', title: 'மாசி முகூர்த்த நாள்', note: 'நிலை கால் வைத்தல்' },
-          { month: 'பிப்ரவரி 2027', date: '2027-02-19', day: 'வெள்ளி', time: '09:00 - 10:00 | 12:15 - 01:15', title: 'மாசி சுப நாள்', note: 'செங்கல் வேலை & ஸ்லாப்' },
-          { month: 'மார்ச் 2027', date: '2027-03-12', day: 'வெள்ளி', time: '09:00 - 10:00 | 12:15 - 01:15', title: 'பங்குனி வாஸ்து நாள்', note: 'பங்குனி வாஸ்து நாள்' },
-          { month: 'மார்ச் 2027', date: '2027-03-17', day: 'புதன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'பங்குனி முகூர்த்த நாள்', note: 'கூரை & பூச்சு வேலை' },
-          { month: 'ஏப்ரல் 2027', date: '2027-04-15', day: 'வியாழன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'சித்திரை வாஸ்து நாள்', note: 'புத்தாண்டு வாஸ்து & பூஜை' },
-          { month: 'ஏப்ரல் 2027', date: '2027-04-19', day: 'திங்கள்', time: '07:30 - 08:30', title: 'சித்திரை முகூர்த்த நாள்', note: 'புதிய வேலை தொடக்கம்' },
-          { month: 'மே 2027', date: '2027-05-14', day: 'வெள்ளி', time: '09:00 - 10:00 | 12:15 - 01:15', title: 'வைகாசி வாஸ்து நாள்', note: 'வைகாசி வாஸ்து நாள்' },
-          { month: 'மே 2027', date: '2027-05-19', day: 'புதன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'வைகாசி முகூர்த்த நாள்', note: 'சுப காரிய & கட்டுமான நாள்' },
-          { month: 'ஜூன் 2027', date: '2027-06-11', day: 'வெள்ளி', time: '09:00 - 10:00 | 12:15 - 01:15', title: 'ஆனி வாஸ்து நாள்', note: 'ஆனி வாஸ்து நாள்' },
-          { month: 'ஜூலை 2027', date: '2027-07-12', day: 'திங்கள்', time: '07:30 - 08:30 | 04:30 - 05:30', title: 'ஆடி வாஸ்து நாள்', note: 'ஆடி வாஸ்து நாள்' },
-          { month: 'ஆகஸ்ட் 2027', date: '2027-08-12', day: 'வியாழன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'ஆவணி வாஸ்து நாள்', note: 'ஆவணி வாஸ்து நாள்' },
-          { month: 'செப்டம்பர் 2027', date: '2027-09-10', day: 'வெள்ளி', time: '09:00 - 10:00 | 12:15 - 01:15', title: 'புரட்டாசி வாஸ்து நாள்', note: 'புரட்டாசி வாஸ்து நாள்' },
-          { month: 'அக்டோபர் 2027', date: '2027-10-14', day: 'வியாழன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'ஐப்பசி வாஸ்து நாள்', note: 'ஐப்பசி வாஸ்து நாள்' },
-          { month: 'நவம்பர் 2027', date: '2027-11-11', day: 'வியாழன்', time: '09:00 - 10:00 | 04:30 - 05:30', title: 'கார்த்திகை வாஸ்து நாள்', note: 'கார்த்திகை வாஸ்து நாள்' }
-        ],
-        sites: [
-          {
-            id: 's1',
-            name: '1,277 Sq.Ft House - Royal Garden, Puduvayal',
-            client: 'Ganesan S/o Vadivelu',
-            clientPhone: '9842000001',
-            clientAddress: 'Royal Garden, Puduvayal, Sivagangai Dist.',
-            contract: 3300000,
-            received: 1000000,
-            receipts: [
-              { date: '2026-10-15', amt: 500000, mode: 'Bank / UPI', note: 'Advance' },
-              { date: '2026-11-20', amt: 500000, mode: 'Bank / UPI', note: 'Foundation' }
-            ],
-            schedules: [
-              { date: TODAY, title: 'Concrete & Plinth Masonry Schedule', status: 'In Progress' }
-            ],
-            addWorks: [
-              { date: TODAY, type: '1. Septic Tank', detail: '6x8 Septic tank', amt: 65000 }
-            ],
-            pur: [
-              { date: TODAY, item: 'Cement', stockQty: '45 Bags in Stock', party: 'Royal Traders', amt: 24000, mode: 'GPay / UPI', upi: 'royaltraders@okicici' }
-            ],
-            lab: [
-              { date: TODAY, team: 'Mason Team', trade: 'Mason Team', isContract: false, workDone: 'Plinth masonry & footing work', workers: 4, wage: 850, contractAmt: 0, mode: 'GPay / UPI', upi: 'mason.team@ybl' },
-              { date: TODAY, team: 'Mason Contract Team', trade: 'Mason Contract Team', isContract: true, workDone: 'Brickwork & plastering contract', workers: 0, wage: 0, contractAmt: 95000, mode: 'GPay / UPI', upi: 'mason.contract@ybl' },
-              { date: TODAY, team: 'Murugan Painter', trade: 'Paint / Painter', isContract: false, workDone: 'Putty & primer preparation', workers: 2, wage: 900, contractAmt: 0, mode: 'GPay / UPI', upi: 'murugan.paint@ybl' },
-              { date: TODAY, team: 'Kannan Tiles Team', trade: 'Tiles', isContract: true, workDone: 'Floor & wall tile laying', workers: 0, wage: 0, contractAmt: 60000, mode: 'GPay / UPI', upi: 'kannan.tiles@ybl' }
-            ],
-            dpr: [
-              { date: TODAY, work: 'Royal Garden daily progress logged', by: 'Sathish Kumar', photo: '' }
-            ]
-          }
-        ]
-      };
-
-      function digitsOnly(s) {
-        return String(s || '').replace(/[^0-9]/g, '');
-      }
-
-      function normalizePhone10(raw) {
-        var d = digitsOnly(raw);
-        if (d.length === 12 && d.indexOf('91') === 0) return d.slice(2);
-        return d;
-      }
-
-      function formatIntlMobile(rawNum) {
-        var d = digitsOnly(rawNum);
-        if (!d) return '';
-        if (d.length === 10) return '91' + d;
-        return d;
-      }
-
-      function esc(s) {
-        return String(s || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function rs(n) {
-        return 'Rs. ' + (Number(n) || 0).toLocaleString('en-IN');
-      }
-
-      function hasImg(src) {
-        return typeof src === 'string' && src.indexOf('data:image/') === 0;
-      }
-
-      function imgHtml(src, cls) {
-        return hasImg(src) ? '<img class="' + cls + '" src="' + src + '" alt="" />' : '';
-      }
-
-      function setStorage(key, val) {
-        try {
-          if (val) localStorage.setItem(key, String(val));
-          else localStorage.removeItem(key);
-        } catch (e) {}
-      }
-
-      function getStorage(key) {
-        try {
-          return String(localStorage.getItem(key) || '');
-        } catch (e) {
-          return '';
-        }
-      }
-
-      function mergeArraysByKey(baseArr, savedArr, keyFn) {
-        var map = {};
-        var out = [];
-        (baseArr || []).forEach(function (item) {
-          var k = keyFn(item);
-          map[k] = out.length;
-          out.push(item);
-        });
-        (savedArr || []).forEach(function (item) {
-          var k = keyFn(item);
-          if (Object.prototype.hasOwnProperty.call(map, k)) {
-            out[map[k]] = Object.assign({}, out[map[k]], item);
-          } else {
-            out.push(item);
-          }
-        });
-        return out;
-      }
-
-      function loadSavedData() {
-        try {
-          var keys = [STORAGE_KEY].concat(PREV_KEYS);
-          for (var i = 0; i < keys.length; i++) {
-            var raw = localStorage.getItem(keys[i]);
-            if (!raw) continue;
-            var p = JSON.parse(raw);
-            if (!p || typeof p !== 'object') continue;
-            if (p.logo) db.logo = p.logo;
-            if (p.company) db.company = p.company;
-            if (p.place) db.place = p.place;
-            if (p.shareUrl) db.shareUrl = p.shareUrl;
-            if (p.forwardPhone) db.forwardPhone = p.forwardPhone;
-            if (p.syncUrl) db.syncUrl = p.syncUrl;
-            if (p.lastSyncTime) db.lastSyncTime = p.lastSyncTime;
-            if (Array.isArray(p.users) && p.users.length) {
-              db.users = mergeArraysByKey(db.users, p.users, function (x) { return x.id || x.phone; }).map(function (usr) {
-                return Object.assign({}, usr, { editMoney: usr.role === 'MD / Owner' });
-              });
-            }
-            if (Array.isArray(p.staff) && p.staff.length) {
-              db.staff = mergeArraysByKey(db.staff, p.staff, function (x) { return x.name + '|' + x.role; });
-            }
-            if (Array.isArray(p.vasthu) && p.vasthu.length) {
-              db.vasthu = mergeArraysByKey(db.vasthu, p.vasthu, function (x) { return x.date + '|' + x.title; });
-            }
-            if (Array.isArray(p.officeExp) && p.officeExp.length) db.officeExp = p.officeExp;
-            if (Array.isArray(p.sites) && p.sites.length) {
-              db.sites = mergeArraysByKey(db.sites, p.sites, function (x) { return x.id || x.name; });
-            }
-            break;
-          }
-        } catch (e) {}
-      }
-
-      loadSavedData();
-
-      function saveDb() {
-        try {
-          var copy = Object.assign({}, db, { uid: '' });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
-          if (db.uid) setStorage(SESSION_KEY, db.uid);
-        } catch (e) {}
-      }
-
-      window.syncOnlineNow = function (silent) {
-        var endpoint = (db.syncUrl || '').trim();
-        var payload = {
-          company: db.company,
-          place: db.place,
-          users: db.users,
-          staff: db.staff,
-          officeExp: db.officeExp,
-          sites: db.sites,
-          updatedAt: new Date().toISOString()
-        };
-        if (!endpoint) {
-          db.lastSyncTime = new Date().toLocaleTimeString('en-IN');
-          if (!silent) db.msg = 'Local data saved & ready (' + db.lastSyncTime + '). Add Sync URL in Owner Access for cloud two-way sync.';
-          saveDb();
-          if (!silent) render();
-          return;
-        }
-        fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        }).then(function (res) {
-          return res.ok ? res.json().catch(function () { return null; }) : null;
-        }).then(function (remote) {
-          if (remote && typeof remote === 'object') {
-            if (Array.isArray(remote.users) && remote.users.length) {
-              db.users = mergeArraysByKey(db.users, remote.users, function (x) { return x.id || x.phone; });
-            }
-            if (Array.isArray(remote.sites) && remote.sites.length) {
-              db.sites = mergeArraysByKey(db.sites, remote.sites, function (x) { return x.id || x.name; });
-            }
-            if (Array.isArray(remote.officeExp) && remote.officeExp.length) {
-              db.officeExp = remote.officeExp;
-            }
-          }
-          db.lastSyncTime = new Date().toLocaleTimeString('en-IN');
-          if (!silent) db.msg = 'Online Update Synced at ' + db.lastSyncTime;
-          saveDb();
-          if (!silent) render();
-        }).catch(function () {
-          db.lastSyncTime = new Date().toLocaleTimeString('en-IN');
-          if (!silent) db.msg = 'Offline / Local Saved at ' + db.lastSyncTime;
-          saveDb();
-          if (!silent) render();
-        });
-      };
-
-      function currentUser() {
-        return db.users.find(function (x) { return x.id === db.uid; }) || null;
-      }
-
-      function currentSite() {
-        return db.sites.find(function (x) { return x.id === db.sid; }) || null;
-      }
-
-      function autoVasthu() {
-        var t = todayIso();
-        var list = (db.vasthu || []).filter(function (v) { return String(v.date || '') >= t; });
-        return list.length ? list : (db.vasthu || []);
-      }
-
-      function syncReceipts(s) {
-        if (Array.isArray(s.receipts) && s.receipts.length > 0) {
-          s.received = s.receipts.reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
-        }
-      }
-
-      function labourItemCost(lb) {
-        if (!lb) return 0;
-        if (lb.isContract) return Number(lb.contractAmt) || 0;
-        return (Number(lb.workers) || 0) * (Number(lb.wage) || 0);
-      }
-
-      function ledger(s) {
-        var pur = 0, lab = 0, workersCount = 0, addW = 0;
-        (s.pur || []).forEach(function (x) { pur += Number(x.amt) || 0; });
-        (s.lab || []).forEach(function (x) {
-          if (!x.isContract) workersCount += Number(x.workers) || 0;
-          lab += labourItemCost(x);
-        });
-        (s.addWorks || []).forEach(function (w) { addW += Number(w.amt) || 0; });
-        var rec = (Array.isArray(s.receipts) && s.receipts.length > 0)
-          ? s.receipts.reduce(function (acc, r) { return acc + (Number(r.amt) || 0); }, 0)
-          : (Number(s.received) || 0);
-        var con = Number(s.contract) || 0;
-        var out = pur + lab + addW;
-        return { contract: con, received: rec, clientDue: con - rec, pur: pur, lab: lab, workersCount: workersCount, addW: addW, out: out, bal: rec - out };
-      }
-
-      function updateCalcNotification(s, actionLabel) {
-        if (!s) return;
-        var l = ledger(s);
-        var toPayOut = Math.max(0, l.out - l.received);
-        db.notif = (actionLabel ? actionLabel + ' -> ' : '') +
-          'Auto Calc: Labour+Contract ' + rs(l.lab) + ' + Material ' + rs(l.pur) + ' + Add.Works ' + rs(l.addW) +
-          ' = Total Outflow ' + rs(l.out) +
-          ' | Client Due: ' + rs(l.clientDue) +
-          ' | Net Balance: ' + rs(l.bal) +
-          (toPayOut > 0 ? ' | Payable / Extra Needed: ' + rs(toPayOut) : ' | Covered by Received');
-      }
-
-      function getAppUrl(targetPhone) {
-        var raw = (db.shareUrl && db.shareUrl.trim())
-          ? db.shareUrl.trim()
-          : ((window.location && window.location.href && window.location.href.indexOf('http') === 0)
-              ? window.location.href.split('#')[0]
-              : 'https://yathum.com/app');
-        try {
-          var uObj = new URL(raw);
-          uObj.searchParams.delete('u');
-          uObj.searchParams.set('install', '1');
-          var tPh = normalizePhone10(targetPhone || '');
-          if (tPh) uObj.searchParams.set('ref', tPh);
-          return uObj.toString();
-        } catch (e) {
-          return raw;
-        }
-      }
-
-      function buildForwardMessage(targetSite) {
-        var url = getAppUrl('');
-        var msg = url + '\n\n' + db.company +
-          '\n1. முதலில் Chrome Browser-ல் இந்த Link-ஐ திறந்து "Install App" (Add to Home Screen) அழுத்தவும்.' +
-          '\n2. Install ஆன பிறகு உங்கள் Registered Mobile Number & PIN போட்டு Login செய்யவும்.' +
-          '\n3. ஒருமுறை Login செய்தால் Mobile Data Off ஆனாலும் Offline-ல் வேலை செய்யும்.';
-        if (targetSite) msg += '\nProject: ' + targetSite.name;
-        return msg;
-      }
-
-      function makeUpiUri(upiOrPhone, name, amt, note) {
-        var raw = String(upiOrPhone || '').trim();
-        var pa = raw.indexOf('@') !== -1 ? raw : (digitsOnly(raw) ? digitsOnly(raw) + '@upi' : '');
-        if (!pa) return '';
-        return 'upi://pay?pa=' + encodeURIComponent(pa) +
-          '&pn=' + encodeURIComponent(name || db.company) +
-          (Number(amt) > 0 ? '&am=' + encodeURIComponent(String(Number(amt) || 0)) : '') +
-          '&cu=INR&tn=' + encodeURIComponent(note || db.company);
-      }
-
-      function copyAndOpenUpi(upiOrPhone, name, amt, note) {
-        var uri = makeUpiUri(upiOrPhone, name, amt, note);
-        if (!uri) { db.msg = 'UPI ID / Mobile not set for ' + (name || 'payee'); render(); return; }
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(uri).catch(function () {});
-        try { window.open(uri, '_self'); } catch (e) {}
-        db.msg = 'UPI Link copied & triggered for ' + name + ' (' + rs(amt) + ')';
-        render();
-      }
-
-      function openPdfBill(title, metaLines, rowsHtml, summaryHtml) {
-        var win = window.open('', '_blank', 'width=800,height=860');
-        if (!win) { db.msg = 'Allow pop-up to view PDF Bill'; render(); return; }
-        var logoTag = hasImg(db.logo)
-          ? '<img src="' + db.logo + '" style="width:50px;height:50px;object-fit:contain;border:1px solid #cbd5e1;border-radius:6px;" />'
-          : '<div style="width:50px;height:50px;border:2px solid #d97706;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;">YEC</div>';
-        win.document.write(
-          '<!DOCTYPE html><html><head><meta charset="utf-8"/><title>' + esc(title) + '</title>' +
-          '<style>body{font-family:Arial,sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:13px;}th{background:#f1f5f9;}.sum{margin-top:12px;background:#f8fafc;padding:10px;border:1px solid #cbd5e1;border-radius:6px;}@media print{.pbtn{display:none;}}</style></head><body>' +
-          '<button class="pbtn" onclick="window.print()" style="padding:8px 14px;background:#0f172a;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;margin-bottom:12px;">Save as PDF / Print</button>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:12px;"><div style="display:flex;align-items:center;gap:10px;">' + logoTag + '<div><h2 style="margin:0;">' + esc(db.company) + '</h2><div style="font-size:12px;color:#475569;">' + esc(db.place) + '</div></div></div><div style="font-size:12px;text-align:right;"><strong>' + esc(title) + '</strong><br/>' + todayIso() + '</div></div>' +
-          '<div style="font-size:13px;line-height:1.5;">' + metaLines.join('<br/>') + '</div>' +
-          '<table><thead><tr><th>Particulars</th><th>Date / Mode</th><th>Amount</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-          '<div class="sum">' + summaryHtml + '</div></body></html>'
-        );
-        win.document.close();
-      }
-
-      function analyzeDocumentContent(fileName, textContent) {
-        var cleanTxt = String(textContent || '').trim();
-        var lower = cleanTxt.toLowerCase();
-        var sqMatch = cleanTxt.match(/(\d[\d,]*)\s*(?:sq\.?\s*ft|sqft|சதுர\s*அடி)/i);
-        var sqFt = sqMatch ? Number(String(sqMatch[1]).replace(/,/g, '')) : 0;
-        var amtMatches = cleanTxt.match(/(?:rs\.?|inr|₹)?\s*(\d{5,9})(?!\d)/gi) || [];
-        var nums = amtMatches.map(function (m) { return Number(String(m).replace(/[^0-9]/g, '')); }).filter(function (n) { return n >= 10000; });
-        var detectedAmt = nums.length ? Math.max.apply(null, nums) : 0;
-        var rate = (sqFt > 0 && detectedAmt > sqFt * 500) ? Math.round(detectedAmt / sqFt) : 2584;
-        if (!detectedAmt && sqFt > 0) detectedAmt = sqFt * rate;
-
-        var scopes = [];
-        var rules = [
-          { k: 'mason', l: 'Mason Team' },
-          { k: 'contract', l: 'Contract Work' },
-          { k: 'steel', l: 'Steel' },
-          { k: 'cement', l: 'Cement' },
-          { k: 'sand', l: 'Sand / M-Sand' },
-          { k: 'tile', l: 'Tiles' },
-          { k: 'wood', l: 'Wood' },
-          { k: 'paint', l: 'Paint' },
-          { k: 'interior', l: 'Interior' },
-          { k: 'septic', l: 'Septic Tank' },
-          { k: 'compound', l: 'Compound Wall' },
-          { k: 'sump', l: 'Water Sump / Tank' }
-        ];
-        for (var i = 0; i < rules.length; i++) {
-          if (lower.indexOf(rules[i].k) !== -1) scopes.push(rules[i].l);
-        }
-
-        return {
-          fileName: fileName || 'Uploaded Document',
-          sqFt: sqFt,
-          rate: rate,
-          detectedAmt: detectedAmt,
-          scopes: scopes.length ? scopes : ['General Construction Scope'],
-          summary: (fileName ? 'File: ' + fileName + ' | ' : '') +
-            (sqFt ? 'Area: ' + sqFt + ' Sq.Ft | ' : '') +
-            (detectedAmt ? 'Value: ' + rs(detectedAmt) + ' | ' : '') +
-            'Scope: ' + (scopes.length ? scopes.join(', ') : 'General Scope')
-        };
-      }
-
-      function buildAiText(targetSite, promptText) {
-        var custom = String(promptText || '').trim();
-        var docPart = db.docAnalysis ? (' [Doc: ' + db.docAnalysis.summary + ']') : '';
-        if (targetSite) {
-          var l = ledger(targetSite);
-          return (custom ? custom + ' | ' : '') +
-            targetSite.name + ' | Client: ' + targetSite.client +
-            (targetSite.clientAddress ? ' (' + targetSite.clientAddress + ')' : '') +
-            ' | Outflow: ' + rs(l.out) + ' | Due: ' + rs(l.clientDue) + docPart;
-        }
-        var nv = autoVasthu()[0];
-        return (custom ? custom + ' | ' : '') +
-          'Projects: ' + db.sites.length + ' | Staff: ' + db.staff.length +
-          (nv ? ' | Next Vasthu: ' + nv.date + ' (' + nv.title + ')' : '') + docPart;
-      }
-
-      function computeAiEstimate() {
-        var sqEl = document.getElementById('inPlanSq');
-        var rtEl = document.getElementById('inPlanRt');
-        var txEl = document.getElementById('inPlanTxt');
-        var sq = Number(sqEl && sqEl.value) || (db.docAnalysis && db.docAnalysis.sqFt) || 1277;
-        var rt = Number(rtEl && rtEl.value) || (db.docAnalysis && db.docAnalysis.rate) || 2584;
-        var txt = String(((txEl && txEl.value) || '') + ' ' + (db.docText || '')).toLowerCase();
-        var base = sq * rt;
-        var extras = 0;
-        var gathered = [];
-        var rules = [
-          { k: 'steel', a: sq * 110, l: 'Steel' },
-          { k: 'cement', a: sq * 85, l: 'Cement' },
-          { k: 'sand', a: sq * 75, l: 'Sand' },
-          { k: 'tile', a: sq * 100, l: 'Tiles' },
-          { k: 'granite', a: sq * 80, l: 'Granite' },
-          { k: 'wood', a: sq * 120, l: 'Wood' },
-          { k: 'paint', a: sq * 70, l: 'Paint' },
-          { k: 'interior', a: sq * 150, l: 'Interior' },
-          { k: 'septic', a: 65000, l: 'Septic Tank' },
-          { k: 'compound', a: 120000, l: 'Compound Wall' },
-          { k: 'sump', a: 55000, l: 'Sump / Tank' },
-          { k: 'contract', a: 95000, l: 'Contract Scope' }
-        ];
-        for (var i = 0; i < rules.length; i++) {
-          if (txt.indexOf(rules[i].k) !== -1) {
-            extras += rules[i].a;
-            gathered.push(rules[i].l);
-          }
-        }
-        var stdTotal = base + Math.round(extras * 0.25);
-        return {
-          sq: sq,
-          rt: rt,
-          base: base,
-          gathered: gathered.length ? gathered.join(', ') : 'Standard Residential Scope',
-          budget: Math.round(stdTotal * 0.88),
-          standard: stdTotal,
-          premium: Math.round(stdTotal * 1.18)
-        };
-      }
-
-      function renderDocAnalysisHtml() {
-        if (!db.docAnalysis) return '';
-        var a = db.docAnalysis;
-        return '<div class="folder"><strong>Auto Document / Agreement Readout: ' + esc(a.fileName) + '</strong>' +
-          '<div class="item"><strong>Area:</strong> ' + (a.sqFt ? a.sqFt + ' Sq.Ft' : 'Not in text') +
-          ' | <strong>Value:</strong> ' + (a.detectedAmt ? rs(a.detectedAmt) : 'Rs. 0') +
-          ' | <strong>Scope:</strong> ' + esc(a.scopes.join(', ')) + '</div></div>';
-      }
-
-      function submitLogin() {
-        var phEl = document.getElementById('inPh');
-        var pinEl = document.getElementById('inPin');
-        var errEl = document.getElementById('loginErr');
-        var ph = normalizePhone10(phEl ? phEl.value : '');
-        var pin = String(pinEl ? pinEl.value : '').trim();
-
-        var found = db.users.find(function (u) {
-          return normalizePhone10(u.phone) === ph && String(u.pin || '').trim() === pin;
-        });
-
-        if (!found) {
-          if (errEl) {
-            errEl.style.display = 'block';
-            errEl.textContent = 'உங்களுக்கு Owner Access-ல் அனுமதிக்கப்பட்ட Mobile Number மற்றும் PIN உள்ளிடவும்.';
-          }
-          return;
-        }
-
-        db.uid = found.id;
-        setStorage(BOUND_USER_KEY, found.id);
-        setStorage(SESSION_KEY, found.id);
-        db.tab = 'projects';
-        db.sid = '';
-        db.msg = 'Logged in as ' + found.name + ' (' + found.role + ')';
-        saveDb();
-        syncOnlineNow(true);
-        render();
-      }
-      window.submitLogin = submitLogin;
-
-      function bindLoginEvents() {
-        var btn = document.getElementById('btnLogin');
-        var phEl = document.getElementById('inPh');
-        var pinEl = document.getElementById('inPin');
-        if (btn) btn.onclick = submitLogin;
-        function onEnter(e) {
-          if (e && (e.key === 'Enter' || e.keyCode === 13)) {
-            e.preventDefault();
-            submitLogin();
-          }
-        }
-        if (phEl) phEl.onkeydown = onEnter;
-        if (pinEl) pinEl.onkeydown = onEnter;
-      }
-
-      function renderLoginScreen(prefillPh) {
-        var app = document.getElementById('app');
-        if (!app) return;
-        var inApp = isInAppBrowser();
-        var inAppBanner = inApp
-          ? '<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:10px;border-radius:8px;margin-bottom:10px;font-size:12px;">' +
-              '<strong>WhatsApp Browser-ல் திறந்துள்ளது:</strong> App Install செய்ய முதலில் <strong>Chrome</strong>-ல் திறக்கவும்.' +
-              '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn b3" onclick="openInChromeBrowser()">Open in Chrome</button>' +
-                '<button type="button" class="btn b5" onclick="copyCurrentAppLink()">Copy Link</button>' +
+'<label>Select Project</label><select id="selAiSite">' +
+              db.sites.map(function (sp) {
+                return '<option value="' + esc(sp.id) + '">' + esc(sp.name) + '</option>';
+              }).join('') +
+              '</select>' +
+              '<label>AI Support Prompt</label><input id="inAiPrompt" placeholder="Enter note or focus" />' +
+              '<div class="item-act" style="margin-bottom:10px;">' +
+                '<button type="button" class="btn b1" onclick="act(\'genAiNote\')">Generate AI Note</button>' +
+                '<button type="button" class="btn b2" onclick="act(\'addAiToDpr\')">Add to DPR</button>' +
+                '<button type="button" class="btn b3" onclick="act(\'addAiToSch\')">Add to Schedule</button>' +
               '</div>' +
-            '</div>'
-          : '';
-        var installStepBox = !isStandaloneApp
-          ? '<div style="background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:10px;border-radius:8px;margin-bottom:12px;font-size:12px;">' +
-              '<strong>Step 1: முதலில் Chrome-ல் App Install செய்யவும்</strong>' +
-              '<div style="margin-top:4px;">Home Screen-ல் App சேர்த்த பிறகு கீழே உங்கள் Mobile Number &amp; PIN போடவும் (Data Off ஆனாலும் Offline-ல் வேலை செய்யும்).</div>' +
-              '<button id="btnInstallPwa" type="button" class="btn b2" style="width:100%;margin-top:8px;" onclick="triggerInstallApp()">1. Install App on Home Screen (Chrome)</button>' +
-            '</div>'
-          : '<div style="background:#dcfce7;color:#166534;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:10px;">Installed App Mode (Offline Ready)</div>';
-
-        app.innerHTML =
-          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
-            '<div class="card" style="max-width:430px;width:100%;border-top:4px solid #d97706;">' +
-              '<h3 style="margin-top:0;margin-bottom:4px;">' + esc(db.company) + '</h3>' +
-              '<div style="font-size:12px;color:#475569;margin-bottom:10px;">Chrome Install &amp; Individual User Login</div>' +
-              inAppBanner +
-              installStepBox +
-              '<div style="font-size:12px;font-weight:bold;color:#1e293b;margin-bottom:4px;">Step 2: உங்கள் Mobile Number &amp; PIN உள்ளிடவும்</div>' +
-              '<div id="loginErr" style="display:none;background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:8px;"></div>' +
-              '<label>Your Registered Mobile Number</label><input id="inPh" value="' + esc(prefillPh || '') + '" placeholder="Enter your mobile number" />' +
-              '<label>Password / PIN</label><input id="inPin" type="password" value="" placeholder="Enter PIN" />' +
-              '<button id="btnLogin" type="button" class="btn b1" style="width:100%;">2. Login &amp; Open App</button>' +
-            '</div>' +
-          '</div>';
-        bindLoginEvents();
-      }
-
-      window.onLogo = function (inp) {
-        var f = inp && inp.files && inp.files[0];
-        if (!f) return;
-        var r = new FileReader();
-        r.onload = function () { db.logo = String(r.result || ''); db.msg = 'Logo saved'; saveDb(); render(); };
-        r.readAsDataURL(f);
-      };
-
-      window.onPhoto = function (inp) {
-        var f = inp && inp.files && inp.files[0];
-        if (!f) return;
-        var r = new FileReader();
-        r.onload = function () { db.draftPhoto = String(r.result || ''); db.msg = 'Photo ready'; saveDb(); render(); };
-        r.readAsDataURL(f);
-      };
-
-      window.onDocUpload = function (inp) {
-        var f = inp && inp.files && inp.files[0];
-        if (!f) return;
-        db.docName = f.name;
-        var reader = new FileReader();
-        reader.onload = function () {
-          var rawText = String(reader.result || '');
-          var readable = rawText.replace(/[^\x20-\x7E\n\r\t\u0B80-\u0BFF]/g, ' ').replace(/\s+/g, ' ').trim();
-          db.docText = readable.slice(0, 3000) || f.name;
-          db.docAnalysis = analyzeDocumentContent(f.name, db.docText);
-          db.msg = 'Document uploaded & AI analysis started: ' + f.name;
-          saveDb();
-          render();
-        };
-        reader.readAsText(f);
-      };
-
-      function render() {
-        TODAY = todayIso();
-        var app = document.getElementById('app');
-        if (!app) return;
-        var u = currentUser();
-        if (!u) {
-          renderLoginScreen('');
-          return;
-        }
-
-        var isOwner = u.role === 'MD / Owner';
-        var canMoney = isOwner;
-        var s = currentSite();
-        var side = '';
-        var main = '';
-
-        if (db.msg) main += '<div class="msg">' + esc(db.msg) + '</div>';
-        if (db.notif) main += '<div class="notif">' + esc(db.notif) + '</div>';
-
-        if (s) {
-          var l = ledger(s);
-          var payableExtra = Math.max(0, l.out - l.received);
-          side =
-            '<button type="button" onclick="act(\'back\')">&lt;- All Projects</button>' +
-            '<button type="button" class="' + (db.stab === 'allinone' ? 'on' : '') + '" onclick="act(\'stab\',\'allinone\')">0. Project Summary (First File)</button>' +
-            '<button type="button" class="' + (db.stab === 'schedule' ? 'on' : '') + '" onclick="act(\'stab\',\'schedule\')">1. Work Schedule (' + s.schedules.length + ')</button>' +
-            (canMoney ? '<button type="button" class="' + (db.stab === 'client' ? 'on' : '') + '" onclick="act(\'stab\',\'client\')">2. Client, Address &amp; Payment</button>' : '') +
-            '<button type="button" class="' + (db.stab === 'money' ? 'on' : '') + '" onclick="act(\'stab\',\'money\')">3. Material, Stock &amp; UPI</button>' +
-            '<button type="button" class="' + (db.stab === 'labour' ? 'on' : '') + '" onclick="act(\'stab\',\'labour\')">4. Labour &amp; Contract (' + s.lab.length + ')</button>' +
-            '<button type="button" class="' + (db.stab === 'addworks' ? 'on' : '') + '" onclick="act(\'stab\',\'addworks\')">5. Additional Works (' + s.addWorks.length + ')</button>' +
-            '<button type="button" class="' + (db.stab === 'dpr' ? 'on' : '') + '" onclick="act(\'stab\',\'dpr\')">6. DPR &amp; Photos (' + s.dpr.length + ')</button>' +
-            '<button type="button" class="' + (db.stab === 'aiplan' ? 'on' : '') + '" onclick="act(\'stab\',\'aiplan\')">7. AI Doc &amp; Cost Assistant</button>' +
-            '<button type="button" class="last-file ' + (db.stab === 'masterlock' ? 'on' : '') + '" onclick="act(\'stab\',\'masterlock\')">Last File: Docs &amp; Archive</button>';
-
-          if (db.stab === 'allinone') {
-            if (!isOwner) {
-              main +=
-                '<div class="card">' +
-                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                    '<div><h3 style="margin:0;">' + esc(s.name) + '</h3><div style="font-size:12px;color:#475569;">Client: <strong>' + esc(s.client) + '</strong> | Site Location: <strong>' + esc(s.clientAddress || 'Not added') + '</strong></div></div>' +
-                    '<span class="badge">Site Engineer View &amp; Add</span>' +
-                  '</div>' +
-                  '<div class="kpi-grid"><div class="kpi"><div>Active Workers</div><strong>' + l.workersCount + '</strong></div><div class="kpi"><div>Schedules</div><strong>' + s.schedules.length + '</strong></div><div class="kpi"><div>Stock Entries</div><strong>' + s.pur.length + '</strong></div><div class="kpi"><div>DPR Updates</div><strong>' + s.dpr.length + '</strong></div></div>' +
-                '</div>' +
-                '<div class="row">' +
-                  '<div class="card"><h4>Site Work Schedule</h4>' +
-                    (s.schedules.length ? s.schedules.map(function (sc) { return '<div class="item"><strong>[' + esc(sc.date) + ']</strong> ' + esc(sc.title) + ' <span class="badge">' + esc(sc.status) + '</span></div>'; }).join('') : '<div class="item">No schedules yet</div>') +
-                  '</div>' +
-                  '<div class="card"><h4>Material &amp; Stock Available</h4>' +
-                    (s.pur.length ? s.pur.map(function (p) { return '<div class="item"><strong>' + esc(p.item) + '</strong> - ' + esc(p.stockQty || 'In Stock') + '</div>'; }).join('') : '<div class="item">No stock entries yet</div>') +
-                  '</div>' +
-                '</div>';
-            } else {
-              main +=
-                '<div class="card">' +
-                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                    '<div><h3 style="margin:0;">' + esc(s.name) + '</h3><div style="font-size:12px;color:#475569;">Client: <strong>' + esc(s.client) + '</strong> | Address: <strong>' + esc(s.clientAddress || 'Not added') + '</strong> | Workers: <strong>' + l.workersCount + '</strong> | Labour/Contract: <strong>' + rs(l.lab) + '</strong> | Material: <strong>' + rs(l.pur) + '</strong></div></div>' +
-                    '<div class="item-act">' +
-                      '<button type="button" class="btn b5" onclick="act(\'editClientInfo\')">Edit Client &amp; Address</button>' +
-                      '<button type="button" class="btn b2" onclick="act(\'forwardSiteWa\')">Forward / WhatsApp</button>' +
-                      '<button type="button" class="btn b3" onclick="act(\'pdfClient\')">PDF Bill</button>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div class="kpi-grid"><div class="kpi"><div>Client Given</div><strong style="color:#059669;">' + rs(l.received) + '</strong></div><div class="kpi"><div>Client Due</div><strong style="color:#d97706;">' + rs(l.clientDue) + '</strong></div><div class="kpi"><div>Total Outflow</div><strong style="color:#dc2626;">' + rs(l.out) + '</strong></div><div class="kpi"><div>Payable / Extra</div><strong style="color:#4f46e5;">' + rs(payableExtra) + '</strong></div></div>' +
-                '</div>' +
-                '<div class="row">' +
-                  '<div class="card"><h4>Labour, Mason &amp; Contract Teams</h4>' +
-                    s.lab.map(function (lb, i) {
-                      var amt = labourItemCost(lb);
-                      var desc = lb.isContract ? ('Contract: ' + rs(lb.contractAmt)) : (lb.workers + ' Workers x ' + rs(lb.wage));
-                      return '<div class="item"><strong>' + esc(lb.team) + '</strong> (' + esc(lb.trade || 'Trade') + ') - ' + desc + ' = <strong>' + rs(amt) + '</strong><br/><small>' + esc(lb.workDone || '') + (lb.upi ? ' | UPI: ' + esc(lb.upi) : '') + '</small>' +
-                        '<div class="item-act">' + (lb.upi ? '<button type="button" class="btn b2" onclick="act(\'payLabUpi\',' + i + ')">Pay / Copy UPI</button>' : '') + '<button type="button" class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button><button type="button" class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF</button><button type="button" class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div></div>';
-                    }).join('') +
-                  '</div>' +
-                  '<div class="card"><h4>Material, Stock &amp; UPI</h4>' +
-                    s.pur.map(function (p, i) {
-                      return '<div class="item"><strong>' + esc(p.item) + '</strong> (' + esc(p.stockQty || 'Stock') + ') - ' + esc(p.party) + ' - <strong>' + rs(p.amt) + '</strong>' + (p.upi ? '<br/><small>UPI: ' + esc(p.upi) + '</small>' : '') +
-                        '<div class="item-act">' + (p.upi ? '<button type="button" class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI</button>' : '') + '<button type="button" class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit</button><button type="button" class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button></div></div>';
-                    }).join('') +
-                  '</div>' +
-                '</div>' +
-                '<div class="card"><h4>Client Payments &amp; Dates</h4>' +
-                  s.receipts.map(function (r, i) {
-                    return '<div class="item"><strong>' + esc(r.date) + '</strong> - <strong style="color:#059669;">' + rs(r.amt) + '</strong> ' + (r.note ? '- ' + esc(r.note) : '') +
-                      '<div class="item-act"><button type="button" class="btn b5" onclick="act(\'editRec\',' + i + ')">Edit</button><button type="button" class="btn b4" onclick="act(\'delRec\',' + i + ')">Delete</button></div></div>';
-                  }).join('') +
-                '</div>';
-            }
-          } else if (db.stab === 'schedule') {
-            main += '<div class="card"><h4>Work Schedule</h4><div class="row"><div><label>Date</label><input id="inSchDt" type="date" value="' + TODAY + '" /></div><div><label>Status</label><select id="selSchSt"><option>Scheduled</option><option>In Progress</option><option>Overdue</option><option>Completed</option></select></div></div><label>Task</label><input id="inSchTx" placeholder="Schedule work" /><button type="button" class="btn b1" onclick="act(\'addSch\')">+ Add Schedule</button>' +
-              s.schedules.map(function (sc, i) { return '<div class="item"><strong>[' + esc(sc.date) + ']</strong> ' + esc(sc.title) + ' - <strong>' + esc(sc.status) + '</strong>' + (isOwner ? ' <button type="button" class="btn b4" onclick="act(\'delSch\',' + i + ')">Delete</button>' : '') + '</div>'; }).join('') + '</div>';
-          } else if (db.stab === 'client' && canMoney) {
-            main += '<div class="card"><h4>Client Name, Address &amp; Payment Dates</h4><div class="item"><strong>Client:</strong> ' + esc(s.client) + ' | <strong>Address:</strong> ' + esc(s.clientAddress || '-') + ' | <strong>Contract:</strong> ' + rs(s.contract) + ' <button type="button" class="btn b1" onclick="act(\'editClientInfo\')">Edit Client &amp; Address</button></div>' +
-              '<div class="row"><div><label>Date</label><input id="inRecDt" type="date" value="' + TODAY + '" /></div><div><label>Amount (Rs.)</label><input id="inRecAmt" type="number" value="200000" /></div></div><label>Note</label><input id="inRecNt" placeholder="Stage note" /><button type="button" class="btn b2" onclick="act(\'addRec\')">+ Add Payment</button>' +
-              s.receipts.map(function (r, i) { return '<div class="item"><strong>' + esc(r.date) + '</strong> : <strong style="color:#059669;">' + rs(r.amt) + '</strong> ' + (r.note || '') + ' <button type="button" class="btn b5" onclick="act(\'editRec\',' + i + ')">Edit</button> <button type="button" class="btn b4" onclick="act(\'delRec\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
-          } else if (db.stab === 'money') {
-            main += '<div class="card"><h4>Material, Stock &amp; UPI</h4><div class="row"><div><label>Material</label><select id="selMat">' + db.materials.map(function (m) { return '<option>' + m + '</option>'; }).join('') + '</select></div><div><label>Stock / Qty</label><input id="inStock" placeholder="e.g. 50 Bags" /></div><div><label>Supplier</label><input id="inSup" placeholder="Supplier" /></div><div><label>Amount (Rs.)</label><input id="inPurAmt" type="number" value="10000" /></div><div><label>UPI ID / Mobile</label><input id="inPurUpi" placeholder="upi@bank or phone" /></div></div><button type="button" class="btn b2" onclick="act(\'addPur\')">Save Material &amp; Stock</button>' +
-              s.pur.map(function (p, i) { return '<div class="item"><strong>' + esc(p.item) + '</strong> (' + esc(p.stockQty || 'Stock') + ') - ' + esc(p.party) + (isOwner ? ' - <strong>' + rs(p.amt) + '</strong> ' + (p.upi ? '| UPI: ' + esc(p.upi) : '') + ' <button type="button" class="btn b2" onclick="act(\'payPurUpi\',' + i + ')">Pay / Copy UPI</button> <button type="button" class="btn b5" onclick="act(\'editPur\',' + i + ')">Edit</button> <button type="button" class="btn b4" onclick="act(\'delPur\',' + i + ')">Delete</button>' : '') + '</div>'; }).join('') + '</div>';
-          } else if (db.stab === 'labour') {
-            main +=
-              '<div class="card"><h4>Labour Team, Mason Contract &amp; Trade List (Auto-Multiplied)</h4>' +
+              '<div id="aiSupportBox" class="item" style="display:none;"></div>' +
               '<div class="row">' +
-                '<div><label>Trade / Category</label><select id="selLabTrade">' + db.trades.map(function (tr) { return '<option>' + tr + '</option>'; }).join('') + '</select></div>' +
-                '<div><label>Team / Contractor Name</label><input id="inLabNm" placeholder="e.g. Mason Team / Contract Team" /></div>' +
-                '<div><label>Entry Type</label><select id="selLabType"><option value="wage">Day Wage (Workers x Wage)</option><option value="contract">Contract Amount (Lump Sum)</option></select></div>' +
-                '<div><label>Work Report</label><input id="inLabWr" placeholder="Work done / contract scope" /></div>' +
-                '<div><label>Workers x Wage (Day Wage)</label><div class="row"><input id="inLabWk" type="number" value="2" /><input id="inLabWg" type="number" value="850" /></div></div>' +
-                '<div><label>Contract Amount (Rs.)</label><input id="inLabConAmt" type="number" value="75000" /></div>' +
-                '<div><label>UPI ID / Mobile</label><input id="inLabUpi" placeholder="upi@bank or phone" /></div>' +
+                '<div><label>Area (Sq.Ft)</label><input id="inPlanSq" type="number" value="' + ((db.docAnalysis && db.docAnalysis.sqFt) || 1277) + '" /></div>' +
+                '<div><label>Rate / Sq.Ft (Rs.)</label><input id="inPlanRt" type="number" value="' + ((db.docAnalysis && db.docAnalysis.rate) || 2584) + '" /></div>' +
               '</div>' +
-              '<button type="button" class="btn b1" onclick="act(\'addLab\')">Save &amp; Auto-Calculate</button>' +
-              s.lab.map(function (lb, i) {
-                var amt = labourItemCost(lb);
-                var desc = lb.isContract ? ('Contract: ' + rs(lb.contractAmt)) : (lb.workers + ' Workers x ' + rs(lb.wage));
-                return '<div class="item"><strong>' + esc(lb.team) + '</strong> (' + esc(lb.trade || 'Trade') + ')' + (isOwner ? ' - ' + desc + ' = <strong>' + rs(amt) + '</strong>' : (!lb.isContract ? ' - <strong>' + lb.workers + ' Workers</strong>' : '')) + '<br/><small>' + esc(lb.workDone || '') + (isOwner && lb.upi ? ' | UPI: ' + esc(lb.upi) : '') + '</small>' +
-                  (isOwner ? '<div class="item-act">' + (lb.upi ? '<button type="button" class="btn b2" onclick="act(\'payLabUpi\',' + i + ')">Pay / Copy UPI</button>' : '') + '<button type="button" class="btn b3" onclick="act(\'pdfLab\',' + i + ')">PDF</button><button type="button" class="btn b5" onclick="act(\'editLab\',' + i + ')">Edit</button><button type="button" class="btn b4" onclick="act(\'delLab\',' + i + ')">Delete</button></div>' : '') + '</div>';
-              }).join('') + '</div>';
-          } else if (db.stab === 'addworks') {
-            main += '<div class="card"><h4>Additional Works</h4><div class="row"><div><label>Type</label><select id="selAw">' + db.addWorkTypes.map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select></div><div><label>Amount (Rs.)</label><input id="inAwAmt" type="number" value="50000" /></div></div><label>Detail</label><input id="inAwDt" placeholder="Details" /><button type="button" class="btn b2" onclick="act(\'addAw\')">+ Add</button>' +
-              s.addWorks.map(function (aw, i) { return '<div class="item"><strong>' + esc(aw.type) + '</strong> - ' + esc(aw.detail) + (isOwner ? ' | <strong>' + rs(aw.amt) + '</strong> <button type="button" class="btn b4" onclick="act(\'delAw\',' + i + ')">Delete</button>' : '') + '</div>'; }).join('') + '</div>';
-          } else if (db.stab === 'dpr') {
-            main += '<div class="card"><h4>DPR &amp; Photo</h4><div class="row"><div><label>Date</label><input id="inDprDt" type="date" value="' + TODAY + '" /></div><div><label>Work</label><input id="inDprTx" placeholder="Daily progress" /></div></div><label>Photo</label><input type="file" accept="image/*" onchange="onPhoto(this)" />' + imgHtml(db.draftPhoto, 'thumb') + '<button type="button" class="btn b3" onclick="act(\'addDpr\')">Save DPR</button>' +
-              s.dpr.map(function (d, i) { return '<div class="folder"><strong>Folder: ' + esc(d.date) + '</strong><div class="item">' + esc(d.work) + imgHtml(d.photo, 'thumb') + (isOwner ? ' <button type="button" class="btn b4" onclick="act(\'delDpr\',' + i + ')">Delete</button>' : '') + '</div></div>'; }).join('') + '</div>';
-          } else if (db.stab === 'aiplan') {
+              '<label>Scope Text</label><textarea id="inPlanTxt" rows="2">' + esc(db.docText || '') + '</textarea>' +
+              '<div class="item-act">' +
+                '<button type="button" class="btn b1" onclick="act(\'runAiPlan\')">Calculate Estimate</button>' +
+                (canMoney ? '<button type="button" class="btn b2" onclick="act(\'saveAiEstToProject\')">Save to Project</button>' : '') +
+              '</div>' +
+              '<div id="aiPlanOut" class="item" style="display:none;"></div>' +
+              '</div>';
+          } else if (db.tab === 'shortcut') {
+            var fwdMsg = buildForwardMessage(db.sites[0] || null);
+            var waNum = formatIntlMobile(db.forwardPhone);
+            var waHref = waNum
+              ? ('https://wa.me/' + waNum + '?text=' + encodeURIComponent(fwdMsg))
+              : ('https://wa.me/?text=' + encodeURIComponent(fwdMsg));
             main +=
               '<div class="card">' +
-                '<h4>AI Assistant — Auto Document / Agreement Reader &amp; Cost Estimator</h4>' +
-                '<label>Upload Agreement / Document / Plan File</label><input type="file" accept=".txt,.md,.csv,.json,.pdf,image/*" onchange="onDocUpload(this)" />' +
-                renderDocAnalysisHtml() +
-                '<label>AI Support Prompt</label><input id="inAiPrompt" placeholder="Enter note or focus" />' +
-                '<div class="item-act" style="margin-bottom:10px;"><button type="button" class="btn b1" onclick="act(\'genAiNote\')">Generate AI Note</button><button type="button" class="btn b2" onclick="act(\'addAiToDpr\')">Add to DPR</button><button type="button" class="btn b3" onclick="act(\'addAiToSch\')">Add to Schedule</button></div>' +
-                '<div id="aiSupportBox" class="item" style="display:none;"></div>' +
-                '<div class="row"><div><label>Area (Sq.Ft)</label><input id="inPlanSq" type="number" value="' + ((db.docAnalysis && db.docAnalysis.sqFt) || 1277) + '" /></div><div><label>Rate / Sq.Ft (Rs.)</label><input id="inPlanRt" type="number" value="' + ((db.docAnalysis && db.docAnalysis.rate) || 2584) + '" /></div></div>' +
-                '<label>Scope Text</label><textarea id="inPlanTxt" rows="2">' + esc(db.docText || '') + '</textarea>' +
-                '<div class="item-act"><button type="button" class="btn b1" onclick="act(\'runAiPlan\')">Calculate Estimate</button>' + (canMoney ? '<button type="button" class="btn b2" onclick="act(\'saveAiEstToProject\')">Save to Project</button>' : '') + '</div>' +
-                '<div id="aiPlanOut" class="item" style="display:none;"></div>' +
+                '<h4>Mobile Shortcut &amp; Forward Link</h4>' +
+                '<label>App Share / Hosting URL</label><input id="inShareUrl" value="' + esc(db.shareUrl || '') + '" placeholder="https://your-domain/app" />' +
+                '<label>Forward Mobile Number (10 digits)</label><input id="inFwdPh" value="' + esc(db.forwardPhone || '') + '" placeholder="9876543210" />' +
+                '<div class="item-act">' +
+                  '<button type="button" class="btn b1" onclick="act(\'saveShortcutCfg\')">Save Link &amp; Number</button>' +
+                  '<button type="button" class="btn b5" onclick="act(\'copyFwdMsg\')">Copy Forward Text</button>' +
+                  '<a class="btn b2" style="text-decoration:none;display:inline-block;" href="' + esc(waHref) + '" target="_blank" rel="noopener">Send via WhatsApp</a>' +
+                '</div>' +
+                '<label style="margin-top:10px;">Forward Message Preview</label><textarea rows="5" readonly>' + esc(fwdMsg) + '</textarea>' +
               '</div>';
-          } else if (db.stab === 'masterlock') {
+          } else if (db.tab === 'access' && isOwner) {
             main +=
-              '<div class="card"><h3>Last File - Document Visit &amp; Project Archive</h3>' +
-              (isOwner ? '<div class="folder"><strong>Financial Summary</strong><div class="item">Contract: <strong>' + rs(l.contract) + '</strong> | Given: <strong style="color:#059669;">' + rs(l.received) + '</strong> | Due: <strong>' + rs(l.clientDue) + '</strong> | Outflow: <strong style="color:#dc2626;">' + rs(l.out) + '</strong> | Balance: <strong>' + rs(l.bal) + '</strong></div></div>' : '') +
-              '<div class="folder"><strong>Document &amp; Scope Visit</strong><div class="item"><strong>Uploaded Doc:</strong> ' + esc(db.docName || 'No file uploaded yet') + '<br/><strong>Extracted Notes:</strong> ' + esc(db.docText || 'Upload agreement/plan in AI Doc Assistant to inspect text here.') + '</div></div>' +
-              '<div class="folder"><strong>DPR &amp; Photos</strong>' +
-                s.dpr.map(function (d) { return '<div class="item"><strong>' + esc(d.date) + '</strong> - ' + esc(d.work) + imgHtml(d.photo, 'thumb') + '</div>'; }).join('') +
-              '</div></div>';
+              '<div class="card">' +
+                '<h4>Company &amp; Logo Settings</h4>' +
+                '<div class="row">' +
+                  '<div><label>Company Name</label><input id="inCoName" value="' + esc(db.company) + '" /></div>' +
+                  '<div><label>Location</label><input id="inCoPlace" value="' + esc(db.place) + '" /></div>' +
+                '</div>' +
+                '<label>Company Logo</label><input type="file" accept="image/*" onchange="onLogo(this)" />' +
+                imgHtml(db.logo, 'thumb') +
+                '<button type="button" class="btn b1" onclick="act(\'saveCompany\')">Save Company Info</button>' +
+              '</div>' +
+              '<div class="card">' +
+                '<h4>Team Users &amp; PINs</h4>' +
+                db.users.map(function (usr, idx) {
+                  return '<div class="item"><strong>' + esc(usr.name) + '</strong> (' + esc(usr.role) + ') - Mobile: <strong>' + esc(usr.phone) + '</strong> | PIN: <strong>' + esc(usr.pin) + '</strong>' +
+                    ' <button type="button" class="btn b5" onclick="act(\'editUserPin\',' + idx + ')">Change PIN</button></div>';
+                }).join('') +
+              '</div>';
           }
-        } else {
-          var vList = autoVasthu();
-          side =
-            '<button type="button" class="' + (db.tab === 'projects' ? 'on' : '') + '" onclick="act(\'tab\',\'projects\')">Projects (' + db.sites.length + ')</button>' +
-            (isOwner ? '<button type="button" class="' + (db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff &amp; Salary (' + db.staff.length + ')</button>' : '') +
-            '<button type="button" class="' + (db.tab === 'office' ? 'on' : '') + '" onclick="act(\'tab\',\'office\')">Office Expense</button>' +
-            '<button type="button" class="' + (db.tab === 'vasthu' ? 'on' : '') + '" onclick="act(\'tab\',\'vasthu\')">வாஸ்து (' + vList.length + ')</button>' +
-            '<button type="button" class="' + (db.tab === 'ai_hub' ? 'on' : '') + '" onclick="act(\'tab\',\'ai_hub\')">AI Assistant</button>' +
-            '<button type="button" class="' + (db.tab === 'shortcut' ? 'on' : '') + '" onclick="act(\'tab\',\'shortcut\')">Mobile Shortcut &amp; Forward</button>' +
-            (isOwner ? '<button type="button" class="' + (db.tab === 'access' ? 'on' : '') + '" onclick="act(\'tab\',\'access\')">Owner Access &amp; Sync</button>' : '');
+        }
 
-          if (db.tab === 'projects') {
-            if (canMoney) {
-              main += '<div class="card"><h4>Create Project</h4><div class="row"><div><label>Project</label><input id="inPN" placeholder="Project name" /></div><div><label>Client Name</label><input id="inPC" placeholder="Client name" /></div><div><label>Client Address</label><input id="inPAddr" placeholder="Client address" /></div><div><label>Contract (Rs.)</label><input id="inPCon" type="number" value="2500000" /></div></div><button type="button" class="btn b2" onclick="act(\'addSite\')">+ Create</button></div>';
-            }
-            db.sites.forEach(function (sp) {
-              var sl = ledger(sp);
-              main += '<div class="card"><h4>' + esc(sp.name) + '</h4><p>Client: <strong>' + esc(sp.client) + '</strong>' + (sp.clientAddress ? ' | Address: <strong>' + esc(sp.clientAddress) + '</strong>' : '') + ' | Workers: <strong>' + sl.workersCount + '</strong>' + (isOwner ? ' | Labour/Contract: <strong>' + rs(sl.lab) + '</strong> | Material: <strong>' + rs(sl.pur) + '</strong> | Given: <strong style="color:#059669;">' + rs(sl.received) + '</strong> | Due: <strong>' + rs(sl.clientDue) + '</strong>' : '') + '</p><button type="button" class="btn b1" onclick="act(\'openSite\',\'' + sp.id + '\')">Open Project</button></div>';
-            });
-          } else if (db.tab === 'staff' && isOwner) {
-            main += '<div class="card"><h4>Staff &amp; Monthly Salary</h4><div class="row"><div><label>Name</label><input id="inStNm" placeholder="Name" /></div><div><label>Role</label><select id="selStRl"><option>Site Engineer</option><option>Office / Purchase</option><option>Supervisor</option></select></div><div><label>Monthly Salary (Rs.)</label><input id="inStSal" type="number" value="18000" /></div><div><label>Mobile / UPI</label><input id="inStUpi" placeholder="Mobile or upi@bank" /></div></div><button type="button" class="btn b2" onclick="act(\'addStaff\')">+ Add Staff</button>' +
-              db.staff.map(function (st, i) { return '<div class="item"><strong>' + esc(st.name) + '</strong> (' + esc(st.role) + ') - Salary: <strong style="color:#059669;">' + rs(st.salary) + '</strong> <button type="button" class="btn b1" onclick="act(\'editStaffSalary\',' + i + ')">Edit</button> <button type="button" class="btn b4" onclick="act(\'delStaff\',' + i + ')">Delete</button></div>'; }).join('') + '</div>';
-          } else if (db.tab === 'office') {
-            main += '<div class="card"><h4>Office Expense</h4><div class="row"><div><label>Category</label><select id="selOc"><option>Petrol</option><option>Food</option><option>Garland</option></select></div><div><label>Amount (Rs.)</label><input id="inOa" type="number" value="200" /></div></div><label>Note</label><input id="inOn" placeholder="Details" /><button type="button" class="btn b1" onclick="act(\'addOe\')">Save Expense</button>' +
-              db.officeExp.map(function (o, i) { return '<div class="
+        app.innerHTML =
+          '<div class="top">' +
+            '<div>' + imgHtml(db.logo, 'logo') + '<strong>' + esc(db.company) + '</strong> <span style="font-size:12px;color:#cbd5e1;">| ' + esc(db.place) + '</span></div>' +
+            '<div style="font-size:12px;">' + esc(u.name) + ' (' + esc(u.role) + ') <button type="button" class="btn b4" onclick="act(\'logout\')">Logout</button></div>' +
+          '</div>' +
+          '<div class="wrap">' +
+            '<div class="side">' + side + '</div>' +
+            '<div class="main">' + main + '</div>' +
+          '</div>';
+      }
+
+      window.act = function (type, arg) {
+        var u = currentUser();
+        if (!u) return;
+        var isOwner = u.role === 'MD / Owner';
+        var s = currentSite();
+
+        if (type === 'logout') {
+          db.uid = '';
+          setStorage(SESSION_KEY, '');
+          render();
+          return;
+        }
+        if (type === 'tab') { db.tab = arg; db.msg = ''; render(); return; }
+        if (type === 'stab') { db.stab = arg; db.msg = ''; render(); return; }
+        if (type === 'openSite') { db.sid = arg; db.stab = 'allinone'; db.msg = ''; render(); return; }
+        if (type === 'back') { db.sid = ''; db.msg = ''; render(); return; }
+
+        if (type === 'addSite' && isOwner) {
+          var pn = (document.getElementById('inPN') || {}).value || '';
+          var pc = (document.getElementById('inPC') || {}).value || '';
+          var pa = (document.getElementById('inPAddr') || {}).value || '';
+          var pcon = Number((document.getElementById('inPCon') || {}).value) || 0;
+          if (!pn.trim()) { db.msg = 'Enter project name'; render(); return; }
+          var newId = 's_' + Date.now();
+          db.sites.push({
+            id: newId, name: pn.trim(), client: pc.trim() || 'Client', clientPhone: '',
+            clientAddress: pa.trim(), contract: pcon, received: 0, receipts: [],
+            schedules: [], addWorks: [], pur: [], lab: [], dpr: []
+          });
+          db.msg = 'Project created: ' + pn.trim();
+          saveDb(); render(); return;
+        }
+
+        if (type === 'addOe') {
+          var oc = (document.getElementById('selOc') || {}).value || 'Petrol';
+          var oa = Number((document.getElementById('inOa') || {}).value) || 0;
+          var on = (document.getElementById('inOn') || {}).value || '';
+          db.officeExp.unshift({ date: todayIso(), cat: oc, note: on.trim(), amt: oa });
+          db.msg = 'Office expense saved'; saveDb(); render(); return;
+        }
+        if (type === 'delOe' && isOwner) { db.officeExp.splice(arg, 1); saveDb(); render(); return; }
+
+        if (type === 'addStaff' && isOwner) {
+          var sn = ((document.getElementById('inStNm') || {}).value || '').trim();
+          var sr = (document.getElementById('selStRl') || {}).value || 'Site Engineer';
+          var ss = Number((document.getElementById('inStSal') || {}).value) || 0;
+          var su = ((document.getElementById('inStUpi') || {}).value || '').trim();
+          if (!sn) return;
+          db.staff.push({ name: sn, role: sr, phone: digitsOnly(su), upi: su, salary: ss, paid: 0 });
+          db.msg = 'Staff added'; saveDb(); render(); return;
+        }
+        if (type === 'editStaffSalary' && isOwner && db.staff[arg]) {
+          var ns = prompt('New monthly salary (Rs.):', db.staff[arg].salary);
+          if (ns !== null && !isNaN(Number(ns))) { db.staff[arg].salary = Number(ns); saveDb(); render(); }
+          return;
+        }
+        if (type === 'delStaff' && isOwner) { db.staff.splice(arg, 1); saveDb(); render(); return; }
+
+        if (type === 'saveCompany' && isOwner) {
+          db.company = ((document.getElementById('inCoName') || {}).value || db.company).trim();
+          db.place = ((document.getElementById('inCoPlace') || {}).value || db.place).trim();
+          db.msg = 'Company settings saved'; saveDb(); render(); return;
+        }
+        if (type === 'editUserPin' && isOwner && db.users[arg]) {
+          var np = prompt('New PIN for ' + db.users[arg].name + ':', db.users[arg].pin);
+          if (np && np.trim()) { db.users[arg].pin = np.trim(); db.msg = 'PIN updated'; saveDb(); render(); }
+          return;
+        }
+
+        if (type === 'saveShortcutCfg') {
+          db.shareUrl = ((document.getElementById('inShareUrl') || {}).value || '').trim();
+          db.forwardPhone = normalizePhone10((document.getElementById('inFwdPh') || {}).value || '');
+          db.msg = 'Shortcut link & number saved'; saveDb(); render(); return;
+        }
+        if (type === 'copyFwdMsg') {
+          var txt = buildForwardMessage(db.sites[0] || null);
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
+          db.msg = 'Forward message copied'; render(); return;
+        }
+
+        // AI Assistant actions (works on currentSite or first site in ai_hub)
+        var targetS = s || (function () {
+          var sel = document.getElementById('selAiSite');
+          var id = sel && sel.value;
+          return db.sites.find(function (x) { return x.id === id; }) || db.sites[0] || null;
+        })();
+
+        if (type === 'genAiNote') {
+          var pr = (document.getElementById('inAiPrompt') || {}).value || '';
+          var box = document.getElementById('aiSupportBox');
+          if (box) { box.style.display = 'block'; box.textContent = buildAiText(targetS, pr); }
+          return;
+        }
+        if (type === 'addAiToDpr' && targetS) {
+          var prD = (document.getElementById('inAiPrompt') || {}).value || '';
+          targetS.dpr.unshift({ date: todayIso(), work: buildAiText(targetS, prD), by: u.name, photo: '' });
+          db.msg = 'Added AI note to DPR'; saveDb(); render(); return;
+        }
+        if (type === 'addAiToSch' && targetS) {
+          var prS = (document.getElementById('inAiPrompt') || {}).value || '';
+          targetS.schedules.unshift({ date: todayIso(), title: buildAiText(targetS, prS), status: 'Scheduled' });
+          db.msg = 'Added AI note to Schedule'; saveDb(); render(); return;
+        }
+        if (type === 'runAiPlan') {
+          var est = computeAiEstimate();
+          var outBox = document.getElementById('aiPlanOut');
+          if (outBox) {
+            outBox.style.display = 'block';
+            outBox.innerHTML = '<strong>Scope:</strong> ' + esc(est.gathered) +
+              '<br/>Budget: <strong>' + rs(est.budget) + '</strong> | Standard: <strong>' + rs(est.standard) + '</strong> | Premium: <strong>' + rs(est.premium) + '</strong>';
+          }
+          return;
+        }
+        if (type === 'saveAiEstToProject' && isOwner && targetS) {
+          var est2 = computeAiEstimate();
+          targetS.contract = est2.standard;
+          updateCalcNotification(targetS, 'AI Estimate Saved');
+          db.msg = 'Contract updated to ' + rs(est2.standard);
+          saveDb(); render(); return;
+        }
+
+        // Site-specific actions
+        if (!s) return;
+
+        if (type === 'editClientInfo' && isOwner) {
+          var nc = prompt('Client Name:', s.client);
+          var na = prompt('Client / Site Address:', s.clientAddress || '');
+          var ncon = prompt('Contract Amount (Rs.):', s.contract);
+          if (nc !== null && nc.trim()) s.client = nc.trim();
+          if (na !== null) s.clientAddress = na.trim();
+          if (ncon !== null && !isNaN(Number(ncon))) s.contract = Number(ncon);
+          updateCalcNotification(s, 'Client Info Updated');
+          db.msg = 'Client details updated'; saveDb(); render(); return;
+        }
+
+        if (type === 'addRec' && isOwner) {
+          var rdt = (document.getElementById('inRecDt') || {}).value || todayIso();
+          var ramt = Number((document.getElementById('inRecAmt') || {}).value) || 0;
+          var rnt = ((document.getElementById('inRecNt') || {}).value || '').trim();
+          if (ramt <= 0) return;
+          s.receipts.unshift({ date: rdt, amt: ramt, mode: 'Bank / UPI', note: rnt });
+          syncReceipts(s);
+          updateCalcNotification(s, 'Client Payment Added');
+          db.msg = 'Payment recorded'; saveDb(); render(); return;
+        }
+        if (type === 'editRec' && isOwner && s.receipts[arg]) {
+          var ea = prompt('Amount (Rs.):', s.receipts[arg].amt);
+          var en = prompt('Note:', s.receipts[arg].note || '');
+          if (ea !== null && !isNaN(Number(ea))) s.receipts[arg].amt = Number(ea);
+          if (en !== null) s.receipts[arg].note = en;
+          syncReceipts(s); updateCalcNotification(s, 'Payment Updated'); saveDb(); render(); return;
+        }
+        if (type === 'delRec' && isOwner) {
+          s.receipts.splice(arg, 1); syncReceipts(s); updateCalcNotification(s, 'Payment Deleted'); saveDb(); render(); return;
+        }
+
+        if (type === 'addPur') {
+          var mat = (document.getElementById('selMat') || {}).value || 'Cement';
+          var stq = ((document.getElementById('inStock') || {}).value || '').trim();
+          var sup = ((document.getElementById('inSup') || {}).value || '').trim();
+          var pamt = isOwner ? (Number((document.getElementById('inPurAmt') || {}).value) || 0) : 0;
+          var pupi = ((document.getElementById('inPurUpi') || {}).value || '').trim();
+          s.pur.unshift({ date: todayIso(), item: mat, stockQty: stq, party: sup || 'Supplier', amt: pamt, mode: 'GPay / UPI', upi: pupi });
+          updateCalcNotification(s, 'Material Added');
+          db.msg = 'Material & stock saved'; saveDb(); render(); return;
+        }
+        if (type === 'editPur' && isOwner && s.pur[arg]) {
+          var pa = prompt('Amount (Rs.):', s.pur[arg].amt);
+          var pq = prompt('Stock / Qty:', s.pur[arg].stockQty || '');
+          if (pa !== null && !isNaN(Number(pa))) s.pur[arg].amt = Number(pa);
+          if (pq !== null) s.pur[arg].stockQty = pq;
+          updateCalcNotification(s, 'Material Updated'); saveDb(); render(); return;
+        }
+        if (type === 'delPur' && isOwner) {
+          s.pur.splice(arg, 1); updateCalcNotification(s, 'Material Deleted'); saveDb(); render(); return;
+        }
+        if (type === 'payPurUpi' && isOwner && s.pur[arg]) {
+          copyAndOpenUpi(s.pur[arg].upi, s.pur[arg].party, s.pur[arg].amt, s.pur[arg].item);
+          return;
+        }
+
+        if (type === 'addLab') {
+          var trd = (document.getElementById('selLabTrade') || {}).value || 'Mason Team';
+          var lnm = ((document.getElementById('inLabNm') || {}).value || '').trim() || trd;
+          var ltp = (document.getElementById('selLabType') || {}).value || 'wage';
+          var lwr = ((document.getElementById('inLabWr') || {}).value || '').trim();
+          var lwk = Number((document.getElementById('inLabWk') || {}).value) || 0;
+          var lwg = Number((document.getElementById('inLabWg') || {}).value) || 0;
+          var lca = Number((document.getElementById('inLabConAmt') || {}).value) || 0;
+          var lupi = ((document.getElementById('inLabUpi') || {}).value || '').trim();
+          var isC = (ltp === 'contract');
+          s.lab.unshift({
+            date: todayIso(), team: lnm, trade: trd, isContract: isC, workDone: lwr,
+            workers: isC ? 0 : lwk, wage: isC ? 0 : (isOwner ? lwg : 0),
+            contractAmt: isC ? (isOwner ? lca : 0) : 0, mode: 'GPay / UPI', upi: lupi
+          });
+          updateCalcNotification(s, 'Labour / Contract Saved');
+          db.msg = 'Labour entry saved'; saveDb(); render(); return;
+        }
+        if (type === 'editLab' && isOwner && s.lab[arg]) {
+          var lb = s.lab[arg];
+          if (lb.isContract) {
+            var ncAmt = prompt('Contract Amount (Rs.):', lb.contractAmt);
+            if (ncAmt !== null && !isNaN(Number(ncAmt))) lb.contractAmt = Number(ncAmt);
+          } else {
+            var nWk = prompt('Workers count:', lb.workers);
+            var nWg = prompt('Wage per worker (Rs.):', lb.wage);
+            if (nWk !== null && !isNaN(Number(nWk))) lb.workers = Number(nWk);
+            if (nWg !== null && !isNaN(Number(nWg))) lb.wage = Number(nWg);
+          }
+          updateCalcNotification(s, 'Labour Updated'); saveDb(); render(); return;
+        }
+        if (type === 'delLab' && isOwner) {
+          s.lab.splice(arg, 1); updateCalcNotification(s, 'Labour Deleted'); saveDb(); render(); return;
+        }
+        if (type === 'payLabUpi' && isOwner && s.lab[arg]) {
+          copyAndOpenUpi(s.lab[arg].upi, s.lab[arg].team, labourItemCost(s.lab[arg]), s.lab[arg].trade);
+          return;
+        }
+        if (type === 'pdfLab' && isOwner && s.lab[arg]) {
+          var lbPdf = s.lab[arg];
+          var amtPdf = labourItemCost(lbPdf);
+          openPdfBill(
+            'Labour / Contract Bill - ' + lbPdf.team,
+            ['Project: ' + s.name, 'Trade: ' + lbPdf.trade, 'Work: ' + (lbPdf.workDone || '-')],
+            '<tr><td>' + esc(lbPdf.team) + '</td><td>' + esc(lbPdf.date) + '</td><td>' + rs(amtPdf) + '</td></tr>',
+            '<strong>Total Payable: ' + rs(amtPdf) + '</strong>'
+          );
+          return;
+        }
+
+        if (type === 'addSch') {
+          var sdt = (document.getElementById('inSchDt') || {}).value || todayIso();
+          var sst = (document.getElementById('selSchSt') || {}).value || 'Scheduled';
+          var stx = ((document.getElementById('inSchTx') || {}).value || '').trim();
+          if (!stx) return;
+          s.schedules.unshift({ date: sdt, title: stx, status: sst });
+          db.msg = 'Schedule added'; saveDb(); render(); return;
+        }
+        if (type === 'delSch' && isOwner) { s.schedules.splice(arg, 1); saveDb(); render(); return; }
+
+        if (type === 'addAw') {
+          var awt = (document.getElementById('selAw') || {}).value || '1. Septic Tank';
+          var awa = isOwner ? (Number((document.getElementById('inAwAmt') || {}).value) || 0) : 0;
+          var awd = ((document.getElementById('inAwDt') || {}).value || '').trim();
+          s.addWorks.unshift({ date: todayIso(), type: awt, detail: awd, amt: awa });
+          updateCalcNotification(s, 'Additional Work Added');
+          db.msg = 'Additional work saved'; saveDb(); render(); return;
+        }
+        if (type === 'delAw' && isOwner) { s.addWorks.splice(arg, 1); updateCalcNotification(s, 'Additional Work Deleted'); saveDb(); render(); return; }
+
+        if (type === 'addDpr') {
+          var ddt = (document.getElementById('inDprDt') || {}).value || todayIso();
+          var dtx = ((document.getElementById('inDprTx') || {}).value || '').trim();
+          if (!dtx && !db.draftPhoto) return;
+          s.dpr.unshift({ date: ddt, work: dtx || 'Site photo uploaded', by: u.name, photo: db.draftPhoto || '' });
+          db.draftPhoto = '';
+          db.msg = 'DPR saved'; saveDb(); render(); return;
+        }
+        if (type === 'delDpr' && isOwner) { s.dpr.splice(arg, 1); saveDb(); render(); return; }
+
+        if (type === 'forwardSiteWa') {
+          var fText = buildForwardMessage(s);
+          var wUrl = 'https://wa.me/?text=' + encodeURIComponent(fText);
+          window.open(wUrl, '_blank', 'noopener');
+          return;
+        }
+
+        if (type === 'pdfClient' && isOwner) {
+          var sl = ledger(s);
+          var rRows = (s.receipts || []).map(function (rc) {
+            return '<tr><td>' + esc(rc.note || 'Client Payment') + '</td><td>' + esc(rc.date) + ' (' + esc(rc.mode || 'Bank/UPI') + ')</td><td>' + rs(rc.amt) + '</td></tr>';
+          }).join('');
+          openPdfBill(
+            'Client Statement - ' + s.name,
+            ['Client: ' + s.client, 'Address: ' + (s.clientAddress || '-'), 'Contract: ' + rs(sl.contract)],
+            rRows || '<tr><td colspan="3">No receipts recorded yet</td></tr>',
+            '<strong>Received:</strong> ' + rs(sl.received) + ' | <strong>Client Due:</strong> ' + rs(sl.clientDue) + ' | <strong>Outflow:</strong> ' + rs(sl.out)
+          );
+          return;
+        }
+      };
+
+      // Restore session or start at login
+      var savedUid = getStorage(SESSION_KEY) || getQueryParam('u') || '';
+      var prefillPh = normalizePhone10(getQueryParam('ph') || '');
+      if (savedUid && db.users.some(function (x) { return x.id === savedUid; })) {
+        db.uid = savedUid;
+      }
+      render();
+      if (!currentUser() && prefillPh) {
+        renderLoginScreen(prefillPh);
+      }
+    })();
+  </script>
+</body>
+</html>
