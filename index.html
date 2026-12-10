@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V49.0 (Tamper-Proof Link Guard, No-Erase Protection & Standalone App Mode)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V52.0 (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V49.0";
+      var CODE_VERSION = "V52.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -750,6 +750,60 @@
         }
         saveState();
         render();
+      }
+
+
+      function buildWeeklyAutoSummaryForSite(s) {
+        var f = calcSiteFinance(s);
+        var dprCount = (s.dpr || []).length;
+        var labCount = (s.labours || []).length;
+        var matCount = (s.materials || []).length;
+        var latestWork = (s.dpr && s.dpr[0]) ? (s.dpr[0].work + " (" + s.dpr[0].date + ")") : "Field progress recorded";
+        var summaryTxt = "Auto-Compiled Field Report [" + todayStr() + "]: " + dprCount + " DPR/Photo logs, " + labCount + " Labour/Salary/Mason entries, " + matCount + " Material entries. Latest: " + latestWork + ".";
+        var existingIdx = (s.weeklyReports || []).findIndex(function (w) { return w && w.autoCompiled === true; });
+        var entry = {
+          week: "Auto Weekly & PDF Report (" + todayStr() + ")",
+          summary: summaryTxt,
+          labourSpent: f.labPaid,
+          materialSpent: f.matSpent,
+          clientReceived: f.received,
+          status: "Auto-Compiled PDF Ready",
+          autoCompiled: true
+        };
+        if (!Array.isArray(s.weeklyReports)) s.weeklyReports = [];
+        if (existingIdx >= 0) s.weeklyReports[existingIdx] = entry;
+        else s.weeklyReports.unshift(entry);
+        return entry;
+      }
+
+      function printSiteWeeklyPdf(s) {
+        var rep = buildWeeklyAutoSummaryForSite(s);
+        var f = calcSiteFinance(s);
+        saveState();
+        var rowsHtml = (s.labours || []).map(function (lb) {
+          var lt = calcLabourRowTotals(lb);
+          return "<tr><td>" + (lb.date || "") + "</td><td>" + (lb.team || "") + "</td><td>" + (lb.work || "") + "</td><td>M:" + (lb.mason || 0) + " / H:" + (lb.helper || 0) + " / S:" + (lb.sithalu || 0) + "</td><td>" + money(lt.finalTotal) + "</td><td>" + money(lt.paidAmt) + "</td><td>" + money(lt.pendingAmt) + "</td></tr>";
+        }).join("");
+        var dprHtml = (s.dpr || []).map(function (d) {
+          return "<li><b>[" + (d.date || "") + "]</b> " + (d.category || "Work") + " — " + (d.work || "") + " <i>(By: " + (d.by || "Field") + ")</i></li>";
+        }).join("");
+        var html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Weekly Report PDF - " + s.title + "</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{margin:0 0 6px;color:#0b2447}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:7px;font-size:12px;text-align:left}th{background:#f1f5f9}</style></head><body>" +
+          "<h1>" + state.company + " — Weekly Report</h1>" +
+          "<div><b>Project / Site:</b> " + s.title + " (" + s.fullName + ") | <b>Date:</b> " + todayStr() + "</div>" +
+          "<p><b>Summary:</b> " + rep.summary + "</p>" +
+          "<div><b>Financials:</b> Client Received: " + money(f.received) + " | Labour Paid: " + money(f.labPaid) + " | Material Spent: " + money(f.matSpent) + " | Net: " + money(f.net) + "</div>" +
+          "<h3>Daily Progress & Work Logs</h3><ul>" + (dprHtml || "<li>No DPR entries</li>") + "</ul>" +
+          "<h3>Attendance, Mason & Salary Entries</h3><table><thead><tr><th>Date</th><th>Team</th><th>Work</th><th>M/H/S</th><th>Total</th><th>Paid</th><th>Pending</th></tr></thead><tbody>" + (rowsHtml || "<tr><td colspan='7'>No entries</td></tr>") + "</tbody></table>" +
+          "<script>window.onload=function(){window.print();};<\/script></body></html>";
+        var w = window.open("", "_blank");
+        if (w) {
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+        } else {
+          state.msg = "Weekly Report auto-compiled for PDF! Allow pop-ups to print/save PDF directly.";
+          render();
+        }
       }
 
       function calcSiteFinance(s) {
@@ -1003,6 +1057,12 @@
         return el("div", { className: "role-footer" }, [
           el("div", { className: "role-top" }, [
             el("div", { className: "role-btns" }, (function () {
+              if (isMobileGateRequiredForTargetedLink() || hasTargetedQueryInUrl()) {
+                var tObj = getTargetedLinkUser();
+                return [
+                  el("span", { className: "pill pill-warn", text: "🔐 Mobile Verification Required Before Opening" + (tObj ? (" (" + (tObj.role || "Assigned").toUpperCase() + ")") : "") })
+                ];
+              }
               var lockedU = getLockedUser();
               if (lockedU && lockedU.role !== "owner") {
                 return [
@@ -1051,7 +1111,7 @@
                 text: "📱 Login by Mobile",
                 onClick: applyPhoneAccessLogin
               }),
-              isOwner ? el("button", {
+              (isOwner && !hasTargetedQueryInUrl()) ? el("button", {
                 className: "btn btn-amber",
                 text: "🔐 Mobile No & Powers",
                 onClick: function () { state.view = "mobile_access"; render(); }
@@ -1089,23 +1149,23 @@
         if (hasTargetedQueryInUrl() && !isTargetedLinkValid()) {
           root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #dc2626" } }, [
             el("h3", { style: { marginTop: "0", color: "#991b1b" }, text: "🛡️ Tamper-Proof Link Blocked — Invalid or Modified Link" }),
-            el("div", { className: "banner-info", text: "இந்த லிங்க் மாற்றப்பட்டுள்ளது அல்லது சரியான Access Code இல்லாமல் திறக்கப்பட்டுள்ளது. சம்மரி பேஜ் அல்லது எந்த டேட்டாவும் திறக்கப்படாது. Owner வழங்கிய அசல் லிங்க்கை மட்டும் பயன்படுத்தவும்." })
+            el("div", { className: "banner-info", text: "இந்த லிங்க் மாற்றப்பட்டுள்ளது அல்லது சரியான Access Code இல்லாமல் திறக்கப்பட்டுள்ளது. சம்மரி பேஜ் அல்லது எந்த டேட்டாவும் திறக்கப்படாது. அனுமதிக்கப்பட்ட மொபைல் நம்பர் மற்றும் சரியான லிங்க்கை மட்டும் பயன்படுத்தவும்." })
           ]));
           return;
         }
         var targetU = getTargetedLinkUser();
-        if (targetU && isLinkBlockedForCurrentSession()) {
+        if (targetU && isMobileGateRequiredForTargetedLink()) {
           var verifyPhoneIn = el("input", {
-            value: state.activePhone,
-            placeholder: "Enter authorized 10-digit mobile number..."
+            value: "",
+            placeholder: "உங்கள் 10-இலக்க மொபைல் நம்பரை உள்ளிடவும்..."
           });
-          root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #dc2626" } }, [
-            el("h3", { style: { marginTop: "0", color: "#991b1b" }, text: "🔒 Restricted Mobile Link — Summary & Data Locked" }),
-            el("div", { className: "banner-info", text: "இந்த லிங்க் குறிப்பிட்ட மொபைல் எண்ணிற்காக மட்டும் உருவாக்கப்பட்டது. சம்மரி பேஜ் அல்லது மற்ற விவரங்கள் இங்கே திறக்கப்படாது. அந்த எண்ணின் உரிமையாளர் மட்டுமே மொபைல் நம்பரை உறுதி செய்து உள்ளே நுழைய முடியும்." }),
-            field("Verify Authorized Mobile Number", verifyPhoneIn),
+          root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #1d4ed8" } }, [
+            el("h3", { style: { marginTop: "0", color: "#0f2544" }, text: "📱 Mobile Number Verification Required — லிங்க் திறப்பதற்கு முன் உறுதி செய்யவும்" }),
+            el("div", { className: "banner-info", text: "லிங்க் திறந்தவுடன் நேரடியாக எந்த டேட்டாவும் காட்டப்படாது. இந்த எண்ணிற்கு ஒதுக்கப்பட்ட மொபைல் நம்பரை உள்ளிட்டு உறுதி செய்தால் மட்டுமே (நீங்கள் உங்கள் சொந்த நம்பரைப் பார்த்தாலும்) உள்ளே அனுமதிக்கப்படும். வேறு நம்பர் கொடுத்தால் அனுமதி கிடைக்காது." }),
+            field("Authorized Mobile Number (10 Digits)", verifyPhoneIn),
             el("button", {
               className: "btn btn-blue",
-              text: "🔓 Verify Mobile & Open Assigned Subject Only",
+              text: "🔐 Verify Mobile Number & Continue",
               onClick: function () {
                 state.activePhone = verifyPhoneIn.value;
                 applyPhoneAccessLogin();
@@ -1115,16 +1175,80 @@
           return;
         }
         var roleLabel = state.role === "engineer" ? "Site Engineer" : "Labour / Contractor";
+        var isEng = state.role === "engineer";
+        var isLab = state.role === "labour";
         var enabledList = getAllEnabledContractors();
         var ongoingSites = getOngoingSites();
+        var curProject = ongoingSites.find(function (x) { return x.id === state.activeSiteId; }) || ongoingSites[0] || state.sites[0];
+        if (curProject) state.activeSiteId = curProject.id;
+
+        if (isCurrentDeviceMismatchForBinding() && !getVerifiedLinkSession()) {
+          var devVerifyIn = el("input", {
+            value: "",
+            placeholder: "வேறு போனில் ஓபன் ஆகியுள்ளது — உங்கள் மொபைல் எண்ணை உள்ளிடவும்..."
+          });
+          root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #dc2626" } }, [
+            el("h3", { style: { marginTop: "0", color: "#991b1b" }, text: "📱 WhatsApp-Style Mobile & Device Verification Required" }),
+            el("div", { className: "banner-info", text: "இந்த லிங்க் காப்பி செய்யப்பட்டு வேறொரு போன்/டிவைஸில் திறக்கப்பட்டுள்ளது. வாட்ஸ்அப் போல உங்கள் மொபைல் எண்ணை உள்ளிட்டு உறுதி செய்தால் மட்டுமே உள்ளே அனுமதிக்கப்படும்." }),
+            field("Enter Your Registered Mobile Number", devVerifyIn),
+            el("button", {
+              className: "btn btn-blue",
+              text: "🔐 Verify Mobile Number & Open",
+              onClick: function () {
+                state.activePhone = devVerifyIn.value;
+                applyPhoneAccessLogin();
+              }
+            })
+          ]));
+          return;
+        }
 
         root.appendChild(el("div", { className: "sub-nav-bar" }, [
           el("div", null, [
-            el("strong", { style: { fontSize: "15px" }, text: "🔒 " + roleLabel + " Access View (No Profit/Loss, No Finance, No Pending Payments)" }),
-            el("div", { style: { fontSize: "12px", color: "#cbd5e1" }, text: "Site photo update, attendance entry, site work photo & material stock visibility." })
+            el("strong", { style: { fontSize: "15px" }, text: "🏗️ " + roleLabel + " — Project Workspace (" + (curProject ? curProject.title : "Project") + ")" }),
+            el("div", { style: { fontSize: { fontSize: "12px", color: "#cbd5e1" }.fontSize, color: "#cbd5e1" }, text: isLab
+              ? "Labour View: Site Photo, Attendance & Today Work Progress only • Mason/Helper Salary & Summary hidden • Auto Weekly PDF (No Weekly Report Edit)"
+              : "Engineer View: Mason/Helper, Attendance, Salary/Work, Daily Progress, Photos & Material Stock • Auto Weekly PDF (No Weekly Report Edit)"
+            })
           ]),
-          el("span", { className: "pill pill-ok", text: "Material Stock Visible ✓" })
+          el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } }, [
+            curProject ? el("button", {
+              className: "btn btn-amber",
+              text: "📄 Weekly Report (Auto PDF)",
+              onClick: function () { printSiteWeeklyPdf(curProject); }
+            }) : null,
+            el("span", { className: "pill pill-ok", text: "Visible to Owner ✓" })
+          ])
         ]));
+
+        // Project selector cards (Project 1, Project 2, Project 3...) so field staff open inside the project and do their work
+        var projPickCard = el("div", { className: "card", style: { padding: "10px 12px" } }, [
+          el("div", { style: { fontSize: "12px", fontWeight: "900", color: "#0b2447", marginBottom: "8px" }, text: "📂 Select Project (Open Inside Project to View & Edit Work):" }),
+          el("div", { className: "grid3" }, ongoingSites.map(function (ps, pIdx) {
+            var isSel = curProject && ps.id === curProject.id;
+            return el("div", {
+              className: "box",
+              style: {
+                marginTop: "0",
+                cursor: "pointer",
+                borderColor: isSel ? "#1d4ed8" : "#cbd5e1",
+                background: isSel ? "#eff6ff" : "#f8fafc"
+              },
+              onClick: function () {
+                state.activeSiteId = ps.id;
+                state.msg = "Opened Project " + (pIdx + 1) + ": " + ps.title + " — All edits sync visibly to Owner.";
+                render();
+              }
+            }, [
+              el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" } }, [
+                el("strong", { style: { fontSize: "13px" }, text: "Project " + (pIdx + 1) + ": " + ps.title }),
+                el("span", { className: isSel ? "pill pill-ok" : "pill", text: isSel ? "Inside ✓" : "Open →" })
+              ]),
+              el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "3px" }, text: ps.fullName + " • DPR: " + (ps.dpr || []).length + " • Mason/Team Logs: " + (ps.labours || []).length })
+            ]);
+          }))
+        ]);
+        root.appendChild(projPickCard);
 
         var matchedUser = getMatchedPhoneUser();
         var pw = matchedUser && matchedUser.powers ? matchedUser.powers : {
@@ -1182,6 +1306,151 @@
         }));
         siteSel.addEventListener("change", function () { state.activeSiteId = siteSel.value; render(); });
 
+        // Quick inside-project update bar: Labour does simple Today Work Progress; Engineer handles Mason/Helper & Salary
+        var quickDprCat = el("select", null, [
+          "Today Work Progress", "Masonry & Mason Work", "Tiles & Granite", "Painting & Exterior", "Steel & RCC Work", "Other Site Work"
+        ].map(function (c) { return el("option", { value: c, text: c }); }));
+        var quickDprWork = el("input", { placeholder: isLab
+          ? ("Today Work Progress update inside " + (curProject ? curProject.title : "project") + " (when engineer is away)...")
+          : ("Daily Progress / Mason Work update inside " + (curProject ? curProject.title : "project") + "...")
+        });
+        var quickDprMason = el("input", { type: "number", value: "2" });
+        var quickDprHelper = el("input", { type: "number", value: "2" });
+        var quickDprSalary = el("input", { type: "number", placeholder: "Salary / Wages ₹" });
+
+        root.appendChild(el("div", { className: "card", style: { borderLeft: "4px solid #15803d" } }, [
+          el("h4", { style: { marginTop: "0", marginBottom: "6px" }, text: isLab
+            ? ("📝 Inside " + (curProject ? curProject.title : "Project") + " — Today Work Progress Update (Labour)")
+            : ("⚡ Inside " + (curProject ? curProject.title : "Project") + " — Daily Progress, Mason/Helper & Salary Edit (Engineer)")
+          }),
+          el("div", { className: isLab ? "grid2" : "grid5" }, isLab ? [
+            field("Progress Type", quickDprCat),
+            field("Today Work Progress Note", quickDprWork)
+          ] : [
+            field("Work / Progress Type", quickDprCat),
+            field("Daily Progress / Mason Note", quickDprWork),
+            field("Mason Count", quickDprMason),
+            field("Helper Count", quickDprHelper),
+            field("Salary / Amount (₹)", quickDprSalary)
+          ]),
+          el("div", { className: "actions" }, [
+            el("button", {
+              className: "btn btn-green",
+              text: isLab ? "💾 Save Today Work Progress" : "💾 Save Daily Progress & Mason/Salary",
+              onClick: function () {
+                if (!curProject) return;
+                var mCnt = isLab ? 0 : (Number(quickDprMason.value) || 0);
+                var hCnt = isLab ? 0 : (Number(quickDprHelper.value) || 0);
+                var salAmt = isLab ? 0 : (Number(quickDprSalary.value) || 0);
+                var noteTxt = quickDprWork.value.trim() || (quickDprCat.value + " updated by " + roleLabel);
+                curProject.dpr.unshift({
+                  date: todayStr(),
+                  category: quickDprCat.value,
+                  team: roleLabel,
+                  work: noteTxt,
+                  by: roleLabel,
+                  mason: mCnt,
+                  helper: hCnt,
+                  sithalu: isLab ? 0 : 1,
+                  cost: salAmt,
+                  photo: curProject.coverPhoto
+                });
+                if (!isLab && (salAmt > 0 || mCnt > 0 || hCnt > 0)) {
+                  curProject.labours.unshift({
+                    id: "lb_field_" + Date.now(),
+                    date: todayStr(),
+                    team: roleLabel + " (" + quickDprCat.value + ")",
+                    phone: digits(state.activePhone) || "",
+                    mason: mCnt,
+                    helper: hCnt,
+                    sithalu: 1,
+                    sqft: 0,
+                    ratePerSqft: 0,
+                    totalAmt: salAmt,
+                    addWorkDesc: "",
+                    addWorkAmt: 0,
+                    paidAmt: salAmt,
+                    allowSelfView: false,
+                    work: noteTxt
+                  });
+                }
+                buildWeeklyAutoSummaryForSite(curProject);
+                state.msg = "Saved to " + curProject.title + "! Visible to Owner in Overall Summary & Project Folder. Weekly PDF updated.";
+                saveState();
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-amber",
+              text: "📄 Auto Weekly Report PDF",
+              onClick: function () { if (curProject) printSiteWeeklyPdf(curProject); }
+            })
+          ]),
+          (function () {
+            if (isLab || !curProject || !Array.isArray(curProject.labours) || !curProject.labours.length) return null;
+            return el("div", { style: { marginTop: "10px" } }, [
+              el("div", { style: { fontSize: "12px", fontWeight: "900", color: "#0f2544", marginBottom: "6px" }, text: "✏️ Engineer: Edit Mason / Helper / Salary Entries in " + curProject.title + ":" }),
+              curProject.labours.slice(0, 5).map(function (lbItem, lIdx) {
+                var ltRow = calcLabourRowTotals(lbItem);
+                return el("div", { className: "box", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, [
+                  el("div", { style: { fontSize: "12px" } }, [
+                    el("strong", { text: "[" + lbItem.date + "] " + lbItem.team + " — " + lbItem.work }),
+                    el("div", { style: { color: "#334155", marginTop: "2px" }, text: "Mason: " + (lbItem.mason || 0) + " | Helper: " + (lbItem.helper || 0) + " | Salary/Total: " + money(ltRow.finalTotal) + " | Paid: " + money(ltRow.paidAmt) })
+                  ]),
+                  el("div", { className: "actions", style: { marginTop: "0" } }, [
+                    el("button", {
+                      className: "btn btn-blue",
+                      text: "🧱 Edit Mason & Helper",
+                      onClick: function () {
+                        var nm = prompt("Edit Mason count:", lbItem.mason || 0);
+                        if (nm === null) return;
+                        var nh = prompt("Edit Helper count:", lbItem.helper || 0);
+                        if (nh === null) return;
+                        lbItem.mason = Number(nm) || 0;
+                        lbItem.helper = Number(nh) || 0;
+                        buildWeeklyAutoSummaryForSite(curProject);
+                        state.msg = "Mason & Helper updated — visible to Owner!";
+                        saveState();
+                        render();
+                      }
+                    }),
+                    el("button", {
+                      className: "btn btn-purple",
+                      text: "💰 Edit Salary / Paid",
+                      onClick: function () {
+                        var nsal = prompt("Edit Total Salary / Contract Amount (₹):", ltRow.finalTotal);
+                        if (nsal === null) return;
+                        var npd = prompt("Edit Paid Amount (₹):", lbItem.paidAmt || 0);
+                        if (npd === null) return;
+                        lbItem.sqft = 0;
+                        lbItem.ratePerSqft = 0;
+                        lbItem.addWorkAmt = 0;
+                        lbItem.totalAmt = Number(nsal) || 0;
+                        lbItem.paidAmt = Number(npd) || 0;
+                        buildWeeklyAutoSummaryForSite(curProject);
+                        state.msg = "Salary updated for " + lbItem.team + " — visible to Owner!";
+                        saveState();
+                        render();
+                      }
+                    }),
+                    el("button", {
+                      className: "btn btn-red",
+                      text: "🗑️ Erase",
+                      onClick: function () {
+                        curProject.labours.splice(lIdx, 1);
+                        buildWeeklyAutoSummaryForSite(curProject);
+                        state.msg = "Entry removed & Owner summary updated!";
+                        saveState();
+                        render();
+                      }
+                    })
+                  ])
+                ]);
+              })
+            ]);
+          })()
+        ]));
+
         if (state.restrictedTab === "photo_upload") {
           var capIn = el("input", { placeholder: "Photo caption / site stage (e.g. Front Portico / Slab Work)..." });
           var phData = "";
@@ -1227,18 +1496,18 @@
             })
           ]));
         } else if (state.restrictedTab === "attendance") {
-          var teamIn = el("input", { placeholder: "Team / Worker Name (e.g. Mason Team / Tiles Team)..." });
+          var teamIn = el("input", { placeholder: "Worker / Team Name..." });
           var mIn = el("input", { type: "number", value: "2" });
           var hIn = el("input", { type: "number", value: "2" });
           var sIn = el("input", { type: "number", value: "1" });
 
           root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "👥 Daily Attendance Entry" }),
+            el("h4", { style: { marginTop: "0" }, text: isLab ? "👥 Daily Attendance Check-In (Labour)" : "👥 Daily Attendance Entry (Mason / Helper / Sithalu)" }),
             el("div", { className: "grid2" }, [
               field("Select Ongoing Site", siteSel),
-              field("Team / Name", teamIn)
+              field("Worker / Team Name", teamIn)
             ]),
-            el("div", { className: "grid3" }, [
+            isLab ? null : el("div", { className: "grid3" }, [
               field("Mason Count", mIn),
               field("Helper Count", hIn),
               field("Sithalu Count", sIn)
@@ -1248,9 +1517,9 @@
               text: "✅ Save Attendance",
               onClick: function () {
                 var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
-                var mc = Number(mIn.value) || 0;
-                var hc = Number(hIn.value) || 0;
-                var sc = Number(sIn.value) || 0;
+                var mc = isLab ? 0 : (Number(mIn.value) || 0);
+                var hc = isLab ? 0 : (Number(hIn.value) || 0);
+                var sc = isLab ? 0 : (Number(sIn.value) || 0);
                 targetSite.labours.unshift({
                   id: "lb_" + Date.now(),
                   date: todayStr(),
@@ -1266,7 +1535,7 @@
                   addWorkAmt: 0,
                   paidAmt: 0,
                   allowSelfView: false,
-                  work: "Daily Attendance (" + todayStr() + ")"
+                  work: isLab ? ("Labour Attendance (" + todayStr() + ")") : ("Daily Attendance (" + todayStr() + ")")
                 });
                 state.msg = "Attendance recorded for " + targetSite.title + "!";
                 saveState();
@@ -1491,7 +1760,7 @@
         root.appendChild(kpiRow);
 
         root.appendChild(el("div", { className: "sec-bar" }, [
-          el("span", { text: "📍 Ongoing / Process Sites (Completed Sites Auto-Hidden & Saved in Completed Folder)" }),
+          el("span", { text: "📍 Overall Summary — Ongoing / Process Sites (All Engineer & Contractor Updates Live & Visible)" }),
           el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
             el("button", { className: "btn btn-green", style: { padding: "4px 10px" }, text: "📁 Completed Sites (" + completedSites.length + ")", onClick: function () { state.view = "site_mgmt"; render(); } }),
             el("button", { className: "btn btn-amber", style: { padding: "4px 10px" }, text: "+ Add / Edit / Complete Sites →", onClick: function () { state.view = "site_mgmt"; render(); } })
@@ -1746,7 +2015,7 @@
           ["overview", "📊 Site Profile & Receipts", false, false],
           ["elevation_folder", "🏛️ Site Elevation Folder (" + s.elevations.length + ")", false, true],
           ["dpr", "📝 Daily Progress & Work Types (" + s.dpr.length + ")", false, false],
-          ["labour_sheet", "👷 Labour Sheet, Sq.Ft & Add Work (" + s.labours.length + ")", false, false],
+          ["labour_sheet", "👷 Labour Sheet, Sq.Ft Targets & Add Work (" + s.labours.length + ")", false, false],
           ["material_sheet", "🧱 Material Sheet (" + s.materials.length + ")", false, false],
           ["photos", "📷 Site Photo Folder", false, false],
           ["weekly_folder", "📁 Weekly Report Folder (" + s.weeklyReports.length + ")", true, false]
@@ -2093,7 +2362,14 @@
           });
           root.appendChild(dprCard);
         } else if (state.siteFolder === "labour_sheet") {
-          var lTeamIn = el("input", { placeholder: "Contractor / Team Name (e.g. Tiles / Painter / Steel)..." });
+          var lTradePreset = el("select", null, [
+            el("option", { value: "Mason Brickwork Contract", text: "🧱 Mason Brickwork (Sq.Ft Contract)" }),
+            el("option", { value: "Plastering Contract", text: "🪣 Plastering (Sq.Ft Contract)" }),
+            el("option", { value: "Tiles & Granite Contract", text: "⬜ Tiles & Granite (Sq.Ft Contract)" }),
+            el("option", { value: "Painting Contract", text: "🎨 Painting (Sq.Ft Contract)" }),
+            el("option", { value: "Custom Contract", text: "✍️ Custom Work / Team" })
+          ]);
+          var lTeamIn = el("input", { placeholder: "Contractor / Team Name (e.g. Mason Team / Plastering Team)..." });
           var lPhoneIn = el("input", { placeholder: "Phone (10 digits, e.g. 9842200101)" });
           var lWorkIn = el("input", { placeholder: "Work Scope (e.g. Flooring, Plastering, Interior)..." });
           var lSqftIn = el("input", { type: "number", placeholder: "Sq.Ft (e.g. 1277)" });
@@ -2105,12 +2381,17 @@
           var lAllowTick = el("input", { type: "checkbox", style: { width: "auto", margin: "0" } });
 
           root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "+ Add Contractor Payment Sheet (Sq.Ft Rate + Additional Work + Access Tick)" }),
+            el("h4", { style: { marginTop: "0" }, text: "+ Add Contractor / Mason / Plastering Sq.Ft Contract & Target (Sq.Ft Rate + Target + Additional Work + Access Tick)" }),
+            el("div", { className: "banner-ok", style: { marginBottom: "8px" }, text: "📐 Sq.Ft Contract Target Example: Mason Brickwork @ ₹/Sq.Ft, Plastering @ ₹/Sq.Ft — Target Sq.Ft vs Completed Sq.Ft & Balance auto-calculated." }),
             el("div", { className: "calc-strip", text: "Formula: (Sq.Ft × Rate/Sq.Ft) + Additional Work Amount = Final Total  |  Final Total − Paid Amount = Pending Balance" }),
             el("div", { className: "grid3" }, [
+              field("Work Category (Mason / Plastering)", lTradePreset),
               field("Contractor / Team Name", lTeamIn),
-              field("Work Scope", lWorkIn),
               field("Contractor Phone", lPhoneIn)
+            ]),
+            el("div", { className: "grid2" }, [
+              field("Work Scope / Target Note (e.g. Target 1500 Sq.Ft Plastering)", lWorkIn),
+              el("div", { className: "calc-strip", style: { marginTop: "20px", marginBottom: "0" }, text: "Tip: Enter Target / Contract Sq.Ft below (e.g. 1277) and Rate per Sq.Ft (e.g. 28 for Plastering / 110 for Mason)." })
             ]),
             el("div", { className: "grid3" }, [
               field("Area (Sq.Ft)", lSqftIn),
@@ -2138,7 +2419,7 @@
                   s.labours.unshift({
                     id: "lb_" + Date.now(),
                     date: todayStr(),
-                    team: lTeamIn.value.trim() || "Contractor Team",
+                    team: lTeamIn.value.trim() || lTradePreset.value,
                     phone: lPhoneIn.value.trim() || "9842200100",
                     mason: 2,
                     helper: 2,
@@ -2589,6 +2870,58 @@
 
       
 
+
+      var DEVICE_BIND_KEY = "yathum_device_binding_v1";
+
+      function getDeviceFingerprint() {
+        try {
+          var raw = [
+            navigator.userAgent || "",
+            navigator.language || "",
+            screen ? (screen.width + "x" + screen.height + "x" + screen.colorDepth) : "",
+            Intl && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone : ""
+          ].join("|");
+          var h = 2166136261;
+          for (var i = 0; i < raw.length; i++) {
+            h ^= raw.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return "DEV_" + (h >>> 0).toString(16);
+        } catch (e) {
+          return "DEV_DEFAULT";
+        }
+      }
+
+      function getDeviceBinding() {
+        try {
+          var raw = localStorage.getItem(DEVICE_BIND_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setDeviceBinding(phoneDigits, roleStr) {
+        try {
+          if (!phoneDigits) {
+            localStorage.removeItem(DEVICE_BIND_KEY);
+            return;
+          }
+          localStorage.setItem(DEVICE_BIND_KEY, JSON.stringify({
+            phone: digits(phoneDigits),
+            role: roleStr || "engineer",
+            deviceId: getDeviceFingerprint(),
+            boundAt: Date.now()
+          }));
+        } catch (e) {}
+      }
+
+      function isCurrentDeviceMismatchForBinding() {
+        var b = getDeviceBinding();
+        if (!b || !b.phone || !b.deviceId) return false;
+        return b.deviceId !== getDeviceFingerprint();
+      }
+
       var LOCK_SESSION_KEY = "yathum_locked_user_v1";
       var VERIFIED_LINK_KEY = "yathum_verified_link_v1";
 
@@ -2713,6 +3046,17 @@
         return true;
       }
 
+      function isMobileGateRequiredForTargetedLink() {
+        var targetU = getTargetedLinkUser();
+        if (!targetU) return false;
+        var vSess = getVerifiedLinkSession();
+        var tDigits = digits(targetU.phone);
+        if (vSess && digits(vSess.phone) === tDigits && vSess.verified === true) {
+          return false;
+        }
+        return true;
+      }
+
       function enforceStrictAccessScope() {
         if (hasTargetedQueryInUrl() && !isTargetedLinkValid()) {
           state.role = "labour";
@@ -2726,8 +3070,12 @@
           if (vSess && digits(vSess.phone) === tDigits && vSess.verified === true) {
             setLockedUser(targetU);
             state.activePhone = targetU.phone;
+            state.role = targetU.role || "engineer";
+            if (state.role !== "owner") {
+              state.view = "restricted_portal";
+            }
           } else {
-            // Do NOT auto-open summary or another person's view when a targeted link isn't verified for that mobile number
+            // Strict gate: do NOT auto-open summary or even owner view until the exact mobile number is entered & verified
             state.role = "labour";
             state.view = "restricted_portal";
             return;
@@ -2798,6 +3146,7 @@
 
         setVerifiedLinkSession({ phone: digits(found.phone), verified: true, at: Date.now() });
         setLockedUser(found);
+        setDeviceBinding(digits(found.phone), found.role);
         state.role = found.role;
         if (found.role === "owner" || (found.powers && found.powers.fullOwner)) {
           state.role = "owner";
