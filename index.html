@@ -1,370 +1,1367 @@
-'<label>Select Project</label><select id="selAiSite">' +
-              db.sites.map(function (sp) {
-                return '<option value="' + esc(sp.id) + '">' + esc(sp.name) + '</option>';
-              }).join('') +
-              '</select>' +
-              '<label>AI Support Prompt</label><input id="inAiPrompt" placeholder="Enter note or focus" />' +
-              '<div class="item-act" style="margin-bottom:10px;">' +
-                '<button type="button" class="btn b1" onclick="act(\'genAiNote\')">Generate AI Note</button>' +
-                '<button type="button" class="btn b2" onclick="act(\'addAiToDpr\')">Add to DPR</button>' +
-                '<button type="button" class="btn b3" onclick="act(\'addAiToSch\')">Add to Schedule</button>' +
-              '</div>' +
-              '<div id="aiSupportBox" class="item" style="display:none;"></div>' +
-              '<div class="row">' +
-                '<div><label>Area (Sq.Ft)</label><input id="inPlanSq" type="number" value="' + ((db.docAnalysis && db.docAnalysis.sqFt) || 1277) + '" /></div>' +
-                '<div><label>Rate / Sq.Ft (Rs.)</label><input id="inPlanRt" type="number" value="' + ((db.docAnalysis && db.docAnalysis.rate) || 2584) + '" /></div>' +
-              '</div>' +
-              '<label>Scope Text</label><textarea id="inPlanTxt" rows="2">' + esc(db.docText || '') + '</textarea>' +
-              '<div class="item-act">' +
-                '<button type="button" class="btn b1" onclick="act(\'runAiPlan\')">Calculate Estimate</button>' +
-                (canMoney ? '<button type="button" class="btn b2" onclick="act(\'saveAiEstToProject\')">Save to Project</button>' : '') +
-              '</div>' +
-              '<div id="aiPlanOut" class="item" style="display:none;"></div>' +
-              '</div>';
-          } else if (db.tab === 'shortcut') {
-            var fwdMsg = buildForwardMessage(db.sites[0] || null);
-            var waNum = formatIntlMobile(db.forwardPhone);
-            var waHref = waNum
-              ? ('https://wa.me/' + waNum + '?text=' + encodeURIComponent(fwdMsg))
-              : ('https://wa.me/?text=' + encodeURIComponent(fwdMsg));
-            main +=
-              '<div class="card">' +
-                '<h4>Mobile Shortcut &amp; Forward Link</h4>' +
-                '<label>App Share / Hosting URL</label><input id="inShareUrl" value="' + esc(db.shareUrl || '') + '" placeholder="https://your-domain/app" />' +
-                '<label>Forward Mobile Number (10 digits)</label><input id="inFwdPh" value="' + esc(db.forwardPhone || '') + '" placeholder="9876543210" />' +
-                '<div class="item-act">' +
-                  '<button type="button" class="btn b1" onclick="act(\'saveShortcutCfg\')">Save Link &amp; Number</button>' +
-                  '<button type="button" class="btn b5" onclick="act(\'copyFwdMsg\')">Copy Forward Text</button>' +
-                  '<a class="btn b2" style="text-decoration:none;display:inline-block;" href="' + esc(waHref) + '" target="_blank" rel="noopener">Send via WhatsApp</a>' +
-                '</div>' +
-                '<label style="margin-top:10px;">Forward Message Preview</label><textarea rows="5" readonly>' + esc(fwdMsg) + '</textarea>' +
-              '</div>';
-          } else if (db.tab === 'access' && isOwner) {
-            main +=
-              '<div class="card">' +
-                '<h4>Company &amp; Logo Settings</h4>' +
-                '<div class="row">' +
-                  '<div><label>Company Name</label><input id="inCoName" value="' + esc(db.company) + '" /></div>' +
-                  '<div><label>Location</label><input id="inCoPlace" value="' + esc(db.place) + '" /></div>' +
-                '</div>' +
-                '<label>Company Logo</label><input type="file" accept="image/*" onchange="onLogo(this)" />' +
-                imgHtml(db.logo, 'thumb') +
-                '<button type="button" class="btn b1" onclick="act(\'saveCompany\')">Save Company Info</button>' +
-              '</div>' +
-              '<div class="card">' +
-                '<h4>Team Users &amp; PINs</h4>' +
-                db.users.map(function (usr, idx) {
-                  return '<div class="item"><strong>' + esc(usr.name) + '</strong> (' + esc(usr.role) + ') - Mobile: <strong>' + esc(usr.phone) + '</strong> | PIN: <strong>' + esc(usr.pin) + '</strong>' +
-                    ' <button type="button" class="btn b5" onclick="act(\'editUserPin\',' + idx + ')">Change PIN</button></div>';
-                }).join('') +
-              '</div>';
-          }
-        }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d253f" />
+  <title>Yathum Engineering & Constructions — V38</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --primary: #0d253f;
+      --primary-2: #1b4965;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --wa: #16a34a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --info: #0369a1;
+    }
 
-        app.innerHTML =
-          '<div class="top">' +
-            '<div>' + imgHtml(db.logo, 'logo') + '<strong>' + esc(db.company) + '</strong> <span style="font-size:12px;color:#cbd5e1;">| ' + esc(db.place) + '</span></div>' +
-            '<div style="font-size:12px;">' + esc(u.name) + ' (' + esc(u.role) + ') <button type="button" class="btn b4" onclick="act(\'logout\')">Logout</button></div>' +
-          '</div>' +
-          '<div class="wrap">' +
-            '<div class="side">' + side + '</div>' +
-            '<div class="main">' + main + '</div>' +
-          '</div>';
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.45; }
+    .hidden { display: none !important; }
+
+    /* Install & Share Bar */
+    .top-utility {
+      background: #081829;
+      color: #fff;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    /* Login */
+    .auth-wrap {
+      min-height: calc(100vh - 42px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+    }
+    .auth-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.25);
+    }
+    .auth-title { font-size: 19px; font-weight: 800; color: var(--primary); }
+    .auth-sub { font-size: 13px; color: var(--muted); margin: 4px 0 20px; }
+    .err-text { color: var(--danger); font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-2); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .full { width: 100%; }
+
+    /* Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.15);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.offline { background: #facc15; }
+
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 21px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { background: #dbe4ee; color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 12px; }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafcff;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: var(--info);
+    }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.upi { background: #f3e8ff; color: #6b21a8; }
+    .badge.vastu { background: #ffedd5; color: #9a3412; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-meta {
+      font-size: 10px;
+      color: var(--muted);
+      padding: 5px;
+      background: #f8fafc;
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Install App & Share Link Bar -->
+  <div class="top-utility">
+    <div><strong>YATHUM V38</strong> • Install App & Share Portal Link</div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn-accent btn-sm" id="installAppBtn" onclick="triggerInstallApp()">Install App</button>
+      <button type="button" class="btn-outline btn-sm" onclick="copyPortalLink()">Copy Link</button>
+      <button type="button" class="btn-wa btn-sm" onclick="sharePortalLinkWA()">Share Link (WA)</button>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div id="loginView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">YATHUM ENGINEERING & CONSTRUCTIONS</div>
+      <div class="auth-sub">V38 — Enter Mobile Number & Password / PIN</div>
+
+      <form id="loginForm" autocomplete="on">
+        <label for="loginMobile">Mobile Number</label>
+        <input id="loginMobile" name="username" type="tel" placeholder="Mobile number" required />
+
+        <label for="loginPin">Password / PIN</label>
+        <input id="loginPin" name="password" type="password" placeholder="Password or PIN" required />
+
+        <div id="loginError" class="err-text hidden"></div>
+        <button type="submit" class="btn-primary full">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main V38 App -->
+  <div id="appView" class="hidden">
+    <header>
+      <div>
+        <div style="font-weight:800; font-size:15px;">YATHUM ENGINEERING & CONSTRUCTIONS (V38)</div>
+        <div id="sessionMeta" style="font-size:12px; opacity:0.85;"></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="sync-pill">
+          <span class="dot offline" id="syncDot"></span>
+          <span id="syncText">Local Ready</span>
+        </span>
+        <button class="btn-outline btn-sm" onclick="onlineUpdateSync()">Online Update</button>
+        <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="kpi-grid">
+        <div class="kpi" onclick="switchTab('projects')">
+          <div class="kpi-label">Budgets & Contracts</div>
+          <div id="kpiProjects" class="kpi-val">0</div>
+          <div id="kpiContractSub" class="kpi-sub">Contracts: 0</div>
+        </div>
+        <div class="kpi" onclick="switchTab('projects')">
+          <div class="kpi-label">Amount Taken</div>
+          <div id="kpiTaken" class="kpi-val" style="color:var(--success);">₹0</div>
+          <div id="kpiBudgetSub" class="kpi-sub">Total Budget: ₹0</div>
+        </div>
+        <div class="kpi" onclick="switchTab('clients')">
+          <div class="kpi-label">Clients, UPD & UPI</div>
+          <div id="kpiClients" class="kpi-val" style="color:var(--info);">0</div>
+          <div class="kpi-sub">Client records & UPI IDs</div>
+        </div>
+        <div class="kpi" onclick="switchTab('vastu')">
+          <div class="kpi-label">Vastu Calendar</div>
+          <div id="kpiVastu" class="kpi-val" style="color:#9a3412;">0</div>
+          <div class="kpi-sub">Muhurtham & site days</div>
+        </div>
+        <div class="kpi" onclick="switchTab('weekly')">
+          <div class="kpi-label">Weekly & NoteCam</div>
+          <div id="kpiWeekly" class="kpi-val">0</div>
+          <div id="kpiPhotosSub" class="kpi-sub">Stamped Photos: 0</div>
+        </div>
+        <div class="kpi" onclick="switchTab('warrant')">
+          <div class="kpi-label">Warrant / Return</div>
+          <div id="kpiWarrants" class="kpi-val" style="color:var(--accent);">0</div>
+          <div class="kpi-sub">Material tracking</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="projects" onclick="switchTab('projects')">Projects, Budget & Plan</button>
+        <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">Client, UPD & UPI</button>
+        <button class="tab-btn" data-tab="vastu" onclick="switchTab('vastu')">Vastu Calendar</button>
+        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">NoteCam Site Photos</button>
+        <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">Weekly Report (Sat Auto)</button>
+        <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">Pick-up Warrant / Return</button>
+        <button class="tab-btn owner-only" data-tab="access" onclick="switchTab('access')">Access & Online Sync</button>
+      </div>
+
+      <!-- 1. Projects, Budget, Contract & Plan -->
+      <section id="tab-projects" class="tab-panel">
+        <div class="grid-2">
+          <div class="card owner-only">
+            <div class="card-title" id="projFormTitle">Create / Update Project, Budget, Contract & Plan</div>
+            <form id="projForm">
+              <input type="hidden" id="editProjId" />
+              <label for="pTitle">Project / Site</label>
+              <input id="pTitle" type="text" placeholder="e.g. Kumar Residence - 27'x41' Ground Floor" required />
+
+              <label for="pClient">Client Name</label>
+              <input id="pClient" type="text" placeholder="e.g. Kumar" required />
+
+              <label for="pType">Type</label>
+              <select id="pType">
+                <option value="Budget & Contract">Budget & Contract</option>
+                <option value="Estimate & Plan">Estimate & Plan</option>
+                <option value="Contract Only">Contract Only</option>
+              </select>
+
+              <label for="pTotal">Total Budget / Estimate (₹)</label>
+              <input id="pTotal" type="number" min="0" placeholder="2400000" required />
+
+              <label for="pTaken">Amount Taken (₹)</label>
+              <input id="pTaken" type="number" min="0" placeholder="1100000" required />
+
+              <label for="pUpi">Client / Payment UPI ID</label>
+              <input id="pUpi" type="text" placeholder="e.g. clientname@okaxis" />
+
+              <label for="pPlan">Plan / Estimate & UPD Notes</label>
+              <textarea id="pPlan" rows="2" placeholder="Floor plan notes, estimate details, UPD..."></textarea>
+
+              <div class="actions">
+                <button type="submit" class="btn-accent" id="projSaveBtn">Save</button>
+                <button type="button" class="btn-outline hidden" id="projCancelBtn" onclick="resetProjForm()">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Projects, Budgets & Plans</div>
+            <div id="projList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Client, UPD & UPI ID -->
+      <section id="tab-clients" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card owner-only">
+            <div class="card-title" id="clientFormTitle">Add / Update Client, UPD & UPI ID</div>
+            <form id="clientForm">
+              <input type="hidden" id="editClientId" />
+              <label for="cName">Client Name</label>
+              <input id="cName" type="text" placeholder="Client name" required />
+
+              <label for="cPhone">Phone Number</label>
+              <input id="cPhone" type="tel" placeholder="9876543210" required />
+
+              <label for="cPlot">Plot / Site Details</label>
+              <input id="cPlot" type="text" placeholder="e.g. 27' x 41' Ground Floor" required />
+
+              <label for="cUpi">Client UPI ID</label>
+              <input id="cUpi" type="text" placeholder="e.g. kumar@okicici" />
+
+              <label for="cUpd">Client UPD Notes</label>
+              <textarea id="cUpd" rows="3" placeholder="Client UPD updates, payment receipts, site remarks..."></textarea>
+
+              <div class="actions">
+                <button type="submit" class="btn-primary" id="clientSaveBtn">Save Client</button>
+                <button type="button" class="btn-outline hidden" id="clientCancelBtn" onclick="resetClientForm()">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Clients, UPD & UPI Directory</div>
+            <div id="clientList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Vastu Calendar -->
+      <section id="tab-vastu" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Add Vastu Day / Muhurtham Note</div>
+            <form id="vastuForm">
+              <label for="vDate">Date</label>
+              <input id="vDate" type="date" required />
+
+              <label for="vSite">Site / Project</label>
+              <select id="vSite"></select>
+
+              <label for="vTitle">Occasion / Vastu Day</label>
+              <input id="vTitle" type="text" placeholder="e.g. Bhoomi Pooja / Vasal Vaippu / Valarpirai" required />
+
+              <label for="vNotes">Direction & Vastu Remarks</label>
+              <textarea id="vNotes" rows="2" placeholder="Facing direction, thinnai, main door/kitchen notes..."></textarea>
+
+              <button type="submit" class="btn-accent full">Save Vastu Entry</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Vastu Calendar Entries</div>
+            <div id="vastuList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. NoteCam Direct Camera & Stamp Photos -->
+      <section id="tab-engineer" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">NoteCam Site Photo & Update</div>
+            <form id="engForm">
+              <label for="engName">Engineer Name</label>
+              <input id="engName" type="text" placeholder="Engineer name" required />
+
+              <label for="engSite">Site</label>
+              <select id="engSite"></select>
+
+              <label for="engLocation">Stamp Location / Stage</label>
+              <input id="engLocation" type="text" placeholder="e.g. Foundation / Lintel / Brickwork" />
+
+              <label for="engNote">Site Update</label>
+              <textarea id="engNote" rows="2" placeholder="Progress details..." required></textarea>
+
+              <label for="engPhotos">Capture / Select Photo (NoteCam Stamp)</label>
+              <input id="engPhotos" type="file" accept="image/*" capture="environment" multiple />
+
+              <button type="submit" class="btn-primary full">Post Update</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">NoteCam Updates & Photos</div>
+            <div id="engFeed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Weekly Report (Saturday Auto Folder) -->
+      <section id="tab-weekly" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Saturday Auto Weekly Report & Folder</div>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+              வாரத்தில் போடப்படும் போட்டோக்கள் & அப்டேட்கள் சேர்ந்து, <strong>சனிக்கிழமை (Saturday)</strong> தானாகவே வார அறிக்கை உருவாகி <code>Weekly_Reports/Saturday_...</code> ஃபோல்டர் பெயருடன் சேமிக்கப்படும். இப்போதே உருவாக்க கீழே உள்ள பட்டனையும் பயன்படுத்தலாம்.
+            </p>
+            <div class="actions" style="margin-bottom:14px;">
+              <button type="button" class="btn-accent" onclick="runSaturdayAutoWeekly(true)">Generate Saturday Weekly Folder Now</button>
+            </div>
+
+            <form id="weeklyForm">
+              <label for="wkProject">Site / Project</label>
+              <select id="wkProject"></select>
+
+              <label for="wkWeek">Week / Saturday Date</label>
+              <input id="wkWeek" type="text" placeholder="e.g. Saturday Week (Dec 12, 2026)" required />
+
+              <label for="wkFolder">Folder Name</label>
+              <input id="wkFolder" type="text" placeholder="Auto: Weekly_Reports/Saturday_..." />
+
+              <label for="wkBy">Submitted By</label>
+              <input id="wkBy" type="text" placeholder="Engineer / Owner name" required />
+
+              <label for="wkLabor">Mason / Labor Count</label>
+              <input id="wkLabor" type="text" placeholder="e.g. 2 Masons + 4 Helpers" required />
+
+              <label for="wkSummary">Work Done & Next Plan</label>
+              <textarea id="wkSummary" rows="3" placeholder="Completed work, materials used, next week plan..." required></textarea>
+
+              <button type="submit" class="btn-primary full">Save Weekly Report Folder</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Saved Weekly Report Folders</div>
+            <div id="weeklyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Pick-up Warrant / Return -->
+      <section id="tab-warrant" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Pick-up Warrant / Return</div>
+            <form id="warrantForm">
+              <label for="wType">Type</label>
+              <select id="wType">
+                <option value="Pick-up Warrant">Pick-up Warrant</option>
+                <option value="Return">Return</option>
+              </select>
+
+              <label for="wItem">Item</label>
+              <input id="wItem" type="text" placeholder="Material / item" required />
+
+              <label for="wQty">Quantity</label>
+              <input id="wQty" type="text" placeholder="e.g. 10 Nos" required />
+
+              <label for="wPerson">Person</label>
+              <input id="wPerson" type="text" placeholder="Name" required />
+
+              <label for="wStatus">Status</label>
+              <select id="wStatus">
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+              </select>
+
+              <button type="submit" class="btn-accent full">Save</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Pick-up Warrant / Return List</div>
+            <div id="warrantList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Access & Two-Way Online Update (Owner Only) -->
+      <section id="tab-access" class="tab-panel hidden owner-only">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Owner Login & Online Update Settings</div>
+            <form id="ownerForm">
+              <label for="oName">Owner Name</label>
+              <input id="oName" type="text" required />
+
+              <label for="oMobile">Owner Mobile Number</label>
+              <input id="oMobile" type="tel" required />
+
+              <label for="oPin">Owner Password / PIN</label>
+              <input id="oPin" type="text" required />
+
+              <button type="submit" class="btn-primary full">Save Owner Credentials</button>
+            </form>
+
+            <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
+
+            <label for="syncEndpoint">Online Update / Sync Endpoint URL (Two-Way)</label>
+            <input id="syncEndpoint" type="url" placeholder="https://your-server.example.com/sync" />
+            <div class="actions">
+              <button type="button" class="btn-outline" onclick="saveSyncUrl()">Save URL</button>
+              <button type="button" class="btn-primary" onclick="onlineUpdateSync()">Online Update Now</button>
+              <button type="button" class="btn-outline" onclick="exportBackupJSON()">Export Backup JSON</button>
+            </div>
+            <div id="syncStatusMsg" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Engineer / Staff Mobile & PIN Access</div>
+            <form id="userAccessForm">
+              <label for="uName">Name</label>
+              <input id="uName" type="text" placeholder="Engineer name" required />
+
+              <label for="uMobile">Mobile Number</label>
+              <input id="uMobile" type="tel" placeholder="9876543211" required />
+
+              <label for="uPin">Password / PIN</label>
+              <input id="uPin" type="text" placeholder="2222" required />
+
+              <button type="submit" class="btn-accent full">Add / Update User Access</button>
+            </form>
+            <div id="userAccessList" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "yathum_v38_complete_db_v1";
+    const SESSION_KEY = "yathum_v38_complete_session_v1";
+    let memDB = null;
+    let memSession = null;
+    let deferredInstallPrompt = null;
+
+    const defaultDB = {
+      syncUrl: "",
+      lastSync: null,
+      lastAutoSaturdayKey: null,
+      access: {
+        owner: { name: "Owner", mobile: "9876543210", pin: "1234" },
+        users: [
+          { id: "u1", name: "Engineer 1", mobile: "9876543211", pin: "2222" }
+        ]
+      },
+      projects: [
+        {
+          id: "p1",
+          title: "Kumar Residence - 27'x41' Ground Floor",
+          client: "Kumar",
+          type: "Budget & Contract",
+          total: 2400000,
+          taken: 1100000,
+          upi: "kumar@okicici",
+          plan: "Single-storey ground floor plan + estimate + UPD."
+        }
+      ],
+      clients: [
+        { id: "c1", name: "Kumar", phone: "9840011122", plot: "27' x 41' Ground Floor", upi: "kumar@okicici", upd: "Client UPD notes updated." }
+      ],
+      vastuDays: [
+        { id: "v1", date: "2026-12-12", site: "Kumar Residence - 27'x41' Ground Floor", title: "Saturday Vastu Day", notes: "North/East facing alignment notes." }
+      ],
+      updates: [],
+      weeklyReports: [],
+      warrants: [
+        { id: "w1", type: "Pick-up Warrant", item: "Scaffolding Pipes", qty: "15 Nos", person: "Engineer 1", status: "Pending" }
+      ]
+    };
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+      } else {
+        alert("Browser menu (⋮) -> 'Add to Home screen' / 'Install app' வழியாக ஆப்பாக இன்ஸ்டால் செய்யலாம்.");
+      }
+    }
+
+    function getPortalShareUrl() {
+      const loc = window.location.href;
+      if (loc && (loc.startsWith("http://") || loc.startsWith("https://"))) return loc;
+      return "Yathum V38 Portal (Save & share index.html or host on your web link)";
+    }
+
+    function copyPortalLink() {
+      const link = getPortalShareUrl();
+      navigator.clipboard?.writeText(link);
+      alert("Link copied:\n" + link);
+    }
+
+    function sharePortalLinkWA() {
+      const link = getPortalShareUrl();
+      shareWhatsApp(`*Yathum Engineering & Constructions (V38)*\nPortal Link / Access:\n${link}`);
+    }
+
+    function cloneObj(v) { return JSON.parse(JSON.stringify(v)); }
+
+    function readStore(k) {
+      try { return localStorage.getItem(k); }
+      catch (_) {
+        if (k === DB_KEY) return memDB ? JSON.stringify(memDB) : null;
+        if (k === SESSION_KEY) return memSession ? JSON.stringify(memSession) : null;
+        return null;
+      }
+    }
+
+    function writeStore(k, v) {
+      try { localStorage.setItem(k, v); }
+      catch (_) {
+        if (k === DB_KEY) memDB = JSON.parse(v);
+        if (k === SESSION_KEY) memSession = JSON.parse(v);
+      }
+    }
+
+    function clearStore(k) {
+      try { localStorage.removeItem(k); }
+      catch (_) { if (k === SESSION_KEY) memSession = null; }
+    }
+
+    function loadDB() {
+      const raw = readStore(DB_KEY);
+      if (!raw) {
+        const d = cloneObj(defaultDB);
+        writeStore(DB_KEY, JSON.stringify(d));
+        return d;
+      }
+      try {
+        const p = JSON.parse(raw);
+        if (!p.access || !p.access.owner) return cloneObj(defaultDB);
+        p.access.users = Array.isArray(p.access.users) ? p.access.users : [];
+        p.projects = Array.isArray(p.projects) ? p.projects : [];
+        p.clients = Array.isArray(p.clients) ? p.clients : [];
+        p.vastuDays = Array.isArray(p.vastuDays) ? p.vastuDays : [];
+        p.updates = Array.isArray(p.updates) ? p.updates : [];
+        p.weeklyReports = Array.isArray(p.weeklyReports) ? p.weeklyReports : [];
+        p.warrants = Array.isArray(p.warrants) ? p.warrants : [];
+        return p;
+      } catch (_) {
+        return cloneObj(defaultDB);
+      }
+    }
+
+    function saveDB(db, skipRender = false) {
+      writeStore(DB_KEY, JSON.stringify(db));
+      if (!skipRender) render();
+    }
+
+    function getSession() {
+      const raw = readStore(SESSION_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); }
+      catch (_) { return null; }
+    }
+
+    function fmtINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function safeSlug(s) {
+      return String(s || "Report").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "Report";
+    }
+
+    function shareWhatsApp(text) {
+      if (!text) return;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+    }
+
+    function copyUpi(upi) {
+      if (!upi) return;
+      navigator.clipboard?.writeText(upi);
+      alert("UPI ID copied: " + upi);
+    }
+
+    // Login
+    document.getElementById("loginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const mobile = document.getElementById("loginMobile").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      const errEl = document.getElementById("loginError");
+      const db = loadDB();
+
+      if (mobile === String(db.access.owner.mobile).trim() && pin === String(db.access.owner.pin).trim()) {
+        errEl.classList.add("hidden");
+        const sess = { role: "Owner", name: db.access.owner.name, mobile: db.access.owner.mobile };
+        writeStore(SESSION_KEY, JSON.stringify(sess));
+        openApp(sess);
+        return;
       }
 
-      window.act = function (type, arg) {
-        var u = currentUser();
-        if (!u) return;
-        var isOwner = u.role === 'MD / Owner';
-        var s = currentSite();
+      const usr = db.access.users.find(u => String(u.mobile).trim() === mobile && String(u.pin).trim() === pin);
+      if (usr) {
+        errEl.classList.add("hidden");
+        const sess = { role: "User", name: usr.name, mobile: usr.mobile };
+        writeStore(SESSION_KEY, JSON.stringify(sess));
+        openApp(sess);
+        return;
+      }
 
-        if (type === 'logout') {
-          db.uid = '';
-          setStorage(SESSION_KEY, '');
-          render();
-          return;
-        }
-        if (type === 'tab') { db.tab = arg; db.msg = ''; render(); return; }
-        if (type === 'stab') { db.stab = arg; db.msg = ''; render(); return; }
-        if (type === 'openSite') { db.sid = arg; db.stab = 'allinone'; db.msg = ''; render(); return; }
-        if (type === 'back') { db.sid = ''; db.msg = ''; render(); return; }
+      errEl.textContent = "Invalid mobile number or password/PIN.";
+      errEl.classList.remove("hidden");
+    });
 
-        if (type === 'addSite' && isOwner) {
-          var pn = (document.getElementById('inPN') || {}).value || '';
-          var pc = (document.getElementById('inPC') || {}).value || '';
-          var pa = (document.getElementById('inPAddr') || {}).value || '';
-          var pcon = Number((document.getElementById('inPCon') || {}).value) || 0;
-          if (!pn.trim()) { db.msg = 'Enter project name'; render(); return; }
-          var newId = 's_' + Date.now();
-          db.sites.push({
-            id: newId, name: pn.trim(), client: pc.trim() || 'Client', clientPhone: '',
-            clientAddress: pa.trim(), contract: pcon, received: 0, receipts: [],
-            schedules: [], addWorks: [], pur: [], lab: [], dpr: []
-          });
-          db.msg = 'Project created: ' + pn.trim();
-          saveDb(); render(); return;
-        }
+    function logout() {
+      clearStore(SESSION_KEY);
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("loginPin").value = "";
+    }
 
-        if (type === 'addOe') {
-          var oc = (document.getElementById('selOc') || {}).value || 'Petrol';
-          var oa = Number((document.getElementById('inOa') || {}).value) || 0;
-          var on = (document.getElementById('inOn') || {}).value || '';
-          db.officeExp.unshift({ date: todayIso(), cat: oc, note: on.trim(), amt: oa });
-          db.msg = 'Office expense saved'; saveDb(); render(); return;
-        }
-        if (type === 'delOe' && isOwner) { db.officeExp.splice(arg, 1); saveDb(); render(); return; }
+    function applyRole(sess) {
+      const isOwner = sess && sess.role === "Owner";
+      document.querySelectorAll(".owner-only").forEach(el => el.classList.toggle("hidden", !isOwner));
+      if (!isOwner) {
+        const active = document.querySelector(".tab-btn.active")?.dataset.tab;
+        if (active === "access") switchTab("projects");
+        const engInp = document.getElementById("engName");
+        if (engInp && !engInp.value) engInp.value = sess.name;
+        const wkInp = document.getElementById("wkBy");
+        if (wkInp && !wkInp.value) wkInp.value = sess.name;
+      }
+    }
 
-        if (type === 'addStaff' && isOwner) {
-          var sn = ((document.getElementById('inStNm') || {}).value || '').trim();
-          var sr = (document.getElementById('selStRl') || {}).value || 'Site Engineer';
-          var ss = Number((document.getElementById('inStSal') || {}).value) || 0;
-          var su = ((document.getElementById('inStUpi') || {}).value || '').trim();
-          if (!sn) return;
-          db.staff.push({ name: sn, role: sr, phone: digitsOnly(su), upi: su, salary: ss, paid: 0 });
-          db.msg = 'Staff added'; saveDb(); render(); return;
-        }
-        if (type === 'editStaffSalary' && isOwner && db.staff[arg]) {
-          var ns = prompt('New monthly salary (Rs.):', db.staff[arg].salary);
-          if (ns !== null && !isNaN(Number(ns))) { db.staff[arg].salary = Number(ns); saveDb(); render(); }
-          return;
-        }
-        if (type === 'delStaff' && isOwner) { db.staff.splice(arg, 1); saveDb(); render(); return; }
+    function openApp(sess) {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("sessionMeta").textContent = `${sess.name} (${sess.role}) • ${sess.mobile}`;
+      applyRole(sess);
 
-        if (type === 'saveCompany' && isOwner) {
-          db.company = ((document.getElementById('inCoName') || {}).value || db.company).trim();
-          db.place = ((document.getElementById('inCoPlace') || {}).value || db.place).trim();
-          db.msg = 'Company settings saved'; saveDb(); render(); return;
-        }
-        if (type === 'editUserPin' && isOwner && db.users[arg]) {
-          var np = prompt('New PIN for ' + db.users[arg].name + ':', db.users[arg].pin);
-          if (np && np.trim()) { db.users[arg].pin = np.trim(); db.msg = 'PIN updated'; saveDb(); render(); }
-          return;
-        }
+      const db = loadDB();
+      document.getElementById("oName").value = db.access.owner.name;
+      document.getElementById("oMobile").value = db.access.owner.mobile;
+      document.getElementById("oPin").value = db.access.owner.pin;
+      document.getElementById("syncEndpoint").value = db.syncUrl || "";
+      render();
+      checkSaturdayAutoWeekly();
+    }
 
-        if (type === 'saveShortcutCfg') {
-          db.shareUrl = ((document.getElementById('inShareUrl') || {}).value || '').trim();
-          db.forwardPhone = normalizePhone10((document.getElementById('inFwdPh') || {}).value || '');
-          db.msg = 'Shortcut link & number saved'; saveDb(); render(); return;
-        }
-        if (type === 'copyFwdMsg') {
-          var txt = buildForwardMessage(db.sites[0] || null);
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
-          db.msg = 'Forward message copied'; render(); return;
-        }
+    function switchTab(name) {
+      const sess = getSession();
+      if (name === "access" && sess?.role !== "Owner") return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
+    }
 
-        // AI Assistant actions (works on currentSite or first site in ai_hub)
-        var targetS = s || (function () {
-          var sel = document.getElementById('selAiSite');
-          var id = sel && sel.value;
-          return db.sites.find(function (x) { return x.id === id; }) || db.sites[0] || null;
-        })();
+    // Projects, Budget, Contract & Plan
+    document.getElementById("projForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      const editId = document.getElementById("editProjId").value;
+      const item = {
+        id: editId || "p_" + Date.now(),
+        title: document.getElementById("pTitle").value.trim(),
+        client: document.getElementById("pClient").value.trim(),
+        type: document.getElementById("pType").value,
+        total: Number(document.getElementById("pTotal").value || 0),
+        taken: Number(document.getElementById("pTaken").value || 0),
+        upi: document.getElementById("pUpi").value.trim(),
+        plan: document.getElementById("pPlan").value.trim()
+      };
+      if (editId) {
+        const i = db.projects.findIndex(x => x.id === editId);
+        if (i > -1) db.projects[i] = item;
+      } else {
+        db.projects.unshift(item);
+      }
+      saveDB(db);
+      resetProjForm();
+    });
 
-        if (type === 'genAiNote') {
-          var pr = (document.getElementById('inAiPrompt') || {}).value || '';
-          var box = document.getElementById('aiSupportBox');
-          if (box) { box.style.display = 'block'; box.textContent = buildAiText(targetS, pr); }
-          return;
-        }
-        if (type === 'addAiToDpr' && targetS) {
-          var prD = (document.getElementById('inAiPrompt') || {}).value || '';
-          targetS.dpr.unshift({ date: todayIso(), work: buildAiText(targetS, prD), by: u.name, photo: '' });
-          db.msg = 'Added AI note to DPR'; saveDb(); render(); return;
-        }
-        if (type === 'addAiToSch' && targetS) {
-          var prS = (document.getElementById('inAiPrompt') || {}).value || '';
-          targetS.schedules.unshift({ date: todayIso(), title: buildAiText(targetS, prS), status: 'Scheduled' });
-          db.msg = 'Added AI note to Schedule'; saveDb(); render(); return;
-        }
-        if (type === 'runAiPlan') {
-          var est = computeAiEstimate();
-          var outBox = document.getElementById('aiPlanOut');
-          if (outBox) {
-            outBox.style.display = 'block';
-            outBox.innerHTML = '<strong>Scope:</strong> ' + esc(est.gathered) +
-              '<br/>Budget: <strong>' + rs(est.budget) + '</strong> | Standard: <strong>' + rs(est.standard) + '</strong> | Premium: <strong>' + rs(est.premium) + '</strong>';
-          }
-          return;
-        }
-        if (type === 'saveAiEstToProject' && isOwner && targetS) {
-          var est2 = computeAiEstimate();
-          targetS.contract = est2.standard;
-          updateCalcNotification(targetS, 'AI Estimate Saved');
-          db.msg = 'Contract updated to ' + rs(est2.standard);
-          saveDb(); render(); return;
-        }
+    function editProject(id) {
+      const p = loadDB().projects.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("editProjId").value = p.id;
+      document.getElementById("pTitle").value = p.title;
+      document.getElementById("pClient").value = p.client;
+      document.getElementById("pType").value = p.type;
+      document.getElementById("pTotal").value = p.total;
+      document.getElementById("pTaken").value = p.taken;
+      document.getElementById("pUpi").value = p.upi || "";
+      document.getElementById("pPlan").value = p.plan || "";
+      document.getElementById("projFormTitle").textContent = "Edit Project / Budget / Plan";
+      document.getElementById("projSaveBtn").textContent = "Update";
+      document.getElementById("projCancelBtn").classList.remove("hidden");
+      switchTab("projects");
+    }
 
-        // Site-specific actions
-        if (!s) return;
+    function deleteProject(id) {
+      if (!confirm("Delete this project?")) return;
+      const db = loadDB();
+      db.projects = db.projects.filter(x => x.id !== id);
+      saveDB(db);
+    }
 
-        if (type === 'editClientInfo' && isOwner) {
-          var nc = prompt('Client Name:', s.client);
-          var na = prompt('Client / Site Address:', s.clientAddress || '');
-          var ncon = prompt('Contract Amount (Rs.):', s.contract);
-          if (nc !== null && nc.trim()) s.client = nc.trim();
-          if (na !== null) s.clientAddress = na.trim();
-          if (ncon !== null && !isNaN(Number(ncon))) s.contract = Number(ncon);
-          updateCalcNotification(s, 'Client Info Updated');
-          db.msg = 'Client details updated'; saveDb(); render(); return;
-        }
+    function resetProjForm() {
+      document.getElementById("projForm").reset();
+      document.getElementById("editProjId").value = "";
+      document.getElementById("projFormTitle").textContent = "Create / Update Project, Budget, Contract & Plan";
+      document.getElementById("projSaveBtn").textContent = "Save";
+      document.getElementById("projCancelBtn").classList.add("hidden");
+    }
 
-        if (type === 'addRec' && isOwner) {
-          var rdt = (document.getElementById('inRecDt') || {}).value || todayIso();
-          var ramt = Number((document.getElementById('inRecAmt') || {}).value) || 0;
-          var rnt = ((document.getElementById('inRecNt') || {}).value || '').trim();
-          if (ramt <= 0) return;
-          s.receipts.unshift({ date: rdt, amt: ramt, mode: 'Bank / UPI', note: rnt });
-          syncReceipts(s);
-          updateCalcNotification(s, 'Client Payment Added');
-          db.msg = 'Payment recorded'; saveDb(); render(); return;
-        }
-        if (type === 'editRec' && isOwner && s.receipts[arg]) {
-          var ea = prompt('Amount (Rs.):', s.receipts[arg].amt);
-          var en = prompt('Note:', s.receipts[arg].note || '');
-          if (ea !== null && !isNaN(Number(ea))) s.receipts[arg].amt = Number(ea);
-          if (en !== null) s.receipts[arg].note = en;
-          syncReceipts(s); updateCalcNotification(s, 'Payment Updated'); saveDb(); render(); return;
-        }
-        if (type === 'delRec' && isOwner) {
-          s.receipts.splice(arg, 1); syncReceipts(s); updateCalcNotification(s, 'Payment Deleted'); saveDb(); render(); return;
-        }
+    function shareProjectWA(id) {
+      const p = loadDB().projects.find(x => x.id === id);
+      if (!p) return;
+      const bal = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
+      shareWhatsApp(
+        `*YATHUM ENGINEERING & CONSTRUCTIONS (V38)*\nProject: ${p.title}\nClient: ${p.client}\nBudget/Estimate: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(bal)}\nUPI ID: ${p.upi || "-"}\nPlan/UPD: ${p.plan || "-"}`
+      );
+    }
 
-        if (type === 'addPur') {
-          var mat = (document.getElementById('selMat') || {}).value || 'Cement';
-          var stq = ((document.getElementById('inStock') || {}).value || '').trim();
-          var sup = ((document.getElementById('inSup') || {}).value || '').trim();
-          var pamt = isOwner ? (Number((document.getElementById('inPurAmt') || {}).value) || 0) : 0;
-          var pupi = ((document.getElementById('inPurUpi') || {}).value || '').trim();
-          s.pur.unshift({ date: todayIso(), item: mat, stockQty: stq, party: sup || 'Supplier', amt: pamt, mode: 'GPay / UPI', upi: pupi });
-          updateCalcNotification(s, 'Material Added');
-          db.msg = 'Material & stock saved'; saveDb(); render(); return;
-        }
-        if (type === 'editPur' && isOwner && s.pur[arg]) {
-          var pa = prompt('Amount (Rs.):', s.pur[arg].amt);
-          var pq = prompt('Stock / Qty:', s.pur[arg].stockQty || '');
-          if (pa !== null && !isNaN(Number(pa))) s.pur[arg].amt = Number(pa);
-          if (pq !== null) s.pur[arg].stockQty = pq;
-          updateCalcNotification(s, 'Material Updated'); saveDb(); render(); return;
-        }
-        if (type === 'delPur' && isOwner) {
-          s.pur.splice(arg, 1); updateCalcNotification(s, 'Material Deleted'); saveDb(); render(); return;
-        }
-        if (type === 'payPurUpi' && isOwner && s.pur[arg]) {
-          copyAndOpenUpi(s.pur[arg].upi, s.pur[arg].party, s.pur[arg].amt, s.pur[arg].item);
-          return;
-        }
+    // Client, UPD & UPI
+    document.getElementById("clientForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      const editId = document.getElementById("editClientId").value;
+      const item = {
+        id: editId || "c_" + Date.now(),
+        name: document.getElementById("cName").value.trim(),
+        phone: document.getElementById("cPhone").value.trim(),
+        plot: document.getElementById("cPlot").value.trim(),
+        upi: document.getElementById("cUpi").value.trim(),
+        upd: document.getElementById("cUpd").value.trim()
+      };
+      if (editId) {
+        const i = db.clients.findIndex(x => x.id === editId);
+        if (i > -1) db.clients[i] = item;
+      } else {
+        db.clients.unshift(item);
+      }
+      saveDB(db);
+      resetClientForm();
+    });
 
-        if (type === 'addLab') {
-          var trd = (document.getElementById('selLabTrade') || {}).value || 'Mason Team';
-          var lnm = ((document.getElementById('inLabNm') || {}).value || '').trim() || trd;
-          var ltp = (document.getElementById('selLabType') || {}).value || 'wage';
-          var lwr = ((document.getElementById('inLabWr') || {}).value || '').trim();
-          var lwk = Number((document.getElementById('inLabWk') || {}).value) || 0;
-          var lwg = Number((document.getElementById('inLabWg') || {}).value) || 0;
-          var lca = Number((document.getElementById('inLabConAmt') || {}).value) || 0;
-          var lupi = ((document.getElementById('inLabUpi') || {}).value || '').trim();
-          var isC = (ltp === 'contract');
-          s.lab.unshift({
-            date: todayIso(), team: lnm, trade: trd, isContract: isC, workDone: lwr,
-            workers: isC ? 0 : lwk, wage: isC ? 0 : (isOwner ? lwg : 0),
-            contractAmt: isC ? (isOwner ? lca : 0) : 0, mode: 'GPay / UPI', upi: lupi
-          });
-          updateCalcNotification(s, 'Labour / Contract Saved');
-          db.msg = 'Labour entry saved'; saveDb(); render(); return;
-        }
-        if (type === 'editLab' && isOwner && s.lab[arg]) {
-          var lb = s.lab[arg];
-          if (lb.isContract) {
-            var ncAmt = prompt('Contract Amount (Rs.):', lb.contractAmt);
-            if (ncAmt !== null && !isNaN(Number(ncAmt))) lb.contractAmt = Number(ncAmt);
-          } else {
-            var nWk = prompt('Workers count:', lb.workers);
-            var nWg = prompt('Wage per worker (Rs.):', lb.wage);
-            if (nWk !== null && !isNaN(Number(nWk))) lb.workers = Number(nWk);
-            if (nWg !== null && !isNaN(Number(nWg))) lb.wage = Number(nWg);
-          }
-          updateCalcNotification(s, 'Labour Updated'); saveDb(); render(); return;
-        }
-        if (type === 'delLab' && isOwner) {
-          s.lab.splice(arg, 1); updateCalcNotification(s, 'Labour Deleted'); saveDb(); render(); return;
-        }
-        if (type === 'payLabUpi' && isOwner && s.lab[arg]) {
-          copyAndOpenUpi(s.lab[arg].upi, s.lab[arg].team, labourItemCost(s.lab[arg]), s.lab[arg].trade);
-          return;
-        }
-        if (type === 'pdfLab' && isOwner && s.lab[arg]) {
-          var lbPdf = s.lab[arg];
-          var amtPdf = labourItemCost(lbPdf);
-          openPdfBill(
-            'Labour / Contract Bill - ' + lbPdf.team,
-            ['Project: ' + s.name, 'Trade: ' + lbPdf.trade, 'Work: ' + (lbPdf.workDone || '-')],
-            '<tr><td>' + esc(lbPdf.team) + '</td><td>' + esc(lbPdf.date) + '</td><td>' + rs(amtPdf) + '</td></tr>',
-            '<strong>Total Payable: ' + rs(amtPdf) + '</strong>'
-          );
-          return;
-        }
+    function editClient(id) {
+      const c = loadDB().clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("editClientId").value = c.id;
+      document.getElementById("cName").value = c.name;
+      document.getElementById("cPhone").value = c.phone;
+      document.getElementById("cPlot").value = c.plot;
+      document.getElementById("cUpi").value = c.upi || "";
+      document.getElementById("cUpd").value = c.upd || "";
+      document.getElementById("clientFormTitle").textContent = "Edit Client, UPD & UPI";
+      document.getElementById("clientSaveBtn").textContent = "Update Client";
+      document.getElementById("clientCancelBtn").classList.remove("hidden");
+      switchTab("clients");
+    }
 
-        if (type === 'addSch') {
-          var sdt = (document.getElementById('inSchDt') || {}).value || todayIso();
-          var sst = (document.getElementById('selSchSt') || {}).value || 'Scheduled';
-          var stx = ((document.getElementById('inSchTx') || {}).value || '').trim();
-          if (!stx) return;
-          s.schedules.unshift({ date: sdt, title: stx, status: sst });
-          db.msg = 'Schedule added'; saveDb(); render(); return;
-        }
-        if (type === 'delSch' && isOwner) { s.schedules.splice(arg, 1); saveDb(); render(); return; }
+    function deleteClient(id) {
+      if (!confirm("Delete this client?")) return;
+      const db = loadDB();
+      db.clients = db.clients.filter(x => x.id !== id);
+      saveDB(db);
+    }
 
-        if (type === 'addAw') {
-          var awt = (document.getElementById('selAw') || {}).value || '1. Septic Tank';
-          var awa = isOwner ? (Number((document.getElementById('inAwAmt') || {}).value) || 0) : 0;
-          var awd = ((document.getElementById('inAwDt') || {}).value || '').trim();
-          s.addWorks.unshift({ date: todayIso(), type: awt, detail: awd, amt: awa });
-          updateCalcNotification(s, 'Additional Work Added');
-          db.msg = 'Additional work saved'; saveDb(); render(); return;
-        }
-        if (type === 'delAw' && isOwner) { s.addWorks.splice(arg, 1); updateCalcNotification(s, 'Additional Work Deleted'); saveDb(); render(); return; }
+    function resetClientForm() {
+      document.getElementById("clientForm").reset();
+      document.getElementById("editClientId").value = "";
+      document.getElementById("clientFormTitle").textContent = "Add / Update Client, UPD & UPI ID";
+      document.getElementById("clientSaveBtn").textContent = "Save Client";
+      document.getElementById("clientCancelBtn").classList.add("hidden");
+    }
 
-        if (type === 'addDpr') {
-          var ddt = (document.getElementById('inDprDt') || {}).value || todayIso();
-          var dtx = ((document.getElementById('inDprTx') || {}).value || '').trim();
-          if (!dtx && !db.draftPhoto) return;
-          s.dpr.unshift({ date: ddt, work: dtx || 'Site photo uploaded', by: u.name, photo: db.draftPhoto || '' });
-          db.draftPhoto = '';
-          db.msg = 'DPR saved'; saveDb(); render(); return;
-        }
-        if (type === 'delDpr' && isOwner) { s.dpr.splice(arg, 1); saveDb(); render(); return; }
+    // Vastu Calendar
+    document.getElementById("vastuForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      db.vastuDays.unshift({
+        id: "v_" + Date.now(),
+        date: document.getElementById("vDate").value,
+        site: document.getElementById("vSite").value,
+        title: document.getElementById("vTitle").value.trim(),
+        notes: document.getElementById("vNotes").value.trim()
+      });
+      saveDB(db);
+      e.target.reset();
+    });
 
-        if (type === 'forwardSiteWa') {
-          var fText = buildForwardMessage(s);
-          var wUrl = 'https://wa.me/?text=' + encodeURIComponent(fText);
-          window.open(wUrl, '_blank', 'noopener');
-          return;
-        }
+    function shareVastuWA(id) {
+      const v = loadDB().vastuDays.find(x => x.id === id);
+      if (!v) return;
+      shareWhatsApp(`*Vastu Calendar*\nDate: ${v.date}\nSite: ${v.site}\nOccasion: ${v.title}\nNotes: ${v.notes || "-"}`);
+    }
 
-        if (type === 'pdfClient' && isOwner) {
-          var sl = ledger(s);
-          var rRows = (s.receipts || []).map(function (rc) {
-            return '<tr><td>' + esc(rc.note || 'Client Payment') + '</td><td>' + esc(rc.date) + ' (' + esc(rc.mode || 'Bank/UPI') + ')</td><td>' + rs(rc.amt) + '</td></tr>';
-          }).join('');
-          openPdfBill(
-            'Client Statement - ' + s.name,
-            ['Client: ' + s.client, 'Address: ' + (s.clientAddress || '-'), 'Contract: ' + rs(sl.contract)],
-            rRows || '<tr><td colspan="3">No receipts recorded yet</td></tr>',
-            '<strong>Received:</strong> ' + rs(sl.received) + ' | <strong>Client Due:</strong> ' + rs(sl.clientDue) + ' | <strong>Outflow:</strong> ' + rs(sl.out)
-          );
-          return;
-        }
+    // NoteCam Stamp & Site Photos
+    function stampPhoto(dataUrl, stampText) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 860;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const h = Math.max(40, Math.round(canvas.height * 0.12));
+          ctx.fillStyle = "rgba(13, 37, 63, 0.88)";
+          ctx.fillRect(0, canvas.height - h, canvas.width, h);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `bold ${Math.max(12, Math.round(h * 0.34))}px sans-serif`;
+          ctx.fillText(stampText.slice(0, 110), 10, canvas.height - Math.round(h * 0.36));
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    document.getElementById("engForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const eng = document.getElementById("engName").value.trim();
+      const site = document.getElementById("engSite").value;
+      const loc = document.getElementById("engLocation").value.trim() || "Site";
+      const note = document.getElementById("engNote").value.trim();
+      const time = new Date().toLocaleString("en-IN");
+      const stampText = `NOTECAM | ${site} | ${loc} | ${eng} | ${time}`;
+
+      const files = Array.from(document.getElementById("engPhotos").files || []);
+      const photos = (await Promise.all(files.map(f => new Promise(res => {
+        const r = new FileReader();
+        r.onload = async () => res({ dataUrl: await stampPhoto(r.result, stampText), stamp: stampText });
+        r.onerror = () => res(null);
+        r.readAsDataURL(f);
+      })))).filter(Boolean);
+
+      const db = loadDB();
+      db.updates.unshift({ id: "u_" + Date.now(), engineer: eng, site, location: loc, note, time, photos });
+      saveDB(db);
+      document.getElementById("engNote").value = "";
+      document.getElementById("engPhotos").value = "";
+    });
+
+    function shareUpdateWA(id) {
+      const u = loadDB().updates.find(x => x.id === id);
+      if (!u) return;
+      shareWhatsApp(`*NoteCam Site Update*\nSite: ${u.site}\nEngineer: ${u.engineer}\nLocation: ${u.location || "-"}\nTime: ${u.time}\nUpdate: ${u.note}`);
+    }
+
+    // Weekly Report + Saturday Auto Folder
+    function downloadWeeklyFolderBundle(reportObj, allUpdates) {
+      const matchingPhotos = allUpdates
+        .filter(u => !reportObj.project || u.site === reportObj.project)
+        .flatMap(u => (u.photos || []).map(ph => typeof ph === "string" ? ph : ph.dataUrl));
+
+      const bundle = {
+        folderPath: reportObj.folderName,
+        generatedAt: new Date().toISOString(),
+        weeklyReport: reportObj,
+        attachedPhotosCount: matchingPhotos.length,
+        photos: matchingPhotos
       };
 
-      // Restore session or start at login
-      var savedUid = getStorage(SESSION_KEY) || getQueryParam('u') || '';
-      var prefillPh = normalizePhone10(getQueryParam('ph') || '');
-      if (savedUid && db.users.some(function (x) { return x.id === savedUid; })) {
-        db.uid = savedUid;
+      const fileBase = safeSlug(reportObj.folderName.replace(/\//g, "_"));
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${fileBase}.json`;
+      a.click();
+    }
+
+    function runSaturdayAutoWeekly(forceManual = false) {
+      const now = new Date();
+      const isSaturday = now.getDay() === 6;
+      if (!isSaturday && !forceManual) return;
+
+      const db = loadDB();
+      const dateKey = now.toISOString().slice(0, 10);
+      const autoKey = `SAT_${dateKey}`;
+      if (!forceManual && db.lastAutoSaturdayKey === autoKey) return;
+
+      const projTitle = db.projects[0]?.title || "All Sites";
+      const weekUpdates = db.updates.slice(0, 20);
+      const photoTotal = weekUpdates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
+      const notesSummary = weekUpdates.length
+        ? weekUpdates.map(u => `• [${u.time}] ${u.site}: ${u.note}`).join("\n")
+        : "Weekly site updates compiled on Saturday.";
+
+      const folderName = `Weekly_Reports/Saturday_${dateKey}_${safeSlug(projTitle)}`;
+      const reportObj = {
+        id: "wk_sat_" + Date.now(),
+        project: projTitle,
+        week: `Saturday (${now.toLocaleDateString("en-IN")})`,
+        folderName,
+        by: "Auto Saturday System",
+        labor: `Updates: ${weekUpdates.length} | Photos: ${photoTotal}`,
+        summary: notesSummary,
+        savedAt: now.toLocaleString("en-IN")
+      };
+
+      db.weeklyReports.unshift(reportObj);
+      db.lastAutoSaturdayKey = autoKey;
+      saveDB(db);
+      downloadWeeklyFolderBundle(reportObj, db.updates);
+      if (forceManual) alert("Saturday Weekly Report folder bundle created:\n" + folderName);
+    }
+
+    function checkSaturdayAutoWeekly() {
+      runSaturdayAutoWeekly(false);
+    }
+
+    document.getElementById("weeklyForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const project = document.getElementById("wkProject").value;
+      const week = document.getElementById("wkWeek").value.trim();
+      const customFolder = document.getElementById("wkFolder").value.trim();
+      const folderName = customFolder || `Weekly_Reports/Saturday_${safeSlug(project)}_${safeSlug(week)}`;
+
+      const reportObj = {
+        id: "wk_" + Date.now(),
+        project,
+        week,
+        folderName,
+        by: document.getElementById("wkBy").value.trim(),
+        labor: document.getElementById("wkLabor").value.trim(),
+        summary: document.getElementById("wkSummary").value.trim(),
+        savedAt: new Date().toLocaleString("en-IN")
+      };
+
+      const db = loadDB();
+      db.weeklyReports.unshift(reportObj);
+      saveDB(db);
+      downloadWeeklyFolderBundle(reportObj, db.updates);
+
+      e.target.reset();
+      const sess = getSession();
+      if (sess?.name) document.getElementById("wkBy").value = sess.name;
+    });
+
+    function shareWeeklyWA(id) {
+      const w = loadDB().weeklyReports.find(x => x.id === id);
+      if (!w) return;
+      shareWhatsApp(
+        `*Weekly Report Folder: ${w.folderName}*\nProject: ${w.project}\nWeek: ${w.week}\nBy: ${w.by}\nLabor: ${w.labor}\nSummary: ${w.summary}`
+      );
+    }
+
+    function exportWeeklyById(id) {
+      const db = loadDB();
+      const w = db.weeklyReports.find(x => x.id === id);
+      if (!w) return;
+      downloadWeeklyFolderBundle(w, db.updates);
+    }
+
+    // Pick-up Warrant / Return
+    document.getElementById("warrantForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      db.warrants.unshift({
+        id: "w_" + Date.now(),
+        type: document.getElementById("wType").value,
+        item: document.getElementById("wItem").value.trim(),
+        qty: document.getElementById("wQty").value.trim(),
+        person: document.getElementById("wPerson").value.trim(),
+        status: document.getElementById("wStatus").value
+      });
+      saveDB(db);
+      e.target.reset();
+    });
+
+    function toggleWarrant(id) {
+      const db = loadDB();
+      const w = db.warrants.find(x => x.id === id);
+      if (!w) return;
+      w.status = w.status === "Completed" ? "Pending" : "Completed";
+      saveDB(db);
+    }
+
+    // Access & Two-Way Online Update
+    document.getElementById("ownerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      db.access.owner = {
+        name: document.getElementById("oName").value.trim(),
+        mobile: document.getElementById("oMobile").value.trim(),
+        pin: document.getElementById("oPin").value.trim()
+      };
+      saveDB(db);
+      alert("Owner credentials updated.");
+    });
+
+    document.getElementById("userAccessForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      const name = document.getElementById("uName").value.trim();
+      const mobile = document.getElementById("uMobile").value.trim();
+      const pin = document.getElementById("uPin").value.trim();
+      const idx = db.access.users.findIndex(x => x.mobile === mobile);
+      const rec = { id: idx > -1 ? db.access.users[idx].id : "usr_" + Date.now(), name, mobile, pin };
+      if (idx > -1) db.access.users[idx] = rec;
+      else db.access.users.push(rec);
+      saveDB(db);
+      e.target.reset();
+    });
+
+    function removeUser(id) {
+      if (!confirm("Remove access for this user?")) return;
+      const db = loadDB();
+      db.access.users = db.access.users.filter(x => x.id !== id);
+      saveDB(db);
+    }
+
+    function saveSyncUrl() {
+      const db = loadDB();
+      db.syncUrl = document.getElementById("syncEndpoint").value.trim();
+      saveDB(db);
+      document.getElementById("syncStatusMsg").textContent = "Sync URL saved.";
+    }
+
+    async function onlineUpdateSync() {
+      const db = loadDB();
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncText");
+      const msg = document.getElementById("syncStatusMsg");
+
+      if (!db.syncUrl) {
+        db.lastSync = new Date().toLocaleString("en-IN");
+        saveDB(db);
+        dot.classList.remove("offline");
+        txt.textContent = "Local Updated";
+        if (msg) msg.textContent = "Saved locally at " + db.lastSync + ". Add Sync URL for cloud two-way sync.";
+        return;
       }
-      render();
-      if (!currentUser() && prefillPh) {
-        renderLoginScreen(prefillPh);
+
+      try {
+        const res = await fetch(db.syncUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(db)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const remoteData = await res.json().catch(() => null);
+        if (remoteData && typeof remoteData === "object") {
+          if (Array.isArray(remoteData.projects)) db.projects = remoteData.projects;
+          if (Array.isArray(remoteData.clients)) db.clients = remoteData.clients;
+          if (Array.isArray(remoteData.vastuDays)) db.vastuDays = remoteData.vastuDays;
+          if (Array.isArray(remoteData.updates)) db.updates = remoteData.updates;
+          if (Array.isArray(remoteData.weeklyReports)) db.weeklyReports = remoteData.weeklyReports;
+          if (Array.isArray(remoteData.warrants)) db.warrants = remoteData.warrants;
+        }
+        db.lastSync = new Date().toLocaleString("en-IN");
+        saveDB(db);
+        dot.classList.remove("offline");
+        txt.textContent = "Online Synced";
+        if (msg) msg.textContent = "Two-way online update completed at " + db.lastSync;
+      } catch (err) {
+        dot.classList.add("offline");
+        txt.textContent = "Offline / Local Saved";
+        if (msg) msg.textContent = "Could not reach server (" + err.message + "). Saved locally.";
       }
+    }
+
+    function exportBackupJSON() {
+      const data = JSON.stringify(loadDB(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "yathum-v38-backup.json";
+      a.click();
+    }
+
+    function render() {
+      const db = loadDB();
+      const sess = getSession();
+      const isOwner = sess?.role === "Owner";
+
+      const totalBudget = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
+      const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
+      const contractCount = db.projects.filter(p => p.type !== "Estimate & Plan").length;
+      const photoCount = db.updates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
+
+      document.getElementById("kpiProjects").textContent = db.projects.length;
+      document.getElementById("kpiContractSub").textContent = "Contracts: " + contractCount;
+      document.getElementById("kpiTaken").textContent = fmtINR(totalTaken);
+      document.getElementById("kpiBudgetSub").textContent = "Total Budget: " + fmtINR(totalBudget);
+      document.getElementById("kpiClients").textContent = db.clients.length;
+      document.getElementById("kpiVastu").textContent = db.vastuDays.length;
+      document.getElementById("kpiWeekly").textContent = db.weeklyReports.length;
+      document.getElementById("kpiPhotosSub").textContent = "Stamped Photos: " + photoCount;
+      document.getElementById("kpiWarrants").textContent = db.warrants.length;
+
+      const pList = document.getElementById("projList");
+      const engSite = document.getElementById("engSite");
+      const wkProj = document.getElementById("wkProject");
+      const vSite = document.getElementById("vSite");
+      [engSite, wkProj, vSite].forEach(sel => { if (sel) sel.innerHTML = ""; });
+
+      pList.innerHTML = db.projects.length ? db.projects.map(p => {
+        [engSite, wkProj, vSite].forEach(sel => {
+          if (!sel) return;
+          const opt = document.createElement("option");
+          opt.value = p.title;
+          opt.textContent = p.title;
+          sel.appendChild(opt);
+        });
+        const bal = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
+        return `
+          <div class="list-item">
+            <div class="row-between"><strong>${esc(p.title)}</strong><span class="badge">${esc(p.type)}</span></div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Client: ${esc(p.client)}</div>
+            <div style="font-size:13px; margin-top:6px;">
+              Budget: <strong>${fmtINR(p.total)}</strong> |
+              Taken: <strong style="color:var(--success);">${fmtINR(p.taken)}</strong> |
+              Balance: <strong style="color:var(--danger);">${fmtINR(bal)}</strong>
+            </div>
+            ${p.upi ? `<div style="font-size:12px; margin-top:4px;"><span class="badge upi">UPI: ${esc(p.upi)}</span></div>` : ""}
+            ${p.plan ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${esc(p.plan)}</div>` : ""}
+            <div class="actions">
+              <button class="btn-wa btn-sm" onclick="shareProjectWA('${p.id}')">WhatsApp</button>
+              ${p.upi ? `<button class="btn-outline btn-sm" onclick="copyUpi('${esc(p.upi)}')">Copy UPI</button>` : ""}
+              ${isOwner ? `
+                <button class="btn-outline btn-sm" onclick="editProject('${p.id}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteProject('${p.id}')">Delete</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") : "<p style='color:var(--muted); font-size:13px;'>No projects yet.</p>";
+
+      const cList = document.getElementById("clientList");
+      cList.innerHTML = db.clients.length ? db.clients.map(c => `
+        <div class="list-item">
+          <div class="row-between"><strong>${esc(c.name)}</strong><span class="badge">${esc(c.phone)}</span></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Plot: ${esc(c.plot)}</div>
+          ${c.upi ? `<div style="font-size:12px; margin-top:4px;"><span class="badge upi">UPI: ${esc(c.upi)}</span></div>` : ""}
+          ${c.upd ? `<div style="font-size:12px; margin-top:6px;">${esc(c.upd)}</div>` : ""}
+          <div class="actions">
+            ${c.upi ? `<button class="btn-outline btn-sm" onclick="copyUpi('${esc(c.upi)}')">Copy UPI</button>` : ""}
+            ${isOwner ? `
+              <button class="btn-outline btn-sm" onclick="editClient('${c.id}')">Edit</button>
+              <button class="btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
+            ` : ""}
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No clients yet.</p>";
+
+      const vList = document.getElementById("vastuList");
+      vList.innerHTML = db.vastuDays.length ? db.vastuDays.map(v => `
+        <div class="list-item">
+          <div class="row-between"><strong>${esc(v.title)}</strong><span class="badge vastu">${esc(v.date)}</span></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Site: ${esc(v.site)}</div>
+          ${v.notes ? `<p style="font-size:13px; margin-top:6px;">${esc(v.notes)}</p>` : ""}
+          <div class="actions">
+            <button class="btn-wa btn-sm" onclick="shareVastuWA('${v.id}')">WhatsApp</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No Vastu calendar entries yet.</p>";
+
+      const eFeed = document.getElementById("engFeed");
+      eFeed.innerHTML = db.updates.length ? db.updates.map(u => `
+        <div class="list-item">
+          <div class="row-between"><strong>${esc(u.engineer)} • ${esc(u.site)}</strong><span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span></div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(u.location || "Site")}</div>
+          <p style="font-size:13px; margin-top:6px;">${esc(u.note)}</p>
+          ${u.photos?.length ? `<div class="photo-grid">${u.photos.map(ph => {
+            const src = typeof ph === "string" ? ph : ph.dataUrl;
+            const st = typeof ph === "string" ? "" : ph.stamp;
+            return `<div class="photo-card"><img src="${src}" alt="NoteCam Photo" />${st ? `<div class="photo-meta">${esc(st)}</div>` : ""}</div>`;
+          }).join("")}</div>` : ""}
+          <div class="actions">
+            <button class="btn-wa btn-sm" onclick="shareUpdateWA('${u.id}')">WhatsApp</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No site updates yet.</p>";
+
+      const wkList = document.getElementById("weeklyList");
+      wkList.innerHTML = db.weeklyReports.length ? db.weeklyReports.map(w => `
+        <div class="list-item">
+          <div class="row-between"><strong>${esc(w.project)} • ${esc(w.week)}</strong><span class="badge ok">${esc(w.by)}</span></div>
+          <div style="font-size:11px; color:var(--info); margin-top:4px;">Folder: <strong>${esc(w.folderName || "Weekly_Reports")}</strong> • Saved: ${esc(w.savedAt || "-")}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Labor: ${esc(w.labor)}</div>
+          <p style="font-size:13px; margin-top:6px;">${esc(w.summary)}</p>
+          <div class="actions">
+            <button class="btn-outline btn-sm" onclick="exportWeeklyById('${w.id}')">Download Folder Bundle</button>
+            <button class="btn-wa btn-sm" onclick="shareWeeklyWA('${w.id}')">WhatsApp</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No weekly reports saved yet.</p>";
+
+      const wList = document.getElementById("warrantList");
+      wList.innerHTML = db.warrants.length ? db.warrants.map(w => `
+        <div class="list-item">
+          <div class="row-between">
+            <div><span class="badge ${w.type === "Return" ? "warn" : ""}">${esc(w.type)}</span> <strong style="margin-left:6px;">${esc(w.item)}</strong></div>
+            <span class="badge ${w.status === "Completed" ? "ok" : "warn"}">${esc(w.status)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;">Qty: <strong>${esc(w.qty)}</strong> | Person: ${esc(w.person)}</div>
+          <div class="actions">
+            <button class="btn-outline btn-sm" onclick="toggleWarrant('${w.id}')">Change Status</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No records yet.</p>";
+
+      const uaList = document.getElementById("userAccessList");
+      if (uaList) {
+        uaList.innerHTML = db.access.users.length ? db.access.users.map(u => `
+          <div class="list-item">
+            <div class="row-between"><strong>${esc(u.name)} • ${esc(u.mobile)}</strong><span class="badge ok">PIN: ${esc(u.pin)}</span></div>
+            <div class="actions"><button class="btn-danger btn-sm" onclick="removeUser('${u.id}')">Remove</button></div>
+          </div>
+        `).join("") : "<p style='color:var(--muted); font-size:13px;'>No extra users added.</p>";
+      }
+
+      if (db.lastSync) {
+        document.getElementById("syncDot").classList.remove("offline");
+        document.getElementById("syncText").textContent = db.syncUrl ? "Online Synced" : "Local Updated";
+      }
+    }
+
+    (function init() {
+      loadDB();
+      checkSaturdayAutoWeekly();
+      const s = getSession();
+      if (s && s.mobile) openApp(s);
     })();
   </script>
 </body>
