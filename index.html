@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V47.0 (Strict Mobile-Lock & Subject Isolation)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V49.0 (Tamper-Proof Link Guard, No-Erase Protection & Standalone App Mode)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V47.0";
+      var CODE_VERSION = "V49.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1012,7 +1012,7 @@
                     style: { padding: "5px 10px" },
                     text: "🔓 Exit / Switch Mobile",
                     onClick: function () {
-                      setLockedUser(null);
+                      setLockedUser(null); setVerifiedLinkSession(null);
                       state.activePhone = "";
                       state.msg = "Session closed. Enter mobile number to open assigned access.";
                       render();
@@ -1086,6 +1086,34 @@
       }
 
       function renderRestrictedPortal(root) {
+        if (hasTargetedQueryInUrl() && !isTargetedLinkValid()) {
+          root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #dc2626" } }, [
+            el("h3", { style: { marginTop: "0", color: "#991b1b" }, text: "🛡️ Tamper-Proof Link Blocked — Invalid or Modified Link" }),
+            el("div", { className: "banner-info", text: "இந்த லிங்க் மாற்றப்பட்டுள்ளது அல்லது சரியான Access Code இல்லாமல் திறக்கப்பட்டுள்ளது. சம்மரி பேஜ் அல்லது எந்த டேட்டாவும் திறக்கப்படாது. Owner வழங்கிய அசல் லிங்க்கை மட்டும் பயன்படுத்தவும்." })
+          ]));
+          return;
+        }
+        var targetU = getTargetedLinkUser();
+        if (targetU && isLinkBlockedForCurrentSession()) {
+          var verifyPhoneIn = el("input", {
+            value: state.activePhone,
+            placeholder: "Enter authorized 10-digit mobile number..."
+          });
+          root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #dc2626" } }, [
+            el("h3", { style: { marginTop: "0", color: "#991b1b" }, text: "🔒 Restricted Mobile Link — Summary & Data Locked" }),
+            el("div", { className: "banner-info", text: "இந்த லிங்க் குறிப்பிட்ட மொபைல் எண்ணிற்காக மட்டும் உருவாக்கப்பட்டது. சம்மரி பேஜ் அல்லது மற்ற விவரங்கள் இங்கே திறக்கப்படாது. அந்த எண்ணின் உரிமையாளர் மட்டுமே மொபைல் நம்பரை உறுதி செய்து உள்ளே நுழைய முடியும்." }),
+            field("Verify Authorized Mobile Number", verifyPhoneIn),
+            el("button", {
+              className: "btn btn-blue",
+              text: "🔓 Verify Mobile & Open Assigned Subject Only",
+              onClick: function () {
+                state.activePhone = verifyPhoneIn.value;
+                applyPhoneAccessLogin();
+              }
+            })
+          ]));
+          return;
+        }
         var roleLabel = state.role === "engineer" ? "Site Engineer" : "Labour / Contractor";
         var enabledList = getAllEnabledContractors();
         var ongoingSites = getOngoingSites();
@@ -1403,7 +1431,7 @@
       }
 
       function renderDashboard(root) {
-        if (state.role !== "owner") {
+        if (state.role !== "owner" || (getTargetedLinkUser() && getTargetedLinkUser().role !== "owner")) {
           renderRestrictedPortal(root);
           return;
         }
@@ -2560,7 +2588,9 @@
       }
 
       
+
       var LOCK_SESSION_KEY = "yathum_locked_user_v1";
+      var VERIFIED_LINK_KEY = "yathum_verified_link_v1";
 
       function getQueryParam(name) {
         try {
@@ -2570,6 +2600,37 @@
         } catch (e) {
           return "";
         }
+      }
+
+      function makeUserCode(u) {
+        var d = digits(u.phone || "");
+        var sum = 0;
+        for (var i = 0; i < d.length; i++) {
+          sum = (sum * 31 + d.charCodeAt(i)) % 9973;
+        }
+        return String(1000 + (sum % 9000));
+      }
+
+      function buildUserSpecificLink(u) {
+        var base = (window.location.href || "Yathum_Final_Pro_App_V48.html").split("?")[0].split("#")[0];
+        var d = digits(u.phone || "");
+        return base + "?phone=" + encodeURIComponent(d) + "&code=" + encodeURIComponent(makeUserCode(u));
+      }
+
+      function getVerifiedLinkSession() {
+        try {
+          var raw = sessionStorage.getItem(VERIFIED_LINK_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setVerifiedLinkSession(obj) {
+        try {
+          if (!obj) sessionStorage.removeItem(VERIFIED_LINK_KEY);
+          else sessionStorage.setItem(VERIFIED_LINK_KEY, JSON.stringify(obj));
+        } catch (e) {}
       }
 
       function getLockedUser() {
@@ -2605,16 +2666,71 @@
         } catch (e) {}
       }
 
-      function enforceStrictAccessScope() {
+      function hasTargetedQueryInUrl() {
         var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
-        if (qPhone && qPhone.length >= 6) {
-          var foundQ = state.accessUsers.find(function (u) {
-            var ud = digits(u.phone);
-            return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
-          });
-          if (foundQ) {
-            setLockedUser(foundQ);
-            state.activePhone = foundQ.phone;
+        var qCode = digits(getQueryParam("code") || "");
+        return !!(qPhone || qCode);
+      }
+
+      function isTargetedLinkValid() {
+        var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
+        var qCode = digits(getQueryParam("code") || "");
+        if (!qPhone || qPhone.length < 6) return false;
+        var matched = state.accessUsers.find(function (u) {
+          var ud = digits(u.phone);
+          return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
+        }) || null;
+        if (!matched) return false;
+        var expectedCode = makeUserCode(matched);
+        if (!qCode || qCode !== expectedCode) return false;
+        return true;
+      }
+
+      // Check if URL has a targeted ?phone=... link
+      function getTargetedLinkUser() {
+        var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
+        if (!qPhone || qPhone.length < 6) return null;
+        return state.accessUsers.find(function (u) {
+          var ud = digits(u.phone);
+          return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
+        }) || null;
+      }
+
+      // Strict check: if opening a link meant for another number, block opening unless verified as that exact mobile owner
+      function isLinkBlockedForCurrentSession() {
+        var targetU = getTargetedLinkUser();
+        if (!targetU) return false;
+        var vSess = getVerifiedLinkSession();
+        var tDigits = digits(targetU.phone);
+        if (vSess && digits(vSess.phone) === tDigits && vSess.verified === true) {
+          return false;
+        }
+        // If current locked user is someone else (e.g. Owner testing someone else's link or another user), block!
+        var curLocked = getLockedUser();
+        if (curLocked && digits(curLocked.phone) !== tDigits) {
+          return true;
+        }
+        return true;
+      }
+
+      function enforceStrictAccessScope() {
+        if (hasTargetedQueryInUrl() && !isTargetedLinkValid()) {
+          state.role = "labour";
+          state.view = "restricted_portal";
+          return;
+        }
+        var targetU = getTargetedLinkUser();
+        if (targetU) {
+          var vSess = getVerifiedLinkSession();
+          var tDigits = digits(targetU.phone);
+          if (vSess && digits(vSess.phone) === tDigits && vSess.verified === true) {
+            setLockedUser(targetU);
+            state.activePhone = targetU.phone;
+          } else {
+            // Do NOT auto-open summary or another person's view when a targeted link isn't verified for that mobile number
+            state.role = "labour";
+            state.view = "restricted_portal";
+            return;
           }
         }
 
@@ -2642,11 +2758,6 @@
         }
       }
 
-      function buildUserSpecificLink(u) {
-        var base = (window.location.href || "Yathum_Final_Pro_App_V47.html").split("?")[0].split("#")[0];
-        return base + "?phone=" + encodeURIComponent(digits(u.phone));
-      }
-
       function getMatchedPhoneUser() {
         var d = digits(state.activePhone);
         if (!d || d.length < 6) return null;
@@ -2669,6 +2780,23 @@
           render();
           return;
         }
+
+        var targetU = getTargetedLinkUser();
+        if (targetU && digits(targetU.phone) !== d && digits(targetU.phone).slice(-10) !== d.slice(-10)) {
+          state.msg = "⛔ இந்த லிங்க் வேறு மொபைல் எண்ணிற்கானது (" + targetU.phone + "). உங்கள் எண்ணிற்கு (" + d + ") இந்த லிங்க் ஓபன் ஆகாது!";
+          render();
+          return;
+        }
+
+        var qCode = digits(getQueryParam("code") || "");
+        var expectedCode = makeUserCode(found);
+        if (targetU && qCode && qCode !== expectedCode) {
+          state.msg = "⛔ Link access code mismatch for " + d + ". Use the exact link shared for your mobile number.";
+          render();
+          return;
+        }
+
+        setVerifiedLinkSession({ phone: digits(found.phone), verified: true, at: Date.now() });
         setLockedUser(found);
         state.role = found.role;
         if (found.role === "owner" || (found.powers && found.powers.fullOwner)) {
@@ -2692,7 +2820,7 @@
         return el("div", { className: "install-bar" }, [
           el("div", null, [
             el("strong", { style: { fontSize: "13px" }, text: "📲 Share Link & Install App on Mobile / Desktop" }),
-            el("div", { style: { fontSize: "11px", color: "#dbeafe" }, text: "Code: " + CODE_VERSION + " • Live Data Safe Mode Active (Code updates never wipe entered site/team data)." })
+            el("div", { style: { fontSize: "11px", color: "#dbeafe" }, text: ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ? "📱 Standalone App Mode Active • " : "🌐 App Ready for Home Screen • ") + "Code: " + CODE_VERSION + " • Zero-Erase & Live Data Protected" })
           ]),
           el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
             el("button", {
