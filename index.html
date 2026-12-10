@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V46.0 (Data-Safe Code Architecture)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V47.0 (Strict Mobile-Lock & Subject Isolation)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V46.0";
+      var CODE_VERSION = "V47.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1002,24 +1002,43 @@
         var isOwner = state.role === "owner";
         return el("div", { className: "role-footer" }, [
           el("div", { className: "role-top" }, [
-            el("div", { className: "role-btns" }, [
-              el("strong", { style: { fontSize: "13px", marginRight: "4px" }, text: "Login As :" }),
-              el("button", {
-                className: "rbtn rbtn-owner" + (state.role === "owner" ? " active" : ""),
-                text: "👑 Owner (Full View Access)",
-                onClick: function () { state.role = "owner"; state.view = "dashboard"; state.msg = "Owner Full View Access Enabled."; render(); }
-              }),
-              el("button", {
-                className: "rbtn rbtn-eng" + (state.role === "engineer" ? " active" : ""),
-                text: "👷 Site Engineer (Photo, Attendance, Work & Stock)",
-                onClick: function () { state.role = "engineer"; state.restrictedTab = "photo_upload"; state.view = "restricted_portal"; state.msg = "Site Engineer: Profit/Loss, Finance & Pending Payments hidden. Photo, Attendance, Work & Material Stock available."; render(); }
-              }),
-              el("button", {
-                className: "rbtn rbtn-lab" + (state.role === "labour" ? " active" : ""),
-                text: "👥 Labour / Contractor (Limited Options)",
-                onClick: function () { state.role = "labour"; state.restrictedTab = "attendance"; state.view = "restricted_portal"; state.msg = "Labour / Contractor: Full page hidden. Only allowed options available below."; render(); }
-              })
-            ]),
+            el("div", { className: "role-btns" }, (function () {
+              var lockedU = getLockedUser();
+              if (lockedU && lockedU.role !== "owner") {
+                return [
+                  el("span", { className: "pill pill-ok", text: "🔒 Locked to Mobile: " + lockedU.phone + " (" + lockedU.name + ")" }),
+                  el("button", {
+                    className: "btn btn-red",
+                    style: { padding: "5px 10px" },
+                    text: "🔓 Exit / Switch Mobile",
+                    onClick: function () {
+                      setLockedUser(null);
+                      state.activePhone = "";
+                      state.msg = "Session closed. Enter mobile number to open assigned access.";
+                      render();
+                    }
+                  })
+                ];
+              }
+              return [
+                el("strong", { style: { fontSize: "13px", marginRight: "4px" }, text: "Login As :" }),
+                el("button", {
+                  className: "rbtn rbtn-owner" + (state.role === "owner" ? " active" : ""),
+                  text: "👑 Owner (Full View Access)",
+                  onClick: function () { setLockedUser(null); state.role = "owner"; state.view = "dashboard"; state.msg = "Owner Full View Access Enabled."; render(); }
+                }),
+                el("button", {
+                  className: "rbtn rbtn-eng" + (state.role === "engineer" ? " active" : ""),
+                  text: "👷 Site Engineer (Assigned Only)",
+                  onClick: function () { state.role = "engineer"; state.restrictedTab = "photo_upload"; state.view = "restricted_portal"; state.msg = "Site Engineer: Only assigned subject tabs shown; summary & other views closed."; render(); }
+                }),
+                el("button", {
+                  className: "rbtn rbtn-lab" + (state.role === "labour" ? " active" : ""),
+                  text: "👥 Labour / Contractor (Assigned Only)",
+                  onClick: function () { state.role = "labour"; state.restrictedTab = "attendance"; state.view = "restricted_portal"; state.msg = "Labour / Contractor: Only assigned subject tabs shown; summary & other views closed."; render(); }
+                })
+              ];
+            })()),
             el("div", { style: { display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" } }, [
               el("input", {
                 value: state.activePhone,
@@ -1045,33 +1064,23 @@
               el("span", { text: "🔒 கீழே உள்ள ஆப்ஷன்கள் மட்டும் (" + (state.role === "engineer" ? "Site Engineer — Profit/Loss, Finance & Pending Hidden" : "Labour / Contractor — Full Page Hidden") + "):" }),
               el("span", { className: "pill pill-warn", text: state.role === "engineer" ? "Engineer Mode" : "Limited Mode" })
             ]),
-            el("div", { className: "other-opt-grid" }, [
-              el("button", {
-                className: "opt-chip-btn",
-                text: "📷 Option 1: Site Photo Update",
-                onClick: function () { openRestrictedTab("photo_upload"); }
-              }),
-              el("button", {
-                className: "opt-chip-btn",
-                text: "👥 Option 2: Attendance Entry",
-                onClick: function () { openRestrictedTab("attendance"); }
-              }),
-              el("button", {
-                className: "opt-chip-btn",
-                text: "📝 Option 3: Today Site Work Photo",
-                onClick: function () { openRestrictedTab("site_work"); }
-              }),
-              el("button", {
-                className: "opt-chip-btn",
-                text: "🧱 Option 4: Material Stock (In / Out / Available)",
-                onClick: function () { openRestrictedTab("material_stock"); }
-              }),
-              state.role === "labour" ? el("button", {
-                className: "opt-chip-btn",
-                text: "💳 Option 5: My Payment Details (Tick Allowed Only)",
-                onClick: function () { openRestrictedTab("my_payment_view"); }
-              }) : null
-            ])
+            el("div", { className: "other-opt-grid" }, (function () {
+              var mu = getMatchedPhoneUser() || getLockedUser();
+              var pwx = (mu && mu.powers) ? mu.powers : {
+                photoUpload: true,
+                attendance: true,
+                siteWork: true,
+                materialStock: true,
+                paymentView: state.role === "labour"
+              };
+              var chips = [];
+              if (pwx.photoUpload) chips.push(el("button", { className: "opt-chip-btn", text: "📷 Site Photo Update", onClick: function () { openRestrictedTab("photo_upload"); } }));
+              if (pwx.attendance) chips.push(el("button", { className: "opt-chip-btn", text: "👥 Attendance Entry", onClick: function () { openRestrictedTab("attendance"); } }));
+              if (pwx.siteWork) chips.push(el("button", { className: "opt-chip-btn", text: "📝 Today Site Work Photo", onClick: function () { openRestrictedTab("site_work"); } }));
+              if (pwx.materialStock) chips.push(el("button", { className: "opt-chip-btn", text: "🧱 Material Stock (In / Out / Available)", onClick: function () { openRestrictedTab("material_stock"); } }));
+              if (state.role === "labour" && pwx.paymentView) chips.push(el("button", { className: "opt-chip-btn", text: "💳 My Payment Details (Tick Allowed Only)", onClick: function () { openRestrictedTab("my_payment_view"); } }));
+              return chips;
+            })())
           ]) : null
         ]);
       }
@@ -2550,6 +2559,94 @@
         render();
       }
 
+      
+      var LOCK_SESSION_KEY = "yathum_locked_user_v1";
+
+      function getQueryParam(name) {
+        try {
+          var q = window.location.search || "";
+          var m = q.match(new RegExp("[?&]" + name + "=([^&]+)"));
+          return m ? decodeURIComponent(m[1]) : "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function getLockedUser() {
+        try {
+          var raw = sessionStorage.getItem(LOCK_SESSION_KEY);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || !parsed.phone) return null;
+          var d = digits(parsed.phone);
+          var match = state.accessUsers.find(function (u) {
+            var ud = digits(u.phone);
+            return ud && (ud === d || ud.slice(-10) === d.slice(-10));
+          });
+          return match || parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setLockedUser(userObj) {
+        try {
+          if (!userObj) {
+            sessionStorage.removeItem(LOCK_SESSION_KEY);
+            return;
+          }
+          sessionStorage.setItem(LOCK_SESSION_KEY, JSON.stringify({
+            id: userObj.id,
+            name: userObj.name,
+            phone: digits(userObj.phone),
+            role: userObj.role,
+            powers: userObj.powers || {}
+          }));
+        } catch (e) {}
+      }
+
+      function enforceStrictAccessScope() {
+        var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
+        if (qPhone && qPhone.length >= 6) {
+          var foundQ = state.accessUsers.find(function (u) {
+            var ud = digits(u.phone);
+            return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
+          });
+          if (foundQ) {
+            setLockedUser(foundQ);
+            state.activePhone = foundQ.phone;
+          }
+        }
+
+        var locked = getLockedUser();
+        if (locked) {
+          if (locked.role === "owner" || (locked.powers && locked.powers.fullOwner)) {
+            state.role = "owner";
+            return;
+          }
+          state.role = locked.role || "engineer";
+          state.view = "restricted_portal";
+          var pw = locked.powers || {};
+          var allowedTabs = [];
+          if (pw.photoUpload) allowedTabs.push("photo_upload");
+          if (pw.attendance) allowedTabs.push("attendance");
+          if (pw.siteWork) allowedTabs.push("site_work");
+          if (pw.materialStock) allowedTabs.push("material_stock");
+          if (state.role === "labour" && pw.paymentView) allowedTabs.push("my_payment_view");
+
+          if (!allowedTabs.length) {
+            state.restrictedTab = "photo_upload";
+          } else if (allowedTabs.indexOf(state.restrictedTab) === -1) {
+            state.restrictedTab = allowedTabs[0];
+          }
+        }
+      }
+
+      function buildUserSpecificLink(u) {
+        var base = (window.location.href || "Yathum_Final_Pro_App_V47.html").split("?")[0].split("#")[0];
+        return base + "?phone=" + encodeURIComponent(digits(u.phone));
+      }
+
       function getMatchedPhoneUser() {
         var d = digits(state.activePhone);
         if (!d || d.length < 6) return null;
@@ -2568,12 +2665,14 @@
         }
         var found = getMatchedPhoneUser();
         if (!found) {
-          state.msg = "இந்த மொபைல் எண்ணிற்கு (" + d + ") இன்னும் ஆக்சஸ்/பவர் ஒதுக்கப்படவில்லை. Owner 'Mobile Number & Power Access'-ல் சேர்க்கவும்.";
+          state.msg = "இந்த மொபைல் எண்ணிற்கு (" + d + ") ஆக்சஸ் வழங்கப்படவில்லை. Owner ஒதுக்கிய மொபைல் எண்ணை மட்டும் பயன்படுத்தவும்.";
           render();
           return;
         }
+        setLockedUser(found);
         state.role = found.role;
-        if (found.role === "owner") {
+        if (found.role === "owner" || (found.powers && found.powers.fullOwner)) {
+          state.role = "owner";
           state.view = "dashboard";
           state.msg = "Welcome " + found.name + " (" + found.phone + ") — Owner Full Access Enabled!";
         } else {
@@ -2583,7 +2682,7 @@
           else if (found.powers && found.powers.siteWork) state.restrictedTab = "site_work";
           else if (found.powers && found.powers.materialStock) state.restrictedTab = "material_stock";
           else state.restrictedTab = "my_payment_view";
-          state.msg = found.name + " (" + found.phone + ") Logged In — Assigned Powers Applied!";
+          state.msg = found.name + " (" + found.phone + ") — உங்கள் எண்ணிற்கு ஒதுக்கப்பட்ட பகுதி மட்டுமே திறக்கப்பட்டுள்ளது.";
         }
         render();
       }
@@ -2725,6 +2824,25 @@
                 onClick: function () { pw.paymentView = !pw.paymentView; u.powers = pw; saveState(); render(); }
               }),
               el("button", {
+                className: "btn btn-blue",
+                text: "🔗 Copy Locked Link (?phone=" + digits(u.phone) + ")",
+                onClick: function () {
+                  var uLink = buildUserSpecificLink(u);
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(uLink).catch(function () {});
+                  }
+                  state.msg = u.name + " (" + u.phone + ") Dedicated Locked Link copied: " + uLink;
+                  render();
+                }
+              }),
+              el("a", {
+                className: "btn btn-green",
+                href: "https://wa.me/" + intlPhone(u.phone) + "?text=" + encodeURIComponent("Hi " + u.name + ", your Yathum App link (locked to your mobile " + digits(u.phone) + "): " + buildUserSpecificLink(u)),
+                target: "_blank",
+                rel: "noopener",
+                text: "📲 Send Locked Link"
+              }),
+              el("button", {
                 className: "btn btn-red",
                 text: "🗑️ Remove",
                 onClick: function () { state.accessUsers.splice(idx, 1); saveState(); render(); }
@@ -2737,6 +2855,7 @@
       }
 
       function render() {
+        enforceStrictAccessScope();
         var app = document.getElementById("app");
         app.innerHTML = "";
         var wrap = el("div", { className: "container" });
