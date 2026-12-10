@@ -4,9 +4,45 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <script>
+    (function () {
+      try {
+        var iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><rect x="12" y="12" width="168" height="168" rx="28" fill="none" stroke="#d97706" stroke-width="6"/><text x="96" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="64" font-weight="bold" fill="#ffffff">YEC</text></svg>';
+        var iconUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(iconSvg)));
+        var manifestObj = {
+          name: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
+          short_name: 'YATHUM APP',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+          ]
+        };
+        var mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        var mUrl = URL.createObjectURL(mBlob);
+        var mLink = document.getElementById('pwaManifestLink');
+        if (mLink) mLink.href = mUrl;
+
+        if ('serviceWorker' in navigator && window.location && window.location.protocol.indexOf('http') === 0) {
+          var swCode = "self.addEventListener('install', function(e) { self.skipWaiting(); }); self.addEventListener('activate', function(e) { e.waitUntil(self.clients.claim()); }); self.addEventListener('fetch', function(e) { e.respondWith(fetch(e.request).catch(function() { return caches.match(e.request); })); });";
+          var swBlob = new Blob([swCode], { type: 'application/javascript' });
+          var swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(function () {});
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
-    body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; padding-bottom: env(safe-area-inset-bottom); -webkit-tap-highlight-color: rgba(79, 70, 229, 0.15); }
+    button, input, select, textarea { font-family: inherit; touch-action: manipulation; }
+    input, select, textarea { font-size: 16px; }
     .top { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 3px solid #d97706; }
     .nav { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
     .nav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -51,9 +87,9 @@
         <div style="font-size:12px;color:#475569;margin-bottom:8px;">Strict User Access Login - Enter Registered Mobile Number &amp; PIN</div>
         <div id="loginErr" style="display:none;background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:8px;"></div>
         <label style="display:block;font-size:12px;font-weight:bold;color:#334155;">Registered Mobile Number</label>
-        <input id="inPh" value="9500203764" placeholder="Enter mobile number" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;margin-bottom:8px;font-size:13px;" />
+        <input id="inPh" value="" placeholder="Enter mobile number" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;margin-bottom:8px;font-size:13px;" />
         <label style="display:block;font-size:12px;font-weight:bold;color:#334155;">Password / PIN</label>
-        <input id="inPin" type="password" value="1234" placeholder="Enter PIN" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;margin-bottom:8px;font-size:13px;" />
+        <input id="inPin" type="password" value="" placeholder="Enter PIN" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #94a3b8;border-radius:6px;margin-top:4px;margin-bottom:8px;font-size:13px;" />
         <button id="btnLogin" type="button" class="btn b1" style="width:100%;">Login &amp; Open</button>
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-top:10px;font-size:11px;color:#475569;"><strong>Mobile Shortcut Tip:</strong> Open this URL in Chrome (Android) or Safari (iPhone) -&gt; tap browser menu -&gt; <strong>Add to Home Screen</strong> for instant app shortcut for Owner &amp; Site Engineer.</div>
       </div>
@@ -94,6 +130,7 @@
         docName: '',
         docText: '',
         docAnalysis: null,
+        editUserId: '',
         company: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
         place: 'Devakottai, Tamil Nadu',
         materials: ['Steel', 'Cement', 'M-Sand', 'River Sand', 'Tiles', 'Paint', 'Wood', 'Interior'],
@@ -117,12 +154,12 @@
         ],
         users: [
           { id: 'u1', name: 'Sathish Kumar', role: 'MD / Owner', phone: '9500203764', pin: '1234', editMoney: true },
-          { id: 'u2', name: 'Sivalingam', role: 'Site Engineer', phone: '9000000002', pin: '2222', editMoney: false },
-          { id: 'u3', name: 'Yadhav', role: 'Office / Purchase', phone: '9000000003', pin: '3333', editMoney: false }
+          { id: 'u2', name: 'Sivalingam', role: 'Site Engineer', phone: '7904902341', pin: '2222', editMoney: false },
+          { id: 'u3', name: 'Yadhav', role: 'Office / Purchase', phone: '8428293034', pin: '3333', editMoney: false }
         ],
         staff: [
-          { name: 'Sivalingam', role: 'Site Engineer', phone: '9000000002', upi: '9000000002@okaxis', salary: 18000, paid: 0 },
-          { name: 'Yadhav', role: 'Office / Purchase', phone: '9000000003', upi: '9000000003@ybl', salary: 12000, paid: 0 }
+          { name: 'Sivalingam', role: 'Site Engineer', phone: '7904902341', upi: '7904902341@okaxis', salary: 18000, paid: 0 },
+          { name: 'Yadhav', role: 'Office / Purchase', phone: '8428293034', upi: '8428293034@ybl', salary: 12000, paid: 0 }
         ],
         officeExp: [
           { date: TODAY, cat: 'Petrol', note: 'Site visit', amt: 300 }
@@ -218,6 +255,12 @@
               db.shareUrl = parsed.shareUrl || db.shareUrl;
               db.forwardPhone = parsed.forwardPhone || db.forwardPhone;
               db.users = mergeArraysByKey(db.users, parsed.users, function (x) { return x.id || x.phone; });
+              db.users = db.users.map(function (usr) {
+                if (usr.role !== 'MD / Owner') {
+                  return Object.assign({}, usr, { editMoney: false });
+                }
+                return Object.assign({}, usr, { editMoney: true });
+              });
               db.staff = mergeArraysByKey(db.staff, parsed.staff, function (x) { return x.name + '|' + x.role; });
               db.vasthu = mergeArraysByKey(db.vasthu, parsed.vasthu, function (x) { return x.date + '|' + x.title; });
               if (Array.isArray(parsed.officeExp) && parsed.officeExp.length) {
@@ -232,10 +275,33 @@
         }
       } catch (e) {}
 
+      var SESSION_KEY = 'yathum_session_v28';
+
+      function saveSessionUid(uidVal) {
+        try {
+          if (uidVal) {
+            localStorage.setItem(SESSION_KEY, String(uidVal));
+          } else {
+            localStorage.removeItem(SESSION_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function loadSessionUid() {
+        try {
+          return String(localStorage.getItem(SESSION_KEY) || '');
+        } catch (e) {
+          return '';
+        }
+      }
+
       function save() {
         try {
           var payload = Object.assign({}, db, { uid: '' });
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          if (db.uid) {
+            saveSessionUid(db.uid);
+          }
         } catch (e) {}
       }
 
@@ -327,7 +393,7 @@
       function buildForwardMessage(targetSite) {
         var url = getAppUrl();
         var base = db.company + ' (' + db.place + ')\nApp Link: ' + url +
-          '\n\nOpen Link -> Save Shortcut / App:\n- Android (Chrome): Menu -> Install app / Add to Home screen\n- iPhone (Safari): Share -> Add to Home Screen\n\nLogin: Registered Mobile + Owner PIN';
+          '\n\nOpen Link -> Save Shortcut / App:\n- Android (Chrome): Menu -> Install app / Add to Home screen\n- iPhone (Safari): Share -> Add to Home Screen\n\nLogin: Enter User's Registered Mobile Number & PIN';
         if (targetSite) {
           base += '\nProject: ' + targetSite.name + '\nClient: ' + targetSite.client;
         }
@@ -501,8 +567,8 @@
                 '<h3 style="margin-top:0;">' + esc(db.company) + '</h3>' +
                 '<div style="font-size:12px;color:#475569;margin-bottom:8px;">Strict User Access Login - Enter Registered Mobile Number &amp; PIN</div>' +
                 '<div id="loginErr" style="display:none;background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:8px;"></div>' +
-                '<label>Registered Mobile Number</label><input id="inPh" value="9500203764" placeholder="Enter mobile number" />' +
-                '<label>Password / PIN</label><input id="inPin" type="password" value="1234" placeholder="Enter PIN" />' +
+                '<label>Registered Mobile Number</label><input id="inPh" value="" placeholder="Enter mobile number" />' +
+                '<label>Password / PIN</label><input id="inPin" type="password" value="" placeholder="Enter PIN" />' +
                 '<button id="btnLogin" type="button" class="btn b1" style="width:100%;">Login &amp; Open</button>' +
                 '<div class="item" style="margin-top:10px;font-size:11px;color:#475569;"><strong>Strict Access Notice:</strong> Only registered team members with valid Mobile Number &amp; PIN can access company data.</div>' +
               '</div>' +
@@ -513,7 +579,7 @@
         }
 
         var isOwner = u.role === 'MD / Owner';
-        var canMoney = isOwner || u.editMoney === true;
+        var canMoney = isOwner;
         var s = currentSite();
         var side = '';
         var main = '';
@@ -540,7 +606,7 @@
                 '<div class="card">' +
                   '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
                     '<div><h3 style="margin:0;">' + esc(s.name) + '</h3><div style="font-size:12px;color:#475569;">Client: <strong>' + esc(s.client) + '</strong> | Site Location: <strong>' + esc(s.clientAddress || 'Not added') + '</strong></div></div>' +
-                    '<span class="badge">Site View Only</span>' +
+                    '<span class="badge">Add Only • Owner Edit Lock</span>' +
                   '</div>' +
                   '<div class="kpi-grid"><div class="kpi"><div>Active Workers</div><strong>' + l.workersCount + '</strong></div><div class="kpi"><div>Schedules</div><strong>' + s.schedules.length + '</strong></div><div class="kpi"><div>Stock Entries</div><strong>' + s.pur.length + '</strong></div><div class="kpi"><div>DPR Updates</div><strong>' + s.dpr.length + '</strong></div></div>' +
                 '</div>' +
@@ -729,28 +795,51 @@
                   '<button class="btn b3" onclick="act(\'nativeShare\')">System Share</button>' +
                 '</div>' +
                 '<div class="row">' +
-                  '<div><label>Send Link to Mobile Number</label><input id="inFwdPh" value="' + esc(db.forwardPhone || '') + '" placeholder="e.g. 9500203764" /></div>' +
-                  '<div><label>Hosted HTTPS App URL</label><input id="inShareUrl" value="' + esc(currentUrl) + '" placeholder="https://yathum.com/app" /></div>' +
+                  '<div><label>Enter User Mobile Number (to Send Link)</label><input id="inFwdPh" value="' + esc(db.forwardPhone || '') + '" placeholder="Enter user mobile number (e.g. 9500203764)" /></div>' +
+                  '<div><label>Hosted HTTPS App URL</label><input id="inShareUrl" value="' + esc(currentUrl) + '" placeholder="Enter hosted https:// link (not file://)" /></div>' +
                 '</div>' +
                 '<div class="item-act" style="margin-bottom:10px;">' +
                   '<button class="btn b2" onclick="act(\'sendLinkWaToNum\')">Send Link via WhatsApp to Number</button>' +
                   '<button class="btn b1" onclick="act(\'sendLinkSmsToNum\')">Send Link via SMS to Number</button>' +
                   '<button class="btn b5" onclick="act(\'saveShareUrl\')">Save Number &amp; Link</button>' +
                 '</div>' +
-                '<div class="item"><strong>Scan QR on Mobile:</strong><br/><img src="' + esc(qrUrl) + '" alt="QR Code" style="width:130px;height:130px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;" /></div>' +
+                '<div class="item"><strong>Important for Link Opening:</strong> Enter the <strong>user's mobile number</strong> above and share a hosted <strong>https://</strong> website link (local <code>file://</code> paths do not open on another phone).</div><div class="item"><strong>Scan QR on Mobile:</strong><br/><img src="' + esc(qrUrl) + '" alt="QR Code" style="width:130px;height:130px;margin-top:6px;border:1px solid #cbd5e1;border-radius:6px;" /></div>' +
                 '<div class="item"><strong>Android (Chrome):</strong> Tap <strong>Install App / Save Shortcut</strong> or Chrome Menu -&gt; <strong>Add to Home screen</strong>.</div>' +
                 '<div class="item"><strong>iPhone (Safari):</strong> Open HTTPS link -&gt; tap <strong>Share</strong> -&gt; <strong>Add to Home Screen</strong>.</div>' +
               '</div>';
           } else if (db.tab === 'access' && isOwner) {
+            var editingUser = db.editUserId ? db.users.find(function (x) { return x.id === db.editUserId; }) : null;
+            var editBoxHtml = '';
+            if (editingUser) {
+              editBoxHtml =
+                '<div class="folder" style="margin-bottom:12px;">' +
+                  '<h4>Edit User &amp; Update (' + esc(editingUser.name) + ')</h4>' +
+                  '<div class="row">' +
+                    '<div><label>User Name</label><input id="inEditUN" value="' + esc(editingUser.name) + '" /></div>' +
+                    '<div><label>Role</label><select id="selEditUR">' +
+                      ['Site Engineer', 'Office / Purchase', 'MD / Owner'].map(function (rl) {
+                        return '<option' + (editingUser.role === rl ? ' selected' : '') + '>' + rl + '</option>';
+                      }).join('') +
+                    '</select></div>' +
+                    '<div><label>Mobile Number</label><input id="inEditUP" value="' + esc(editingUser.phone) + '" placeholder="10-digit mobile" /></div>' +
+                    '<div><label>Password / PIN</label><input id="inEditUPin" value="' + esc(editingUser.pin) + '" placeholder="4-digit PIN" /></div>' +
+                  '</div>' +
+                  '<div class="item-act">' +
+                    '<button class="btn b2" onclick="act(\'updateUser\',\'' + editingUser.id + '\')">Update &amp; Save</button>' +
+                    '<button class="btn b5" onclick="act(\'cancelEditUser\')">Cancel</button>' +
+                  '</div>' +
+                '</div>';
+            }
             main +=
               '<div class="card"><h4>Company Logo</h4><input type="file" accept="image/*" onchange="onLogo(this)" />' + imgHtml(db.logo, 'logo') + '</div>' +
-              '<div class="card"><h4>Owner Access, Roles, PIN &amp; Money Edit Control</h4>' +
+              '<div class="card"><h4>Owner Access &amp; Strict Edit Ownership (MD / Owner Only)</h4><div style="font-size:12px;color:#475569;margin-bottom:8px;">Only <strong>MD / Owner</strong> can edit/update/delete data or add/edit users. Other users can only add new entries without altering existing data.</div>' +
+              editBoxHtml +
               '<div class="row"><div><label>User Name</label><input id="inUN" placeholder="Name" /></div><div><label>Role</label><select id="selUR"><option>Site Engineer</option><option>Office / Purchase</option><option>MD / Owner</option></select></div><div><label>Mobile</label><input id="inUP" placeholder="10-digit mobile" /></div><div><label>PIN</label><input id="inUPin" placeholder="4-digit PIN" /></div></div>' +
               '<button class="btn b2" onclick="act(\'addUser\')">+ Add User</button>' +
               db.users.map(function (us) {
                 var uo = us.role === 'MD / Owner';
                 return '<div class="item"><strong>' + esc(us.name) + '</strong> (' + esc(us.role) + ') | Mob: <strong>' + esc(us.phone) + '</strong> | PIN: <strong>' + esc(us.pin) + '</strong> | Money Edit: <strong>' + (uo || us.editMoney ? 'Yes' : 'No') + '</strong>' +
-                  '<div class="item-act"><button class="btn b1" onclick="act(\'editUserPin\',\'' + us.id + '\')">Edit PIN / Mobile</button>' +
+                  '<div class="item-act"><button class="btn b1" onclick="act(\'startEditUser\',\'' + us.id + '\')">Edit User</button>' +
                   (!uo ? '<button class="btn b3" onclick="act(\'togglePerm\',\'' + us.id + '\')">' + (us.editMoney ? 'Revoke Money Edit' : 'Allow Money Edit') + '</button><button class="btn b4" onclick="act(\'delUser\',\'' + us.id + '\')">Delete</button>' : '') + '</div></div>';
               }).join('') + '</div>';
           }
@@ -780,21 +869,28 @@
           var errEl = document.getElementById('loginErr');
           var ph = digitsOnly(phEl ? phEl.value : '');
           var pin = String(pinEl ? pinEl.value : '').trim();
+          var ownerUser = db.users.find(function (x) { return x.role === 'MD / Owner'; });
+          var ownerPh = ownerUser ? digitsOnly(ownerUser.phone) : '9500203764';
+          var ownerPin = ownerUser ? String(ownerUser.pin || '').trim() : '1234';
+
           var found = db.users.find(function (x) {
             return digitsOnly(x.phone) === ph && String(x.pin || '').trim() === pin;
           });
-          if (!found) {
+
+          // Ensure non-owner cannot use owner phone/pin combination
+          if (!found || (found.role !== 'MD / Owner' && (ph === ownerPh || pin === ownerPin))) {
             if (errEl) {
               errEl.style.display = 'block';
-              errEl.textContent = 'Strict Access Denied: Mobile Number அல்லது PIN தவறாக உள்ளது.';
+              errEl.textContent = 'Strict Access Denied: சரியான Mobile Number மற்றும் PIN உள்ளிடவும்.';
             }
-            alert('Strict Access Denied: Mobile Number or PIN incorrect');
+            alert('Strict Access Denied: Invalid Mobile Number or PIN');
             return;
           }
           db.uid = found.id;
+          saveSessionUid(found.id);
           db.tab = 'projects';
           db.sid = '';
-          db.msg = 'Strict Access Verified: Logged in as ' + found.name + ' (' + found.role + ')';
+          db.msg = 'Logged in as ' + found.name + ' (' + found.role + ') — Auto-session active until Lock';
           render();
         };
       }
@@ -839,10 +935,10 @@
           return;
         }
         var isOwner = u.role === 'MD / Owner';
-        var canMoney = isOwner || u.editMoney === true;
+        var canMoney = isOwner;
         var s = currentSite();
 
-        if (type === 'lock') { db.uid = ''; db.sid = ''; db.msg = ''; render(); return; }
+        if (type === 'lock') { db.uid = ''; db.sid = ''; db.editUserId = ''; db.msg = ''; saveSessionUid(''); save(); render(); return; }
         if (type === 'tab') { db.sid = ''; db.tab = val; db.msg = ''; }
         else if (type === 'stab') { db.stab = val; db.msg = ''; }
         else if (type === 'openSite') { db.sid = val; db.stab = 'allinone'; db.msg = ''; }
@@ -859,8 +955,13 @@
           if (suEl && suEl.value.trim()) db.shareUrl = suEl.value.trim();
           if (fpEl) db.forwardPhone = digitsOnly(fpEl.value);
           var intlPh = formatIntlMobile(db.forwardPhone);
+          if (!intlPh) {
+            db.msg = 'Please enter the user mobile number first';
+            render();
+            return;
+          }
           var txtMsg = encodeURIComponent(buildForwardMessage(s));
-          var waUrl = intlPh ? ('https://wa.me/' + intlPh + '?text=' + txtMsg) : ('https://wa.me/?text=' + txtMsg);
+          var waUrl = 'https://wa.me/' + intlPh + '?text=' + txtMsg;
           window.open(waUrl, '_blank');
           return;
         } else if (type === 'sendLinkSmsToNum') {
@@ -1089,14 +1190,39 @@
         else if (type === 'addUser' && isOwner) {
           var un = document.getElementById('inUN').value.trim(), up = digitsOnly(document.getElementById('inUP').value), upin = document.getElementById('inUPin').value.trim() || '1234', ur = document.getElementById('selUR').value;
           if (un && up.length >= 10) { db.users.push({ id: 'u' + Date.now(), name: un, role: ur, phone: up, pin: upin, editMoney: ur === 'MD / Owner' }); db.msg = 'User added'; }
-        } else if (type === 'editUserPin' && isOwner) {
+        } else if (type === 'startEditUser' && isOwner) {
+          db.editUserId = val;
+          db.msg = 'Edit details and click Update & Save';
+        } else if (type === 'cancelEditUser' && isOwner) {
+          db.editUserId = '';
+          db.msg = '';
+        } else if (type === 'updateUser' && isOwner) {
           var eusr = db.users.find(function (x) { return x.id === val; });
           if (eusr) {
-            var npin = prompt('Set new PIN for ' + eusr.name + ':', eusr.pin);
-            var nph = prompt('Mobile number for ' + eusr.name + ':', eusr.phone);
-            if (npin && npin.trim()) eusr.pin = npin.trim();
-            if (nph && digitsOnly(nph).length >= 10) eusr.phone = digitsOnly(nph);
-            db.msg = 'PIN / Mobile updated for ' + eusr.name;
+            var uNmEl = document.getElementById('inEditUN');
+            var uRlEl = document.getElementById('selEditUR');
+            var uPhEl = document.getElementById('inEditUP');
+            var uPnEl = document.getElementById('inEditUPin');
+            var newNm = uNmEl ? uNmEl.value.trim() : eusr.name;
+            var newRl = uRlEl ? uRlEl.value : eusr.role;
+            var newPh = uPhEl ? digitsOnly(uPhEl.value) : eusr.phone;
+            var newPn = uPnEl ? uPnEl.value.trim() : eusr.pin;
+            if (newNm) eusr.name = newNm;
+            if (newRl) {
+              eusr.role = newRl;
+              if (newRl === 'MD / Owner') eusr.editMoney = true;
+            }
+            if (newPh && newPh.length >= 10) {
+              eusr.phone = newPh;
+            } else if (uPhEl && uPhEl.value.trim()) {
+              db.msg = 'Please enter a valid 10-digit mobile number';
+              render();
+              return;
+            }
+            if (newPn) eusr.pin = newPn;
+            db.editUserId = '';
+            save();
+            db.msg = 'Updated & Saved: ' + eusr.name + ' (Mob: ' + eusr.phone + ', PIN: ' + eusr.pin + ')';
           }
         } else if (type === 'togglePerm' && isOwner) {
           var usr = db.users.find(function (x) { return x.id === val; });
@@ -1105,10 +1231,23 @@
           db.users = db.users.filter(function (x) { return x.id !== val; }); db.msg = 'User removed';
         }
 
+        save();
         render();
       };
 
-      bindLoginEvents();
+      var savedUid = loadSessionUid();
+      if (savedUid) {
+        var restoredUser = db.users.find(function (x) { return x.id === savedUid; });
+        if (restoredUser) {
+          db.uid = restoredUser.id;
+          render();
+        } else {
+          saveSessionUid('');
+          bindLoginEvents();
+        }
+      } else {
+        bindLoginEvents();
+      }
     })();
   </script>
 </body>
