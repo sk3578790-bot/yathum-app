@@ -3,527 +3,746 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yathum Engineering & Constructions - Project Manager</title>
+  <title>Yathum Engineering & Constructions — Live Site & Budget Portal</title>
   <style>
     :root {
-      --bg: #f4f6f8;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --primary: #16324f;
-      --accent: #c87d20;
-      --text: #1f2933;
-      --muted: #616e7c;
-      --border: #d9e2ec;
-      --success: #1f7a4c;
-      --danger: #b42318;
+      --primary: #0f2942;
+      --primary-2: #1e4976;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --info: #0369a1;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.45; }
+    .hidden { display: none !important; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Login Screen */
-    .login-wrap {
+    /* Auth */
+    .auth-wrap {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: linear-gradient(135deg, #16324f 0%, #244b73 100%);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
     }
-
-    .login-card {
+    .auth-card {
       background: var(--card);
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       padding: 28px;
       border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
     }
+    .auth-title { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .auth-sub { font-size: 13px; color: var(--muted); margin: 4px 0 18px; }
 
-    .brand-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .brand-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       background: #fff;
     }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-2); }
 
     button {
       cursor: pointer;
       border: none;
       border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
       transition: 0.15s ease;
     }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-2); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .full { width: 100%; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-    }
-
-    .btn-primary:hover {
-      background: #0f243a;
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-
-    /* Top Bar */
+    /* Header */
     header {
       background: var(--primary);
       color: #fff;
-      padding: 14px 20px;
+      padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.offline { background: #facc15; }
+
+    .container { max-width: 1240px; margin: 18px auto; padding: 0 16px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
+      margin-bottom: 18px;
     }
-
-    .container {
-      max-width: 1100px;
-      margin: 20px auto;
-      padding: 0 16px;
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
     }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
-    }
+    /* Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { background: #e2e8f0; color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
-    }
-
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 12px; }
 
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .stat-value {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-top: 4px;
-    }
-
-    .project-item {
+    .list-item {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafcff;
     }
-
+    .row-between { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
     .badge {
       display: inline-block;
-      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #e6eff8;
-      color: var(--primary);
-      margin-top: 4px;
+      background: #e0f2fe;
+      color: var(--info);
     }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.ok { background: #dcfce7; color: #166534; }
 
-    .actions {
-      display: flex;
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 8px;
-      flex-wrap: wrap;
+      margin-top: 8px;
     }
-
-    .report-box {
-      background: #f8fafc;
-      border: 1px dashed #9fb3c8;
-      border-radius: 8px;
-      padding: 12px;
-      white-space: pre-line;
-      font-size: 13px;
-      margin-top: 10px;
+    .photo-grid img {
+      width: 100%;
+      height: 85px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
     }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   </style>
 </head>
 <body>
 
-  <!-- Login Screen -->
-  <div id="loginScreen" class="login-wrap">
-    <div class="login-card">
-      <div class="brand-title">YATHUM CONSTRUCTIONS</div>
-      <div class="brand-sub">யாதும் கன்ஸ்ட்ரக்ஷன் — ப்ராஜெக்ட் மேலாண்மை</div>
+  <!-- Login -->
+  <div id="loginView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-title">YATHUM CONSTRUCTIONS</div>
+      <div class="auth-sub">லைவ் ப்ராஜெக்ட், பட்ஜெட் & சைட் இன்ஜினியர் போர்டல்</div>
       <form id="loginForm">
-        <label for="mobileInput">மொபைல் எண்</label>
-        <input id="mobileInput" type="tel" placeholder="9876543210" required />
+        <label for="userName">பெயர்</label>
+        <input id="userName" type="text" placeholder="உதா: சரவணன் / சைட் இன்ஜினியர்" required />
 
-        <label for="pinInput">4-இலக்க PIN</label>
-        <input id="pinInput" type="password" maxlength="4" placeholder="1234" required />
+        <label for="userRole">பங்கு (Role)</label>
+        <select id="userRole">
+          <option value="Admin / Owner">Admin / Owner (முழு அணுகல்)</option>
+          <option value="Site Engineer">Site Engineer (சைட் அப்டேட் & போட்டோ)</option>
+        </select>
 
-        <button type="submit" class="btn-primary">உள்நுழைக (Login)</button>
+        <label for="mobileNo">மொபைல் எண்</label>
+        <input id="mobileNo" type="tel" placeholder="9876543210" required />
+
+        <label for="pinCode">PIN</label>
+        <input id="pinCode" type="password" maxlength="6" placeholder="1234" required />
+
+        <button type="submit" class="btn-primary full">உள்நுழைக</button>
       </form>
     </div>
   </div>
 
-  <!-- Main App -->
-  <div id="appScreen" class="hidden">
+  <!-- Main Portal -->
+  <div id="appView" class="hidden">
     <header>
       <div>
-        <strong>YATHUM ENGINEERING & CONSTRUCTIONS</strong>
-        <div id="loggedUserInfo" style="font-size: 12px; opacity: 0.85;"></div>
+        <div style="font-weight:800; font-size:15px;">YATHUM ENGINEERING & CONSTRUCTIONS</div>
+        <div id="sessionMeta" style="font-size:12px; opacity:0.85;"></div>
       </div>
-      <button class="btn-outline" style="color:#fff; border-color: rgba(255,255,255,0.35);" onclick="logout()">வெளியேறு</button>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="sync-pill" id="syncStatusPill">
+          <span class="dot offline" id="syncDot"></span>
+          <span id="syncText">Local Mode (Sync Ready)</span>
+        </span>
+        <button class="btn-outline btn-sm" onclick="syncNow()">ஆன்லைன் அப்டேட் / Sync</button>
+        <button class="btn-outline btn-sm" onclick="logout()">வெளியேறு</button>
+      </div>
     </header>
 
     <div class="container">
-      <!-- Summary Stats -->
-      <div class="grid-3">
-        <div class="card">
-          <div class="stat-label">மொத்த ப்ராஜெக்ட்கள்</div>
-          <div id="statProjects" class="stat-value">0</div>
+      <!-- Core Metrics Requested -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">மொத்த பட்ஜெட் எண்ணிக்கை</div>
+          <div id="kpiBudgetCount" class="kpi-val">0</div>
+          <div class="kpi-sub">செயலில் உள்ள பட்ஜெட்கள்</div>
         </div>
-        <div class="card">
-          <div class="stat-label">மொத்த ஒப்பந்த மதிப்பு (₹)</div>
-          <div id="statContract" class="stat-value">₹0</div>
+        <div class="kpi">
+          <div class="kpi-label">மொத்த ஒப்பந்த எண்ணிக்கை</div>
+          <div id="kpiContractCount" class="kpi-val">0</div>
+          <div class="kpi-sub">பதிவு செய்யப்பட்ட ஒப்பந்தங்கள்</div>
         </div>
-        <div class="card">
-          <div class="stat-label">பெறப்பட்ட தொகை (₹)</div>
-          <div id="statReceived" class="stat-value" style="color: var(--success);">₹0</div>
+        <div class="kpi">
+          <div class="kpi-label">பொறுப்பேற்ற தொகை</div>
+          <div id="kpiTakenAmount" class="kpi-val" style="color:var(--success);">₹0</div>
+          <div id="kpiBudgetSum" class="kpi-sub">மொத்த பட்ஜெட் மதிப்பு: ₹0</div>
         </div>
-      </div>
-
-      <div class="grid-2">
-        <!-- Add / Edit Project Form -->
-        <div class="card">
-          <h3 id="formTitle" style="margin-bottom: 14px; color: var(--primary);">புதிய ப்ராஜெக்ட் சேர்க்க</h3>
-          <form id="projectForm">
-            <input type="hidden" id="editId" />
-
-            <label for="clientName">வாடிக்கையாளர் பெயர் / சைட்</label>
-            <input id="clientName" type="text" placeholder="உதா: சரவணன் - 27'x41' கிரவுண்ட் ஃப்ளோர்" required />
-
-            <label for="plotSize">பிளாட் அளவு / விவரம்</label>
-            <input id="plotSize" type="text" placeholder="உதா: 27' x 41' (Ground Floor + Parapet)" required />
-
-            <label for="contractAmount">ஒப்பந்தத் தொகை (₹)</label>
-            <input id="contractAmount" type="number" min="0" placeholder="2500000" required />
-
-            <label for="receivedAmount">பெறப்பட்ட தொகை (₹)</label>
-            <input id="receivedAmount" type="number" min="0" placeholder="1000000" required />
-
-            <label for="receiptDate">கடைசி ரசீது தேதி</label>
-            <input id="receiptDate" type="date" required />
-
-            <label for="supervisor">பொறுப்பு நபர் / மேஸ்திரி</label>
-            <select id="supervisor">
-              <option value="சிவலிங்கம்">சிவலிங்கம்</option>
-              <option value="யாதவ்">யாதவ்</option>
-            </select>
-
-            <div class="actions">
-              <button type="submit" class="btn-accent" id="saveBtn">சேமிக்கவும்</button>
-              <button type="button" class="btn-outline hidden" id="cancelEditBtn" onclick="resetForm()">ரத்து செய்</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Weekly Mason & Labor Report Generator -->
-        <div class="card">
-          <h3 style="margin-bottom: 14px; color: var(--primary);">வாராந்திர கூலி / மேஸ்திரி அறிக்கை</h3>
-
-          <label for="reportProject">ப்ராஜெக்ட் தேர்ந்தெடுக்கவும்</label>
-          <select id="reportProject"></select>
-
-          <label for="masonCount">மேஸ்திரி / ஆட்கள் எண்ணிக்கை</label>
-          <input id="masonCount" type="number" min="0" value="4" />
-
-          <label for="workNotes">இந்த வார வேலை விவரம்</label>
-          <textarea id="workNotes" rows="3" placeholder="உதா: பிளாக் வொர்க், பிளாஸ்டரிங், எலக்ட்ரிக்கல் பைப்லைன்"></textarea>
-
-          <button type="button" class="btn-primary" onclick="generateWeeklyReport()">அறிக்கை உருவாக்கு</button>
-          <div id="weeklyReportOutput" class="report-box hidden"></div>
+        <div class="kpi">
+          <div class="kpi-label">பிக்கப் வாரண்ட் / திருப்பி</div>
+          <div id="kpiReturnCount" class="kpi-val" style="color:var(--accent);">0</div>
+          <div id="kpiEngineerCount" class="kpi-sub">ஆக்டிவ் சைட் இன்ஜினியர்கள்: 0</div>
         </div>
       </div>
 
-      <!-- Projects List -->
-      <div class="card">
-        <h3 style="margin-bottom: 14px; color: var(--primary);">ப்ராஜெக்ட் பட்டியல்</h3>
-        <div id="projectsList"></div>
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="budgets" onclick="switchTab('budgets')">புதிய பட்ஜெட் & ஒப்பந்தம்</button>
+        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">சைட் இன்ஜினியர் அப்டேட் & போட்டோ</button>
+        <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">பிக்கப் வாரண்ட் / திருப்பி</button>
+        <button class="tab-btn" data-tab="cloud" onclick="switchTab('cloud')">ஆன்லைன் Sync அமைப்பு</button>
       </div>
+
+      <!-- TAB 1: Budgets & Contracts -->
+      <section id="tab-budgets" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" id="budgetFormTitle">புதிய பட்ஜெட் சேர்க்க</div>
+            <form id="budgetForm">
+              <input type="hidden" id="editBudgetId" />
+              <label for="bTitle">பட்ஜெட் / சைட் பெயர்</label>
+              <input id="bTitle" type="text" placeholder="உதா: சரவணன் சைட் - 27'x41' கிரவுண்ட் ஃப்ளோர்" required />
+
+              <label for="bType">வகை</label>
+              <select id="bType">
+                <option value="பட்ஜெட் & ஒப்பந்தம்">பட்ஜெட் & ஒப்பந்தம்</option>
+                <option value="புதிய பட்ஜெட்">புதிய பட்ஜெட்</option>
+                <option value="ஒப்பந்தம் மட்டும்">ஒப்பந்தம் மட்டும்</option>
+              </select>
+
+              <label for="bTotal">மொத்த பட்ஜெட் தொகை (₹)</label>
+              <input id="bTotal" type="number" min="0" placeholder="2500000" required />
+
+              <label for="bTaken">பொறுப்பேற்ற தொகை (₹)</label>
+              <input id="bTaken" type="number" min="0" placeholder="1200000" required />
+
+              <label for="bEngineer">சைட் இன்ஜினியர்</label>
+              <input id="bEngineer" type="text" placeholder="உதா: கார்த்திக் / சிவலிங்கம்" required />
+
+              <div class="actions">
+                <button type="submit" class="btn-accent" id="budgetSaveBtn">புதிய பட்ஜெட் சேமி</button>
+                <button type="button" class="btn-outline hidden" id="budgetCancelBtn" onclick="resetBudgetForm()">ரத்து</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">பதிவான பட்ஜெட் & ஒப்பந்தப் பட்டியல்</div>
+            <div id="budgetList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Site Engineer Live Updates & Photos -->
+      <section id="tab-engineer" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">சைட் இன்ஜினியர் — தினசரி அப்டேட் & போட்டோ</div>
+            <form id="engForm">
+              <label for="engName">சைட் இன்ஜினியர் பெயர்</label>
+              <input id="engName" type="text" placeholder="உதா: அருண் (Site Engineer #1)" required />
+
+              <label for="engSite">சைட் / பட்ஜெட்</label>
+              <select id="engSite"></select>
+
+              <label for="engNote">இன்றைய வேலை அப்டேட்</label>
+              <textarea id="engNote" rows="3" placeholder="கான்கிரீட், செங்கல் வேலை, மெட்டீரியல் நிலை..." required></textarea>
+
+              <label for="engPhotos">சைட் போட்டோக்கள் (பல போட்டோ தேர்ந்தெடுக்கலாம்)</label>
+              <input id="engPhotos" type="file" accept="image/*" multiple />
+
+              <button type="submit" class="btn-primary full">அப்டேட் & போட்டோ அனுப்பு</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">லைவ் சைட் அப்டேட் & போட்டோ ஃபீட்</div>
+            <div id="engFeed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Pick-up Warrant / Return (பிக்கப் வாரண்ட் / திருப்பி) -->
+      <section id="tab-warrant" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">பிக்கப் வாரண்ட் / திருப்பி பதிவு</div>
+            <form id="warrantForm">
+              <label for="wType">வகை</label>
+              <select id="wType">
+                <option value="பிக்கப் வாரண்ட்">பிக்கப் வாரண்ட் (Pick-up Warrant)</option>
+                <option value="திருப்பி (Return)">திருப்பி (Return)</option>
+              </select>
+
+              <label for="wItem">பொருள் / மெட்டீரியல் / டூல் விவரம்</label>
+              <input id="wItem" type="text" placeholder="உதா: ஸ்காஃபோல்டிங் பைப் / சிமெண்ட் மூட்டை / மிஷின்" required />
+
+              <label for="wQty">அளவு / எண்ணிக்கை</label>
+              <input id="wQty" type="text" placeholder="உதா: 25 Nos / 10 Bags" required />
+
+              <label for="wPerson">பொறுப்பு / சைட் இன்ஜினியர்</label>
+              <input id="wPerson" type="text" placeholder="பெயர்" required />
+
+              <label for="wStatus">நிலை</label>
+              <select id="wStatus">
+                <option value="நிலுவை">நிலுவை</option>
+                <option value="முடிந்தது">முடிந்தது</option>
+              </select>
+
+              <button type="submit" class="btn-accent full">பதிவு செய்</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">பிக்கப் வாரண்ட் / திருப்பி பட்டியல்</div>
+            <div id="warrantList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Online Sync Config -->
+      <section id="tab-cloud" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-title">பல சைட் இன்ஜினியர்களுக்கு ஆன்லைன் Sync இணைப்பு</div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+            இப்போது இது உங்கள் பிரவுசரில் உடனே வேலை செய்யும்படி <strong>Local Store</strong>-ல் இயங்குகிறது. 2 அல்லது 10 சைட் இன்ஜினியர்கள் வெவ்வேறு போன்/கம்ப்யூட்டரில் இருந்து ஒரே நேரத்தில் அப்டேட் & போட்டோ பார்க்க, இங்கே உங்கள் <strong>Webhook / API Endpoint URL</strong>-ஐ இணைத்து Sync செய்யலாம்.
+          </p>
+          <label for="apiUrlInput">Sync API / Webhook URL (விரும்பினால்)</label>
+          <input id="apiUrlInput" type="url" placeholder="https://your-api-endpoint.example.com/yathum-sync" />
+          <div class="actions">
+            <button type="button" class="btn-primary" onclick="saveApiConfig()">URL சேமி</button>
+            <button type="button" class="btn-success" onclick="syncNow()">இப்போது Sync செய்</button>
+          </div>
+          <div id="syncLog" style="font-size:12px; color:var(--muted); margin-top:10px;"></div>
+        </div>
+      </section>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "yathum_projects_v1";
-    const SESSION_KEY = "yathum_session_v1";
+    const DB_KEY = "yathum_live_portal_v1";
+    const AUTH_KEY = "yathum_live_session_v1";
 
-    const defaultProjects = [
-      {
-        id: "p1",
-        clientName: "குமார் - 27'x41' ரெசிடென்ஷியல்",
-        plotSize: "27' x 41' (Ground Floor)",
-        contractAmount: 2400000,
-        receivedAmount: 950000,
-        receiptDate: "2026-12-05",
-        supervisor: "சிவலிங்கம்"
-      },
-      {
-        id: "p2",
-        clientName: "கார்த்திக் - 28'x40' ஹவுஸ்",
-        plotSize: "28' x 40' (Ground Floor)",
-        contractAmount: 2650000,
-        receivedAmount: 1200000,
-        receiptDate: "2026-12-08",
-        supervisor: "யாதவ்"
-      }
-    ];
+    const initialData = {
+      apiUrl: "",
+      lastSync: null,
+      budgets: [
+        {
+          id: "b1",
+          title: "குமார் சைட் — 27'x41' கிரவுண்ட் ஃப்ளோர்",
+          type: "பட்ஜெட் & ஒப்பந்தம்",
+          total: 2400000,
+          taken: 1100000,
+          engineer: "அருண்"
+        },
+        {
+          id: "b2",
+          title: "கார்த்திக் சைட் — 28'x40' ரெசிடென்ஷியல்",
+          type: "புதிய பட்ஜெட்",
+          total: 2650000,
+          taken: 1350000,
+          engineer: "பிரவீன்"
+        }
+      ],
+      updates: [
+        {
+          id: "u1",
+          engineer: "அருண்",
+          site: "குமார் சைட் — 27'x41' கிரவுண்ட் ஃப்ளோர்",
+          note: "செங்கல் வேலை 70% முடிந்தது. நாளை லின்டெல் பீம் வேலை தொடங்குகிறது.",
+          time: "இன்று, 11:30 AM",
+          photos: []
+        }
+      ],
+      warrants: [
+        {
+          id: "w1",
+          type: "பிக்கப் வாரண்ட்",
+          item: "ஸ்டீல் சென்டரிங் ஷீட்",
+          qty: "18 Nos",
+          person: "பிரவீன்",
+          status: "நிலுவை"
+        },
+        {
+          id: "w2",
+          type: "திருப்பி (Return)",
+          item: "மீதமான டைல்ஸ் பாக்ஸ்",
+          qty: "6 Boxes",
+          person: "அருண்",
+          status: "முடிந்தது"
+        }
+      ]
+    };
 
-    function getProjects() {
-      const raw = localStorage.getItem(STORAGE_KEY);
+    function loadDB() {
+      const raw = localStorage.getItem(DB_KEY);
       if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultProjects));
-        return [...defaultProjects];
+        localStorage.setItem(DB_KEY, JSON.stringify(initialData));
+        return structuredClone(initialData);
       }
       return JSON.parse(raw);
     }
 
-    function saveProjects(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderAll();
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      render();
     }
 
-    // Login handling
-    document.getElementById("loginForm").addEventListener("submit", function (e) {
+    function fmtINR(n) {
+      return "₹" + Number(n || 0).toLocaleString("en-IN");
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Auth
+    document.getElementById("loginForm").addEventListener("submit", e => {
       e.preventDefault();
-      const mobile = document.getElementById("mobileInput").value.trim();
-      const pin = document.getElementById("pinInput").value.trim();
-      if (mobile.length < 10 || pin.length < 4) {
-        alert("சரியான மொபைல் எண் மற்றும் 4-இலக்க PIN உள்ளிடவும்.");
-        return;
-      }
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ mobile, time: new Date().toISOString() }));
-      showApp();
+      const session = {
+        name: document.getElementById("userName").value.trim(),
+        role: document.getElementById("userRole").value,
+        mobile: document.getElementById("mobileNo").value.trim()
+      };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+      bootApp();
     });
 
     function logout() {
-      localStorage.removeItem(SESSION_KEY);
-      document.getElementById("appScreen").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
+      localStorage.removeItem(AUTH_KEY);
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
     }
 
-    function showApp() {
-      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-      if (!session) return;
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
-      document.getElementById("loggedUserInfo").textContent = "மொபைல்: " + session.mobile;
-      renderAll();
+    function bootApp() {
+      const s = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      if (!s) return;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("sessionMeta").textContent = `${s.name} (${s.role}) • ${s.mobile}`;
+      const db = loadDB();
+      document.getElementById("apiUrlInput").value = db.apiUrl || "";
+      render();
     }
 
-    // Project Create / Update
-    document.getElementById("projectForm").addEventListener("submit", function (e) {
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
+    }
+
+    // Budget CRUD
+    document.getElementById("budgetForm").addEventListener("submit", e => {
       e.preventDefault();
-      const editId = document.getElementById("editId").value;
+      const db = loadDB();
+      const editId = document.getElementById("editBudgetId").value;
       const item = {
-        id: editId || "p_" + Date.now(),
-        clientName: document.getElementById("clientName").value.trim(),
-        plotSize: document.getElementById("plotSize").value.trim(),
-        contractAmount: Number(document.getElementById("contractAmount").value || 0),
-        receivedAmount: Number(document.getElementById("receivedAmount").value || 0),
-        receiptDate: document.getElementById("receiptDate").value,
-        supervisor: document.getElementById("supervisor").value
+        id: editId || "b_" + Date.now(),
+        title: document.getElementById("bTitle").value.trim(),
+        type: document.getElementById("bType").value,
+        total: Number(document.getElementById("bTotal").value || 0),
+        taken: Number(document.getElementById("bTaken").value || 0),
+        engineer: document.getElementById("bEngineer").value.trim()
       };
-
-      const projects = getProjects();
       if (editId) {
-        const idx = projects.findIndex(p => p.id === editId);
-        if (idx > -1) projects[idx] = item;
+        const i = db.budgets.findIndex(x => x.id === editId);
+        if (i > -1) db.budgets[i] = item;
       } else {
-        projects.unshift(item);
+        db.budgets.unshift(item);
       }
-
-      saveProjects(projects);
-      resetForm();
+      saveDB(db);
+      resetBudgetForm();
     });
 
-    function editProject(id) {
-      const p = getProjects().find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("editId").value = p.id;
-      document.getElementById("clientName").value = p.clientName;
-      document.getElementById("plotSize").value = p.plotSize;
-      document.getElementById("contractAmount").value = p.contractAmount;
-      document.getElementById("receivedAmount").value = p.receivedAmount;
-      document.getElementById("receiptDate").value = p.receiptDate;
-      document.getElementById("supervisor").value = p.supervisor;
-
-      document.getElementById("formTitle").textContent = "ப்ராஜெக்ட் விவரத்தைத் திருத்தவும்";
-      document.getElementById("saveBtn").textContent = "அப்டேட் செய்";
-      document.getElementById("cancelEditBtn").classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function editBudget(id) {
+      const b = loadDB().budgets.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById("editBudgetId").value = b.id;
+      document.getElementById("bTitle").value = b.title;
+      document.getElementById("bType").value = b.type;
+      document.getElementById("bTotal").value = b.total;
+      document.getElementById("bTaken").value = b.taken;
+      document.getElementById("bEngineer").value = b.engineer;
+      document.getElementById("budgetFormTitle").textContent = "பட்ஜெட் / ஒப்பந்தத்தைத் திருத்தவும்";
+      document.getElementById("budgetSaveBtn").textContent = "அப்டேட் செய்";
+      document.getElementById("budgetCancelBtn").classList.remove("hidden");
+      switchTab("budgets");
     }
 
-    function deleteProject(id) {
-      if (!confirm("இந்த ப்ராஜெக்ட்டை நீக்க வேண்டுமா?")) return;
-      const filtered = getProjects().filter(p => p.id !== id);
-      saveProjects(filtered);
+    function deleteBudget(id) {
+      if (!confirm("இந்தப் பதிவை நீக்க வேண்டுமா?")) return;
+      const db = loadDB();
+      db.budgets = db.budgets.filter(x => x.id !== id);
+      saveDB(db);
     }
 
-    function resetForm() {
-      document.getElementById("projectForm").reset();
-      document.getElementById("editId").value = "";
-      document.getElementById("formTitle").textContent = "புதிய ப்ராஜெக்ட் சேர்க்க";
-      document.getElementById("saveBtn").textContent = "சேமிக்கவும்";
-      document.getElementById("cancelEditBtn").classList.add("hidden");
+    function resetBudgetForm() {
+      document.getElementById("budgetForm").reset();
+      document.getElementById("editBudgetId").value = "";
+      document.getElementById("budgetFormTitle").textContent = "புதிய பட்ஜெட் சேர்க்க";
+      document.getElementById("budgetSaveBtn").textContent = "புதிய பட்ஜெட் சேமி";
+      document.getElementById("budgetCancelBtn").classList.add("hidden");
     }
 
-    function formatINR(num) {
-      return "₹" + Number(num || 0).toLocaleString("en-IN");
+    // Engineer Update + Photo
+    function readFilesAsDataURLs(fileList) {
+      const files = Array.from(fileList || []);
+      return Promise.all(files.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      }))).then(arr => arr.filter(Boolean));
     }
 
-    function renderAll() {
-      const projects = getProjects();
-      const totalContract = projects.reduce((s, p) => s + Number(p.contractAmount || 0), 0);
-      const totalReceived = projects.reduce((s, p) => s + Number(p.receivedAmount || 0), 0);
+    document.getElementById("engForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const photos = await readFilesAsDataURLs(document.getElementById("engPhotos").files);
+      const db = loadDB();
+      db.updates.unshift({
+        id: "u_" + Date.now(),
+        engineer: document.getElementById("engName").value.trim(),
+        site: document.getElementById("engSite").value,
+        note: document.getElementById("engNote").value.trim(),
+        time: new Date().toLocaleString("ta-IN"),
+        photos
+      });
+      saveDB(db);
+      document.getElementById("engNote").value = "";
+      document.getElementById("engPhotos").value = "";
+    });
 
-      document.getElementById("statProjects").textContent = projects.length;
-      document.getElementById("statContract").textContent = formatINR(totalContract);
-      document.getElementById("statReceived").textContent = formatINR(totalReceived);
+    // Warrant / Return
+    document.getElementById("warrantForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      db.warrants.unshift({
+        id: "w_" + Date.now(),
+        type: document.getElementById("wType").value,
+        item: document.getElementById("wItem").value.trim(),
+        qty: document.getElementById("wQty").value.trim(),
+        person: document.getElementById("wPerson").value.trim(),
+        status: document.getElementById("wStatus").value
+      });
+      saveDB(db);
+      e.target.reset();
+    });
 
-      const listEl = document.getElementById("projectsList");
-      const selectEl = document.getElementById("reportProject");
-      selectEl.innerHTML = "";
+    function toggleWarrantStatus(id) {
+      const db = loadDB();
+      const w = db.warrants.find(x => x.id === id);
+      if (!w) return;
+      w.status = w.status === "முடிந்தது" ? "நிலுவை" : "முடிந்தது";
+      saveDB(db);
+    }
 
-      if (projects.length === 0) {
-        listEl.innerHTML = "<p style='color:#616e7c;'>இன்னும் எந்த ப்ராஜெக்ட்டும் சேர்க்கப்படவில்லை.</p>";
+    // Sync Config & Action
+    function saveApiConfig() {
+      const db = loadDB();
+      db.apiUrl = document.getElementById("apiUrlInput").value.trim();
+      saveDB(db);
+      document.getElementById("syncLog").textContent = "Sync URL சேமிக்கப்பட்டது.";
+    }
+
+    async function syncNow() {
+      const db = loadDB();
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      const log = document.getElementById("syncLog");
+
+      if (!db.apiUrl) {
+        db.lastSync = new Date().toLocaleString("ta-IN");
+        saveDB(db);
+        dot.classList.remove("offline");
+        text.textContent = "Local Synced";
+        if (log) log.textContent = "Local டேட்டா புதுப்பிக்கப்பட்டது (" + db.lastSync + "). பல இன்ஜினியர்கள் இணைக்க மேலே API URL கொடுக்கலாம்.";
         return;
       }
 
-      listEl.innerHTML = projects.map(p => {
-        const pending = Math.max(0, Number(p.contractAmount || 0) - Number(p.receivedAmount || 0));
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.clientName;
-        selectEl.appendChild(opt);
+      try {
+        const res = await fetch(db.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(db)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        db.lastSync = new Date().toLocaleString("ta-IN");
+        saveDB(db);
+        dot.classList.remove("offline");
+        text.textContent = "Online Synced";
+        if (log) log.textContent = "ஆன்லைன் Sync வெற்றிகரமாக முடிந்தது: " + db.lastSync;
+      } catch (err) {
+        dot.classList.add("offline");
+        text.textContent = "Sync Failed (Local Saved)";
+        if (log) log.textContent = "ஆன்லைன் சர்வர் இணைப்பு முடியவில்லை (" + err.message + "). டேட்டா Local-ல் பாதுகாப்பாக உள்ளது.";
+      }
+    }
 
-        return `
-          <div class="project-item">
-            <div>
-              <strong>${p.clientName}</strong>
-              <div style="font-size:13px; color:#616e7c;">பிளாட்: ${p.plotSize} | பொறுப்பு: ${p.supervisor}</div>
-              <div style="font-size:13px; margin-top:4px;">
-                ஒப்பந்தம்: <strong>${formatINR(p.contractAmount)}</strong> |
-                பெறப்பட்டது: <strong style="color:#1f7a4c;">${formatINR(p.receivedAmount)}</strong> |
-                நிலுவை: <strong style="color:#b42318;">${formatINR(pending)}</strong>
+    function render() {
+      const db = loadDB();
+      const budgetCount = db.budgets.length;
+      const contractCount = db.budgets.filter(b => b.type !== "புதிய பட்ஜெட்").length;
+      const totalBudgetSum = db.budgets.reduce((s, b) => s + Number(b.total || 0), 0);
+      const totalTaken = db.budgets.reduce((s, b) => s + Number(b.taken || 0), 0);
+      const engineers = new Set([
+        ...db.budgets.map(b => b.engineer).filter(Boolean),
+        ...db.updates.map(u => u.engineer).filter(Boolean)
+      ]);
+
+      document.getElementById("kpiBudgetCount").textContent = budgetCount;
+      document.getElementById("kpiContractCount").textContent = contractCount;
+      document.getElementById("kpiTakenAmount").textContent = fmtINR(totalTaken);
+      document.getElementById("kpiBudgetSum").textContent = "மொத்த பட்ஜெட் மதிப்பு: " + fmtINR(totalBudgetSum);
+      document.getElementById("kpiReturnCount").textContent = db.warrants.length;
+      document.getElementById("kpiEngineerCount").textContent = "ஆக்டிவ் சைட் இன்ஜினியர்கள்: " + engineers.size;
+
+      // Budget list & site dropdown
+      const bList = document.getElementById("budgetList");
+      const engSite = document.getElementById("engSite");
+      engSite.innerHTML = "";
+
+      if (!db.budgets.length) {
+        bList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>இன்னும் பட்ஜெட் எதுவும் சேர்க்கப்படவில்லை.</p>";
+      } else {
+        bList.innerHTML = db.budgets.map(b => {
+          const opt = document.createElement("option");
+          opt.value = b.title;
+          opt.textContent = b.title;
+          engSite.appendChild(opt);
+
+          return `
+            <div class="list-item">
+              <div class="row-between">
+                <strong>${esc(b.title)}</strong>
+                <span class="badge">${esc(b.type)}</span>
               </div>
-              <span class="badge">கடைசி ரசீது: ${p.receiptDate || "-"}</span>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">இன்ஜினியர்: ${esc(b.engineer)}</div>
+              <div style="font-size:13px; margin-top:6px;">
+                பட்ஜெட்: <strong>${fmtINR(b.total)}</strong> |
+                பொறுப்பேற்ற தொகை: <strong style="color:var(--success);">${fmtINR(b.taken)}</strong>
+              </div>
+              <div class="actions">
+                <button class="btn-outline btn-sm" onclick="editBudget('${b.id}')">திருத்து</button>
+                <button class="btn-danger btn-sm" onclick="deleteBudget('${b.id}')">நீக்கு</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Engineer updates feed
+      const eFeed = document.getElementById("engFeed");
+      if (!db.updates.length) {
+        eFeed.innerHTML = "<p style='color:var(--muted); font-size:13px;'>இன்னும் சைட் அப்டேட் வரவில்லை.</p>";
+      } else {
+        eFeed.innerHTML = db.updates.map(u => `
+          <div class="list-item">
+            <div class="row-between">
+              <strong>${esc(u.engineer)} • ${esc(u.site)}</strong>
+              <span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span>
+            </div>
+            <p style="font-size:13px; margin-top:6px;">${esc(u.note)}</p>
+            ${u.photos && u.photos.length ? `
+              <div class="photo-grid">
+                ${u.photos.map(src => `<img src="${src}" alt="Site Photo" />`).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `).join("");
+      }
+
+      // Warrants / Returns
+      const wList = document.getElementById("warrantList");
+      if (!db.warrants.length) {
+        wList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>பதிவுகள் எதுவும் இல்லை.</p>";
+      } else {
+        wList.innerHTML = db.warrants.map(w => `
+          <div class="list-item">
+            <div class="row-between">
+              <div>
+                <span class="badge ${w.type.includes("திருப்பி") ? "warn" : ""}">${esc(w.type)}</span>
+                <strong style="margin-left:6px;">${esc(w.item)}</strong>
+              </div>
+              <span class="badge ${w.status === "முடிந்தது" ? "ok" : "warn"}">${esc(w.status)}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+              அளவு: <strong>${esc(w.qty)}</strong> | பொறுப்பு: ${esc(w.person)}
             </div>
             <div class="actions">
-              <button class="btn-outline" onclick="editProject('${p.id}')">திருத்து</button>
-              <button class="btn-danger" onclick="deleteProject('${p.id}')">நீக்கு</button>
+              <button class="btn-outline btn-sm" onclick="toggleWarrantStatus('${w.id}')">நிலை மாற்று</button>
             </div>
           </div>
-        `;
-      }).join("");
+        `).join("");
+      }
+
+      if (db.lastSync) {
+        document.getElementById("syncDot").classList.remove("offline");
+        document.getElementById("syncText").textContent = db.apiUrl ? "Online Synced" : "Local Synced";
+      }
     }
 
-    function generateWeeklyReport() {
-      const id = document.getElementById("reportProject").value;
-      const p = getProjects().find(x => x.id === id);
-      const count = document.getElementById("masonCount").value || 0;
-      const notes = document.getElementById("workNotes").value.trim() || "வழக்கமான கட்டுமானப் பணிகள்";
-      const box = document.getElementById("weeklyReportOutput");
+    window.addEventListener("storage", e => {
+      if (e.key === DB_KEY) render();
+    });
 
-      if (!p) return;
-
-      const text = [
-        "YATHUM ENGINEERING & CONSTRUCTIONS - வாராந்திர அறிக்கை",
-        "சைட் / வாடிக்கையாளர்: " + p.clientName,
-        "பொறுப்பு: " + p.supervisor,
-        "ஆட்கள் எண்ணிக்கை: " + count + " நபர்கள்",
-        "நடைபெற்ற வேலைகள்: " + notes,
-        "நிலுவைத் தொகை: " + formatINR(Math.max(0, p.contractAmount - p.receivedAmount))
-      ].join("\n");
-
-      box.textContent = text;
-      box.classList.remove("hidden");
-    }
-
-    showApp();
+    bootApp();
   </script>
 </body>
 </html>
