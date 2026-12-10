@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V44.0</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V45.0</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -206,6 +206,30 @@
       .kpi-grid4, .site-cards-grid, .grid2, .grid3, .grid4, .grid5 { grid-template-columns: 1fr; }
       .qa-grid { grid-template-columns: repeat(2, 1fr); }
     }
+  
+    .install-bar {
+      background: linear-gradient(90deg, #0f2544, #1e3a8a);
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border: 1px solid #60a5fa;
+    }
+    .power-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+    .power-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -213,7 +237,7 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "yathum_final_v44_singlefile";
+      var STORAGE_KEY = "yathum_final_v45_singlefile";
 
       function todayStr() {
         var d = new Date();
@@ -296,6 +320,65 @@
         tagline: "Build Dreams... Together...",
         place: "Devakottai, Tamil Nadu",
         logo: svgLogo(),
+        accessUsers: [
+          {
+            id: "u_owner",
+            name: "Sathish Kumar (Owner)",
+            phone: "9842100001",
+            role: "owner",
+            powers: {
+              fullOwner: true,
+              photoUpload: true,
+              attendance: true,
+              siteWork: true,
+              materialStock: true,
+              paymentView: true
+            }
+          },
+          {
+            id: "u_eng1",
+            name: "Sivalingam (Site Engineer)",
+            phone: "9842200101",
+            role: "engineer",
+            powers: {
+              fullOwner: false,
+              photoUpload: true,
+              attendance: true,
+              siteWork: true,
+              materialStock: true,
+              paymentView: false
+            }
+          },
+          {
+            id: "u_eng2",
+            name: "Yadhav (Site Engineer)",
+            phone: "9842200102",
+            role: "engineer",
+            powers: {
+              fullOwner: false,
+              photoUpload: true,
+              attendance: true,
+              siteWork: true,
+              materialStock: true,
+              paymentView: false
+            }
+          },
+          {
+            id: "u_lab1",
+            name: "Mason & Plastering Team",
+            phone: "9842200103",
+            role: "labour",
+            powers: {
+              fullOwner: false,
+              photoUpload: true,
+              attendance: true,
+              siteWork: true,
+              materialStock: false,
+              paymentView: true
+            }
+          }
+        ],
+        activePhone: "",
         sites: [
           {
             id: "s1",
@@ -591,6 +674,7 @@
             if (p.tagline) state.tagline = p.tagline;
             if (p.place) state.place = p.place;
             if (p.logo) state.logo = p.logo;
+            if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
           }
         } catch (e) {}
       })();
@@ -602,6 +686,7 @@
             ownerName: state.ownerName,
             tagline: state.tagline,
             place: state.place,
+            accessUsers: state.accessUsers,
             logo: state.logo,
             sites: state.sites
           }));
@@ -899,7 +984,24 @@
                 onClick: function () { state.role = "labour"; state.restrictedTab = "attendance"; state.view = "restricted_portal"; state.msg = "Labour / Contractor: Full page hidden. Only allowed options available below."; render(); }
               })
             ]),
-            el("div", { style: { fontSize: "12px", fontWeight: "bold", fontStyle: "italic", color: "#1e3a8a" }, text: "Full Page View Access: Owner Only" })
+            el("div", { style: { display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" } }, [
+              el("input", {
+                value: state.activePhone,
+                placeholder: "Mobile No Access Login...",
+                style: { width: "165px", margin: "0", padding: "6px 9px", fontSize: "12px" },
+                onInput: function (e) { state.activePhone = e.target.value; }
+              }),
+              el("button", {
+                className: "btn btn-blue",
+                text: "📱 Login by Mobile",
+                onClick: applyPhoneAccessLogin
+              }),
+              isOwner ? el("button", {
+                className: "btn btn-amber",
+                text: "🔐 Mobile No & Powers",
+                onClick: function () { state.view = "mobile_access"; render(); }
+              }) : null
+            ])
           ]),
 
           !isOwner ? el("div", { className: "other-options-bar" }, [
@@ -951,28 +1053,44 @@
           el("span", { className: "pill pill-ok", text: "Material Stock Visible ✓" })
         ]));
 
-        var tabButtons = [
-          el("button", {
+        var matchedUser = getMatchedPhoneUser();
+        var pw = matchedUser && matchedUser.powers ? matchedUser.powers : {
+          photoUpload: true,
+          attendance: true,
+          siteWork: true,
+          materialStock: true,
+          paymentView: state.role === "labour"
+        };
+
+        var tabButtons = [];
+        if (pw.photoUpload) {
+          tabButtons.push(el("button", {
             className: "ftab" + (state.restrictedTab === "photo_upload" ? " active" : ""),
             text: "📷 1. Site Photo Update",
             onClick: function () { state.restrictedTab = "photo_upload"; render(); }
-          }),
-          el("button", {
+          }));
+        }
+        if (pw.attendance) {
+          tabButtons.push(el("button", {
             className: "ftab" + (state.restrictedTab === "attendance" ? " active" : ""),
             text: "👥 2. Attendance Entry",
             onClick: function () { state.restrictedTab = "attendance"; render(); }
-          }),
-          el("button", {
+          }));
+        }
+        if (pw.siteWork) {
+          tabButtons.push(el("button", {
             className: "ftab" + (state.restrictedTab === "site_work" ? " active" : ""),
             text: "📝 3. Today Site Work Photo",
             onClick: function () { state.restrictedTab = "site_work"; render(); }
-          }),
-          el("button", {
+          }));
+        }
+        if (pw.materialStock) {
+          tabButtons.push(el("button", {
             className: "ftab" + (state.restrictedTab === "material_stock" ? " active" : ""),
             text: "🧱 4. Material Stock (In / Out / Available)",
             onClick: function () { state.restrictedTab = "material_stock"; render(); }
-          })
-        ];
+          }));
+        }
 
         if (state.role === "labour") {
           tabButtons.push(el("button", {
@@ -2120,6 +2238,10 @@
           el("button", { className: "btn btn-amber", text: "← Back to First Page", onClick: function () { state.view = "dashboard"; render(); } })
         ]));
 
+        if (state.view === "mobile_access") {
+          renderMobilePowerManager(root);
+          return;
+        }
         if (state.view === "site_mgmt") {
           var nTitle = el("input", { placeholder: "New Site Name (e.g. Karaikudi Plot 2)..." });
           var nFull = el("input", { placeholder: "Project Full Name..." });
@@ -2338,12 +2460,253 @@
         }
       }
 
+
+      (function setupPwaManifest() {
+        try {
+          var manifest = {
+            name: "Yathum Engineering & Constructions",
+            short_name: "Yathum App",
+            display: "standalone",
+            background_color: "#e8eef5",
+            theme_color: "#0f2544",
+            start_url: "./"
+          };
+          var blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          var mUrl = URL.createObjectURL(blob);
+          var link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = mUrl;
+          document.head.appendChild(link);
+        } catch (e) {}
+      })();
+
+      var deferredInstallEvt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstallEvt = e;
+      });
+
+      function triggerInstallApp() {
+        if (deferredInstallEvt) {
+          deferredInstallEvt.prompt();
+          deferredInstallEvt.userChoice.then(function () {
+            deferredInstallEvt = null;
+          });
+          state.msg = "App install prompt opened! Tap Install to add Yathum App to your device.";
+          render();
+          return;
+        }
+        var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+        if (isIos) {
+          state.msg = "iPhone / iPad-ல் Install செய்ய: Safari Share (↑) பொத்தானை அழுத்தி 'Add to Home Screen' என்பதைத் தேர்ந்தெடுக்கவும்.";
+        } else {
+          state.msg = "Mobile / Chrome-ல் Install செய்ய: Browser Menu (⋮) → 'Add to Home screen' அல்லது 'Install app' என்பதைத் தேர்ந்தெடுக்கவும்.";
+        }
+        render();
+      }
+
+      function copyShareAppLink() {
+        var href = window.location.href || "Yathum_Final_Pro_App_V45.html";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(href).catch(function () {});
+        }
+        state.msg = "App Link ready to share: " + href + " — இந்த லிங்கை WhatsApp மூலம் அனுப்பி 'Add to Home Screen / Install' செய்யச் சொல்லலாம்.";
+        render();
+      }
+
+      function getMatchedPhoneUser() {
+        var d = digits(state.activePhone);
+        if (!d || d.length < 6) return null;
+        return state.accessUsers.find(function (u) {
+          var ud = digits(u.phone);
+          return ud && (ud === d || ud.slice(-10) === d.slice(-10));
+        }) || null;
+      }
+
+      function applyPhoneAccessLogin() {
+        var d = digits(state.activePhone);
+        if (!d) {
+          state.msg = "தயவுசெய்து 10-இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
+          render();
+          return;
+        }
+        var found = getMatchedPhoneUser();
+        if (!found) {
+          state.msg = "இந்த மொபைல் எண்ணிற்கு (" + d + ") இன்னும் ஆக்சஸ்/பவர் ஒதுக்கப்படவில்லை. Owner 'Mobile Number & Power Access'-ல் சேர்க்கவும்.";
+          render();
+          return;
+        }
+        state.role = found.role;
+        if (found.role === "owner") {
+          state.view = "dashboard";
+          state.msg = "Welcome " + found.name + " (" + found.phone + ") — Owner Full Access Enabled!";
+        } else {
+          state.view = "restricted_portal";
+          if (found.powers && found.powers.photoUpload) state.restrictedTab = "photo_upload";
+          else if (found.powers && found.powers.attendance) state.restrictedTab = "attendance";
+          else if (found.powers && found.powers.siteWork) state.restrictedTab = "site_work";
+          else if (found.powers && found.powers.materialStock) state.restrictedTab = "material_stock";
+          else state.restrictedTab = "my_payment_view";
+          state.msg = found.name + " (" + found.phone + ") Logged In — Assigned Powers Applied!";
+        }
+        render();
+      }
+
+      function renderInstallBanner() {
+        var shareText = state.company + " — Site & Team App Link: " + (window.location.href || "Yathum_Final_Pro_App_V45.html");
+        return el("div", { className: "install-bar" }, [
+          el("div", null, [
+            el("strong", { style: { fontSize: "13px" }, text: "📲 Share Link & Install App on Mobile / Desktop" }),
+            el("div", { style: { fontSize: "11px", color: "#dbeafe" }, text: "Link அனுப்பி 'Add to Home Screen / Install App' மூலம் ஆப் போல இன்ஸ்டால் செய்யலாம்." })
+          ]),
+          el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
+            el("button", {
+              className: "btn btn-amber",
+              text: "📲 Install App",
+              onClick: triggerInstallApp
+            }),
+            el("button", {
+              className: "btn btn-sky",
+              text: "🔗 Copy App Link",
+              onClick: copyShareAppLink
+            }),
+            el("a", {
+              className: "btn btn-green",
+              href: "https://wa.me/?text=" + encodeURIComponent(shareText),
+              target: "_blank",
+              rel: "noopener",
+              text: "📤 Share Link via WhatsApp"
+            })
+          ])
+        ]);
+      }
+
+      function renderMobilePowerManager(root) {
+        var uNameIn = el("input", { placeholder: "Person / Team Name (e.g. Suresh / Mason Team)..." });
+        var uPhoneIn = el("input", { placeholder: "10-digit Mobile Number (e.g. 9842200199)..." });
+        var uRoleSel = el("select", null, [
+          el("option", { value: "engineer", text: "Site Engineer" }),
+          el("option", { value: "labour", text: "Labour / Contractor" }),
+          el("option", { value: "owner", text: "Owner (Full Access)" })
+        ]);
+
+        var pPhoto = el("input", { type: "checkbox", checked: "checked", style: { width: "auto", margin: "0" } });
+        var pAtt = el("input", { type: "checkbox", checked: "checked", style: { width: "auto", margin: "0" } });
+        var pWork = el("input", { type: "checkbox", checked: "checked", style: { width: "auto", margin: "0" } });
+        var pStock = el("input", { type: "checkbox", checked: "checked", style: { width: "auto", margin: "0" } });
+        var pPay = el("input", { type: "checkbox", style: { width: "auto", margin: "0" } });
+
+        root.appendChild(el("div", { className: "card" }, [
+          el("h4", { style: { marginTop: "0" }, text: "📱 Add Mobile Number Access & Powers (யாருக்கு எந்த பவர் கொடுக்கணும்?)" }),
+          el("div", { className: "grid3" }, [
+            field("Name / Team", uNameIn),
+            field("Mobile Number", uPhoneIn),
+            field("Role Type", uRoleSel)
+          ]),
+          el("div", { style: { fontSize: "12px", fontWeight: "900", color: "#0f2544", marginBottom: "4px" }, text: "Select Powers / Options Allowed for This Mobile Number:" }),
+          el("div", { className: "power-grid" }, [
+            el("label", { className: "chk-inline" }, [pPhoto, el("span", { text: "📷 Site Photo Update" })]),
+            el("label", { className: "chk-inline" }, [pAtt, el("span", { text: "👥 Attendance Entry" })]),
+            el("label", { className: "chk-inline" }, [pWork, el("span", { text: "📝 Today Work Photo" })]),
+            el("label", { className: "chk-inline" }, [pStock, el("span", { text: "🧱 Material Stock (In/Out/Avail)" })]),
+            el("label", { className: "chk-inline" }, [pPay, el("span", { text: "💳 Payment View (Tick Only)" })])
+          ]),
+          el("button", {
+            className: "btn btn-blue",
+            text: "+ Save Mobile Number & Powers",
+            onClick: function () {
+              var ph = digits(uPhoneIn.value);
+              if (!ph) {
+                state.msg = "மொபைல் நம்பர் உள்ளிடவும்.";
+                render();
+                return;
+              }
+              var rVal = uRoleSel.value;
+              state.accessUsers.unshift({
+                id: "u_" + Date.now(),
+                name: uNameIn.value.trim() || ("User " + ph),
+                phone: ph,
+                role: rVal,
+                powers: {
+                  fullOwner: rVal === "owner",
+                  photoUpload: !!pPhoto.checked,
+                  attendance: !!pAtt.checked,
+                  siteWork: !!pWork.checked,
+                  materialStock: !!pStock.checked,
+                  paymentView: !!pPay.checked
+                }
+              });
+              state.msg = "Mobile " + ph + " access & powers saved!";
+              saveState();
+              render();
+            }
+          })
+        ]));
+
+        var listCard = el("div", { className: "card" }, [
+          el("h4", { style: { marginTop: "0" }, text: "Configured Mobile Numbers & Powers (" + state.accessUsers.length + ")" })
+        ]);
+
+        state.accessUsers.forEach(function (u, idx) {
+          var pw = u.powers || {};
+          var summaryBits = [];
+          if (pw.fullOwner || u.role === "owner") summaryBits.push("👑 Full Owner");
+          if (pw.photoUpload) summaryBits.push("📷 Photo");
+          if (pw.attendance) summaryBits.push("👥 Attendance");
+          if (pw.siteWork) summaryBits.push("📝 Work Photo");
+          if (pw.materialStock) summaryBits.push("🧱 Material Stock");
+          if (pw.paymentView) summaryBits.push("💳 Payment View");
+
+          listCard.appendChild(el("div", { className: "power-card" }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" } }, [
+              el("strong", { text: u.name + " — 📱 " + u.phone + " (" + u.role.toUpperCase() + ")" }),
+              el("span", { className: "pill pill-ok", text: summaryBits.join(" • ") || "No Powers" })
+            ]),
+            el("div", { className: "actions" }, [
+              el("button", {
+                className: "btn btn-sky",
+                text: "📷 Toggle Photo",
+                onClick: function () { pw.photoUpload = !pw.photoUpload; u.powers = pw; saveState(); render(); }
+              }),
+              el("button", {
+                className: "btn btn-blue",
+                text: "👥 Toggle Attendance",
+                onClick: function () { pw.attendance = !pw.attendance; u.powers = pw; saveState(); render(); }
+              }),
+              el("button", {
+                className: "btn btn-amber",
+                text: "📝 Toggle Work Photo",
+                onClick: function () { pw.siteWork = !pw.siteWork; u.powers = pw; saveState(); render(); }
+              }),
+              el("button", {
+                className: "btn btn-green",
+                text: "🧱 Toggle Material Stock",
+                onClick: function () { pw.materialStock = !pw.materialStock; u.powers = pw; saveState(); render(); }
+              }),
+              el("button", {
+                className: "btn btn-purple",
+                text: "💳 Toggle Payment View",
+                onClick: function () { pw.paymentView = !pw.paymentView; u.powers = pw; saveState(); render(); }
+              }),
+              el("button", {
+                className: "btn btn-red",
+                text: "🗑️ Remove",
+                onClick: function () { state.accessUsers.splice(idx, 1); saveState(); render(); }
+              })
+            ])
+          ]));
+        });
+
+        root.appendChild(listCard);
+      }
+
       function render() {
         var app = document.getElementById("app");
         app.innerHTML = "";
         var wrap = el("div", { className: "container" });
 
         renderHeader().forEach(function (node) { wrap.appendChild(node); });
+        wrap.appendChild(renderInstallBanner());
         if (state.msg) wrap.appendChild(el("div", { className: "banner-ok", text: state.msg }));
 
         if (state.view === "dashboard") {
