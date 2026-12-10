@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yathum Engineering & Constructions — Live Site & Budget Portal</title>
+  <title>Yathum Engineering & Constructions — Site & Budget Portal</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -101,31 +101,34 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
     .dot.offline { background: #facc15; }
 
-    .container { max-width: 1240px; margin: 18px auto; padding: 0 16px; }
+    .container { max-width: 1260px; margin: 18px auto; padding: 0 16px; }
 
-    /* KPI Strip */
-    .kpi-grid {
+    /* 6-Card Setup Grid */
+    .six-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
-    .kpi {
+    .setup-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .setup-card:hover { transform: translateY(-2px); border-color: var(--primary-2); }
+    .setup-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .setup-val { font-size: 21px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .setup-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     /* Tabs */
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tab-btn { background: #e2e8f0; color: var(--text); }
     .tab-btn.active { background: var(--primary); color: #fff; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 16px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -173,33 +176,33 @@
 </head>
 <body>
 
-  <!-- Login -->
+  <!-- Login Screen -->
   <div id="loginView" class="auth-wrap">
     <div class="auth-card">
       <div class="auth-title">YATHUM CONSTRUCTIONS</div>
-      <div class="auth-sub">லைவ் ப்ராஜெக்ட், பட்ஜெட் & சைட் இன்ஜினியர் போர்டல்</div>
+      <div class="auth-sub">Live Project, Client, Budget & Site Engineer Portal</div>
       <form id="loginForm">
-        <label for="userName">பெயர்</label>
-        <input id="userName" type="text" placeholder="உதா: சரவணன் / சைட் இன்ஜினியர்" required />
+        <label for="userName">Name</label>
+        <input id="userName" type="text" placeholder="e.g. Saravanan / Site Engineer" required />
 
-        <label for="userRole">பங்கு (Role)</label>
+        <label for="userRole">Role</label>
         <select id="userRole">
-          <option value="Admin / Owner">Admin / Owner (முழு அணுகல்)</option>
-          <option value="Site Engineer">Site Engineer (சைட் அப்டேட் & போட்டோ)</option>
+          <option value="Admin / Owner">Admin / Owner (Full Access)</option>
+          <option value="Site Engineer">Site Engineer (Site Updates & Photos)</option>
         </select>
 
-        <label for="mobileNo">மொபைல் எண்</label>
+        <label for="mobileNo">Mobile Number</label>
         <input id="mobileNo" type="tel" placeholder="9876543210" required />
 
         <label for="pinCode">PIN</label>
         <input id="pinCode" type="password" maxlength="6" placeholder="1234" required />
 
-        <button type="submit" class="btn-primary full">உள்நுழைக</button>
+        <button type="submit" class="btn-primary full">Login</button>
       </form>
     </div>
   </div>
 
-  <!-- Main Portal -->
+  <!-- Main App -->
   <div id="appView" class="hidden">
     <header>
       <div>
@@ -207,167 +210,219 @@
         <div id="sessionMeta" style="font-size:12px; opacity:0.85;"></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="sync-pill" id="syncStatusPill">
+        <span class="sync-pill">
           <span class="dot offline" id="syncDot"></span>
           <span id="syncText">Local Mode (Sync Ready)</span>
         </span>
-        <button class="btn-outline btn-sm" onclick="syncNow()">ஆன்லைன் அப்டேட் / Sync</button>
-        <button class="btn-outline btn-sm" onclick="logout()">வெளியேறு</button>
+        <button class="btn-outline btn-sm" onclick="syncNow()">Online Update / Sync</button>
+        <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
       </div>
     </header>
 
     <div class="container">
-      <!-- Core Metrics Requested -->
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">மொத்த பட்ஜெட் எண்ணிக்கை</div>
-          <div id="kpiBudgetCount" class="kpi-val">0</div>
-          <div class="kpi-sub">செயலில் உள்ள பட்ஜெட்கள்</div>
+      <!-- 6-Card Setup Overview -->
+      <div class="six-grid">
+        <div class="setup-card" onclick="switchTab('budgets')">
+          <div class="setup-label">1. Total Budgets</div>
+          <div id="cardBudgetCount" class="setup-val">0</div>
+          <div class="setup-sub">Click to manage budgets</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">மொத்த ஒப்பந்த எண்ணிக்கை</div>
-          <div id="kpiContractCount" class="kpi-val">0</div>
-          <div class="kpi-sub">பதிவு செய்யப்பட்ட ஒப்பந்தங்கள்</div>
+
+        <div class="setup-card" onclick="switchTab('budgets')">
+          <div class="setup-label">2. Total Contracts</div>
+          <div id="cardContractCount" class="setup-val">0</div>
+          <div class="setup-sub">Active contract records</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">பொறுப்பேற்ற தொகை</div>
-          <div id="kpiTakenAmount" class="kpi-val" style="color:var(--success);">₹0</div>
-          <div id="kpiBudgetSum" class="kpi-sub">மொத்த பட்ஜெட் மதிப்பு: ₹0</div>
+
+        <div class="setup-card" onclick="switchTab('budgets')">
+          <div class="setup-label">3. Amount Taken</div>
+          <div id="cardTakenAmount" class="setup-val" style="color:var(--success);">₹0</div>
+          <div id="cardBudgetSum" class="setup-sub">Total Budget: ₹0</div>
         </div>
-        <div class="kpi">
-          <div class="kpi-label">பிக்கப் வாரண்ட் / திருப்பி</div>
-          <div id="kpiReturnCount" class="kpi-val" style="color:var(--accent);">0</div>
-          <div id="kpiEngineerCount" class="kpi-sub">ஆக்டிவ் சைட் இன்ஜினியர்கள்: 0</div>
+
+        <div class="setup-card" onclick="switchTab('clients')">
+          <div class="setup-label">4. Client Details</div>
+          <div id="cardClientCount" class="setup-val" style="color:var(--info);">0</div>
+          <div class="setup-sub">Clients, plots & receipts</div>
+        </div>
+
+        <div class="setup-card" onclick="switchTab('warrant')">
+          <div class="setup-label">5. Pick-up Warrant / Return</div>
+          <div id="cardWarrantCount" class="setup-val" style="color:var(--accent);">0</div>
+          <div class="setup-sub">Pick-up & return items</div>
+        </div>
+
+        <div class="setup-card" onclick="switchTab('engineer')">
+          <div class="setup-label">6. Site Engineers & Live Feed</div>
+          <div id="cardEngineerCount" class="setup-val">0</div>
+          <div id="cardUpdateCount" class="setup-sub">0 site photo updates</div>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="budgets" onclick="switchTab('budgets')">புதிய பட்ஜெட் & ஒப்பந்தம்</button>
-        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">சைட் இன்ஜினியர் அப்டேட் & போட்டோ</button>
-        <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">பிக்கப் வாரண்ட் / திருப்பி</button>
-        <button class="tab-btn" data-tab="cloud" onclick="switchTab('cloud')">ஆன்லைன் Sync அமைப்பு</button>
+        <button class="tab-btn active" data-tab="budgets" onclick="switchTab('budgets')">Add New Budget & Contract</button>
+        <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">Client Details</button>
+        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">Site Engineer Updates & Photos</button>
+        <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">Pick-up Warrant / Return</button>
+        <button class="tab-btn" data-tab="sync" onclick="switchTab('sync')">Online Sync Setup</button>
       </div>
 
       <!-- TAB 1: Budgets & Contracts -->
       <section id="tab-budgets" class="tab-panel">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title" id="budgetFormTitle">புதிய பட்ஜெட் சேர்க்க</div>
+            <div class="card-title" id="budgetFormTitle">Add New Budget</div>
             <form id="budgetForm">
               <input type="hidden" id="editBudgetId" />
-              <label for="bTitle">பட்ஜெட் / சைட் பெயர்</label>
-              <input id="bTitle" type="text" placeholder="உதா: சரவணன் சைட் - 27'x41' கிரவுண்ட் ஃப்ளோர்" required />
+              <label for="bTitle">Budget / Site Title</label>
+              <input id="bTitle" type="text" placeholder="e.g. Kumar Site - 27'x41' Ground Floor" required />
 
-              <label for="bType">வகை</label>
+              <label for="bType">Category</label>
               <select id="bType">
-                <option value="பட்ஜெட் & ஒப்பந்தம்">பட்ஜெட் & ஒப்பந்தம்</option>
-                <option value="புதிய பட்ஜெட்">புதிய பட்ஜெட்</option>
-                <option value="ஒப்பந்தம் மட்டும்">ஒப்பந்தம் மட்டும்</option>
+                <option value="Budget & Contract">Budget & Contract</option>
+                <option value="New Budget">New Budget</option>
+                <option value="Contract Only">Contract Only</option>
               </select>
 
-              <label for="bTotal">மொத்த பட்ஜெட் தொகை (₹)</label>
+              <label for="bTotal">Total Budget Amount (₹)</label>
               <input id="bTotal" type="number" min="0" placeholder="2500000" required />
 
-              <label for="bTaken">பொறுப்பேற்ற தொகை (₹)</label>
+              <label for="bTaken">Amount Taken (₹)</label>
               <input id="bTaken" type="number" min="0" placeholder="1200000" required />
 
-              <label for="bEngineer">சைட் இன்ஜினியர்</label>
-              <input id="bEngineer" type="text" placeholder="உதா: கார்த்திக் / சிவலிங்கம்" required />
+              <label for="bEngineer">Assigned Site Engineer</label>
+              <input id="bEngineer" type="text" placeholder="e.g. Arun / Praveen" required />
 
               <div class="actions">
-                <button type="submit" class="btn-accent" id="budgetSaveBtn">புதிய பட்ஜெட் சேமி</button>
-                <button type="button" class="btn-outline hidden" id="budgetCancelBtn" onclick="resetBudgetForm()">ரத்து</button>
+                <button type="submit" class="btn-accent" id="budgetSaveBtn">Save Budget</button>
+                <button type="button" class="btn-outline hidden" id="budgetCancelBtn" onclick="resetBudgetForm()">Cancel</button>
               </div>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title">பதிவான பட்ஜெட் & ஒப்பந்தப் பட்டியல்</div>
+            <div class="card-title">Budgets & Contracts List</div>
             <div id="budgetList"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: Site Engineer Live Updates & Photos -->
-      <section id="tab-engineer" class="tab-panel hidden">
+      <!-- TAB 2: Client Details -->
+      <section id="tab-clients" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">சைட் இன்ஜினியர் — தினசரி அப்டேட் & போட்டோ</div>
-            <form id="engForm">
-              <label for="engName">சைட் இன்ஜினியர் பெயர்</label>
-              <input id="engName" type="text" placeholder="உதா: அருண் (Site Engineer #1)" required />
+            <div class="card-title" id="clientFormTitle">Add / Update Client Details</div>
+            <form id="clientForm">
+              <input type="hidden" id="editClientId" />
+              <label for="cName">Client Name</label>
+              <input id="cName" type="text" placeholder="e.g. Saravanan" required />
 
-              <label for="engSite">சைட் / பட்ஜெட்</label>
-              <select id="engSite"></select>
+              <label for="cPhone">Phone Number</label>
+              <input id="cPhone" type="tel" placeholder="9876543210" required />
 
-              <label for="engNote">இன்றைய வேலை அப்டேட்</label>
-              <textarea id="engNote" rows="3" placeholder="கான்கிரீட், செங்கல் வேலை, மெட்டீரியல் நிலை..." required></textarea>
+              <label for="cPlot">Plot Size & Structure</label>
+              <input id="cPlot" type="text" placeholder="e.g. 27' x 41' (Ground Floor + Parapet)" required />
 
-              <label for="engPhotos">சைட் போட்டோக்கள் (பல போட்டோ தேர்ந்தெடுக்கலாம்)</label>
-              <input id="engPhotos" type="file" accept="image/*" multiple />
+              <label for="cReceiptDate">Last Receipt Date</label>
+              <input id="cReceiptDate" type="date" required />
 
-              <button type="submit" class="btn-primary full">அப்டேட் & போட்டோ அனுப்பு</button>
+              <label for="cNotes">Client Notes / Specifications</label>
+              <textarea id="cNotes" rows="3" placeholder="e.g. Black granite countertop, aluminum cabinets, wooden windows..."></textarea>
+
+              <div class="actions">
+                <button type="submit" class="btn-primary" id="clientSaveBtn">Save Client</button>
+                <button type="button" class="btn-outline hidden" id="clientCancelBtn" onclick="resetClientForm()">Cancel</button>
+              </div>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title">லைவ் சைட் அப்டேட் & போட்டோ ஃபீட்</div>
+            <div class="card-title">Client Directory</div>
+            <div id="clientList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Site Engineer Updates & Photos -->
+      <section id="tab-engineer" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Site Engineer — Post Progress & Photos</div>
+            <form id="engForm">
+              <label for="engName">Site Engineer Name</label>
+              <input id="engName" type="text" placeholder="e.g. Arun (Site Engineer 1)" required />
+
+              <label for="engSite">Site / Budget</label>
+              <select id="engSite"></select>
+
+              <label for="engNote">Progress Update</label>
+              <textarea id="engNote" rows="3" placeholder="Masonry progress, material status, next steps..." required></textarea>
+
+              <label for="engPhotos">Site Photos (Multiple Allowed)</label>
+              <input id="engPhotos" type="file" accept="image/*" multiple />
+
+              <button type="submit" class="btn-primary full">Post Update & Photos</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Live Site Engineer Feed</div>
             <div id="engFeed"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: Pick-up Warrant / Return (பிக்கப் வாரண்ட் / திருப்பி) -->
+      <!-- TAB 4: Pick-up Warrant / Return -->
       <section id="tab-warrant" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">பிக்கப் வாரண்ட் / திருப்பி பதிவு</div>
+            <div class="card-title">Record Pick-up Warrant / Return</div>
             <form id="warrantForm">
-              <label for="wType">வகை</label>
+              <label for="wType">Type</label>
               <select id="wType">
-                <option value="பிக்கப் வாரண்ட்">பிக்கப் வாரண்ட் (Pick-up Warrant)</option>
-                <option value="திருப்பி (Return)">திருப்பி (Return)</option>
+                <option value="Pick-up Warrant">Pick-up Warrant</option>
+                <option value="Return">Return</option>
               </select>
 
-              <label for="wItem">பொருள் / மெட்டீரியல் / டூல் விவரம்</label>
-              <input id="wItem" type="text" placeholder="உதா: ஸ்காஃபோல்டிங் பைப் / சிமெண்ட் மூட்டை / மிஷின்" required />
+              <label for="wItem">Item / Material / Equipment</label>
+              <input id="wItem" type="text" placeholder="e.g. Scaffolding pipes / Cement bags / Cutter" required />
 
-              <label for="wQty">அளவு / எண்ணிக்கை</label>
-              <input id="wQty" type="text" placeholder="உதா: 25 Nos / 10 Bags" required />
+              <label for="wQty">Quantity</label>
+              <input id="wQty" type="text" placeholder="e.g. 25 Nos / 12 Bags" required />
 
-              <label for="wPerson">பொறுப்பு / சைட் இன்ஜினியர்</label>
-              <input id="wPerson" type="text" placeholder="பெயர்" required />
+              <label for="wPerson">Handled By / Site Engineer</label>
+              <input id="wPerson" type="text" placeholder="Name" required />
 
-              <label for="wStatus">நிலை</label>
+              <label for="wStatus">Status</label>
               <select id="wStatus">
-                <option value="நிலுவை">நிலுவை</option>
-                <option value="முடிந்தது">முடிந்தது</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
               </select>
 
-              <button type="submit" class="btn-accent full">பதிவு செய்</button>
+              <button type="submit" class="btn-accent full">Save Record</button>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title">பிக்கப் வாரண்ட் / திருப்பி பட்டியல்</div>
+            <div class="card-title">Pick-up Warrants & Returns</div>
             <div id="warrantList"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: Online Sync Config -->
-      <section id="tab-cloud" class="tab-panel hidden">
+      <!-- TAB 5: Online Sync Setup -->
+      <section id="tab-sync" class="tab-panel hidden">
         <div class="card">
-          <div class="card-title">பல சைட் இன்ஜினியர்களுக்கு ஆன்லைன் Sync இணைப்பு</div>
+          <div class="card-title">Online Update / Multi-Engineer Sync</div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-            இப்போது இது உங்கள் பிரவுசரில் உடனே வேலை செய்யும்படி <strong>Local Store</strong>-ல் இயங்குகிறது. 2 அல்லது 10 சைட் இன்ஜினியர்கள் வெவ்வேறு போன்/கம்ப்யூட்டரில் இருந்து ஒரே நேரத்தில் அப்டேட் & போட்டோ பார்க்க, இங்கே உங்கள் <strong>Webhook / API Endpoint URL</strong>-ஐ இணைத்து Sync செய்யலாம்.
+            Currently runs locally in your browser so you can test immediately. To sync live across 2 or 10+ site engineers on different devices, add your cloud API / Webhook URL below and click <strong>Sync Now</strong>.
           </p>
-          <label for="apiUrlInput">Sync API / Webhook URL (விரும்பினால்)</label>
+          <label for="apiUrlInput">Sync API / Webhook URL (Optional)</label>
           <input id="apiUrlInput" type="url" placeholder="https://your-api-endpoint.example.com/yathum-sync" />
           <div class="actions">
-            <button type="button" class="btn-primary" onclick="saveApiConfig()">URL சேமி</button>
-            <button type="button" class="btn-success" onclick="syncNow()">இப்போது Sync செய்</button>
+            <button type="button" class="btn-primary" onclick="saveApiConfig()">Save URL</button>
+            <button type="button" class="btn-success" onclick="syncNow()">Sync Now</button>
           </div>
           <div id="syncLog" style="font-size:12px; color:var(--muted); margin-top:10px;"></div>
         </div>
@@ -376,8 +431,8 @@
   </div>
 
   <script>
-    const DB_KEY = "yathum_live_portal_v1";
-    const AUTH_KEY = "yathum_live_session_v1";
+    const DB_KEY = "yathum_en_portal_v1";
+    const AUTH_KEY = "yathum_en_session_v1";
 
     const initialData = {
       apiUrl: "",
@@ -385,47 +440,65 @@
       budgets: [
         {
           id: "b1",
-          title: "குமார் சைட் — 27'x41' கிரவுண்ட் ஃப்ளோர்",
-          type: "பட்ஜெட் & ஒப்பந்தம்",
+          title: "Kumar Site — 27'x41' Ground Floor",
+          type: "Budget & Contract",
           total: 2400000,
           taken: 1100000,
-          engineer: "அருண்"
+          engineer: "Arun"
         },
         {
           id: "b2",
-          title: "கார்த்திக் சைட் — 28'x40' ரெசிடென்ஷியல்",
-          type: "புதிய பட்ஜெட்",
+          title: "Karthik Site — 28'x40' Residential",
+          type: "New Budget",
           total: 2650000,
           taken: 1350000,
-          engineer: "பிரவீன்"
+          engineer: "Praveen"
+        }
+      ],
+      clients: [
+        {
+          id: "c1",
+          name: "Kumar",
+          phone: "9840011122",
+          plot: "27' x 41' (Ground Floor + Parapet)",
+          receiptDate: "2026-12-05",
+          notes: "Portico & passage on right, staircase on left, black granite kitchen."
+        },
+        {
+          id: "c2",
+          name: "Karthik",
+          phone: "9840033344",
+          plot: "28' x 40' (Ground Floor)",
+          receiptDate: "2026-12-08",
+          notes: "Aluminum cabinets, wooden windows, decorative bathroom accent wall."
         }
       ],
       updates: [
         {
           id: "u1",
-          engineer: "அருண்",
-          site: "குமார் சைட் — 27'x41' கிரவுண்ட் ஃப்ளோர்",
-          note: "செங்கல் வேலை 70% முடிந்தது. நாளை லின்டெல் பீம் வேலை தொடங்குகிறது.",
-          time: "இன்று, 11:30 AM",
+          engineer: "Arun",
+          site: "Kumar Site — 27'x41' Ground Floor",
+          note: "Brickwork 70% completed. Lintel beam work scheduled for tomorrow.",
+          time: "Today, 11:30 AM",
           photos: []
         }
       ],
       warrants: [
         {
           id: "w1",
-          type: "பிக்கப் வாரண்ட்",
-          item: "ஸ்டீல் சென்டரிங் ஷீட்",
+          type: "Pick-up Warrant",
+          item: "Steel Centering Sheets",
           qty: "18 Nos",
-          person: "பிரவீன்",
-          status: "நிலுவை"
+          person: "Praveen",
+          status: "Pending"
         },
         {
           id: "w2",
-          type: "திருப்பி (Return)",
-          item: "மீதமான டைல்ஸ் பாக்ஸ்",
+          type: "Return",
+          item: "Unused Wall Tile Boxes",
           qty: "6 Boxes",
-          person: "அருண்",
-          status: "முடிந்தது"
+          person: "Arun",
+          status: "Completed"
         }
       ]
     };
@@ -488,7 +561,7 @@
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
     }
 
-    // Budget CRUD
+    // Budgets CRUD
     document.getElementById("budgetForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
@@ -520,14 +593,14 @@
       document.getElementById("bTotal").value = b.total;
       document.getElementById("bTaken").value = b.taken;
       document.getElementById("bEngineer").value = b.engineer;
-      document.getElementById("budgetFormTitle").textContent = "பட்ஜெட் / ஒப்பந்தத்தைத் திருத்தவும்";
-      document.getElementById("budgetSaveBtn").textContent = "அப்டேட் செய்";
+      document.getElementById("budgetFormTitle").textContent = "Edit Budget / Contract";
+      document.getElementById("budgetSaveBtn").textContent = "Update Budget";
       document.getElementById("budgetCancelBtn").classList.remove("hidden");
       switchTab("budgets");
     }
 
     function deleteBudget(id) {
-      if (!confirm("இந்தப் பதிவை நீக்க வேண்டுமா?")) return;
+      if (!confirm("Delete this budget item?")) return;
       const db = loadDB();
       db.budgets = db.budgets.filter(x => x.id !== id);
       saveDB(db);
@@ -536,12 +609,65 @@
     function resetBudgetForm() {
       document.getElementById("budgetForm").reset();
       document.getElementById("editBudgetId").value = "";
-      document.getElementById("budgetFormTitle").textContent = "புதிய பட்ஜெட் சேர்க்க";
-      document.getElementById("budgetSaveBtn").textContent = "புதிய பட்ஜெட் சேமி";
+      document.getElementById("budgetFormTitle").textContent = "Add New Budget";
+      document.getElementById("budgetSaveBtn").textContent = "Save Budget";
       document.getElementById("budgetCancelBtn").classList.add("hidden");
     }
 
-    // Engineer Update + Photo
+    // Clients CRUD
+    document.getElementById("clientForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      const editId = document.getElementById("editClientId").value;
+      const item = {
+        id: editId || "c_" + Date.now(),
+        name: document.getElementById("cName").value.trim(),
+        phone: document.getElementById("cPhone").value.trim(),
+        plot: document.getElementById("cPlot").value.trim(),
+        receiptDate: document.getElementById("cReceiptDate").value,
+        notes: document.getElementById("cNotes").value.trim()
+      };
+      if (editId) {
+        const i = db.clients.findIndex(x => x.id === editId);
+        if (i > -1) db.clients[i] = item;
+      } else {
+        db.clients.unshift(item);
+      }
+      saveDB(db);
+      resetClientForm();
+    });
+
+    function editClient(id) {
+      const c = loadDB().clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("editClientId").value = c.id;
+      document.getElementById("cName").value = c.name;
+      document.getElementById("cPhone").value = c.phone;
+      document.getElementById("cPlot").value = c.plot;
+      document.getElementById("cReceiptDate").value = c.receiptDate;
+      document.getElementById("cNotes").value = c.notes;
+      document.getElementById("clientFormTitle").textContent = "Edit Client Details";
+      document.getElementById("clientSaveBtn").textContent = "Update Client";
+      document.getElementById("clientCancelBtn").classList.remove("hidden");
+      switchTab("clients");
+    }
+
+    function deleteClient(id) {
+      if (!confirm("Delete this client?")) return;
+      const db = loadDB();
+      db.clients = db.clients.filter(x => x.id !== id);
+      saveDB(db);
+    }
+
+    function resetClientForm() {
+      document.getElementById("clientForm").reset();
+      document.getElementById("editClientId").value = "";
+      document.getElementById("clientFormTitle").textContent = "Add / Update Client Details";
+      document.getElementById("clientSaveBtn").textContent = "Save Client";
+      document.getElementById("clientCancelBtn").classList.add("hidden");
+    }
+
+    // Engineer Updates + Photos
     function readFilesAsDataURLs(fileList) {
       const files = Array.from(fileList || []);
       return Promise.all(files.map(file => new Promise(resolve => {
@@ -561,7 +687,7 @@
         engineer: document.getElementById("engName").value.trim(),
         site: document.getElementById("engSite").value,
         note: document.getElementById("engNote").value.trim(),
-        time: new Date().toLocaleString("ta-IN"),
+        time: new Date().toLocaleString("en-IN"),
         photos
       });
       saveDB(db);
@@ -569,7 +695,7 @@
       document.getElementById("engPhotos").value = "";
     });
 
-    // Warrant / Return
+    // Pick-up Warrant / Return
     document.getElementById("warrantForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
@@ -589,16 +715,16 @@
       const db = loadDB();
       const w = db.warrants.find(x => x.id === id);
       if (!w) return;
-      w.status = w.status === "முடிந்தது" ? "நிலுவை" : "முடிந்தது";
+      w.status = w.status === "Completed" ? "Pending" : "Completed";
       saveDB(db);
     }
 
-    // Sync Config & Action
+    // Sync
     function saveApiConfig() {
       const db = loadDB();
       db.apiUrl = document.getElementById("apiUrlInput").value.trim();
       saveDB(db);
-      document.getElementById("syncLog").textContent = "Sync URL சேமிக்கப்பட்டது.";
+      document.getElementById("syncLog").textContent = "Sync URL saved.";
     }
 
     async function syncNow() {
@@ -608,11 +734,11 @@
       const log = document.getElementById("syncLog");
 
       if (!db.apiUrl) {
-        db.lastSync = new Date().toLocaleString("ta-IN");
+        db.lastSync = new Date().toLocaleString("en-IN");
         saveDB(db);
         dot.classList.remove("offline");
         text.textContent = "Local Synced";
-        if (log) log.textContent = "Local டேட்டா புதுப்பிக்கப்பட்டது (" + db.lastSync + "). பல இன்ஜினியர்கள் இணைக்க மேலே API URL கொடுக்கலாம்.";
+        if (log) log.textContent = "Local data synced at " + db.lastSync + ". Add a cloud API URL to sync across multiple site engineers.";
         return;
       }
 
@@ -623,22 +749,22 @@
           body: JSON.stringify(db)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        db.lastSync = new Date().toLocaleString("ta-IN");
+        db.lastSync = new Date().toLocaleString("en-IN");
         saveDB(db);
         dot.classList.remove("offline");
         text.textContent = "Online Synced";
-        if (log) log.textContent = "ஆன்லைன் Sync வெற்றிகரமாக முடிந்தது: " + db.lastSync;
+        if (log) log.textContent = "Online sync completed at " + db.lastSync;
       } catch (err) {
         dot.classList.add("offline");
         text.textContent = "Sync Failed (Local Saved)";
-        if (log) log.textContent = "ஆன்லைன் சர்வர் இணைப்பு முடியவில்லை (" + err.message + "). டேட்டா Local-ல் பாதுகாப்பாக உள்ளது.";
+        if (log) log.textContent = "Could not reach sync server (" + err.message + "). Data remains saved locally.";
       }
     }
 
     function render() {
       const db = loadDB();
       const budgetCount = db.budgets.length;
-      const contractCount = db.budgets.filter(b => b.type !== "புதிய பட்ஜெட்").length;
+      const contractCount = db.budgets.filter(b => b.type !== "New Budget").length;
       const totalBudgetSum = db.budgets.reduce((s, b) => s + Number(b.total || 0), 0);
       const totalTaken = db.budgets.reduce((s, b) => s + Number(b.taken || 0), 0);
       const engineers = new Set([
@@ -646,12 +772,14 @@
         ...db.updates.map(u => u.engineer).filter(Boolean)
       ]);
 
-      document.getElementById("kpiBudgetCount").textContent = budgetCount;
-      document.getElementById("kpiContractCount").textContent = contractCount;
-      document.getElementById("kpiTakenAmount").textContent = fmtINR(totalTaken);
-      document.getElementById("kpiBudgetSum").textContent = "மொத்த பட்ஜெட் மதிப்பு: " + fmtINR(totalBudgetSum);
-      document.getElementById("kpiReturnCount").textContent = db.warrants.length;
-      document.getElementById("kpiEngineerCount").textContent = "ஆக்டிவ் சைட் இன்ஜினியர்கள்: " + engineers.size;
+      document.getElementById("cardBudgetCount").textContent = budgetCount;
+      document.getElementById("cardContractCount").textContent = contractCount;
+      document.getElementById("cardTakenAmount").textContent = fmtINR(totalTaken);
+      document.getElementById("cardBudgetSum").textContent = "Total Budget: " + fmtINR(totalBudgetSum);
+      document.getElementById("cardClientCount").textContent = db.clients.length;
+      document.getElementById("cardWarrantCount").textContent = db.warrants.length;
+      document.getElementById("cardEngineerCount").textContent = engineers.size;
+      document.getElementById("cardUpdateCount").textContent = db.updates.length + " site updates";
 
       // Budget list & site dropdown
       const bList = document.getElementById("budgetList");
@@ -659,7 +787,7 @@
       engSite.innerHTML = "";
 
       if (!db.budgets.length) {
-        bList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>இன்னும் பட்ஜெட் எதுவும் சேர்க்கப்படவில்லை.</p>";
+        bList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No budgets added yet.</p>";
       } else {
         bList.innerHTML = db.budgets.map(b => {
           const opt = document.createElement("option");
@@ -673,24 +801,45 @@
                 <strong>${esc(b.title)}</strong>
                 <span class="badge">${esc(b.type)}</span>
               </div>
-              <div style="font-size:12px; color:var(--muted); margin-top:4px;">இன்ஜினியர்: ${esc(b.engineer)}</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">Engineer: ${esc(b.engineer)}</div>
               <div style="font-size:13px; margin-top:6px;">
-                பட்ஜெட்: <strong>${fmtINR(b.total)}</strong> |
-                பொறுப்பேற்ற தொகை: <strong style="color:var(--success);">${fmtINR(b.taken)}</strong>
+                Budget: <strong>${fmtINR(b.total)}</strong> |
+                Amount Taken: <strong style="color:var(--success);">${fmtINR(b.taken)}</strong>
               </div>
               <div class="actions">
-                <button class="btn-outline btn-sm" onclick="editBudget('${b.id}')">திருத்து</button>
-                <button class="btn-danger btn-sm" onclick="deleteBudget('${b.id}')">நீக்கு</button>
+                <button class="btn-outline btn-sm" onclick="editBudget('${b.id}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteBudget('${b.id}')">Delete</button>
               </div>
             </div>
           `;
         }).join("");
       }
 
+      // Client list
+      const cList = document.getElementById("clientList");
+      if (!db.clients.length) {
+        cList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No clients added yet.</p>";
+      } else {
+        cList.innerHTML = db.clients.map(c => `
+          <div class="list-item">
+            <div class="row-between">
+              <strong>${esc(c.name)} • ${esc(c.phone)}</strong>
+              <span class="badge">Receipt: ${esc(c.receiptDate || "-")}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Plot: ${esc(c.plot)}</div>
+            ${c.notes ? `<p style="font-size:13px; margin-top:6px;">${esc(c.notes)}</p>` : ""}
+            <div class="actions">
+              <button class="btn-outline btn-sm" onclick="editClient('${c.id}')">Edit</button>
+              <button class="btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
       // Engineer updates feed
       const eFeed = document.getElementById("engFeed");
       if (!db.updates.length) {
-        eFeed.innerHTML = "<p style='color:var(--muted); font-size:13px;'>இன்னும் சைட் அப்டேட் வரவில்லை.</p>";
+        eFeed.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No site updates posted yet.</p>";
       } else {
         eFeed.innerHTML = db.updates.map(u => `
           <div class="list-item">
@@ -711,22 +860,22 @@
       // Warrants / Returns
       const wList = document.getElementById("warrantList");
       if (!db.warrants.length) {
-        wList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>பதிவுகள் எதுவும் இல்லை.</p>";
+        wList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No pick-up warrant or return records yet.</p>";
       } else {
         wList.innerHTML = db.warrants.map(w => `
           <div class="list-item">
             <div class="row-between">
               <div>
-                <span class="badge ${w.type.includes("திருப்பி") ? "warn" : ""}">${esc(w.type)}</span>
+                <span class="badge ${w.type === "Return" ? "warn" : ""}">${esc(w.type)}</span>
                 <strong style="margin-left:6px;">${esc(w.item)}</strong>
               </div>
-              <span class="badge ${w.status === "முடிந்தது" ? "ok" : "warn"}">${esc(w.status)}</span>
+              <span class="badge ${w.status === "Completed" ? "ok" : "warn"}">${esc(w.status)}</span>
             </div>
             <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-              அளவு: <strong>${esc(w.qty)}</strong> | பொறுப்பு: ${esc(w.person)}
+              Qty: <strong>${esc(w.qty)}</strong> | Handled By: ${esc(w.person)}
             </div>
             <div class="actions">
-              <button class="btn-outline btn-sm" onclick="toggleWarrantStatus('${w.id}')">நிலை மாற்று</button>
+              <button class="btn-outline btn-sm" onclick="toggleWarrantStatus('${w.id}')">Toggle Status</button>
             </div>
           </div>
         `).join("");
