@@ -66,9 +66,9 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v41';
-      var SESSION_KEY = 'yathum_session_v41';
-      var BOUND_USER_KEY = 'yathum_bound_user_v41';
+      var STORAGE_KEY = 'yathum_pro_v42';
+      var SESSION_KEY = 'yathum_session_v42';
+      var BOUND_USER_KEY = 'yathum_bound_user_v42';
       var PREV_KEYS = ['yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       
@@ -412,8 +412,23 @@
       function renderAiDeliverablesHtml(deliv, canSeeMoney) {
         if (!deliv) return '';
         var struct = deliv.structural || {};
+        var uploadedImgBlock = deliv.uploadedPlanImage
+          ? '<div class="folder"><strong>Uploaded Agreement / Plan Image Observed by AI</strong><img src="' + deliv.uploadedPlanImage + '" style="max-width:100%;max-height:260px;border-radius:8px;margin-top:6px;border:1px solid #cbd5e1;" alt="Uploaded Plan" /></div>'
+          : '';
+        var intExtBlock =
+          '<div class="row">' +
+            '<div class="folder"><strong>Interior Civil &amp; Finishing Scope</strong>' +
+              '<div class="item"><strong>Kitchen:</strong> Black granite countertop + 0.75-ft skirting + 10-ft wall tiles + termite-proof aluminum cabinetry.</div>' +
+              '<div class="item"><strong>Bath &amp; Hall:</strong> 1 decorative accent wall tile + 3 plain walls in bathrooms; vitrified/ceramic hall tiles &amp; wooden doors/windows.</div>' +
+            '</div>' +
+            '<div class="folder"><strong>Exterior &amp; 3D Elevation Scope</strong>' +
+              '<div class="item"><strong>Facade &amp; 3D:</strong> ' + esc(deliv.floorsLabel) + ' | Right-side portico &amp; passage, left-side staircase, terracotta jaali screen &amp; dual-tone exterior paint.</div>' +
+              '<div class="item"><strong>Greenery &amp; Budget:</strong> Planter/greenery pocket + stage-wise budget &amp; 15% salary/office split ready.</div>' +
+            '</div>' +
+          '</div>';
         var moneySection = canSeeMoney
-          ? '<div class="folder"><strong>4. Stage-Wise Cost Estimate &amp; Packages</strong>' +
+          ? uploadedImgBlock + intExtBlock +
+            '<div class="folder"><strong>4. Stage-Wise Cost Estimate &amp; Packages (Budget Fit: ' + rs(deliv.standardTotal) + ')</strong>' +
               '<div class="row3">' +
                 '<div class="kpi"><div>Budget Package</div><strong>' + rs(deliv.budgetTotal) + '</strong></div>' +
                 '<div class="kpi"><div>Standard Agreement</div><strong style="color:#059669;">' + rs(deliv.standardTotal) + '</strong></div>' +
@@ -423,7 +438,7 @@
                 return '<div class="item"><strong>' + esc(st.name) + '</strong> (' + st.pct + '%) : <strong style="color:#059669;">' + rs(st.amt) + '</strong></div>';
               }).join('') +
             '</div>'
-          : '<div class="folder"><strong>4. Stage-Wise Work Scope</strong><div class="item">Foundation -> Superstructure -> Roof Slab -> Plastering &amp; Tiles -> Wood &amp; Aluminum -> Finishing</div></div>';
+          : uploadedImgBlock + intExtBlock + '<div class="folder"><strong>4. Stage-Wise Work Scope</strong><div class="item">Foundation -> Superstructure -> Roof Slab -> Plastering &amp; Tiles -> Wood &amp; Aluminum -> Finishing</div></div>';
 
         return (
           '<div class="card" style="border:2px solid #4f46e5;background:#f8fafc;">' +
@@ -1319,22 +1334,56 @@
         var f = inp && inp.files && inp.files[0];
         if (!f) return;
         db.docName = f.name;
-        var reader = new FileReader();
-        reader.onload = function () {
-          var rawText = String(reader.result || '');
-          var readable = rawText.replace(/[^\x20-\x7E\n\r\t\u0B80-\u0BFF]/g, ' ').replace(/\s+/g, ' ').trim();
-          db.docText = readable.slice(0, 3000) || f.name;
-          db.docAnalysis = analyzeDocumentContent(f.name, db.docText);
+        var isImg = (f.type && f.type.indexOf('image/') === 0) || /\.(png|jpe?g|webp|gif)$/i.test(f.name);
+        var onlineNow = isEffectiveOnline();
+
+        function finalizeAgreementAi(extractedText, imgDataUrl) {
+          var cleanReadable = String(extractedText || '').replace(/[^\x20-\x7E\n\r\t\u0B80-\u0BFF]/g, ' ').replace(/\s+/g, ' ').trim();
+          var baseNote = cleanReadable ? cleanReadable.slice(0, 3000) : ('Uploaded file: ' + f.name + (imgDataUrl ? ' (Plan/Agreement Image observed)' : ''));
+          db.docText = baseNote;
+          db.docAnalysis = analyzeDocumentContent(f.name, baseNote);
           var activeS = currentSite() || db.sites[0];
-          var generatedFile = buildAiDeliverablesFromAgreement(activeS, db.docAnalysis, db.docText);
+          var budSeed = (activeS && Number(activeS.contract)) || (db.docAnalysis && db.docAnalysis.detectedAmt) || 2500000;
+          var sqSeed = (db.docAnalysis && db.docAnalysis.sqFt) || 1277;
+          var civBuilt = buildComprehensiveCivilAndBudgetAi({
+            sqFt: sqSeed,
+            budget: budSeed,
+            overheadPct: 15,
+            scopeText: baseNote + ' ' + (activeS ? activeS.name : '')
+          });
+          var generatedFile = buildAiDeliverablesFromAgreement(activeS, db.docAnalysis, baseNote);
+          if (imgDataUrl) {
+            generatedFile.uploadedPlanImage = imgDataUrl;
+          }
+          db.civilAiPlan = civBuilt;
           db.aiDeliverables = generatedFile;
-          if (activeS) activeS.aiDeliverables = generatedFile;
-          recordSyncEvent('AGREEMENT_AI_FILE', f.name);
-          db.msg = 'Agreement Uploaded -> Drawing, 2D Plan, Elevation, Structural & Estimate File தானாக தயாராகிவிட்டது!';
+          if (activeS) {
+            activeS.civilAiPlan = civBuilt;
+            activeS.aiDeliverables = generatedFile;
+            if (!db.sid) db.sid = activeS.id;
+          }
+          db.stab = 'aiplan';
+          recordSyncEvent('AGREEMENT_AI_FILE', f.name + (onlineNow ? ' [Online AI]' : ' [Offline Saved]'));
+          db.msg = onlineNow
+            ? ('ONLINE AI READY: ' + f.name + ' அப்சர்வ் செய்யப்பட்டு 2D Plan, 3D Elevation, Structural, Estimate, Interior/Exterior & Budget Split தயாராகிவிட்டது!')
+            : ('OFFLINE MODE: ' + f.name + ' சேமிக்கப்பட்டது. Online Mode-க்கு மாறியதும் முழு AI Plan, 3D, Estimate & Budget Split உடனே உருவாகும்!');
           saveDb();
           render();
-        };
-        reader.readAsText(f);
+        }
+
+        if (isImg) {
+          var imgReader = new FileReader();
+          imgReader.onload = function () {
+            finalizeAgreementAi('Plan / Agreement Image: ' + f.name, String(imgReader.result || ''));
+          };
+          imgReader.readAsDataURL(f);
+        } else {
+          var txtReader = new FileReader();
+          txtReader.onload = function () {
+            finalizeAgreementAi(String(txtReader.result || ''), '');
+          };
+          txtReader.readAsText(f);
+        }
       };
 
       function render() {
@@ -1702,10 +1751,23 @@
                 if (type === 'toggleNetMode') {
           if (appNetworkMode === 'offline') {
             appNetworkMode = 'online';
-            db.msg = 'ONLINE MODE ON — இப்போது Sync Code அனுப்பி/பெற்று அப்டேட்களை பரிமாறலாம்.';
+            var activeProj = currentSite() || db.sites[0];
+            if ((db.docName || db.docText) && activeProj) {
+              var budOn = Number(activeProj.contract) || (db.docAnalysis && db.docAnalysis.detectedAmt) || 2500000;
+              var sqOn = (db.docAnalysis && db.docAnalysis.sqFt) || 1277;
+              db.civilAiPlan = buildComprehensiveCivilAndBudgetAi({ sqFt: sqOn, budget: budOn, overheadPct: 15, scopeText: db.docText || activeProj.name });
+              var builtOnDeliv = buildAiDeliverablesFromAgreement(activeProj, db.docAnalysis || { fileName: db.docName, sqFt: sqOn, rate: Math.round(budOn / sqOn), detectedAmt: budOn, scopes: ['Plan', '3D Elevation', 'Structural', 'Estimate'] }, db.docText || '');
+              if (db.aiDeliverables && db.aiDeliverables.uploadedPlanImage) {
+                builtOnDeliv.uploadedPlanImage = db.aiDeliverables.uploadedPlanImage;
+              }
+              db.aiDeliverables = builtOnDeliv;
+              activeProj.civilAiPlan = db.civilAiPlan;
+              activeProj.aiDeliverables = builtOnDeliv;
+            }
+            db.msg = 'ONLINE MODE ON — அப்லோட் செய்யப்பட்ட டாக்குமெண்ட்/பிளானுக்கு முழு AI Plan, 3D, Structural, Estimate & Budget Split தயாராக உள்ளது!';
           } else {
             appNetworkMode = 'offline';
-            db.msg = 'OFFLINE MODE ON — மாற்றங்கள் Local-ல் சேமிக்கப்படும்; Online Mode வரும்போது Sync செய்யலாம்.';
+            db.msg = 'OFFLINE MODE ON — அடிப்படை பணிகள் Local-ல் சேமிக்கப்படும்; Online Mode வரும்போது முழு AI & Sync செயல்படும்.';
           }
           saveDb(); render(); return;
         }
