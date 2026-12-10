@@ -2784,4 +2784,122 @@
         mountPart5();
       }
     })();
-  </script></html>
+  </script><script>
+  (function () {
+    if (window.__yathumCleanTabMerge) return;
+    window.__yathumCleanTabMerge = true;
+
+    function buildMergedHub() {
+      try {
+        if (document.getElementById("yathum-clean-merged-hub")) return;
+
+        var hub = document.createElement("div");
+        hub.id = "yathum-clean-merged-hub";
+        hub.style.cssText =
+          "margin:16px auto;max-width:1240px;padding:16px;border:2px solid #0f172a;border-radius:12px;background:#f8fafc;";
+
+        var topBar = document.createElement("div");
+        topBar.style.cssText =
+          "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #cbd5e1;";
+
+        var heading = document.createElement("strong");
+        heading.textContent = "Yathum Merged View (Part 3, Part 4 & Part 5)";
+        heading.style.cssText = "font-size:16px;color:#0f172a;";
+        topBar.appendChild(heading);
+
+        var tabButtons = document.createElement("div");
+        tabButtons.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+
+        var contentArea = document.createElement("div");
+        contentArea.style.cssText =
+          "padding:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;min-height:120px;";
+
+        var labels = ["Part 3", "Part 4", "Part 5"];
+        var panels = [];
+
+        var allNodes = Array.prototype.slice.call(
+          document.querySelectorAll("section, article, fieldset, div, aside")
+        );
+
+        for (var i = 0; i < labels.length; i++) {
+          var key = labels[i].toLowerCase();
+          var found = null;
+
+          for (var j = 0; j < allNodes.length; j++) {
+            var node = allNodes[j];
+            if (!node || node === hub || hub.contains(node)) continue;
+            if (node.tagName === "BODY" || node.tagName === "HTML") continue;
+
+            var txt = (node.innerText || node.textContent || "").trim();
+            if (txt.length < 20 || txt.length > 60000) continue;
+
+            var head = node.querySelector("h1, h2, h3, h4, h5, legend, .panel-title, .card-header");
+            var headTxt = head ? (head.innerText || head.textContent || "").trim().toLowerCase() : "";
+            var idCls = ((node.id || "") + " " + (typeof node.className === "string" ? node.className : "")).toLowerCase();
+
+            if (headTxt.indexOf(key) !== -1 || idCls.indexOf("part" + (i + 3)) !== -1 || idCls.indexOf("part-" + (i + 3)) !== -1) {
+              if (!found || txt.length < (found.innerText || found.textContent || "").trim().length) {
+                found = node;
+              }
+            }
+          }
+
+          panels.push({
+            label: labels[i],
+            element: found
+          });
+        }
+
+        function showTab(index) {
+          var btns = tabButtons.querySelectorAll("button");
+          for (var b = 0; b < btns.length; b++) {
+            var active = b === index;
+            btns[b].style.background = active ? "#0f172a" : "#ffffff";
+            btns[b].style.color = active ? "#ffffff" : "#0f172a";
+          }
+
+          contentArea.innerHTML = "";
+          var chosen = panels[index];
+          if (chosen && chosen.element) {
+            chosen.element.style.display = "block";
+            contentArea.appendChild(chosen.element);
+          } else {
+            contentArea.innerHTML =
+              '<p style="margin:0;color:#475569;">' +
+              (chosen ? chosen.label : "Section") +
+              " பேனல் இந்தப் பக்கத்தில் தனித்தனியாகக் கிடைக்கவில்லை.</p>";
+          }
+        }
+
+        for (var k = 0; k < panels.length; k++) {
+          (function (idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = panels[idx].label + " Panel";
+            btn.style.cssText =
+              "padding:7px 14px;border:1px solid #0f172a;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;";
+            btn.addEventListener("click", function () {
+              showTab(idx);
+            });
+            tabButtons.appendChild(btn);
+          })(k);
+        }
+
+        topBar.appendChild(tabButtons);
+        hub.appendChild(topBar);
+        hub.appendChild(contentArea);
+        document.body.appendChild(hub);
+
+        showTab(0);
+      } catch (e) {}
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(buildMergedHub, 200);
+      }, { once: true });
+    } else {
+      setTimeout(buildMergedHub, 200);
+    }
+  })();
+</script></html>
