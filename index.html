@@ -2784,4 +2784,104 @@
         mountPart5();
       }
     })();
-  </script></html>
+  </script><script>
+  (function () {
+    if (window.__yathumSafeUnifiedMergeV2) return;
+    window.__yathumSafeUnifiedMergeV2 = true;
+
+    function runSafeUnifiedMerge() {
+      try {
+        if (document.getElementById("yathum-unified-master-hub")) return;
+
+        // சிதறிக் கிடக்கும் முக்கியப் பகுதிகளை மட்டும் ஒரே ஒரு முறை கண்டறிதல்
+        var candidates = Array.prototype.slice.call(
+          document.querySelectorAll("section, article, fieldset, .card, .panel, .box, [id], [class]")
+        );
+
+        var matched = [];
+        var seen = new Set();
+
+        for (var i = 0; i < candidates.length; i++) {
+          var el = candidates[i];
+          if (!el || seen.has(el)) continue;
+          if (el.tagName === "HTML" || el.tagName === "BODY" || el.tagName === "SCRIPT" || el.tagName === "STYLE") continue;
+
+          var idCls = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
+          var headingEl = el.querySelector("h1, h2, h3, h4, legend, .title, .header");
+          var headingTxt = headingEl ? headingEl.textContent.trim() : "";
+
+          var isTarget =
+            /(part|project|agreement|residential|labour|labor|weekly|summary|client|payment)/i.test(idCls) ||
+            /(part\s*[1-5]|project\s*[1-5]|agreement|residential|labour|weekly)/i.test(headingTxt);
+
+          if (!isTarget) continue;
+
+          // பெரிய வெளிப்புற wrapper-களைத் தவிர்த்து, உள்ளடக்கம் உள்ள தொகுதிகளை மட்டும் எடுத்தல்
+          if (el.querySelectorAll("section, article").length > 3) continue;
+          if (el.textContent.trim().length < 15) continue;
+
+          // ஏற்கனவே தேர்ந்தெடுத்த element-க்குள் இது இருந்தால் தவிர்த்தல்
+          var nested = false;
+          for (var j = 0; j < matched.length; j++) {
+            if (matched[j].contains(el) || el.contains(matched[j])) {
+              nested = true;
+              break;
+            }
+          }
+          if (nested) continue;
+
+          seen.add(el);
+          matched.push(el);
+          if (matched.length >= 20) break;
+        }
+
+        if (matched.length === 0) return;
+
+        // ஒரே ஒரு Unified Hub உருவாக்குதல்
+        var hub = document.createElement("section");
+        hub.id = "yathum-unified-master-hub";
+        hub.style.cssText =
+          "margin:18px auto;max-width:1200px;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;";
+
+        var header = document.createElement("div");
+        header.style.cssText =
+          "display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;";
+        header.innerHTML =
+          '<strong style="font-size:16px;color:#0f172a;">Yathum Unified Hub (All Parts Merged)</strong>' +
+          '<span style="font-size:12px;color:#475569;">' + matched.length + " Sections Combined</span>";
+        hub.appendChild(header);
+
+        for (var k = 0; k < matched.length; k++) {
+          var item = matched[k];
+          var h = item.querySelector("h1, h2, h3, h4, legend, .title, .header");
+          var label = (h && h.textContent.trim()) || item.id || ("Section " + (k + 1));
+
+          var details = document.createElement("details");
+          details.open = true;
+          details.style.cssText =
+            "margin-bottom:10px;padding:10px 12px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;";
+
+          var summary = document.createElement("summary");
+          summary.textContent = label;
+          summary.style.cssText = "font-weight:600;cursor:pointer;color:#1e293b;margin-bottom:8px;";
+          details.appendChild(summary);
+
+          details.appendChild(item);
+          hub.appendChild(details);
+        }
+
+        (document.body || document.documentElement).appendChild(hub);
+      } catch (err) {
+        // பிழை வந்தால் பக்கத்தை முடக்காமல் அமைதியாகத் தவிர்க்கிறது
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(runSafeUnifiedMerge, 150);
+      }, { once: true });
+    } else {
+      setTimeout(runSafeUnifiedMerge, 150);
+    }
+  })();
+</script></html>
