@@ -4,6 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Yathum App" />
+  <link id="dynamicManifest" rel="manifest" href="" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" href="" />
   <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
     html { -webkit-text-size-adjust: 100%; }
@@ -60,10 +66,149 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v37';
-      var SESSION_KEY = 'yathum_session_v37';
-      var BOUND_USER_KEY = 'yathum_bound_user_v37';
-      var PREV_KEYS = ['yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
+      var STORAGE_KEY = 'yathum_pro_v38';
+      var SESSION_KEY = 'yathum_session_v38';
+      var BOUND_USER_KEY = 'yathum_bound_user_v38';
+      var PREV_KEYS = ['yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
+
+      var deferredInstallPrompt = null;
+      var isStandaloneApp = false;
+      try {
+        isStandaloneApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.navigator && window.navigator.standalone === true);
+      } catch (e) {}
+
+      function isInAppBrowser() {
+        var ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
+        return /WhatsApp|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(ua);
+      }
+
+      function setupPwaManifestAndIcon() {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 192;
+          c.height = 192;
+          var ctx = c.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, 192, 192);
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(10, 10, 172, 172);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 56px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('YEC', 96, 86);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText('YATHUM', 96, 136);
+          }
+          var iconDataUrl = c.toDataURL('image/png');
+          var appleLink = document.getElementById('dynamicAppleIcon');
+          if (appleLink) appleLink.setAttribute('href', iconDataUrl);
+
+          var startUrl = (window.location && window.location.href && window.location.href.indexOf('http') === 0)
+            ? window.location.href.split('#')[0]
+            : './';
+          var manifestObj = {
+            name: 'YATHUM ENGINEERING AND CONSTRUCTIONS',
+            short_name: 'Yathum App',
+            start_url: startUrl,
+            display: 'standalone',
+            background_color: '#0f172a',
+            theme_color: '#0f172a',
+            icons: [
+              { src: iconDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          var mUrl = URL.createObjectURL(blob);
+          var mLink = document.getElementById('dynamicManifest');
+          if (mLink) mLink.setAttribute('href', mUrl);
+        } catch (e) {}
+      }
+
+      function setupOfflineServiceWorker() {
+        try {
+          if (!('serviceWorker' in navigator)) return;
+          if (!window.location || window.location.protocol !== 'https:') return;
+          var swCode =
+            "var CACHE='yathum-offline-v38';" +
+            "self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(['./',location.href]).catch(function(){});}));});" +
+            "self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});" +
+            "self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(function(cached){return fetch(e.request).then(function(res){if(res&&res.status===200){var cl=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cl);});}return res;}).catch(function(){return cached||caches.match('./');});}));});";
+          var swBlob = new Blob([swCode], { type: 'application/javascript' });
+          var swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(function () {});
+        } catch (e) {}
+      }
+
+      setupPwaManifestAndIcon();
+      setupOfflineServiceWorker();
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        try {
+          if (currentUser()) render();
+          else {
+            var instBtn = document.getElementById('btnInstallPwa');
+            if (instBtn) {
+              instBtn.style.background = '#059669';
+              instBtn.textContent = '1. Install App Now (Chrome Home Screen)';
+            }
+          }
+        } catch (err) {}
+      });
+
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        isStandaloneApp = true;
+        db.msg = 'App Installed on Home Screen! இனி Mobile Data Off ஆனாலும் Home Screen-லிருந்து நேரடியாக திறக்கலாம்.';
+        try { if (currentUser()) render(); } catch (e) {}
+      });
+
+      window.triggerInstallApp = function () {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(function (choice) {
+            deferredInstallPrompt = null;
+            if (choice && choice.outcome === 'accepted') {
+              db.msg = 'App Installing to Home Screen... இப்போது கீழே Registered Mobile Number & PIN உள்ளிடவும்.';
+            }
+            if (currentUser()) render();
+          }).catch(function () {});
+          return;
+        }
+        alert(
+          'Chrome-ல் Home Screen App ஆக இன்ஸ்டால் செய்ய:\n\n' +
+          '1. மேலே வலது பக்கத்தில் உள்ள Chrome 3 புள்ளி (⋮) Menu-வை அழுத்தவும்.\n' +
+          '2. "Install app" அல்லது "Add to Home screen" என்பதை தேர்வு செய்யவும்.\n' +
+          '3. Install ஆன பிறகு Home Screen-லிருந்து App-ஐ திறந்து Mobile Number & PIN உள்ளிடவும்.'
+        );
+      };
+
+      window.openInChromeBrowser = function () {
+        try {
+          var cleanUrl = (window.location && window.location.href && window.location.href.indexOf('http') === 0)
+            ? window.location.href
+            : getAppUrl();
+          var noProto = cleanUrl.replace(/^https?:\/\//i, '');
+          var scheme = cleanUrl.indexOf('https://') === 0 ? 'https' : 'http';
+          var intentUrl = 'intent://' + noProto + '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+          window.location.href = intentUrl;
+        } catch (e) {}
+      };
+
+      window.copyCurrentAppLink = function () {
+        var u = getAppUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(u).catch(function () {});
+        }
+        alert('App Link Copy செய்யப்பட்டது:\n' + u + '\n\nChrome Browser திறந்து Paste செய்து Open செய்யவும்.');
+      };
+
 
       var db = {
         uid: '',
@@ -359,9 +504,10 @@
               : 'https://yathum.com/app');
         try {
           var uObj = new URL(raw);
+          uObj.searchParams.delete('u');
           uObj.searchParams.set('install', '1');
           var tPh = normalizePhone10(targetPhone || db.forwardPhone || '');
-          if (tPh) uObj.searchParams.set('u', tPh);
+          if (tPh) uObj.searchParams.set('ph', tPh);
           return uObj.toString();
         } catch (e) {
           return raw;
@@ -370,7 +516,10 @@
 
       function buildForwardMessage(targetSite) {
         var url = getAppUrl(db.forwardPhone);
-        var msg = url + '\n\n' + db.company + ' — Link open செய்து Install / Add to Home Screen கொடுத்தால் Home Page-ல் App ஆக வரும். (Registered Mobile Number & PIN கொண்டு Login செய்யவும்)';
+        var msg = url + '\n\n' + db.company +
+          '\n1. முதலில் Chrome Browser-ல் இந்த Link-ஐ திறந்து "Install App" (Add to Home Screen) அழுத்தவும்.' +
+          '\n2. Install ஆன பிறகு உங்கள் Registered Mobile Number & PIN போட்டு Login செய்யவும்.' +
+          '\n3. ஒருமுறை Login செய்தால் Mobile Data Off ஆனாலும் Offline-ல் வேலை செய்யும்.';
         if (targetSite) msg += '\nProject: ' + targetSite.name;
         return msg;
       }
@@ -570,15 +719,36 @@
       function renderLoginScreen(prefillPh) {
         var app = document.getElementById('app');
         if (!app) return;
+        var inApp = isInAppBrowser();
+        var inAppBanner = inApp
+          ? '<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:10px;border-radius:8px;margin-bottom:10px;font-size:12px;">' +
+              '<strong>WhatsApp Browser-ல் திறந்துள்ளது:</strong> App Install செய்ய முதலில் <strong>Chrome</strong>-ல் திறக்கவும்.' +
+              '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn b3" onclick="openInChromeBrowser()">Open in Chrome</button>' +
+                '<button type="button" class="btn b5" onclick="copyCurrentAppLink()">Copy Link</button>' +
+              '</div>' +
+            '</div>'
+          : '';
+        var installStepBox = !isStandaloneApp
+          ? '<div style="background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:10px;border-radius:8px;margin-bottom:12px;font-size:12px;">' +
+              '<strong>Step 1: முதலில் Chrome-ல் App Install செய்யவும்</strong>' +
+              '<div style="margin-top:4px;">Home Screen-ல் App சேர்த்த பிறகு கீழே Mobile Number &amp; PIN போடவும் (Data Off ஆனாலும் Offline-ல் வேலை செய்யும்).</div>' +
+              '<button id="btnInstallPwa" type="button" class="btn b2" style="width:100%;margin-top:8px;" onclick="triggerInstallApp()">1. Install App on Home Screen (Chrome)</button>' +
+            '</div>'
+          : '<div style="background:#dcfce7;color:#166534;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:10px;">Installed App Mode (Offline Ready)</div>';
+
         app.innerHTML =
           '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
-            '<div class="card" style="max-width:420px;width:100%;border-top:4px solid #d97706;">' +
-              '<h3 style="margin-top:0;">' + esc(db.company) + '</h3>' +
-              '<div style="font-size:12px;color:#475569;margin-bottom:8px;">Enter Registered Mobile Number &amp; PIN</div>' +
+            '<div class="card" style="max-width:430px;width:100%;border-top:4px solid #d97706;">' +
+              '<h3 style="margin-top:0;margin-bottom:4px;">' + esc(db.company) + '</h3>' +
+              '<div style="font-size:12px;color:#475569;margin-bottom:10px;">Chrome Install &amp; Offline Login</div>' +
+              inAppBanner +
+              installStepBox +
+              '<div style="font-size:12px;font-weight:bold;color:#1e293b;margin-bottom:4px;">Step 2: Enter Registered Mobile Number &amp; PIN</div>' +
               '<div id="loginErr" style="display:none;background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:8px;"></div>' +
               '<label>Registered Mobile Number</label><input id="inPh" value="' + esc(prefillPh || '') + '" placeholder="Enter mobile number" />' +
               '<label>Password / PIN</label><input id="inPin" type="password" value="" placeholder="Enter PIN" />' +
-              '<button id="btnLogin" type="button" class="btn b1" style="width:100%;">Login &amp; Open</button>' +
+              '<button id="btnLogin" type="button" class="btn b1" style="width:100%;">2. Login &amp; Open App</button>' +
             '</div>' +
           '</div>';
         bindLoginEvents();
@@ -798,10 +968,14 @@
               '<div class="item-act"><button type="button" class="btn b1" onclick="act(\'genHubAi\')">Generate AI Summary</button><button type="button" class="btn b2" onclick="act(\'saveHubAiDpr\')">Add to Project DPR</button></div><div id="hubAiOut" class="item" style="display:none;"></div></div>';
           } else if (db.tab === 'shortcut') {
             var curUrl = getAppUrl();
-            main += '<div class="card"><h4>Mobile Shortcut, Direct Number Link Sender &amp; App Install</h4>' +
+            main += '<div class="card"><h4>Mobile Shortcut, Chrome App Install &amp; Offline Mode</h4>' +
+              '<div class="folder"><strong>Step 1: Chrome-ல் App Install (Data Off ஆனாலும் Offline-ல் வேலை செய்யும்)</strong>' +
+                '<div class="item">முதலில் Chrome Browser-ல் இந்த App-ஐ திறந்து <strong>Install App</strong> அழுத்தி Home Screen-ல் சேர்க்கவும்; அதன்பின் Mobile Number &amp; PIN போட்டால் Data Off ஆனாலும் எப்போதும் ஓபன் ஆகும்.</div>' +
+                '<div class="item-act"><button type="button" class="btn b2" onclick="triggerInstallApp()">Install App on Chrome Home Screen</button><button type="button" class="btn b5" onclick="copyCurrentAppLink()">Copy App Link for Chrome</button></div>' +
+              '</div>' +
               '<div class="row"><div><label>User Mobile Number</label><input id="inFwdPh" value="' + esc(db.forwardPhone || '') + '" placeholder="e.g. 9500203764" /></div><div><label>Hosted HTTPS App URL</label><input id="inShareUrl" value="' + esc(curUrl) + '" placeholder="https://..." /></div></div>' +
               '<div class="item-act"><button type="button" class="btn b2" onclick="act(\'sendLinkWaToNum\')">Send Link via WhatsApp to Number</button><button type="button" class="btn b1" onclick="act(\'sendLinkSmsToNum\')">Send Link via SMS to Number</button><button type="button" class="btn b5" onclick="act(\'saveShareUrl\')">Save Number &amp; Link</button></div>' +
-              '<div class="item"><strong>Android (Chrome):</strong> Chrome Menu -&gt; <strong>Add to Home screen</strong>. | <strong>iPhone (Safari):</strong> Share -&gt; <strong>Add to Home Screen</strong>.</div></div>';
+              '<div class="item"><strong>Android (Chrome):</strong> Chrome Menu (⋮) -&gt; <strong>Install app / Add to Home screen</strong>. | <strong>iPhone (Safari):</strong> Share -&gt; <strong>Add to Home Screen</strong>.</div></div>';
           } else if (db.tab === 'access' && isOwner) {
             main += '<div class="card"><h4>Yathum Company Profile &amp; Logo</h4><div class="row"><div><label>Company Name</label><input id="inCompNm" value="' + esc(db.company) + '" /></div><div><label>Place</label><input id="inCompPl" value="' + esc(db.place) + '" /></div></div><label>Company Logo</label><input type="file" accept="image/*" onchange="onLogo(this)" />' + imgHtml(db.logo, 'logo') + '<div><button type="button" class="btn b2" onclick="act(\'saveCompanyProfile\')">Save Company Profile</button></div></div>' +
               '<div class="card"><h4>Owner Access &amp; Users</h4><div class="row"><div><label>Name</label><input id="inUN" placeholder="Name" /></div><div><label>Role</label><select id="selUR"><option>Site Engineer</option><option>Office / Purchase</option><option>MD / Owner</option></select></div><div><label>Mobile</label><input id="inUP" placeholder="10-digit mobile" /></div><div><label>PIN</label><input id="inUPin" placeholder="4-digit PIN" /></div></div><button type="button" class="btn b2" onclick="act(\'addUser\')">+ Add User</button>' +
@@ -810,7 +984,7 @@
         }
 
         app.innerHTML =
-          '<div class="top"><div>' + imgHtml(db.logo, 'logo') + '<strong>' + esc(db.company) + '</strong> | ' + esc(u.name) + ' (' + esc(u.role) + ')</div><div><button type="button" class="btn b5" onclick="act(\'lock\')">Lock</button></div></div>' +
+          '<div class="top"><div>' + imgHtml(db.logo, 'logo') + '<strong>' + esc(db.company) + '</strong> | ' + esc(u.name) + ' (' + esc(u.role) + ') <span class="badge">' + (navigator.onLine === false ? 'Offline Mode (Saved)' : 'Offline Ready') + '</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;">' + (!isStandaloneApp ? '<button type="button" class="btn b2" onclick="triggerInstallApp()">Install App</button>' : '') + '<button type="button" class="btn b5" onclick="act(\'lock\')">Lock</button></div></div>' +
           '<div class="nav">' +
             '<button type="button" class="' + (!s && db.tab === 'projects' ? 'on' : '') + '" onclick="act(\'tab\',\'projects\')">Projects</button>' +
             (isOwner ? '<button type="button" class="' + (!s && db.tab === 'staff' ? 'on' : '') + '" onclick="act(\'tab\',\'staff\')">Staff &amp; Salary</button>' : '') +
@@ -1030,21 +1204,14 @@
         render();
       };
 
-      var qPhone = normalizePhone10(getQueryParam('u'));
+      var isInstallLink = getQueryParam('install') === '1';
+      var hintPhone = normalizePhone10(getQueryParam('ph') || getQueryParam('u'));
       var savedUid = getStorage(SESSION_KEY) || getStorage(BOUND_USER_KEY);
 
-      if (qPhone) {
-        var byPhone = db.users.find(function (x) { return normalizePhone10(x.phone) === qPhone; });
-        if (byPhone) {
-          db.uid = byPhone.id;
-          setStorage(BOUND_USER_KEY, byPhone.id);
-          setStorage(SESSION_KEY, byPhone.id);
-          saveDb();
-          render();
-        } else {
-          renderLoginScreen(qPhone);
-        }
-      } else if (savedUid) {
+      window.addEventListener('online', function () { try { if (currentUser()) render(); } catch (e) {} });
+      window.addEventListener('offline', function () { try { if (currentUser()) render(); } catch (e) {} });
+
+      if (savedUid && !isInstallLink) {
         var restored = db.users.find(function (x) { return x.id === savedUid; });
         if (restored) {
           db.uid = restored.id;
@@ -1055,10 +1222,10 @@
         } else {
           setStorage(SESSION_KEY, '');
           setStorage(BOUND_USER_KEY, '');
-          renderLoginScreen('');
+          renderLoginScreen(hintPhone);
         }
       } else {
-        renderLoginScreen('');
+        renderLoginScreen(hintPhone);
       }
     })();
   </script>
