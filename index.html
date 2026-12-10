@@ -2786,120 +2786,131 @@
     })();
   </script><script>
   (function () {
-    if (window.__yathumCleanTabMerge) return;
-    window.__yathumCleanTabMerge = true;
+    if (window.__yathumPart345CleanHub) return;
+    window.__yathumPart345CleanHub = true;
 
-    function buildMergedHub() {
+    function mountPart345Hub() {
       try {
-        if (document.getElementById("yathum-clean-merged-hub")) return;
+        if (document.getElementById("yathumPart345MergedHub")) return;
 
         var hub = document.createElement("div");
-        hub.id = "yathum-clean-merged-hub";
+        hub.id = "yathumPart345MergedHub";
         hub.style.cssText =
-          "margin:16px auto;max-width:1240px;padding:16px;border:2px solid #0f172a;border-radius:12px;background:#f8fafc;";
+          "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #1d4ed8;border-radius:10px;padding:14px;";
 
-        var topBar = document.createElement("div");
-        topBar.style.cssText =
-          "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #cbd5e1;";
+        var header = document.createElement("div");
+        header.style.cssText =
+          "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;";
 
-        var heading = document.createElement("strong");
-        heading.textContent = "Yathum Merged View (Part 3, Part 4 & Part 5)";
-        heading.style.cssText = "font-size:16px;color:#0f172a;";
-        topBar.appendChild(heading);
+        var title = document.createElement("strong");
+        title.textContent = "Yathum Merged Sections (Part 3, Part 4 & Part 5)";
+        title.style.cssText = "font-size:14px;color:#0f172a;";
+        header.appendChild(title);
 
-        var tabButtons = document.createElement("div");
-        tabButtons.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+        var tabBar = document.createElement("div");
+        tabBar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
 
-        var contentArea = document.createElement("div");
-        contentArea.style.cssText =
-          "padding:12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;min-height:120px;";
-
-        var labels = ["Part 3", "Part 4", "Part 5"];
-        var panels = [];
+        var bodyBox = document.createElement("div");
+        bodyBox.id = "yathumPart345Stage";
+        bodyBox.style.cssText =
+          "padding:10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;min-height:80px;";
 
         var allNodes = Array.prototype.slice.call(
-          document.querySelectorAll("section, article, fieldset, div, aside")
+          document.querySelectorAll("div, section, article, fieldset")
         );
 
-        for (var i = 0; i < labels.length; i++) {
-          var key = labels[i].toLowerCase();
-          var found = null;
+        function findSection(terms) {
+          var best = null;
+          var bestLen = Infinity;
+          for (var i = 0; i < allNodes.length; i++) {
+            var el = allNodes[i];
+            if (!el || el === hub || hub.contains(el)) continue;
+            if (el.tagName === "BODY" || el.tagName === "HTML") continue;
 
-          for (var j = 0; j < allNodes.length; j++) {
-            var node = allNodes[j];
-            if (!node || node === hub || hub.contains(node)) continue;
-            if (node.tagName === "BODY" || node.tagName === "HTML") continue;
+            var txt = (el.innerText || el.textContent || "").trim();
+            if (txt.length < 25 || txt.length > 60000) continue;
 
-            var txt = (node.innerText || node.textContent || "").trim();
-            if (txt.length < 20 || txt.length > 60000) continue;
+            var head = el.querySelector("h1, h2, h3, h4, h5, legend, strong");
+            var headTxt = head ? (head.innerText || head.textContent || "").toLowerCase() : "";
+            var attrTxt = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
 
-            var head = node.querySelector("h1, h2, h3, h4, h5, legend, .panel-title, .card-header");
-            var headTxt = head ? (head.innerText || head.textContent || "").trim().toLowerCase() : "";
-            var idCls = ((node.id || "") + " " + (typeof node.className === "string" ? node.className : "")).toLowerCase();
-
-            if (headTxt.indexOf(key) !== -1 || idCls.indexOf("part" + (i + 3)) !== -1 || idCls.indexOf("part-" + (i + 3)) !== -1) {
-              if (!found || txt.length < (found.innerText || found.textContent || "").trim().length) {
-                found = node;
+            var matched = false;
+            for (var t = 0; t < terms.length; t++) {
+              var term = terms[t];
+              if (headTxt.indexOf(term) !== -1 || attrTxt.indexOf(term) !== -1 || txt.slice(0, 120).toLowerCase().indexOf(term) !== -1) {
+                matched = true;
+                break;
               }
             }
-          }
 
-          panels.push({
-            label: labels[i],
-            element: found
-          });
+            if (matched && txt.length < bestLen) {
+              bestLen = txt.length;
+              best = el;
+            }
+          }
+          return best;
         }
 
-        function showTab(index) {
-          var btns = tabButtons.querySelectorAll("button");
-          for (var b = 0; b < btns.length; b++) {
-            var active = b === index;
-            btns[b].style.background = active ? "#0f172a" : "#ffffff";
-            btns[b].style.color = active ? "#ffffff" : "#0f172a";
+        var p3Existing = document.getElementById("yathumPart3Panel") || findSection(["part-3", "part 3", "வாஸ்து காலண்டர்"]);
+        var p4Existing = findSection(["part-4", "part 4", "part4"]);
+        var p5Existing = findSection(["part-5", "part 5", "part5"]);
+
+        var tabs = [
+          { label: "Part 3 (Add-On & Tools)", el: p3Existing },
+          { label: "Part 4", el: p4Existing },
+          { label: "Part 5", el: p5Existing }
+        ];
+
+        function openTab(idx) {
+          var buttons = tabBar.querySelectorAll("button");
+          for (var b = 0; b < buttons.length; b++) {
+            var active = b === idx;
+            buttons[b].style.background = active ? "#1d4ed8" : "#ffffff";
+            buttons[b].style.color = active ? "#ffffff" : "#0f172a";
           }
 
-          contentArea.innerHTML = "";
-          var chosen = panels[index];
-          if (chosen && chosen.element) {
-            chosen.element.style.display = "block";
-            contentArea.appendChild(chosen.element);
+          bodyBox.innerHTML = "";
+          var chosen = tabs[idx];
+          if (chosen && chosen.el) {
+            chosen.el.style.display = "block";
+            bodyBox.appendChild(chosen.el);
           } else {
-            contentArea.innerHTML =
-              '<p style="margin:0;color:#475569;">' +
+            bodyBox.innerHTML =
+              "<div style='font-size:12px;color:#475569;'>" +
               (chosen ? chosen.label : "Section") +
-              " பேனல் இந்தப் பக்கத்தில் தனித்தனியாகக் கிடைக்கவில்லை.</p>";
+              " இந்தப் பக்கத்தில் தனித்தனியாகக் கிடைக்கவில்லை (அல்லது வேறு பெயரில் உள்ளது).</div>";
           }
         }
 
-        for (var k = 0; k < panels.length; k++) {
-          (function (idx) {
+        for (var k = 0; k < tabs.length; k++) {
+          (function (index) {
             var btn = document.createElement("button");
             btn.type = "button";
-            btn.textContent = panels[idx].label + " Panel";
+            btn.textContent = tabs[index].label;
             btn.style.cssText =
-              "padding:7px 14px;border:1px solid #0f172a;border-radius:7px;cursor:pointer;font-weight:600;font-size:13px;";
+              "padding:6px 12px;border:1px solid #1d4ed8;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;";
             btn.addEventListener("click", function () {
-              showTab(idx);
+              openTab(index);
             });
-            tabButtons.appendChild(btn);
+            tabBar.appendChild(btn);
           })(k);
         }
 
-        topBar.appendChild(tabButtons);
-        hub.appendChild(topBar);
-        hub.appendChild(contentArea);
+        header.appendChild(tabBar);
+        hub.appendChild(header);
+        hub.appendChild(bodyBox);
         document.body.appendChild(hub);
 
-        showTab(0);
-      } catch (e) {}
+        openTab(0);
+      } catch (err) {}
     }
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
-        setTimeout(buildMergedHub, 200);
+        setTimeout(mountPart345Hub, 200);
       }, { once: true });
     } else {
-      setTimeout(buildMergedHub, 200);
+      setTimeout(mountPart345Hub, 200);
     }
   })();
 </script></html>
