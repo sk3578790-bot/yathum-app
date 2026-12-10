@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yathum Engineering & Constructions — V38+ Field, UPD, Camera & Weekly Report</title>
+  <title>Yathum Engineering & Constructions — V38+ UPD, NoteCam & Weekly Report</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -115,7 +115,7 @@
 
     .container { max-width: 1320px; margin: 18px auto; padding: 0 16px; }
 
-    /* 6-Card Setup */
+    /* 6-Card Setup Grid */
     .six-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
@@ -173,10 +173,37 @@
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.ok { background: #dcfce7; color: #166534; }
     .badge.owner { background: #ede9fe; color: #5b21b6; }
+    .badge.upd { background: #e0f2fe; color: #075985; }
+
+    /* NoteCam Box */
+    .notecam-box {
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .notecam-stamp {
+      background: rgba(13, 37, 63, 0.92);
+      color: #fff;
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+    video, canvas.cam-preview {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      background: #0f172a;
+      margin-top: 8px;
+      object-fit: cover;
+    }
 
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 10px;
       margin-top: 8px;
     }
@@ -184,36 +211,21 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
-      background: #0f172a;
+      background: #fff;
     }
     .photo-card img {
       width: 100%;
-      height: 110px;
+      height: 105px;
       object-fit: cover;
       display: block;
     }
-    .photo-stamp {
-      background: rgba(15, 23, 42, 0.92);
-      color: #f8fafc;
+    .photo-meta {
       font-size: 10px;
-      padding: 5px 7px;
-      line-height: 1.3;
-    }
-
-    .camera-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      color: var(--muted);
+      padding: 6px;
       background: #f8fafc;
-      margin-bottom: 12px;
+      line-height: 1.35;
     }
-    video {
-      width: 100%;
-      max-height: 240px;
-      border-radius: 8px;
-      background: #000;
-    }
-
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 
     /* Modal */
@@ -270,18 +282,18 @@
   <div id="loginView" class="auth-wrap">
     <div class="auth-card">
       <div class="auth-title">YATHUM CONSTRUCTIONS</div>
-      <div class="auth-sub">Project, Client UPD, NoteCam Photos, Weekly Report & Access Portal</div>
+      <div class="auth-sub">V38+ Project, Client UPD, NoteCam, Weekly Report & Access Portal</div>
 
       <div class="hint-box">
-        <strong>Owner Login:</strong> Mobile <code>9876543210</code> | PIN <code>1234</code><br/>
-        <strong>Site Engineer Login:</strong> Mobile <code>9876543211</code> | PIN <code>2222</code> (or <code>9876543212</code> / <code>3333</code>)
+        <strong>Owner Login:</strong> Mobile: <code>9876543210</code> | PIN: <code>1234</code><br/>
+        <strong>Site Engineer Login:</strong> Mobile: <code>9876543211</code> | PIN: <code>2222</code> (or <code>9876543212</code> / <code>3333</code>)
       </div>
 
       <form id="loginForm">
         <label for="loginRole">Role</label>
         <select id="loginRole">
-          <option value="Owner">Owner / Admin (Full Control)</option>
-          <option value="Site Engineer">Site Engineer (Live Photos, UPD & Weekly Report)</option>
+          <option value="Owner">Owner / Admin (Full Access)</option>
+          <option value="Site Engineer">Site Engineer (NoteCam, Weekly Report & Updates)</option>
         </select>
 
         <label for="loginMobile">Mobile Number</label>
@@ -308,7 +320,6 @@
           <span class="dot offline" id="syncDot"></span>
           <span id="syncText">Local Mode (Sync Ready)</span>
         </span>
-        <button class="btn-outline btn-sm" onclick="shareSummary('Portal Snapshot')">Share</button>
         <button class="btn-outline btn-sm" onclick="syncNow()">Online Update / Sync</button>
         <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
       </div>
@@ -338,35 +349,35 @@
         <div class="setup-card" onclick="switchTab('clients')">
           <div class="setup-label">4. Client & UPD Details</div>
           <div id="cardClientCount" class="setup-val" style="color:var(--info);">0</div>
-          <div id="cardUpdCount" class="setup-sub">0 UPD entries</div>
+          <div class="setup-sub">Clients, plots & UPD notes</div>
         </div>
 
         <div class="setup-card" onclick="switchTab('warrant')">
           <div class="setup-label">5. Pick-up Warrant / Return</div>
           <div id="cardWarrantCount" class="setup-val" style="color:var(--accent);">0</div>
-          <div class="setup-sub">Pick-up & return records</div>
+          <div class="setup-sub">Pick-up & return tracking</div>
         </div>
 
-        <div class="setup-card" onclick="switchTab('engineer')">
-          <div class="setup-label">6. Site Engineers & Live Feed</div>
-          <div id="cardEngineerCount" class="setup-val">0</div>
-          <div id="cardUpdateCount" class="setup-sub">0 site photo updates</div>
+        <div class="setup-card" onclick="switchTab('weekly')">
+          <div class="setup-label">6. NoteCam & Weekly Reports</div>
+          <div id="cardWeeklyCount" class="setup-val">0</div>
+          <div id="cardUpdateCount" class="setup-sub">0 NoteCam photos</div>
         </div>
       </div>
 
       <!-- Navigation Tabs -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="projects" onclick="switchTab('projects')">Projects & Budget</button>
+        <button class="tab-btn active" data-tab="projects" onclick="switchTab('projects')">Projects & Budgets</button>
         <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">Client & UPD</button>
-        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">NoteCam Photos & Live Feed</button>
-        <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">Weekly Report</button>
+        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">NoteCam Site Photos</button>
+        <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">Weekly Report Submit</button>
         <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">Pick-up Warrant / Return</button>
-        <button class="tab-btn owner-only" data-tab="access" onclick="switchTab('access')">Access Control</button>
+        <button class="tab-btn owner-only" data-tab="access" onclick="switchTab('access')">Owner & Engineer Access</button>
         <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">AI Assistant</button>
         <button class="tab-btn" data-tab="sync" onclick="switchTab('sync')">Online Sync</button>
       </div>
 
-      <!-- TAB 1: Projects & Budget -->
+      <!-- TAB 1: Projects, Budgets & Contracts -->
       <section id="tab-projects" class="tab-panel">
         <div class="grid-2">
           <div class="card owner-only">
@@ -395,8 +406,8 @@
               <label for="pEngineer">Assigned Site Engineer(s)</label>
               <input id="pEngineer" type="text" placeholder="e.g. Arun" required />
 
-              <label for="pVastu">Vastu & Site Specifications</label>
-              <textarea id="pVastu" rows="2" placeholder="East/North facing, portico & passage right, staircase left, Vastu notes..."></textarea>
+              <label for="pUpd">UPD (Confirmed / Updated Notes & Vastu)</label>
+              <textarea id="pUpd" rows="2" placeholder="e.g. UPD: Client confirmed portico right, staircase left, ground floor + parapet, Vastu verified..."></textarea>
 
               <div class="actions">
                 <button type="submit" class="btn-accent" id="projSaveBtn">Save Project</button>
@@ -415,25 +426,8 @@
       <!-- TAB 2: Client & UPD -->
       <section id="tab-clients" class="tab-panel hidden">
         <div class="grid-2">
-          <div class="card">
-            <div class="card-title">Client UPD (Payment / Receipt / Progress Update)</div>
-            <form id="updForm">
-              <label for="updClientSelect">Select Client</label>
-              <select id="updClientSelect"></select>
-
-              <label for="updAmount">UPD Amount Received (₹)</label>
-              <input id="updAmount" type="number" min="0" placeholder="e.g. 200000" required />
-
-              <label for="updDate">UPD / Receipt Date</label>
-              <input id="updDate" type="date" required />
-
-              <label for="updNote">UPD Remarks / Stage</label>
-              <input id="updNote" type="text" placeholder="e.g. Lintel stage advance received via UPI/Bank" required />
-
-              <button type="submit" class="btn-success full">Submit Client UPD</button>
-            </form>
-
-            <div class="card-title" style="margin-top:18px;" id="clientFormTitle">Add / Edit Client Record</div>
+          <div class="card owner-only">
+            <div class="card-title" id="clientFormTitle">Add / Update Client & UPD</div>
             <form id="clientForm">
               <input type="hidden" id="editClientId" />
               <label for="cName">Client Name</label>
@@ -445,8 +439,18 @@
               <label for="cPlot">Plot Size & Structure</label>
               <input id="cPlot" type="text" placeholder="e.g. 27' x 41' (Ground Floor + Parapet)" required />
 
-              <label for="cVastu">Vastu & Client Notes</label>
-              <textarea id="cVastu" rows="2" placeholder="Vastu details, elevation, kitchen/bath specs..."></textarea>
+              <label for="cReceiptDate">Last Receipt Date</label>
+              <input id="cReceiptDate" type="date" required />
+
+              <label for="cUpdStatus">UPD Status</label>
+              <select id="cUpdStatus">
+                <option value="UPD Confirmed">UPD Confirmed</option>
+                <option value="UPD Pending">UPD Pending</option>
+                <option value="UPD Revised">UPD Revised</option>
+              </select>
+
+              <label for="cUpdNotes">UPD Details (Client Updates, Vastu & Specs)</label>
+              <textarea id="cUpdNotes" rows="3" placeholder="Client UPD remarks, Vastu directions, granite/cabinet specs..."></textarea>
 
               <div class="actions">
                 <button type="submit" class="btn-primary" id="clientSaveBtn">Save Client</button>
@@ -456,81 +460,84 @@
           </div>
 
           <div class="card">
-            <div class="card-title">Clients & UPD History</div>
+            <div class="card-title">Client & UPD Directory</div>
             <div id="clientList"></div>
-            <div class="card-title" style="margin-top:14px;">Recent UPD Log</div>
-            <div id="updLogList"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: NoteCam Photos & Live Feed -->
+      <!-- TAB 3: NoteCam Site Photos & Updates -->
       <section id="tab-engineer" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">Site Engineer — Direct Camera (NoteCam Stamp) & Photo Upload</div>
+            <div class="card-title">NoteCam — Direct Camera Capture & Site Update</div>
             <form id="engForm">
               <label for="engName">Site Engineer Name</label>
               <input id="engName" type="text" placeholder="e.g. Arun" required />
 
               <label for="engSite">Project / Site</label>
-              <select id="engSite"></select>
+              <select id="engSite" onchange="updateNoteCamStampPreview()"></select>
 
-              <label for="engLocation">Site Location / Stamp Note (Optional)</label>
-              <input id="engLocation" type="text" placeholder="e.g. Ground Floor Column / North Wall" />
+              <label for="engLocation">Location / Geo Note (NoteCam Stamp)</label>
+              <input id="engLocation" type="text" placeholder="e.g. Site Zone A - Foundation / Lintel" oninput="updateNoteCamStampPreview()" />
 
-              <label for="engNote">Live Site Update</label>
-              <textarea id="engNote" rows="2" placeholder="Work completed today, materials, site status..." required></textarea>
+              <label for="engNote">Site Progress Update</label>
+              <textarea id="engNote" rows="2" placeholder="Work progress, masonry, materials..." oninput="updateNoteCamStampPreview()" required></textarea>
 
-              <div class="camera-box">
-                <div class="row-between" style="margin-bottom:8px;">
-                  <strong style="font-size:12px;">Direct Camera Capture (with Date/Time/Site Stamp)</strong>
-                  <div class="actions" style="margin-top:0;">
-                    <button type="button" class="btn-primary btn-sm" onclick="startCamera()">Open Camera</button>
-                    <button type="button" class="btn-accent btn-sm" onclick="captureStampedPhoto()">Snap Photo</button>
-                    <button type="button" class="btn-outline btn-sm" onclick="stopCamera()">Stop</button>
-                  </div>
+              <!-- Direct Camera Capture + NoteCam Stamp -->
+              <div class="notecam-box">
+                <div style="font-size:12px; font-weight:800; color:var(--primary);">Direct Camera Capture (NoteCam Stamp)</div>
+                <div class="actions" style="margin-top:6px;">
+                  <button type="button" class="btn-primary btn-sm" onclick="openLiveCamera()">Open Live Camera</button>
+                  <button type="button" class="btn-accent btn-sm" onclick="snapNoteCamPhoto()">Capture Stamped Photo</button>
+                  <button type="button" class="btn-outline btn-sm" onclick="stopLiveCamera()">Stop Camera</button>
                 </div>
-                <video id="camVideo" autoplay playsinline></video>
-                <canvas id="camCanvas" class="hidden"></canvas>
+
+                <label for="engCameraInput" style="margin-top:10px;">Or Capture Directly via Device Camera</label>
+                <input id="engCameraInput" type="file" accept="image/*" capture="environment" multiple onchange="handleCameraFileInput(this.files)" />
+
+                <video id="cameraVideo" class="hidden" autoplay playsinline></video>
+                <canvas id="cameraCanvas" class="hidden"></canvas>
+
+                <div id="noteCamStampPreview" class="notecam-stamp">
+                  <strong>NOTECAM STAMP PREVIEW</strong><br/>
+                  Project: - | Engineer: - | Time: Live on capture
+                </div>
+
+                <div id="stagedPhotosGrid" class="photo-grid"></div>
               </div>
 
-              <label for="engPhotos">Or Choose Existing Photos (Auto-Stamped)</label>
-              <input id="engPhotos" type="file" accept="image/*" capture="environment" multiple />
-
-              <div id="stagedPhotosPreview" class="photo-grid" style="margin-bottom:12px;"></div>
-
-              <button type="submit" class="btn-primary full">Post Live Update & Photos</button>
+              <button type="submit" class="btn-success full">Post Site Update & Stamped Photos</button>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title">Live Site Engineer Photo Feed</div>
+            <div class="card-title">Live NoteCam Site Feed</div>
             <div id="engFeed"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: Weekly Report -->
+      <!-- TAB 4: Weekly Report Submit -->
       <section id="tab-weekly" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">Submit Weekly Site Report</div>
+            <div class="card-title">Submit Weekly Report</div>
             <form id="weeklyForm">
               <label for="wkProject">Project / Site</label>
               <select id="wkProject"></select>
 
-              <label for="wkEngineer">Submitted By (Site Engineer)</label>
-              <input id="wkEngineer" type="text" placeholder="e.g. Arun" required />
+              <label for="wkWeekLabel">Week / Period</label>
+              <input id="wkWeekLabel" type="text" placeholder="e.g. Week 2 (Dec 04 - Dec 10, 2026)" required />
 
-              <label for="wkWeek">Week / Period</label>
-              <input id="wkWeek" type="text" placeholder="e.g. Week 2 — Dec 2026" required />
+              <label for="wkSubmittedBy">Submitted By (Engineer / Owner)</label>
+              <input id="wkSubmittedBy" type="text" placeholder="e.g. Arun" required />
 
-              <label for="wkLabor">Mason & Labor Count</label>
-              <input id="wkLabor" type="text" placeholder="e.g. 2 Masons, 4 Helpers" required />
+              <label for="wkMasonCount">Masons & Labor Count</label>
+              <input id="wkMasonCount" type="text" placeholder="e.g. 2 Masons + 4 Helpers" required />
 
-              <label for="wkSummary">Weekly Work Done & Pending Items</label>
-              <textarea id="wkSummary" rows="4" placeholder="Completed masonry/plastering/slab work, materials used, next week plan..." required></textarea>
+              <label for="wkWorkSummary">Work Completed & Next Week Plan</label>
+              <textarea id="wkWorkSummary" rows="3" placeholder="Completed works, material usage, pending items, next week plan..." required></textarea>
 
               <button type="submit" class="btn-accent full">Submit Weekly Report</button>
             </form>
@@ -630,12 +637,12 @@
       <!-- TAB 7: AI Assistant -->
       <section id="tab-ai" class="tab-panel hidden">
         <div class="card">
-          <div class="card-title">AI Project, UPD, Weekly Report & Site Briefing</div>
+          <div class="card-title">AI Project, UPD, Weekly Report & Site Briefing Assistant</div>
           <label for="aiPromptInput">Custom AI Instruction (Optional)</label>
-          <input id="aiPromptInput" type="text" placeholder="e.g. Highlight UPD receipts, weekly report progress, and pending warrants" />
+          <input id="aiPromptInput" type="text" placeholder="e.g. Summarize UPD status, weekly reports, balances, and pending warrants" />
           <div class="actions">
             <button type="button" class="btn-ai" onclick="runAISummary()">Generate AI Briefing</button>
-            <button type="button" class="btn-outline" onclick="shareSummary('AI Briefing')">Share Briefing</button>
+            <button type="button" class="btn-outline" onclick="shareTextContent(document.getElementById('aiOutputBox').textContent)">Share Briefing</button>
           </div>
           <div id="aiOutputBox" class="ai-output hidden"></div>
         </div>
@@ -668,31 +675,43 @@
           <span class="badge owner" id="modalBadge">Project</span>
           <h2 id="modalProjTitle" style="font-size:19px; color:var(--primary); margin-top:6px;"></h2>
         </div>
-        <div class="actions" style="margin-top:0;">
+        <div class="actions">
           <button class="btn-accent btn-sm" id="modalShareBtn">Share Project</button>
           <button class="btn-outline btn-sm" onclick="closeProjectModal()">Close</button>
         </div>
       </div>
 
       <div class="detail-grid">
-        <div class="detail-box"><div class="k">Total Budget</div><div class="v" id="modalBudget">₹0</div></div>
-        <div class="detail-box"><div class="k">Amount Taken</div><div class="v" style="color:var(--success);" id="modalTaken">₹0</div></div>
-        <div class="detail-box"><div class="k">Balance Amount</div><div class="v" style="color:var(--danger);" id="modalBalance">₹0</div></div>
-        <div class="detail-box"><div class="k">Engineer(s)</div><div class="v" style="font-size:13px;" id="modalEngineer">-</div></div>
+        <div class="detail-box">
+          <div class="k">Total Budget</div>
+          <div class="v" id="modalBudget">₹0</div>
+        </div>
+        <div class="detail-box">
+          <div class="k">Amount Taken</div>
+          <div class="v" style="color:var(--success);" id="modalTaken">₹0</div>
+        </div>
+        <div class="detail-box">
+          <div class="k">Balance Amount</div>
+          <div class="v" style="color:var(--danger);" id="modalBalance">₹0</div>
+        </div>
+        <div class="detail-box">
+          <div class="k">Assigned Engineer(s)</div>
+          <div class="v" style="font-size:13px;" id="modalEngineer">-</div>
+        </div>
       </div>
 
       <div class="card" style="margin-bottom:12px;">
-        <div class="card-title">Client, UPD & Vastu Details</div>
-        <div id="modalClientVastu" style="font-size:13px;"></div>
+        <div class="card-title">Client & UPD Details</div>
+        <div id="modalClientUpd" style="font-size:13px;"></div>
       </div>
 
       <div class="card" style="margin-bottom:12px;">
-        <div class="card-title">NoteCam Site Photos & Updates</div>
+        <div class="card-title">NoteCam Site Updates & Photos</div>
         <div id="modalUpdates"></div>
       </div>
 
       <div class="card" style="margin-bottom:12px;">
-        <div class="card-title">Weekly Reports</div>
+        <div class="card-title">Weekly Reports for This Project</div>
         <div id="modalWeekly"></div>
       </div>
 
@@ -704,11 +723,11 @@
   </div>
 
   <script>
-    const DB_KEY = "yathum_v38_nc_upd_wk_v1";
-    const SESSION_KEY = "yathum_v38_nc_upd_wk_session_v1";
+    const DB_KEY = "yathum_v38_notecam_upd_v1";
+    const SESSION_KEY = "yathum_v38_notecam_session_v1";
 
-    let camStream = null;
-    let stagedPhotos = [];
+    let cameraStream = null;
+    let stagedNoteCamPhotos = [];
 
     const initialData = {
       apiUrl: "",
@@ -729,7 +748,7 @@
           total: 2400000,
           taken: 1100000,
           engineer: "Arun",
-          vastu: "East facing plot, portico & passage right, staircase left, ground floor + parapet."
+          upd: "UPD Confirmed: Portico & passage on right, staircase on left, ground floor + parapet, Vastu checked."
         },
         {
           id: "p2",
@@ -739,7 +758,7 @@
           total: 2650000,
           taken: 1350000,
           engineer: "Praveen",
-          vastu: "North facing plot, wooden windows, aluminum cabinets, Vastu-compliant layout."
+          upd: "UPD Confirmed: Aluminum cabinets, wooden windows, black granite kitchen countertop."
         }
       ],
       clients: [
@@ -748,23 +767,18 @@
           name: "Kumar",
           phone: "9840011122",
           plot: "27' x 41' (Ground Floor + Parapet)",
-          vastu: "Portico & passage right, staircase left, black granite countertop."
+          receiptDate: "2026-12-05",
+          updStatus: "UPD Confirmed",
+          updNotes: "Portico & passage right, staircase left, East facing Vastu verified."
         },
         {
           id: "c2",
           name: "Karthik",
           phone: "9840033344",
           plot: "28' x 40' (Ground Floor)",
-          vastu: "North entry, aluminum cabinets, decorative bathroom accent wall."
-        }
-      ],
-      upds: [
-        {
-          id: "upd1",
-          clientName: "Kumar",
-          amount: 1100000,
-          date: "2026-12-05",
-          note: "Initial & masonry UPD received"
+          receiptDate: "2026-12-08",
+          updStatus: "UPD Confirmed",
+          updNotes: "North entry, aluminum cabinets, wooden windows, accent wall tile."
         }
       ],
       updates: [
@@ -772,7 +786,8 @@
           id: "u1",
           engineer: "Arun",
           site: "Kumar Residence - 27'x41' Ground Floor",
-          note: "Brickwork 70% completed. Lintel beam work scheduled.",
+          location: "Main Wall & Lintel",
+          note: "Brickwork 70% completed. Ready for lintel beam.",
           time: "Today, 11:30 AM",
           photos: []
         }
@@ -781,11 +796,10 @@
         {
           id: "wk1",
           project: "Kumar Residence - 27'x41' Ground Floor",
-          engineer: "Arun",
-          week: "Week 1 — Dec 2026",
-          labor: "2 Masons, 4 Helpers",
-          summary: "Foundation & plinth beam completed; wall masonry in progress.",
-          submittedAt: "2026-12-07"
+          weekLabel: "Week 1 (Nov 27 - Dec 03, 2026)",
+          submittedBy: "Arun",
+          masonCount: "2 Masons + 4 Helpers",
+          summary: "Foundation & plinth beam completed. Brickwork started on right passage."
         }
       ],
       warrants: [
@@ -834,7 +848,19 @@
       }[m]));
     }
 
-    // Auth
+    async function shareTextContent(text) {
+      if (!text) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Yathum Engineering & Constructions", text });
+          return;
+        } catch (_) {}
+      }
+      navigator.clipboard?.writeText(text);
+      alert("Details copied to clipboard for sharing.");
+    }
+
+    // Login & Access Verification
     document.getElementById("loginForm").addEventListener("submit", e => {
       e.preventDefault();
       const role = document.getElementById("loginRole").value;
@@ -872,7 +898,7 @@
     });
 
     function logout() {
-      stopCamera();
+      stopLiveCamera();
       localStorage.removeItem(SESSION_KEY);
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
@@ -886,10 +912,10 @@
       if (!isOwner) {
         const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab;
         if (activeTab === "access") switchTab("projects");
-        const engName = document.getElementById("engName");
-        const wkEng = document.getElementById("wkEngineer");
-        if (engName && !engName.value) engName.value = session.name;
-        if (wkEng && !wkEng.value) wkEng.value = session.name;
+        const engNameInput = document.getElementById("engName");
+        if (engNameInput && !engNameInput.value) engNameInput.value = session.name;
+        const wkByInput = document.getElementById("wkSubmittedBy");
+        if (wkByInput && !wkByInput.value) wkByInput.value = session.name;
       }
     }
 
@@ -907,6 +933,7 @@
       document.getElementById("ownerMobileInput").value = db.access.owner.mobile;
       document.getElementById("ownerPinInput").value = db.access.owner.pin;
       render();
+      updateNoteCamStampPreview();
     }
 
     function switchTab(name) {
@@ -914,29 +941,7 @@
       if (name === "access" && s?.role !== "Owner") return;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
-    }
-
-    // Share Helper
-    function shareText(title, body) {
-      const fullText = `${title}\n${body}`;
-      if (navigator.share) {
-        navigator.share({ title, text: fullText }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(fullText);
-        alert("Summary copied to clipboard for sharing.");
-      }
-    }
-
-    function shareSummary(label) {
-      const db = loadDB();
-      const totalBudget = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
-      const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
-      const body = [
-        `Budgets: ${db.projects.length} | Total Budget: ${fmtINR(totalBudget)} | Amount Taken: ${fmtINR(totalTaken)}`,
-        `Clients: ${db.clients.length} | UPDs: ${db.upds.length}`,
-        `Site Updates: ${db.updates.length} | Weekly Reports: ${db.weeklyReports.length} | Warrants/Returns: ${db.warrants.length}`
-      ].join("\n");
-      shareText(`Yathum Constructions — ${label}`, body);
+      if (name === "engineer") updateNoteCamStampPreview();
     }
 
     // Projects CRUD
@@ -952,7 +957,7 @@
         total: Number(document.getElementById("pTotal").value || 0),
         taken: Number(document.getElementById("pTaken").value || 0),
         engineer: document.getElementById("pEngineer").value.trim(),
-        vastu: document.getElementById("pVastu").value.trim()
+        upd: document.getElementById("pUpd").value.trim()
       };
       if (editId) {
         const i = db.projects.findIndex(x => x.id === editId);
@@ -975,7 +980,7 @@
       document.getElementById("pTotal").value = p.total;
       document.getElementById("pTaken").value = p.taken;
       document.getElementById("pEngineer").value = p.engineer;
-      document.getElementById("pVastu").value = p.vastu || "";
+      document.getElementById("pUpd").value = p.upd || "";
       document.getElementById("projFormTitle").textContent = "Edit Project & Budget";
       document.getElementById("projSaveBtn").textContent = "Update Project";
       document.getElementById("projCancelBtn").classList.remove("hidden");
@@ -998,33 +1003,93 @@
       document.getElementById("projCancelBtn").classList.add("hidden");
     }
 
-    // Client UPD & Client CRUD
-    document.getElementById("updForm").addEventListener("submit", e => {
-      e.preventDefault();
+    function shareProjectSummary(id) {
       const db = loadDB();
-      const clientName = document.getElementById("updClientSelect").value;
-      const amount = Number(document.getElementById("updAmount").value || 0);
-      const date = document.getElementById("updDate").value;
-      const note = document.getElementById("updNote").value.trim();
+      const p = db.projects.find(x => x.id === id);
+      if (!p) return;
+      const bal = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
+      const text = [
+        "YATHUM ENGINEERING & CONSTRUCTIONS",
+        `Project: ${p.title}`,
+        `Client: ${p.client} | Engineer: ${p.engineer}`,
+        `Budget: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(bal)}`,
+        `UPD: ${p.upd || "-"}`
+      ].join("\n");
+      shareTextContent(text);
+    }
 
-      db.upds.unshift({
-        id: "upd_" + Date.now(),
-        clientName,
-        amount,
-        date,
-        note
-      });
+    // Full Project Detail Modal
+    function openProjectDetail(id) {
+      const db = loadDB();
+      const p = db.projects.find(x => x.id === id);
+      if (!p) return;
 
-      // Also add amount to matching project taken amount if client matches
-      const proj = db.projects.find(p => p.client.toLowerCase() === (clientName || "").toLowerCase());
-      if (proj) {
-        proj.taken = Number(proj.taken || 0) + amount;
+      const balance = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
+      const matchedClient = db.clients.find(c => c.name.toLowerCase() === (p.client || "").toLowerCase());
+      const projUpdates = db.updates.filter(u => u.site === p.title);
+      const projWeekly = db.weeklyReports.filter(w => w.project === p.title);
+      const projWarrants = db.warrants.filter(w => w.project === p.title);
+
+      document.getElementById("modalBadge").textContent = p.type;
+      document.getElementById("modalProjTitle").textContent = p.title;
+      document.getElementById("modalBudget").textContent = fmtINR(p.total);
+      document.getElementById("modalTaken").textContent = fmtINR(p.taken);
+      document.getElementById("modalBalance").textContent = fmtINR(balance);
+      document.getElementById("modalEngineer").textContent = p.engineer || "-";
+      document.getElementById("modalShareBtn").onclick = () => shareProjectSummary(p.id);
+
+      document.getElementById("modalClientUpd").innerHTML = `
+        <div><strong>Client:</strong> ${esc(p.client)} ${matchedClient ? `• <strong>Phone:</strong> ${esc(matchedClient.phone)} • <strong>Plot:</strong> ${esc(matchedClient.plot)} • <strong>UPD Status:</strong> ${esc(matchedClient.updStatus || "UPD Confirmed")}` : ""}</div>
+        <div style="margin-top:6px;"><strong>UPD Notes:</strong> ${esc(p.upd || matchedClient?.updNotes || "No UPD notes yet.")}</div>
+      `;
+
+      document.getElementById("modalUpdates").innerHTML = projUpdates.length
+        ? projUpdates.map(u => `
+          <div class="list-item">
+            <div class="row-between"><strong>${esc(u.engineer)} • ${esc(u.location || "Site")}</strong><span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span></div>
+            <p style="font-size:13px; margin-top:4px;">${esc(u.note)}</p>
+            ${u.photos?.length ? `<div class="photo-grid">${u.photos.map(ph => `
+              <div class="photo-card">
+                <img src="${ph.dataUrl}" alt="NoteCam Photo" />
+                <div class="photo-meta">${esc(ph.stamp || "")}</div>
+              </div>
+            `).join("")}</div>` : ""}
+          </div>
+        `).join("")
+        : "<p style='font-size:13px; color:var(--muted);'>No NoteCam updates for this project yet.</p>";
+
+      document.getElementById("modalWeekly").innerHTML = projWeekly.length
+        ? projWeekly.map(w => `
+          <div class="list-item">
+            <div class="row-between"><strong>${esc(w.weekLabel)}</strong><span class="badge ok">${esc(w.submittedBy)}</span></div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Labor: ${esc(w.masonCount)}</div>
+            <p style="font-size:13px; margin-top:4px;">${esc(w.summary)}</p>
+          </div>
+        `).join("")
+        : "<p style='font-size:13px; color:var(--muted);'>No weekly reports submitted for this project yet.</p>";
+
+      document.getElementById("modalWarrants").innerHTML = projWarrants.length
+        ? projWarrants.map(w => `
+          <div class="list-item">
+            <div class="row-between">
+              <div><span class="badge ${w.type === "Return" ? "warn" : ""}">${esc(w.type)}</span> <strong style="margin-left:6px;">${esc(w.item)}</strong> (${esc(w.qty)})</div>
+              <span class="badge ${w.status === "Completed" ? "ok" : "warn"}">${esc(w.status)}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Handled By: ${esc(w.person)}</div>
+          </div>
+        `).join("")
+        : "<p style='font-size:13px; color:var(--muted);'>No pick-up warrants or returns linked to this project.</p>";
+
+      document.getElementById("projectDetailModal").classList.remove("hidden");
+    }
+
+    function closeProjectModal(ev) {
+      if (!ev || ev.target.id === "projectDetailModal") {
+        document.getElementById("projectDetailModal").classList.add("hidden");
       }
+    }
 
-      saveDB(db);
-      e.target.reset();
-    });
-
+    // Clients & UPD CRUD
     document.getElementById("clientForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
@@ -1034,7 +1099,9 @@
         name: document.getElementById("cName").value.trim(),
         phone: document.getElementById("cPhone").value.trim(),
         plot: document.getElementById("cPlot").value.trim(),
-        vastu: document.getElementById("cVastu").value.trim()
+        receiptDate: document.getElementById("cReceiptDate").value,
+        updStatus: document.getElementById("cUpdStatus").value,
+        updNotes: document.getElementById("cUpdNotes").value.trim()
       };
       if (editId) {
         const i = db.clients.findIndex(x => x.id === editId);
@@ -1053,10 +1120,13 @@
       document.getElementById("cName").value = c.name;
       document.getElementById("cPhone").value = c.phone;
       document.getElementById("cPlot").value = c.plot;
-      document.getElementById("cVastu").value = c.vastu || "";
-      document.getElementById("clientFormTitle").textContent = "Edit Client Record";
+      document.getElementById("cReceiptDate").value = c.receiptDate;
+      document.getElementById("cUpdStatus").value = c.updStatus || "UPD Confirmed";
+      document.getElementById("cUpdNotes").value = c.updNotes || "";
+      document.getElementById("clientFormTitle").textContent = "Edit Client & UPD";
       document.getElementById("clientSaveBtn").textContent = "Update Client";
       document.getElementById("clientCancelBtn").classList.remove("hidden");
+      switchTab("clients");
     }
 
     function deleteClient(id) {
@@ -1069,110 +1139,139 @@
     function resetClientForm() {
       document.getElementById("clientForm").reset();
       document.getElementById("editClientId").value = "";
-      document.getElementById("clientFormTitle").textContent = "Add / Edit Client Record";
+      document.getElementById("clientFormTitle").textContent = "Add / Update Client & UPD";
       document.getElementById("clientSaveBtn").textContent = "Save Client";
       document.getElementById("clientCancelBtn").classList.add("hidden");
     }
 
-    // NoteCam Stamp & Direct Camera
-    function buildStampText() {
-      const eng = document.getElementById("engName").value.trim() || "Engineer";
-      const site = document.getElementById("engSite").value || "Site";
-      const loc = document.getElementById("engLocation").value.trim();
-      const nowStr = new Date().toLocaleString("en-IN");
-      return `YATHUM • ${site} • ${eng}${loc ? " • " + loc : ""} • ${nowStr}`;
+    function shareClientUpd(id) {
+      const c = loadDB().clients.find(x => x.id === id);
+      if (!c) return;
+      const text = [
+        "YATHUM ENGINEERING & CONSTRUCTIONS — CLIENT UPD",
+        `Client: ${c.name} (${c.phone})`,
+        `Plot: ${c.plot} | Status: ${c.updStatus || "UPD Confirmed"}`,
+        `Last Receipt: ${c.receiptDate || "-"}`,
+        `UPD Notes: ${c.updNotes || "-"}`
+      ].join("\n");
+      shareTextContent(text);
     }
 
-    async function startCamera() {
+    // NoteCam Direct Camera & Stamp Overlay
+    function buildStampText() {
+      const site = document.getElementById("engSite")?.value || "Site";
+      const eng = document.getElementById("engName")?.value.trim() || "Engineer";
+      const loc = document.getElementById("engLocation")?.value.trim() || "Site Location";
+      const now = new Date().toLocaleString("en-IN");
+      return `YATHUM NOTECAM | ${site} | ${loc} | By: ${eng} | ${now}`;
+    }
+
+    function updateNoteCamStampPreview() {
+      const el = document.getElementById("noteCamStampPreview");
+      if (!el) return;
+      const site = document.getElementById("engSite")?.value || "-";
+      const eng = document.getElementById("engName")?.value.trim() || "-";
+      const loc = document.getElementById("engLocation")?.value.trim() || "-";
+      el.innerHTML = `<strong>NOTECAM STAMP</strong><br/>Site: ${esc(site)}<br/>Location: ${esc(loc)} • Engineer: ${esc(eng)} • ${esc(new Date().toLocaleString("en-IN"))}`;
+    }
+
+    async function openLiveCamera() {
+      const video = document.getElementById("cameraVideo");
       try {
-        stopCamera();
-        camStream = await navigator.mediaDevices.getUserMedia({
+        stopLiveCamera();
+        cameraStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false
         });
-        document.getElementById("camVideo").srcObject = camStream;
+        video.srcObject = cameraStream;
+        video.classList.remove("hidden");
       } catch (err) {
-        alert("Direct camera could not open (" + err.message + "). Use Choose Photo below.");
+        alert("Live camera stream not available here (" + err.message + "). Use the camera capture button below to take a photo directly.");
       }
     }
 
-    function stopCamera() {
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
+    function stopLiveCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
       }
-      const vid = document.getElementById("camVideo");
-      if (vid) vid.srcObject = null;
+      const video = document.getElementById("cameraVideo");
+      if (video) {
+        video.srcObject = null;
+        video.classList.add("hidden");
+      }
     }
 
-    function captureStampedPhoto() {
-      const vid = document.getElementById("camVideo");
-      if (!vid || !vid.srcObject) {
-        alert("Click Open Camera first.");
-        return;
-      }
-      const canvas = document.getElementById("camCanvas");
-      canvas.width = vid.videoWidth || 640;
-      canvas.height = vid.videoHeight || 480;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-
-      const stamp = buildStampText();
-      const barH = Math.max(36, Math.round(canvas.height * 0.08));
-      ctx.fillStyle = "rgba(13, 37, 63, 0.85)";
-      ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = `bold ${Math.max(12, Math.round(barH * 0.36))}px sans-serif`;
-      ctx.fillText(stamp, 10, canvas.height - Math.round(barH * 0.35));
-
-      stagedPhotos.push({ src: canvas.toDataURL("image/jpeg", 0.85), stamp });
-      renderStagedPhotos();
-    }
-
-    function stampImageDataURL(dataUrl, stamp) {
+    function stampImageDataUrl(rawDataUrl, stampText) {
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          canvas.width = img.width || 640;
-          canvas.height = img.height || 480;
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-          const barH = Math.max(34, Math.round(canvas.height * 0.075));
-          ctx.fillStyle = "rgba(13, 37, 63, 0.85)";
+          const barH = Math.max(44, Math.round(canvas.height * 0.13));
+          ctx.fillStyle = "rgba(13, 37, 63, 0.88)";
           ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+
           ctx.fillStyle = "#ffffff";
-          ctx.font = `bold ${Math.max(12, Math.round(barH * 0.36))}px sans-serif`;
-          ctx.fillText(stamp, 10, canvas.height - Math.round(barH * 0.35));
-          resolve({ src: canvas.toDataURL("image/jpeg", 0.85), stamp });
+          ctx.font = `bold ${Math.max(12, Math.round(barH * 0.28))}px sans-serif`;
+          ctx.fillText(stampText.slice(0, 95), 10, canvas.height - barH + Math.round(barH * 0.42));
+          ctx.font = `${Math.max(11, Math.round(barH * 0.24))}px sans-serif`;
+          ctx.fillText(stampText.slice(95, 190) || new Date().toLocaleString("en-IN"), 10, canvas.height - barH + Math.round(barH * 0.78));
+
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
         };
-        img.onerror = () => resolve({ src: dataUrl, stamp });
-        img.src = dataUrl;
+        img.onerror = () => resolve(rawDataUrl);
+        img.src = rawDataUrl;
       });
     }
 
-    document.getElementById("engPhotos").addEventListener("change", async e => {
-      const files = Array.from(e.target.files || []);
-      const stamp = buildStampText();
-      for (const f of files) {
-        const reader = new FileReader();
-        const dataUrl = await new Promise(res => {
-          reader.onload = () => res(reader.result);
-          reader.readAsDataURL(f);
-        });
-        const stamped = await stampImageDataURL(dataUrl, stamp);
-        stagedPhotos.push(stamped);
+    async function snapNoteCamPhoto() {
+      const video = document.getElementById("cameraVideo");
+      if (!cameraStream || video.classList.contains("hidden")) {
+        alert("Click 'Open Live Camera' first or use device camera capture.");
+        return;
       }
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      const stamp = buildStampText();
+      const stampedUrl = await stampImageDataUrl(canvas.toDataURL("image/jpeg", 0.9), stamp);
+      stagedNoteCamPhotos.push({ dataUrl: stampedUrl, stamp });
       renderStagedPhotos();
-    });
+    }
+
+    function handleCameraFileInput(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const stamp = buildStampText();
+      Promise.all(files.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const stampedUrl = await stampImageDataUrl(reader.result, stamp);
+          resolve({ dataUrl: stampedUrl, stamp });
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      }))).then(items => {
+        stagedNoteCamPhotos.push(...items.filter(Boolean));
+        renderStagedPhotos();
+      });
+    }
 
     function renderStagedPhotos() {
-      const box = document.getElementById("stagedPhotosPreview");
-      box.innerHTML = stagedPhotos.map(p => `
+      const grid = document.getElementById("stagedPhotosGrid");
+      if (!grid) return;
+      grid.innerHTML = stagedNoteCamPhotos.map(ph => `
         <div class="photo-card">
-          <img src="${p.src}" alt="Stamped Site Photo" />
-          <div class="photo-stamp">${esc(p.stamp)}</div>
+          <img src="${ph.dataUrl}" alt="Stamped Preview" />
+          <div class="photo-meta">${esc(ph.stamp)}</div>
         </div>
       `).join("");
     }
@@ -1184,15 +1283,17 @@
         id: "u_" + Date.now(),
         engineer: document.getElementById("engName").value.trim(),
         site: document.getElementById("engSite").value,
+        location: document.getElementById("engLocation").value.trim() || "Site",
         note: document.getElementById("engNote").value.trim(),
         time: new Date().toLocaleString("en-IN"),
-        photos: [...stagedPhotos]
+        photos: [...stagedNoteCamPhotos]
       });
       saveDB(db);
-      stagedPhotos = [];
+      stagedNoteCamPhotos = [];
       renderStagedPhotos();
       document.getElementById("engNote").value = "";
-      document.getElementById("engPhotos").value = "";
+      document.getElementById("engCameraInput").value = "";
+      stopLiveCamera();
     });
 
     // Weekly Report Submit
@@ -1202,19 +1303,31 @@
       db.weeklyReports.unshift({
         id: "wk_" + Date.now(),
         project: document.getElementById("wkProject").value,
-        engineer: document.getElementById("wkEngineer").value.trim(),
-        week: document.getElementById("wkWeek").value.trim(),
-        labor: document.getElementById("wkLabor").value.trim(),
-        summary: document.getElementById("wkSummary").value.trim(),
-        submittedAt: new Date().toLocaleDateString("en-IN")
+        weekLabel: document.getElementById("wkWeekLabel").value.trim(),
+        submittedBy: document.getElementById("wkSubmittedBy").value.trim(),
+        masonCount: document.getElementById("wkMasonCount").value.trim(),
+        summary: document.getElementById("wkWorkSummary").value.trim()
       });
       saveDB(db);
-      document.getElementById("wkWeek").value = "";
-      document.getElementById("wkLabor").value = "";
-      document.getElementById("wkSummary").value = "";
+      e.target.reset();
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (s?.name) document.getElementById("wkSubmittedBy").value = s.name;
     });
 
-    // Warrant / Return
+    function shareWeeklyReport(id) {
+      const w = loadDB().weeklyReports.find(x => x.id === id);
+      if (!w) return;
+      const text = [
+        "YATHUM ENGINEERING & CONSTRUCTIONS — WEEKLY REPORT",
+        `Project: ${w.project}`,
+        `Period: ${w.weekLabel} | By: ${w.submittedBy}`,
+        `Masons/Labor: ${w.masonCount}`,
+        `Summary: ${w.summary}`
+      ].join("\n");
+      shareTextContent(text);
+    }
+
+    // Pick-up Warrant / Return
     document.getElementById("warrantForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
@@ -1249,7 +1362,7 @@
         pin: document.getElementById("ownerPinInput").value.trim()
       };
       saveDB(db);
-      alert("Owner access updated.");
+      alert("Owner access credentials updated.");
     });
 
     document.getElementById("engAccessForm").addEventListener("submit", e => {
@@ -1260,94 +1373,20 @@
       const pin = document.getElementById("newEngPin").value.trim();
       const assignedSite = document.getElementById("newEngAssigned").value.trim();
 
-      const idx = db.access.engineers.findIndex(x => x.mobile === mobile);
-      const rec = { id: idx > -1 ? db.access.engineers[idx].id : "e_" + Date.now(), name, mobile, pin, assignedSite };
-      if (idx > -1) db.access.engineers[idx] = rec;
-      else db.access.engineers.push(rec);
+      const existingIdx = db.access.engineers.findIndex(x => x.mobile === mobile);
+      const record = { id: existingIdx > -1 ? db.access.engineers[existingIdx].id : "e_" + Date.now(), name, mobile, pin, assignedSite };
+      if (existingIdx > -1) db.access.engineers[existingIdx] = record;
+      else db.access.engineers.push(record);
 
       saveDB(db);
       e.target.reset();
     });
 
     function deleteEngineerAccess(id) {
-      if (!confirm("Revoke this engineer's login access?")) return;
+      if (!confirm("Remove this site engineer's login access?")) return;
       const db = loadDB();
       db.access.engineers = db.access.engineers.filter(x => x.id !== id);
       saveDB(db);
-    }
-
-    // Full Project Detail Modal
-    function openProjectDetail(id) {
-      const db = loadDB();
-      const p = db.projects.find(x => x.id === id);
-      if (!p) return;
-
-      const balance = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
-      const clientObj = db.clients.find(c => c.name.toLowerCase() === (p.client || "").toLowerCase());
-      const clientUpds = db.upds.filter(u => u.clientName.toLowerCase() === (p.client || "").toLowerCase());
-      const projUpdates = db.updates.filter(u => u.site === p.title);
-      const projWeekly = db.weeklyReports.filter(w => w.project === p.title);
-      const projWarrants = db.warrants.filter(w => w.project === p.title);
-
-      document.getElementById("modalBadge").textContent = p.type;
-      document.getElementById("modalProjTitle").textContent = p.title;
-      document.getElementById("modalBudget").textContent = fmtINR(p.total);
-      document.getElementById("modalTaken").textContent = fmtINR(p.taken);
-      document.getElementById("modalBalance").textContent = fmtINR(balance);
-      document.getElementById("modalEngineer").textContent = p.engineer || "-";
-
-      document.getElementById("modalClientVastu").innerHTML = `
-        <div><strong>Client:</strong> ${esc(p.client)} ${clientObj ? `• <strong>Phone:</strong> ${esc(clientObj.phone)} • <strong>Plot:</strong> ${esc(clientObj.plot)}` : ""}</div>
-        <div style="margin-top:6px;"><strong>Vastu & Specs:</strong> ${esc(p.vastu || clientObj?.vastu || "-")}</div>
-        <div style="margin-top:8px;"><strong>Client UPD Records:</strong> ${clientUpds.length
-          ? clientUpds.map(u => `<span class="badge ok" style="margin-right:6px;">${fmtINR(u.amount)} (${esc(u.date)}) — ${esc(u.note)}</span>`).join("")
-          : "No UPD entries yet."}</div>
-      `;
-
-      document.getElementById("modalUpdates").innerHTML = projUpdates.length
-        ? projUpdates.map(u => `
-          <div class="list-item">
-            <div class="row-between"><strong>${esc(u.engineer)}</strong><span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span></div>
-            <p style="font-size:13px; margin-top:4px;">${esc(u.note)}</p>
-            ${u.photos?.length ? `<div class="photo-grid">${u.photos.map(ph => `
-              <div class="photo-card"><img src="${ph.src || ph}" alt="Site Photo" /><div class="photo-stamp">${esc(ph.stamp || u.time)}</div></div>
-            `).join("")}</div>` : ""}
-          </div>
-        `).join("")
-        : "<p style='font-size:13px; color:var(--muted);'>No site updates for this project yet.</p>";
-
-      document.getElementById("modalWeekly").innerHTML = projWeekly.length
-        ? projWeekly.map(w => `
-          <div class="list-item">
-            <div class="row-between"><strong>${esc(w.week)} • ${esc(w.engineer)}</strong><span class="badge">${esc(w.labor)}</span></div>
-            <p style="font-size:13px; margin-top:4px;">${esc(w.summary)}</p>
-          </div>
-        `).join("")
-        : "<p style='font-size:13px; color:var(--muted);'>No weekly reports submitted for this project yet.</p>";
-
-      document.getElementById("modalWarrants").innerHTML = projWarrants.length
-        ? projWarrants.map(w => `
-          <div class="list-item">
-            <div class="row-between">
-              <div><span class="badge ${w.type === "Return" ? "warn" : ""}">${esc(w.type)}</span> <strong style="margin-left:6px;">${esc(w.item)}</strong> (${esc(w.qty)})</div>
-              <span class="badge ${w.status === "Completed" ? "ok" : "warn"}">${esc(w.status)}</span>
-            </div>
-            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Handled By: ${esc(w.person)}</div>
-          </div>
-        `).join("")
-        : "<p style='font-size:13px; color:var(--muted);'>No pick-up warrants or returns for this project.</p>";
-
-      document.getElementById("modalShareBtn").onclick = () => {
-        shareText(p.title, `Budget: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(balance)} | Engineer: ${p.engineer} | Vastu: ${p.vastu || "-"}`);
-      };
-
-      document.getElementById("projectDetailModal").classList.remove("hidden");
-    }
-
-    function closeProjectModal(ev) {
-      if (!ev || ev.target.id === "projectDetailModal") {
-        document.getElementById("projectDetailModal").classList.add("hidden");
-      }
     }
 
     // AI Briefing
@@ -1357,24 +1396,22 @@
       const totalBudget = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
       const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
       const pendingWarrants = db.warrants.filter(w => w.status !== "Completed");
+      const photoCount = db.updates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
 
       const lines = [
         "AI BRIEFING — YATHUM ENGINEERING & CONSTRUCTIONS",
         "--------------------------------------------------",
         `• Projects: ${db.projects.length} | Total Budget: ${fmtINR(totalBudget)} | Amount Taken: ${fmtINR(totalTaken)}`,
-        `• Clients: ${db.clients.length} | Client UPD Entries: ${db.upds.length}`,
-        `• Site Photo Updates: ${db.updates.length} | Weekly Reports: ${db.weeklyReports.length}`,
-        `• Pick-up Warrants / Returns: ${db.warrants.length} (${pendingWarrants.length} pending)`,
+        `• Clients & UPD: ${db.clients.length} | Weekly Reports Submitted: ${db.weeklyReports.length}`,
+        `• NoteCam Photos: ${photoCount} | Pick-up Warrants / Returns: ${db.warrants.length} (${pendingWarrants.length} pending)`,
+        "",
+        "Project UPD Status:",
+        ...db.projects.map(p => `  - ${p.title}: ${p.upd || "No UPD note"}`),
         "",
         "Latest Weekly Reports:",
-        ...db.weeklyReports.slice(0, 3).map(w => `  - [${w.project}] ${w.week} (${w.engineer}, ${w.labor}): ${w.summary}`),
-        "",
-        "Pending Pick-up Warrants / Returns:",
-        ...(pendingWarrants.length
-          ? pendingWarrants.map(w => `  - ${w.type}: ${w.item} (${w.qty}) @ ${w.project} — ${w.person}`)
-          : ["  - All pick-up warrants and returns are completed."])
+        ...db.weeklyReports.slice(0, 3).map(w => `  - [${w.project}] ${w.weekLabel} (${w.submittedBy}): ${w.summary}`)
       ];
-      if (customNote) lines.push("", `Focus Instruction: ${customNote}`);
+      if (customNote) lines.push("", `Focus: ${customNote}`);
 
       const box = document.getElementById("aiOutputBox");
       box.textContent = lines.join("\n");
@@ -1419,7 +1456,7 @@
       } catch (err) {
         dot.classList.add("offline");
         text.textContent = "Sync Failed (Local Saved)";
-        if (log) log.textContent = "Could not reach server (" + err.message + "). Data saved locally.";
+        if (log) log.textContent = "Could not reach sync server (" + err.message + "). Data remains saved locally.";
       }
     }
 
@@ -1428,140 +1465,122 @@
       const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       const isOwner = session?.role === "Owner";
 
+      const budgetCount = db.projects.length;
+      const contractCount = db.projects.filter(p => p.type !== "New Budget").length;
       const totalBudgetSum = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
       const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
-      const contractCount = db.projects.filter(p => p.type !== "New Budget").length;
+      const totalPhotos = db.updates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
 
-      const engineers = new Set(db.access.engineers.map(e => e.name));
-      [...db.projects.map(p => p.engineer), ...db.updates.map(u => u.engineer), ...db.weeklyReports.map(w => w.engineer)].forEach(raw => {
-        String(raw || "").split(",").map(x => x.trim()).filter(Boolean).forEach(n => engineers.add(n));
-      });
-
-      document.getElementById("cardBudgetCount").textContent = db.projects.length;
+      document.getElementById("cardBudgetCount").textContent = budgetCount;
       document.getElementById("cardContractCount").textContent = contractCount;
       document.getElementById("cardTakenAmount").textContent = fmtINR(totalTaken);
       document.getElementById("cardBudgetSum").textContent = "Total Budget: " + fmtINR(totalBudgetSum);
       document.getElementById("cardClientCount").textContent = db.clients.length;
-      document.getElementById("cardUpdCount").textContent = db.upds.length + " UPD entries";
       document.getElementById("cardWarrantCount").textContent = db.warrants.length;
-      document.getElementById("cardEngineerCount").textContent = engineers.size;
-      document.getElementById("cardUpdateCount").textContent = db.updates.length + " site photo updates";
+      document.getElementById("cardWeeklyCount").textContent = db.weeklyReports.length;
+      document.getElementById("cardUpdateCount").textContent = totalPhotos + " NoteCam photos";
 
-      // Projects list & dropdowns
       const pList = document.getElementById("projList");
       const engSite = document.getElementById("engSite");
       const wkProject = document.getElementById("wkProject");
       const wProject = document.getElementById("wProject");
-      [engSite, wkProject, wProject].forEach(sel => { if (sel) sel.innerHTML = ""; });
+      engSite.innerHTML = "";
+      wkProject.innerHTML = "";
+      wProject.innerHTML = "";
 
-      pList.innerHTML = db.projects.length ? db.projects.map(p => {
-        [engSite, wkProject, wProject].forEach(sel => {
-          if (!sel) return;
-          const opt = document.createElement("option");
-          opt.value = p.title;
-          opt.textContent = p.title;
-          sel.appendChild(opt);
-        });
-        const balance = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
-        return `
-          <div class="list-item clickable-item" onclick="openProjectDetail('${p.id}')">
-            <div class="row-between">
-              <strong>${esc(p.title)}</strong>
-              <span class="badge">${esc(p.type)}</span>
-            </div>
-            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Client: <strong>${esc(p.client)}</strong> • Engineer: ${esc(p.engineer)}</div>
-            <div style="font-size:13px; margin-top:6px;">
-              Budget: <strong>${fmtINR(p.total)}</strong> |
-              Taken: <strong style="color:var(--success);">${fmtINR(p.taken)}</strong> |
-              Balance: <strong style="color:var(--danger);">${fmtINR(balance)}</strong>
-            </div>
-            ${p.vastu ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">Vastu: ${esc(p.vastu)}</div>` : ""}
-            <div class="actions">
-              <button class="btn-outline btn-sm" onclick="event.stopPropagation(); openProjectDetail('${p.id}')">Full Details</button>
-              <button class="btn-outline btn-sm" onclick="event.stopPropagation(); shareText('${esc(p.title)}', 'Budget: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(balance)} | Engineer: ${esc(p.engineer)}')">Share</button>
-              ${isOwner ? `
-                <button class="btn-outline btn-sm" onclick="editProject('${p.id}', event)">Edit</button>
-                <button class="btn-danger btn-sm" onclick="deleteProject('${p.id}', event)">Delete</button>
-              ` : ""}
-            </div>
-          </div>
-        `;
-      }).join("") : "<p style='color:var(--muted); font-size:13px;'>No projects yet.</p>";
+      if (!db.projects.length) {
+        pList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No projects created yet.</p>";
+      } else {
+        pList.innerHTML = db.projects.map(p => {
+          [engSite, wkProject, wProject].forEach(sel => {
+            const opt = document.createElement("option");
+            opt.value = p.title;
+            opt.textContent = p.title;
+            sel.appendChild(opt);
+          });
 
-      // Client selector & list
-      const updClientSelect = document.getElementById("updClientSelect");
-      updClientSelect.innerHTML = "";
-      db.clients.forEach(c => {
-        const opt = document.createElement("option");
-        opt.value = c.name;
-        opt.textContent = `${c.name} (${c.phone})`;
-        updClientSelect.appendChild(opt);
-      });
+          const balance = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
+          return `
+            <div class="list-item clickable-item" onclick="openProjectDetail('${p.id}')">
+              <div class="row-between">
+                <strong>${esc(p.title)}</strong>
+                <span class="badge">${esc(p.type)}</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+                Client: <strong>${esc(p.client)}</strong> • Engineer: ${esc(p.engineer)}
+              </div>
+              <div style="font-size:13px; margin-top:6px;">
+                Budget: <strong>${fmtINR(p.total)}</strong> |
+                Taken: <strong style="color:var(--success);">${fmtINR(p.taken)}</strong> |
+                Balance: <strong style="color:var(--danger);">${fmtINR(balance)}</strong>
+              </div>
+              ${p.upd ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">UPD: ${esc(p.upd)}</div>` : ""}
+              <div class="actions">
+                <button class="btn-outline btn-sm" onclick="event.stopPropagation(); openProjectDetail('${p.id}')">Open Full Details</button>
+                <button class="btn-outline btn-sm" onclick="event.stopPropagation(); shareProjectSummary('${p.id}')">Share</button>
+                ${isOwner ? `
+                  <button class="btn-outline btn-sm" onclick="editProject('${p.id}', event)">Edit</button>
+                  <button class="btn-danger btn-sm" onclick="deleteProject('${p.id}', event)">Delete</button>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
 
-      document.getElementById("clientList").innerHTML = db.clients.length ? db.clients.map(c => {
-        const cUpds = db.upds.filter(u => u.clientName.toLowerCase() === c.name.toLowerCase());
-        const cSum = cUpds.reduce((s, u) => s + Number(u.amount || 0), 0);
-        return `
+      const cList = document.getElementById("clientList");
+      if (!db.clients.length) {
+        cList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No clients added yet.</p>";
+      } else {
+        cList.innerHTML = db.clients.map(c => `
           <div class="list-item">
             <div class="row-between">
               <strong>${esc(c.name)} • ${esc(c.phone)}</strong>
-              <span class="badge ok">UPD Total: ${fmtINR(cSum)}</span>
+              <span class="badge upd">${esc(c.updStatus || "UPD Confirmed")}</span>
             </div>
-            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Plot: ${esc(c.plot)}</div>
-            ${c.vastu ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">Vastu: ${esc(c.vastu)}</div>` : ""}
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Plot: ${esc(c.plot)} • Receipt: ${esc(c.receiptDate || "-")}</div>
+            ${c.updNotes ? `<p style="font-size:13px; margin-top:6px;"><strong>UPD:</strong> ${esc(c.updNotes)}</p>` : ""}
             <div class="actions">
-              <button class="btn-outline btn-sm" onclick="shareText('Client UPD — ${esc(c.name)}', 'Phone: ${esc(c.phone)} | Plot: ${esc(c.plot)} | UPD Total: ${fmtINR(cSum)}')">Share</button>
+              <button class="btn-outline btn-sm" onclick="shareClientUpd('${c.id}')">Share UPD</button>
               ${isOwner ? `
                 <button class="btn-outline btn-sm" onclick="editClient('${c.id}')">Edit</button>
                 <button class="btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
               ` : ""}
             </div>
           </div>
-        `;
-      }).join("") : "<p style='color:var(--muted); font-size:13px;'>No clients added yet.</p>";
+        `).join("");
+      }
 
-      document.getElementById("updLogList").innerHTML = db.upds.length ? db.upds.map(u => `
-        <div class="list-item">
-          <div class="row-between">
-            <strong>${esc(u.clientName)} — ${fmtINR(u.amount)}</strong>
-            <span class="badge">${esc(u.date)}</span>
+      const eFeed = document.getElementById("engFeed");
+      if (!db.updates.length) {
+        eFeed.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No NoteCam updates posted yet.</p>";
+      } else {
+        eFeed.innerHTML = db.updates.map(u => `
+          <div class="list-item">
+            <div class="row-between">
+              <strong>${esc(u.engineer)} • ${esc(u.site)}</strong>
+              <span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span>
+            </div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Location: ${esc(u.location || "Site")}</div>
+            <p style="font-size:13px; margin-top:6px;">${esc(u.note)}</p>
+            ${u.photos?.length ? `
+              <div class="photo-grid">${u.photos.map(ph => {
+                const src = typeof ph === "string" ? ph : ph.dataUrl;
+                const stamp = typeof ph === "string" ? "" : ph.stamp;
+                return `<div class="photo-card"><img src="${src}" alt="NoteCam Photo" />${stamp ? `<div class="photo-meta">${esc(stamp)}</div>` : ""}</div>`;
+              }).join("")}</div>
+            ` : ""}
           </div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">${esc(u.note)}</div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No UPD entries yet.</p>";
+        `).join("");
+      }
 
-      // Engineer feed
-      document.getElementById("engFeed").innerHTML = db.updates.length ? db.updates.map(u => `
-        <div class="list-item">
-          <div class="row-between">
-            <strong>${esc(u.engineer)} • ${esc(u.site)}</strong>
-            <span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span>
-          </div>
-          <p style="font-size:13px; margin-top:6px;">${esc(u.note)}</p>
-          ${u.photos?.length ? `<div class="photo-grid">${u.photos.map(ph => `
-            <div class="photo-card"><img src="${ph.src || ph}" alt="Site Photo" /><div class="photo-stamp">${esc(ph.stamp || u.time)}</div></div>
-          `).join("")}</div>` : ""}
-          <div class="actions">
-            <button class="btn-outline btn-sm" onclick="shareText('Site Update — ${esc(u.site)}', 'By ${esc(u.engineer)} (${esc(u.time)}): ${esc(u.note)}')">Share Update</button>
-          </div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No live photo updates yet.</p>";
-
-      // Weekly reports list
-      document.getElementById("weeklyList").innerHTML = db.weeklyReports.length ? db.weeklyReports.map(w => `
-        <div class="list-item">
-          <div class="row-between">
-            <strong>${esc(w.project)} — ${esc(w.week)}</strong>
-            <span class="badge">${esc(w.submittedAt)}</span>
-          </div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Engineer: ${esc(w.engineer)} | Labor: ${esc(w.labor)}</div>
-          <p style="font-size:13px; margin-top:6px;">${esc(w.summary)}</p>
-          <div class="actions">
-            <button class="btn-outline btn-sm" onclick="shareText('Weekly Report — ${esc(w.project)}', '${esc(w.week)} | Engineer: ${esc(w.engineer)} | Labor: ${esc(w.labor)}\n${esc(w.summary)}')">Share Report</button>
-          </div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No weekly reports submitted yet.</p>";
-
-      // Warrants / Returns
-      document.getElementById("warrantList").innerHTML = db.warrants.length ? db.warrants.map(w => `
-   
+      const wkList = document.getElementById("weeklyList");
+      if (!db.weeklyReports.length) {
+        wkList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No weekly reports submitted yet.</p>";
+      } else {
+        wkList.innerHTML = db.weeklyReports.map(w => `
+          <div class="list-item">
+            <div class="row-between">
+              <strong>${esc(w.project)} • ${esc(w.weekLabel)}</strong>
+              <span class="badge ok">${esc(w.submittedBy)}</span>
+            </div>
