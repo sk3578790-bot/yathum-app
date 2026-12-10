@@ -66,9 +66,9 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v43';
-      var SESSION_KEY = 'yathum_session_v43';
-      var BOUND_USER_KEY = 'yathum_bound_user_v43';
+      var STORAGE_KEY = 'yathum_pro_v44';
+      var SESSION_KEY = 'yathum_session_v44';
+      var BOUND_USER_KEY = 'yathum_bound_user_v44';
       var PREV_KEYS = ['yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       
@@ -1289,17 +1289,11 @@
         saveDbLocalOnly();
         var linkUrl = getAppUrl(rawPh, pinVal);
         var inviteText =
-          '📱 ' + db.company + ' App Install Link
-' +
-          'Link: ' + linkUrl + '
-' +
-          'Mobile Number: ' + rawPh + '
-' +
-          'Auto PIN: ' + pinVal + '
-
-' +
-          '1. இந்த Link-ஐ Chrome-ல் திறந்து "Install App" (Add to Home Screen) அழுத்தவும்.
-' +
+          '📱 ' + db.company + ' App Install Link\n' +
+          'Link: ' + linkUrl + '\n' +
+          'Mobile Number: ' + rawPh + '\n' +
+          'Auto PIN: ' + pinVal + '\n\n' +
+          '1. இந்த Link-ஐ Chrome-ல் திறந்து "Install App" (Add to Home Screen) அழுத்தவும்.\n' +
           '2. Install ஆன பிறகு Mobile Number & Auto PIN போட்டு Login செய்யவும்.';
         var pinOut = document.getElementById('invitePinPreview');
         if (pinOut) {
@@ -1313,9 +1307,23 @@
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(inviteText).catch(function () {});
           }
-          alert('Install Link + Mobile + Auto PIN Copy செய்யப்பட்டது:
+          alert('Install Link + Mobile + Auto PIN Copy செய்யப்பட்டது:\n\n' + inviteText);
+        }
+      };
 
-' + inviteText);
+      window.onInvitePhoneInput = function (el) {
+        var p = String(el && el.value ? el.value : '').replace(/[^0-9]/g, '');
+        if (p.length === 12 && p.indexOf('91') === 0) p = p.slice(2);
+        var out = document.getElementById('invitePinPreview');
+        if (!out) return;
+        if (p.length >= 10) {
+          var p10 = p.slice(0, 10);
+          var h = 0;
+          for (var i = 0; i < p10.length; i++) h = ((h * 31) + p10.charCodeAt(i)) % 9000;
+          var autoPin = 1000 + Math.abs(h);
+          out.innerHTML = '<strong>Mobile:</strong> ' + esc(p10) + ' | <strong>Auto PIN:</strong> <span style="color:#4f46e5;">' + autoPin + '</span>';
+        } else {
+          out.innerHTML = 'Number போட்டதும் Auto PIN &amp; Install Link இங்கே காட்டும்.';
         }
       };
 
@@ -1348,16 +1356,16 @@
           '<div style="background:#fffbeb;border:1px solid #f59e0b;color:#78350f;padding:10px;border-radius:8px;margin-bottom:12px;font-size:12px;">' +
             '<strong>2. யாருக்கு Install Link அனுப்பணுமோ அந்த Mobile Number</strong>' +
             '<label style="margin-top:6px;">Target Mobile Number (10 Digits)</label>' +
-            '<input id="inInvitePh" value="' + esc(invitePhDefault) + '" placeholder="e.g. 7904902341" oninput="(function(el){var p=el.value.replace(/[^0-9]/g,'');if(p.length===12&&p.indexOf('91')===0)p=p.slice(2);var out=document.getElementById('invitePinPreview');if(out&&p.length>=10){var h=0;for(var i=0;i<p.length;i++)h=((h*31)+p.charCodeAt(i))%9000;out.innerHTML='<strong>Mobile:</strong> '+p+' | <strong>Auto PIN:</strong> <span style=\"color:#4f46e5;\">'+(1000+Math.abs(h))+'</span>';}})(this)" />' +
+            '<input id="inInvitePh" value="' + esc(invitePhDefault) + '" placeholder="e.g. 7904902341" oninput="onInvitePhoneInput(this)" />' +
             '<div id="invitePinPreview" style="background:#ffffff;border:1px dashed #d97706;padding:6px 8px;border-radius:6px;margin-bottom:8px;">' +
               (invitePhDefault
                 ? ('<strong>Mobile:</strong> ' + esc(invitePhDefault) + ' | <strong>Auto PIN:</strong> <span style="color:#4f46e5;">' + esc(invitePinDefault) + '</span><br/><small style="word-break:break-all;">' + esc(inviteLinkDefault) + '</small>')
                 : 'Number போட்டதும் Auto PIN &amp; Install Link இங்கே காட்டும்.') +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-              '<button type="button" class="btn b2" onclick="shareInviteFromStart('wa')">WhatsApp Link + PIN</button>' +
-              '<button type="button" class="btn b3" onclick="shareInviteFromStart('sms')">SMS Link + PIN</button>' +
-              '<button type="button" class="btn b5" onclick="shareInviteFromStart('copy')">Copy Link + PIN</button>' +
+              '<button type="button" class="btn b2" onclick="shareInviteFromStart(\'wa\')">WhatsApp Link + PIN</button>' +
+              '<button type="button" class="btn b3" onclick="shareInviteFromStart(\'sms\')">SMS Link + PIN</button>' +
+              '<button type="button" class="btn b5" onclick="shareInviteFromStart(\'copy\')">Copy Link + PIN</button>' +
             '</div>' +
           '</div>';
 
