@@ -3002,5 +3002,28 @@
         }
       } catch (e) {}
     })();
+  </script><script>
+    (function () {
+      if (window.__yathumEmergencyBrake) return;
+      window.__yathumEmergencyBrake = true;
+
+      // 1. அதிகப்படியான setInterval / MutationObserver லூப்களைக் கட்டுப்படுத்துகிறது
+      var origSetInterval = window.setInterval;
+      window.setInterval = function (fn, delay) {
+        var safeDelay = (!delay || delay < 800) ? 2000 : delay;
+        return origSetInterval.call(window, fn, safeDelay);
+      };
+
+      // 2. கிளிக் செய்யும்போது ஒரே நொடியில் பலமுறை தொடர்ச்சியாக ஓடுவதைத் தடுக்கிறது
+      var lastClickTime = 0;
+      document.addEventListener("click", function (e) {
+        var now = Date.now();
+        if (now - lastClickTime < 180) {
+          e.stopImmediatePropagation();
+          return;
+        }
+        lastClickTime = now;
+      }, true);
+    })();
   </script>
 </html>
