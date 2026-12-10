@@ -73,9 +73,9 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v45';
-      var SESSION_KEY = 'yathum_session_v45';
-      var BOUND_USER_KEY = 'yathum_bound_user_v45';
+      var STORAGE_KEY = 'yathum_pro_v46';
+      var SESSION_KEY = 'yathum_session_v46';
+      var BOUND_USER_KEY = 'yathum_bound_user_v46';
       var PREV_KEYS = ['yathum_pro_v43', 'yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       
@@ -2163,6 +2163,16 @@
           appFallback.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;background:#0f172a;color:#fff;min-height:100vh;"><h3>YATHUM ENGINEERING AND CONSTRUCTIONS</h3><p>Safe recovery loaded. Click below to open login screen:</p><button onclick="location.reload()" style="padding:10px 16px;font-weight:bold;cursor:pointer;">Reload App</button></div>';
         }
       }
+
+      setTimeout(function () {
+        try {
+          var el = document.getElementById('app');
+          if (el && (!el.innerHTML || !el.innerHTML.trim())) {
+            renderLoginScreen(hintPhone, hintPin);
+          }
+        } catch (e) {}
+      }, 150);
+
     })();
   </script>
 </body>
