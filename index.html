@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Active App V40.0</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V41.0</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -25,38 +25,18 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       position: relative;
       overflow: hidden;
     }
     .hero-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .hero-logo { width: 58px; height: 58px; object-fit: contain; border-radius: 10px; background: #fff; padding: 3px; border: 1px solid #cbd5e1; }
+    .hero-logo { width: 62px; height: 62px; object-fit: cover; border-radius: 12px; background: #fff; padding: 2px; border: 2px solid #1e3a8a; }
     .hero-title { font-size: 21px; font-weight: 900; color: #0b2447; letter-spacing: 0.4px; margin: 0; line-height: 1.15; }
     .hero-sub { font-size: 12px; font-weight: 700; color: #1e3a8a; margin-top: 2px; }
     .hero-tagline { font-size: 12px; font-style: italic; font-weight: 700; color: #b45309; margin-top: 2px; }
     .hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
     .live-pill { background: #0f294a; color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #38bdf8; }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
-
-    /* Gold Rate Ticker Bar */
-    .gold-bar {
-      background: linear-gradient(90deg, #1e293b 0%, #334155 45%, #78350f 100%);
-      color: #fff;
-      border-radius: 12px;
-      padding: 9px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-      border: 1px solid #f59e0b;
-      box-shadow: 0 3px 10px rgba(120, 53, 15, 0.18);
-    }
-    .gold-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .gold-badge { background: #f59e0b; color: #1e293b; font-weight: 900; font-size: 11px; padding: 3px 9px; border-radius: 6px; }
-    .gold-price { font-size: 18px; font-weight: 900; color: #fde047; }
-    .gold-change { font-size: 12px; font-weight: bold; color: #4ade80; }
 
     /* 4 Top KPI Cards */
     .kpi-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -101,7 +81,7 @@
     .site-cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .site-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; }
     .site-card:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.16); transform: translateY(-2px); }
-    .site-thumb-wrap { position: relative; height: 112px; background: #1e293b; overflow: hidden; }
+    .site-thumb-wrap { position: relative; height: 116px; background: #1e293b; overflow: hidden; }
     .site-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .status-badge { position: absolute; top: 7px; right: 7px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 900; color: #fff; }
     .st-profit { background: #16a34a; }
@@ -165,10 +145,13 @@
     .ftab.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     .ftab.weekly-ftab { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
     .ftab.weekly-ftab.active { background: #d97706; color: #fff; }
+    .ftab.elev-ftab { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
+    .ftab.elev-ftab.active { background: #0284c7; color: #fff; }
 
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .folder-card { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 11px; margin-top: 8px; }
+    .elev-card { background: #f0f9ff; border: 1px solid #7dd3fc; border-left: 5px solid #0284c7; border-radius: 8px; padding: 11px; margin-top: 8px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -176,6 +159,7 @@
     .btn-blue { background: #1d4ed8; color: #fff; }
     .btn-green { background: #15803d; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
+    .btn-sky { background: #0284c7; color: #fff; }
     .btn-red { background: #dc2626; color: #fff; }
     .btn-gray { background: #e2e8f0; color: #0f172a; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -183,9 +167,10 @@
     .pill-ok { background: #dcfce7; color: #166534; }
     .pill-warn { background: #fef3c7; color: #92400e; }
     .pill-red { background: #fee2e2; color: #991b1b; }
+    .pill-sky { background: #e0f2fe; color: #075985; }
     .banner-ok { background: #dcfce7; color: #166534; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 10px; border: 1px solid #86efac; }
     .banner-info { background: #eff6ff; color: #1e3a8a; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 10px; border: 1px solid #93c5fd; }
-    .thumb-img { max-width: 100%; max-height: 190px; border-radius: 8px; margin-top: 6px; display: block; border: 1px solid #cbd5e1; }
+    .thumb-img { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 6px; display: block; border: 1px solid #cbd5e1; object-fit: cover; }
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.78); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
     .modal-box { background: #fff; border-radius: 12px; max-width: 680px; width: 100%; padding: 16px; max-height: 90vh; overflow-y: auto; }
 
@@ -205,7 +190,7 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "yathum_final_v40_singlefile";
+      var STORAGE_KEY = "yathum_final_v41_singlefile";
 
       function todayStr() {
         var d = new Date();
@@ -262,14 +247,13 @@
         role: "owner", // "owner" | "engineer" | "labour"
         view: "dashboard", // "dashboard" | "site_detail" | "site_mgmt" | "labour" | "materials" | "payments" | "finance" | "photos_all" | "settings"
         activeSiteId: "s1",
-        siteFolder: "overview", // "overview" | "dpr" | "labour_sheet" | "material_sheet" | "photos" | "weekly_folder"
+        siteFolder: "overview", // "overview" | "dpr" | "labour_sheet" | "material_sheet" | "photos" | "elevation_folder" | "weekly_folder"
         previewPhoto: null,
         msg: "",
         company: "YATHUM ENGINEERING AND CONSTRUCTIONS",
+        ownerName: "Sathish Kumar",
         tagline: "Build Dreams... Together...",
         place: "Devakottai, Tamil Nadu",
-        goldRate: 7825,
-        goldChange: "+52",
         logo: svgLogo(),
         sites: [
           {
@@ -283,6 +267,24 @@
             progress: 90,
             contract: 3300000,
             coverPhoto: svgBuilding("#1e3a8a", "#60a5fa", "Devakottai Site — 90% Completed"),
+            elevations: [
+              {
+                id: "e1",
+                name: "Front Elevation — Dual-Tone & Portico",
+                style: "Modern + Chettinad Portico",
+                colorTone: "Warm Cream & Terracotta Accent",
+                notes: "Right-side portico & passage; left-side staircase; wooden windows.",
+                photo: svgBuilding("#1e3a8a", "#38bdf8", "Devakottai Front Elevation v2")
+              },
+              {
+                id: "e2",
+                name: "Side & Parapet Elevation",
+                style: "Single Ground Floor + Parapet",
+                colorTone: "Ivory & Charcoal Trim",
+                notes: "Parapet wall height & concrete planter ledge detail.",
+                photo: svgBuilding("#0f766e", "#5eead4", "Devakottai Side Elevation")
+              }
+            ],
             receipts: [
               { date: "2026-11-15", amt: 650000, note: "Advance & Foundation" },
               { date: "2026-12-08", amt: 450000, note: "Roof & Finishing Stage" }
@@ -317,6 +319,16 @@
             progress: 65,
             contract: 2800000,
             coverPhoto: svgBuilding("#7c2d12", "#f97316", "Kannankottai Site — 65% Structural"),
+            elevations: [
+              {
+                id: "e21",
+                name: "Front Elevation — Structural Concept",
+                style: "Contemporary Frame Facade",
+                colorTone: "Terracotta & Warm Grey",
+                notes: "Updated front balcony & louver profile.",
+                photo: svgBuilding("#7c2d12", "#fb923c", "Kannankottai Front Elevation")
+              }
+            ],
             receipts: [
               { date: "2026-11-18", amt: 420000, note: "Initial Foundation Payment" }
             ],
@@ -347,6 +359,16 @@
             progress: 80,
             contract: 3600000,
             coverPhoto: svgBuilding("#065f46", "#34d399", "Sivaganga Site — 80% Finishing"),
+            elevations: [
+              {
+                id: "e31",
+                name: "Front Elevation — Jaali & Terrace",
+                style: "Modern Villa with Terracotta Jaali",
+                colorTone: "Off-White & Terracotta",
+                notes: "Terracotta jaali screen on front facade.",
+                photo: svgBuilding("#065f46", "#10b981", "Sivaganga Front Elevation")
+              }
+            ],
             receipts: [
               { date: "2026-11-10", amt: 850000, note: "Stage 1 & 2 Payment" }
             ],
@@ -376,6 +398,16 @@
             progress: 50,
             contract: 2400000,
             coverPhoto: svgBuilding("#78350f", "#fbbf24", "Madurai Site — 50% Plinth & Columns"),
+            elevations: [
+              {
+                id: "e41",
+                name: "Front Elevation — Proposed Option A",
+                style: "Commercial + Residential Elevation",
+                colorTone: "Amber & Slate",
+                notes: "Awaiting client confirmation for elevation change.",
+                photo: svgBuilding("#78350f", "#f59e0b", "Madurai Elevation Option A")
+              }
+            ],
             receipts: [
               { date: "2026-11-22", amt: 380000, note: "Advance & Plinth" }
             ],
@@ -403,6 +435,16 @@
             progress: 72,
             contract: 3100000,
             coverPhoto: svgBuilding("#312e81", "#818cf8", "Karaikudi Site — 72% Chettinad Facade"),
+            elevations: [
+              {
+                id: "e51",
+                name: "Front Elevation — Chettinad Thinnai",
+                style: "Chettinad Heritage Facade",
+                colorTone: "Indigo, Cream & Terracotta",
+                notes: "Front thinnai seating & pillar profile.",
+                photo: svgBuilding("#312e81", "#6366f1", "Karaikudi Chettinad Elevation")
+              }
+            ],
             receipts: [
               { date: "2026-11-25", amt: 620000, note: "Stage 1 & 2" }
             ],
@@ -429,9 +471,9 @@
           var p = JSON.parse(raw);
           if (p && Array.isArray(p.sites) && p.sites.length) {
             state.sites = p.sites;
-            if (p.goldRate) state.goldRate = p.goldRate;
-            if (p.goldChange) state.goldChange = p.goldChange;
             if (p.company) state.company = p.company;
+            if (p.ownerName) state.ownerName = p.ownerName;
+            if (p.tagline) state.tagline = p.tagline;
             if (p.place) state.place = p.place;
             if (p.logo) state.logo = p.logo;
           }
@@ -442,9 +484,9 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             company: state.company,
+            ownerName: state.ownerName,
+            tagline: state.tagline,
             place: state.place,
-            goldRate: state.goldRate,
-            goldChange: state.goldChange,
             logo: state.logo,
             sites: state.sites
           }));
@@ -576,8 +618,9 @@
         var blob = new Blob([JSON.stringify({
           exportedAt: new Date().toISOString(),
           company: state.company,
+          ownerName: state.ownerName,
+          tagline: state.tagline,
           place: state.place,
-          goldRate: state.goldRate,
           sites: state.sites
         }, null, 2)], { type: "application/json" });
         var url = URL.createObjectURL(blob);
@@ -621,14 +664,14 @@
         return el("div", null, [el("label", { text: lbl }), inp]);
       }
 
-      function renderHeaderAndGold() {
+      function renderHeader() {
         var isOwner = state.role === "owner";
         var hero = el("div", { className: "hero-banner" }, [
           el("div", { className: "hero-left" }, [
             el("img", { className: "hero-logo", src: state.logo, alt: "Yathum Logo" }),
             el("div", null, [
               el("h1", { className: "hero-title", text: state.company }),
-              el("div", { className: "hero-sub", text: state.place + " • Role: " + (state.role === "owner" ? "Owner (Full Access)" : state.role === "engineer" ? "Site Engineer (Site Access)" : "Labour (View Only)") }),
+              el("div", { className: "hero-sub", text: state.ownerName + " • " + state.place + " • Role: " + (state.role === "owner" ? "Owner (Full Access)" : state.role === "engineer" ? "Site Engineer (Site Access)" : "Labour (View Only)") }),
               el("div", { className: "hero-tagline", text: state.tagline })
             ])
           ]),
@@ -638,37 +681,26 @@
               el("span", { text: "Live " + nowTimeStr() })
             ]),
             el("div", { className: "actions", style: { marginTop: "0" } }, [
-              state.view !== "dashboard" ? el("button", { className: "btn btn-blue", text: "🏠 Home Dashboard", onClick: function () { state.view = "dashboard"; render(); } }) : null,
-              isOwner ? el("button", { className: "btn btn-green", text: "💾 Backup JSON", onClick: exportBackup }) : null
+              isOwner ? el("button", {
+                className: "btn btn-amber",
+                text: "✏️ Edit Profile",
+                onClick: function () { state.view = "settings"; render(); }
+              }) : null,
+              state.view !== "dashboard" ? el("button", {
+                className: "btn btn-blue",
+                text: "🏠 Home Dashboard",
+                onClick: function () { state.view = "dashboard"; render(); }
+              }) : null,
+              isOwner ? el("button", {
+                className: "btn btn-green",
+                text: "💾 Backup JSON",
+                onClick: exportBackup
+              }) : null
             ])
           ])
         ]);
 
-        var goldBar = el("div", { className: "gold-bar" }, [
-          el("div", { className: "gold-left" }, [
-            el("span", { className: "gold-badge", text: "GOLD RATE (TODAY)" }),
-            el("span", { className: "gold-price", text: "₹ " + Number(state.goldRate).toLocaleString("en-IN") + " / Gram" }),
-            el("span", { className: "gold-change", text: "▲ " + state.goldChange })
-          ]),
-          el("div", { className: "actions", style: { marginTop: "0" } }, [
-            isOwner ? el("button", {
-              className: "btn btn-amber",
-              text: "Update Gold Rate",
-              onClick: function () {
-                var nr = prompt("Enter Today's Gold Rate per Gram (₹):", state.goldRate);
-                if (nr !== null && !isNaN(Number(nr)) && Number(nr) > 0) {
-                  var diff = Number(nr) - Number(state.goldRate);
-                  state.goldRate = Number(nr);
-                  state.goldChange = (diff >= 0 ? "+" : "") + diff;
-                  saveState();
-                  render();
-                }
-              }
-            }) : null
-          ])
-        ]);
-
-        return [hero, goldBar];
+        return [hero];
       }
 
       function renderRoleFooter() {
@@ -751,7 +783,7 @@
 
         // Site Progress Overview Section
         root.appendChild(el("div", { className: "sec-bar" }, [
-          el("span", { text: "📍 Site Progress Overview (Touch Any Site to Open Sheets, Photos & Weekly Report)" }),
+          el("span", { text: "📍 Site Progress Overview (Touch Site for Profile, Elevation, Sheets & Weekly Report)" }),
           el("button", { className: "btn btn-amber", style: { padding: "4px 10px" }, text: "View All (" + state.sites.length + ") →", onClick: function () { state.view = "site_mgmt"; render(); } })
         ]));
 
@@ -762,6 +794,7 @@
           var fillCls = s.status === "Profit" ? "prog-fill-green" : s.status === "Loss" ? "prog-fill-blue" : "prog-fill-amber";
           var amtColor = s.status === "Profit" ? "#15803d" : s.status === "Loss" ? "#dc2626" : "#d97706";
           var displayAmt = Math.abs(f.net);
+          var elevCount = (s.elevations || []).length;
 
           cardsGrid.appendChild(el("div", {
             className: "site-card",
@@ -774,7 +807,7 @@
             el("div", { className: "site-card-body" }, [
               el("div", null, [
                 el("div", { className: "site-card-title", text: s.title }),
-                el("div", { className: "site-card-sub", text: "Progress : " + s.progress + "% • Client: " + s.client }),
+                el("div", { className: "site-card-sub", text: "Progress : " + s.progress + "% • Elevations: " + elevCount }),
                 el("div", { className: "prog-track" }, [
                   el("div", { className: fillCls, style: { width: Math.min(100, Math.max(5, s.progress)) + "%" } })
                 ])
@@ -816,7 +849,7 @@
           ]),
           el("div", { className: "qa-tile qa-6", onClick: function () { state.view = "settings"; render(); } }, [
             el("span", { className: "qa-emoji", text: "⚙️" }),
-            el("span", { className: "qa-label", text: "Settings & Backup" })
+            el("span", { className: "qa-label", text: "Profile & Settings" })
           ])
         ]);
         root.appendChild(el("div", { className: "sec-body" }, [qaGrid]));
@@ -867,6 +900,7 @@
 
       function renderSiteDetail(root) {
         var s = state.sites.find(function (x) { return x.id === state.activeSiteId; }) || state.sites[0];
+        if (!Array.isArray(s.elevations)) s.elevations = [];
         var f = calcSiteFinance(s);
         var isOwner = state.role === "owner";
         var canEdit = state.role === "owner" || state.role === "engineer";
@@ -875,27 +909,32 @@
         root.appendChild(el("div", { className: "sub-nav-bar" }, [
           el("div", null, [
             el("strong", { style: { fontSize: "15px" }, text: "📂 " + s.title + " — " + s.fullName }),
-            el("div", { style: { fontSize: "12px", color: "#cbd5e1" }, text: "Client: " + s.client + " (" + s.clientPhone + ") • Progress: " + s.progress + "%" })
+            el("div", { style: { fontSize: "12px", color: "#cbd5e1" }, text: "Client: " + s.client + " (" + s.clientPhone + ") • Progress: " + s.progress + "% • Status: " + s.status })
           ]),
           el("button", { className: "btn btn-amber", text: "← Back to First Page", onClick: function () { state.view = "dashboard"; render(); } })
         ]));
 
-        // Folder Tabs inside each Site
+        // Folder Tabs inside each Site (including Site Profile & Elevation Folder + Weekly Report Folder)
         var folders = [
-          ["overview", "📊 Site Summary & Auto-Calc", false],
-          ["dpr", "📝 Daily Progress & Photo Upload (" + s.dpr.length + ")", false],
-          ["labour_sheet", "👷 Labour Sheet & Share (" + s.labours.length + ")", false],
-          ["material_sheet", "🧱 Material Sheet (" + s.materials.length + ")", false],
-          ["photos", "📷 Site Photo Folder", false],
-          ["weekly_folder", "📁 Weekly Report Folder (" + s.weeklyReports.length + ")", true]
+          ["overview", "📊 Site Profile & Summary", false, false],
+          ["elevation_folder", "🏛️ Site Elevation Folder (" + s.elevations.length + ")", false, true],
+          ["dpr", "📝 Daily Progress & Photo (" + s.dpr.length + ")", false, false],
+          ["labour_sheet", "👷 Labour Sheet & Share (" + s.labours.length + ")", false, false],
+          ["material_sheet", "🧱 Material Sheet (" + s.materials.length + ")", false, false],
+          ["photos", "📷 Site Photo Folder", false, false],
+          ["weekly_folder", "📁 Weekly Report Folder (" + s.weeklyReports.length + ")", true, false]
         ];
 
         var tabBar = el("div", { className: "folder-tabs" });
-        folders.forEach(function (pair) {
+        folders.forEach(function (tup) {
+          var cls = "ftab";
+          if (tup[2]) cls += " weekly-ftab";
+          if (tup[3]) cls += " elev-ftab";
+          if (state.siteFolder === tup[0]) cls += " active";
           tabBar.appendChild(el("button", {
-            className: "ftab" + (pair[2] ? " weekly-ftab" : "") + (state.siteFolder === pair[0] ? " active" : ""),
-            text: pair[1],
-            onClick: function () { state.siteFolder = pair[0]; render(); }
+            className: cls,
+            text: tup[1],
+            onClick: function () { state.siteFolder = tup[0]; render(); }
           }));
         });
         root.appendChild(tabBar);
@@ -939,33 +978,182 @@
           }
 
           if (canEdit) {
+            var titleIn = el("input", { value: s.title });
+            var fullIn = el("input", { value: s.fullName });
+            var cliIn = el("input", { value: s.client });
+            var phIn = el("input", { value: s.clientPhone });
             var progIn = el("input", { type: "number", min: "0", max: "100", value: String(s.progress) });
+            var conIn = el("input", { type: "number", value: String(s.contract) });
             var stSel = el("select", null, ["Profit", "Loss", "On Hold"].map(function (opt) {
               var o = el("option", { value: opt, text: opt });
               if (s.status === opt) o.setAttribute("selected", "selected");
               return o;
             }));
+            var covDataUrl = "";
+            var covFile = el("input", { type: "file", accept: "image/*" });
+            covFile.addEventListener("change", function () {
+              var fObj = covFile.files && covFile.files[0];
+              if (!fObj) return;
+              var fr = new FileReader();
+              fr.onload = function () { covDataUrl = String(fr.result || ""); };
+              fr.readAsDataURL(fObj);
+            });
+
             root.appendChild(el("div", { className: "card" }, [
-              el("h4", { style: { marginTop: "0" }, text: "Quick Update Site Progress % & Status" }),
+              el("h4", { style: { marginTop: "0" }, text: "✏️ Edit Site Profile, Client, Cover Photo & Progress" }),
               el("div", { className: "grid3" }, [
+                field("Site Short Name", titleIn),
+                field("Project Full Name", fullIn),
+                field("Client Name", cliIn)
+              ]),
+              el("div", { className: "grid4" }, [
+                field("Client Phone", phIn),
                 field("Progress %", progIn),
-                field("Site Status Badge", stSel),
-                el("div", { style: { paddingTop: "22px" } }, [
-                  el("button", {
-                    className: "btn btn-blue",
-                    text: "Save & Update Dashboard",
-                    onClick: function () {
-                      s.progress = Math.min(100, Math.max(0, Number(progIn.value) || 0));
-                      s.status = stSel.value;
-                      state.msg = s.title + " updated to " + s.progress + "% (" + s.status + ")";
-                      saveState();
-                      render();
-                    }
-                  })
-                ])
+                field("Contract Value (₹)", conIn),
+                field("Site Status Badge", stSel)
+              ]),
+              field("Change Site Cover Image (Optional)", covFile),
+              el("img", { className: "thumb-img", src: s.coverPhoto, alt: s.title }),
+              el("div", { className: "actions" }, [
+                el("button", {
+                  className: "btn btn-blue",
+                  text: "💾 Save Site Profile & Update Dashboard",
+                  onClick: function () {
+                    s.title = titleIn.value.trim() || s.title;
+                    s.fullName = fullIn.value.trim() || s.fullName;
+                    s.client = cliIn.value.trim() || s.client;
+                    s.clientPhone = phIn.value.trim() || s.clientPhone;
+                    s.progress = Math.min(100, Math.max(0, Number(progIn.value) || 0));
+                    if (isOwner) s.contract = Number(conIn.value) || s.contract;
+                    s.status = stSel.value;
+                    if (covDataUrl) s.coverPhoto = covDataUrl;
+                    state.msg = s.title + " profile updated and synced to Home Dashboard!";
+                    saveState();
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-sky",
+                  text: "🏛️ Open Elevation Folder →",
+                  onClick: function () { state.siteFolder = "elevation_folder"; render(); }
+                })
               ])
             ]));
           }
+        } else if (state.siteFolder === "elevation_folder") {
+          var elName = el("input", { placeholder: "Elevation Name (e.g. Front Elevation Option B / Porch View)..." });
+          var elStyle = el("input", { placeholder: "Style (e.g. Chettinad + Modern / Parapet Design)..." });
+          var elTone = el("input", { placeholder: "Color Combination (e.g. Cream, Terracotta & Grey)..." });
+          var elNotes = el("input", { placeholder: "Elevation notes / changes requested..." });
+          var elPhotoUrl = "";
+          var elFile = el("input", { type: "file", accept: "image/*" });
+          elFile.addEventListener("change", function () {
+            var fObj = elFile.files && elFile.files[0];
+            if (!fObj) return;
+            var fr = new FileReader();
+            fr.onload = function () { elPhotoUrl = String(fr.result || ""); };
+            fr.readAsDataURL(fObj);
+          });
+
+          if (canEdit) {
+            root.appendChild(el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "🏛️ Add / Change Elevation Option — " + s.title }),
+              el("div", { className: "grid3" }, [
+                field("Elevation Title", elName),
+                field("Design Style", elStyle),
+                field("Color Palette", elTone)
+              ]),
+              el("div", { className: "grid2" }, [
+                field("Elevation Notes", elNotes),
+                field("Elevation Image", elFile)
+              ]),
+              el("button", {
+                className: "btn btn-sky",
+                text: "+ Add Elevation to " + s.title,
+                onClick: function () {
+                  var pUse = elPhotoUrl || svgBuilding("#0284c7", "#38bdf8", s.title + " Elevation");
+                  s.elevations.unshift({
+                    id: "el_" + Date.now(),
+                    name: elName.value.trim() || (s.title + " Elevation v" + (s.elevations.length + 1)),
+                    style: elStyle.value.trim() || "Custom Elevation",
+                    colorTone: elTone.value.trim() || "Dual-Tone Exterior",
+                    notes: elNotes.value.trim() || "Updated elevation profile",
+                    photo: pUse
+                  });
+                  state.msg = "New Elevation added to " + s.title + " Elevation Folder!";
+                  saveState();
+                  render();
+                }
+              })
+            ]));
+          }
+
+          var listCard = el("div", { className: "card" }, [
+            el("h4", { style: { marginTop: "0" }, text: "Saved Elevations for " + s.title + " (" + s.elevations.length + ")" })
+          ]);
+          s.elevations.forEach(function (ev, idx) {
+            var upUrl = "";
+            var upInp = el("input", { type: "file", accept: "image/*", style: { marginBottom: "4px" } });
+            upInp.addEventListener("change", function () {
+              var fObj = upInp.files && upInp.files[0];
+              if (!fObj) return;
+              var fr = new FileReader();
+              fr.onload = function () { upUrl = String(fr.result || ""); };
+              fr.readAsDataURL(fObj);
+            });
+
+            listCard.appendChild(el("div", { className: "elev-card" }, [
+              el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" } }, [
+                el("strong", { text: "🏛️ " + ev.name }),
+                el("span", { className: "pill pill-sky", text: ev.style })
+              ]),
+              el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "4px" }, text: "Color Tone: " + ev.colorTone + " • " + ev.notes }),
+              el("img", { className: "thumb-img", src: ev.photo, alt: ev.name }),
+              canEdit ? el("div", { className: "box", style: { marginTop: "8px" } }, [
+                el("label", { text: "Replace / Change This Elevation Photo:" }),
+                upInp,
+                el("div", { className: "actions" }, [
+                  el("button", {
+                    className: "btn btn-sky",
+                    text: "🔄 Change Elevation Photo",
+                    onClick: function () {
+                      if (!upUrl) {
+                        var newTitle = prompt("Enter updated Elevation Name / Notes:", ev.name);
+                        if (newTitle !== null && newTitle.trim()) ev.name = newTitle.trim();
+                        saveState();
+                        render();
+                        return;
+                      }
+                      ev.photo = upUrl;
+                      state.msg = "Elevation photo updated for " + ev.name;
+                      saveState();
+                      render();
+                    }
+                  }),
+                  el("button", {
+                    className: "btn btn-green",
+                    text: "⭐ Set as Site Cover Photo",
+                    onClick: function () {
+                      s.coverPhoto = ev.photo;
+                      state.msg = s.title + " cover photo updated from Elevation!";
+                      saveState();
+                      render();
+                    }
+                  }),
+                  isOwner && s.elevations.length > 1 ? el("button", {
+                    className: "btn btn-red",
+                    text: "Delete",
+                    onClick: function () {
+                      s.elevations.splice(idx, 1);
+                      saveState();
+                      render();
+                    }
+                  }) : null
+                ])
+              ]) : null
+            ]));
+          });
+          root.appendChild(listCard);
         } else if (state.siteFolder === "dpr") {
           var wkIn = el("input", { placeholder: "Today's Work Details (e.g. Roof Slab Concrete / Plastering)..." });
           var mIn = el("input", { type: "number", value: "2" });
@@ -1003,7 +1191,7 @@
                   s.dpr.unshift({
                     date: todayStr(),
                     work: wkIn.value.trim() || "Site Progress Updated",
-                    by: state.role === "owner" ? "Sathish Kumar" : "Sivalingam",
+                    by: state.role === "owner" ? state.ownerName : "Sivalingam",
                     mason: mc,
                     helper: hc,
                     sithalu: sc,
@@ -1153,8 +1341,9 @@
               ]),
               el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "4px" }, text: "Client: " + s.client + (canSeeMoney ? " | Contract: " + money(s.contract) + " | Received: " + money(f.received) + " | Net: " + money(f.net) : "") }),
               el("div", { className: "actions" }, [
-                el("button", { className: "btn btn-blue", text: "Open Site Folder", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "overview"; state.view = "site_detail"; render(); } }),
-                el("button", { className: "btn btn-amber", text: "Open Weekly Report Folder", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "weekly_folder"; state.view = "site_detail"; render(); } })
+                el("button", { className: "btn btn-blue", text: "Open Site & Profile", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "overview"; state.view = "site_detail"; render(); } }),
+                el("button", { className: "btn btn-sky", text: "🏛️ Elevation Folder", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "elevation_folder"; state.view = "site_detail"; render(); } }),
+                el("button", { className: "btn btn-amber", text: "📁 Weekly Report Folder", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "weekly_folder"; state.view = "site_detail"; render(); } })
               ])
             ]));
           });
@@ -1217,6 +1406,20 @@
           pCard.appendChild(grid);
           root.appendChild(pCard);
         } else if (state.view === "settings") {
+          var compIn = el("input", { value: state.company });
+          var ownIn = el("input", { value: state.ownerName });
+          var plcIn = el("input", { value: state.place });
+          var tagIn = el("input", { value: state.tagline });
+          var logoDataUrl = "";
+          var logoFile = el("input", { type: "file", accept: "image/*" });
+          logoFile.addEventListener("change", function () {
+            var fObj = logoFile.files && logoFile.files[0];
+            if (!fObj) return;
+            var fr = new FileReader();
+            fr.onload = function () { logoDataUrl = String(fr.result || ""); };
+            fr.readAsDataURL(fObj);
+          });
+
           var restoreIn = el("input", { type: "file", accept: ".json,application/json" });
           restoreIn.addEventListener("change", function () {
             var fObj = restoreIn.files && restoreIn.files[0];
@@ -1227,7 +1430,10 @@
                 var parsed = JSON.parse(String(fr.result || ""));
                 if (parsed && Array.isArray(parsed.sites)) {
                   state.sites = parsed.sites;
-                  if (parsed.goldRate) state.goldRate = parsed.goldRate;
+                  if (parsed.company) state.company = parsed.company;
+                  if (parsed.ownerName) state.ownerName = parsed.ownerName;
+                  if (parsed.place) state.place = parsed.place;
+                  if (parsed.tagline) state.tagline = parsed.tagline;
                   saveState();
                   state.msg = "Backup Restored Successfully!";
                   render();
@@ -1236,12 +1442,35 @@
             };
             fr.readAsText(fObj);
           });
+
           root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "⚙️ Settings, Backup & Restore" }),
+            el("h4", { style: { marginTop: "0" }, text: "👤 Edit Company & Owner Profile" }),
+            el("div", { className: "grid2" }, [
+              field("Company Name", compIn),
+              field("Owner Name", ownIn),
+              field("Location / Place", plcIn),
+              field("Tagline", tagIn)
+            ]),
+            field("Change Company / Profile Logo", logoFile),
+            el("img", { className: "thumb-img", src: state.logo, style: { maxHeight: "72px" }, alt: "Profile Logo" }),
             el("div", { className: "actions" }, [
+              el("button", {
+                className: "btn btn-blue",
+                text: "💾 Save Profile Changes",
+                onClick: function () {
+                  state.company = compIn.value.trim() || state.company;
+                  state.ownerName = ownIn.value.trim() || state.ownerName;
+                  state.place = plcIn.value.trim() || state.place;
+                  state.tagline = tagIn.value.trim() || state.tagline;
+                  if (logoDataUrl) state.logo = logoDataUrl;
+                  state.msg = "Profile & Company details updated!";
+                  saveState();
+                  render();
+                }
+              }),
               el("button", { className: "btn btn-green", text: "💾 Download Full Backup (.json)", onClick: exportBackup })
             ]),
-            el("div", { style: { marginTop: "12px" } }, [
+            el("div", { style: { marginTop: "14px" } }, [
               field("Restore from Backup (.json)", restoreIn)
             ])
           ]));
@@ -1253,7 +1482,7 @@
         app.innerHTML = "";
         var wrap = el("div", { className: "container" });
 
-        renderHeaderAndGold().forEach(function (node) { wrap.appendChild(node); });
+        renderHeader().forEach(function (node) { wrap.appendChild(node); });
         if (state.msg) wrap.appendChild(el("div", { className: "banner-ok", text: state.msg }));
 
         if (state.view === "dashboard") {
