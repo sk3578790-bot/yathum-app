@@ -66,9 +66,9 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v42';
-      var SESSION_KEY = 'yathum_session_v42';
-      var BOUND_USER_KEY = 'yathum_bound_user_v42';
+      var STORAGE_KEY = 'yathum_pro_v43';
+      var SESSION_KEY = 'yathum_session_v43';
+      var BOUND_USER_KEY = 'yathum_bound_user_v43';
       var PREV_KEYS = ['yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       
@@ -1276,10 +1276,57 @@
         if (pinEl) pinEl.onkeydown = onEnter;
       }
 
+      window.shareInviteFromStart = function (channel) {
+        var phEl = document.getElementById('inInvitePh');
+        var rawPh = normalizePhone10(phEl ? phEl.value : '');
+        if (!rawPh || rawPh.length < 10) {
+          alert('யாருக்கு Install Link அனுப்பணுமோ அந்த 10 இலக்க Mobile Number-ஐ உள்ளிடவும்.');
+          return;
+        }
+        db.forwardPhone = rawPh;
+        var pinVal = generatePinForPhone(rawPh);
+        ensureUserForPhone(rawPh, '', 'Site Engineer', pinVal);
+        saveDbLocalOnly();
+        var linkUrl = getAppUrl(rawPh, pinVal);
+        var inviteText =
+          '📱 ' + db.company + ' App Install Link
+' +
+          'Link: ' + linkUrl + '
+' +
+          'Mobile Number: ' + rawPh + '
+' +
+          'Auto PIN: ' + pinVal + '
+
+' +
+          '1. இந்த Link-ஐ Chrome-ல் திறந்து "Install App" (Add to Home Screen) அழுத்தவும்.
+' +
+          '2. Install ஆன பிறகு Mobile Number & Auto PIN போட்டு Login செய்யவும்.';
+        var pinOut = document.getElementById('invitePinPreview');
+        if (pinOut) {
+          pinOut.innerHTML = '<strong>Mobile:</strong> ' + esc(rawPh) + ' | <strong>Auto PIN:</strong> <span style="color:#4f46e5;">' + esc(pinVal) + '</span><br/><small style="word-break:break-all;">' + esc(linkUrl) + '</small>';
+        }
+        if (channel === 'wa') {
+          window.open('https://wa.me/91' + rawPh + '?text=' + encodeURIComponent(inviteText), '_blank');
+        } else if (channel === 'sms') {
+          window.open('sms:' + rawPh + '?body=' + encodeURIComponent(inviteText), '_self');
+        } else {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(inviteText).catch(function () {});
+          }
+          alert('Install Link + Mobile + Auto PIN Copy செய்யப்பட்டது:
+
+' + inviteText);
+        }
+      };
+
       function renderLoginScreen(prefillPh, prefillPin) {
         var app = document.getElementById('app');
         if (!app) return;
         var inApp = isInAppBrowser();
+        var invitePhDefault = normalizePhone10(prefillPh || db.forwardPhone || '');
+        var invitePinDefault = invitePhDefault ? (prefillPin || generatePinForPhone(invitePhDefault)) : '';
+        var inviteLinkDefault = invitePhDefault ? getAppUrl(invitePhDefault, invitePinDefault) : getAppUrl('', '');
+
         var inAppBanner = inApp
           ? '<div style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:10px;border-radius:8px;margin-bottom:10px;font-size:12px;">' +
               '<strong>WhatsApp Browser-ல் திறந்துள்ளது:</strong> App Install செய்ய முதலில் <strong>Chrome</strong>-ல் திறக்கவும்.' +
@@ -1291,24 +1338,42 @@
           : '';
         var installStepBox = !isStandaloneApp
           ? '<div style="background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:10px;border-radius:8px;margin-bottom:12px;font-size:12px;">' +
-              '<strong>Step 1: முதலில் Chrome-ல் App Install செய்யவும்</strong>' +
-              '<div style="margin-top:4px;">Home Screen-ல் App சேர்த்த பிறகு கீழே Mobile Number &amp; PIN போடவும் (Data Off ஆனாலும் Offline-ல் வேலை செய்யும்).</div>' +
-              '<button id="btnInstallPwa" type="button" class="btn b2" style="width:100%;margin-top:8px;" onclick="triggerInstallApp()">1. Install App on Home Screen (Chrome)</button>' +
+              '<strong>1. Install App (முதலில் ஆப் இன்ஸ்டால் செய்யவும்)</strong>' +
+              '<div style="margin-top:4px;">Home Screen-ல் ஆப் இன்ஸ்டால் செய்துவிட்டு கீழே Login செய்யலாம் (Data Off ஆனாலும் Offline-ல் வேலை செய்யும்).</div>' +
+              '<button id="btnInstallPwa" type="button" class="btn b2" style="width:100%;margin-top:8px;" onclick="triggerInstallApp()">Install App on Home Screen</button>' +
             '</div>'
-          : '<div style="background:#dcfce7;color:#166534;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:10px;">Installed App Mode (Offline Ready)</div>';
+          : '<div style="background:#dcfce7;color:#166534;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:10px;">Installed App Mode (Home Screen Ready)</div>';
+
+        var sendToSomeoneBox =
+          '<div style="background:#fffbeb;border:1px solid #f59e0b;color:#78350f;padding:10px;border-radius:8px;margin-bottom:12px;font-size:12px;">' +
+            '<strong>2. யாருக்கு Install Link அனுப்பணுமோ அந்த Mobile Number</strong>' +
+            '<label style="margin-top:6px;">Target Mobile Number (10 Digits)</label>' +
+            '<input id="inInvitePh" value="' + esc(invitePhDefault) + '" placeholder="e.g. 7904902341" oninput="(function(el){var p=el.value.replace(/[^0-9]/g,'');if(p.length===12&&p.indexOf('91')===0)p=p.slice(2);var out=document.getElementById('invitePinPreview');if(out&&p.length>=10){var h=0;for(var i=0;i<p.length;i++)h=((h*31)+p.charCodeAt(i))%9000;out.innerHTML='<strong>Mobile:</strong> '+p+' | <strong>Auto PIN:</strong> <span style=\"color:#4f46e5;\">'+(1000+Math.abs(h))+'</span>';}})(this)" />' +
+            '<div id="invitePinPreview" style="background:#ffffff;border:1px dashed #d97706;padding:6px 8px;border-radius:6px;margin-bottom:8px;">' +
+              (invitePhDefault
+                ? ('<strong>Mobile:</strong> ' + esc(invitePhDefault) + ' | <strong>Auto PIN:</strong> <span style="color:#4f46e5;">' + esc(invitePinDefault) + '</span><br/><small style="word-break:break-all;">' + esc(inviteLinkDefault) + '</small>')
+                : 'Number போட்டதும் Auto PIN &amp; Install Link இங்கே காட்டும்.') +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn b2" onclick="shareInviteFromStart('wa')">WhatsApp Link + PIN</button>' +
+              '<button type="button" class="btn b3" onclick="shareInviteFromStart('sms')">SMS Link + PIN</button>' +
+              '<button type="button" class="btn b5" onclick="shareInviteFromStart('copy')">Copy Link + PIN</button>' +
+            '</div>' +
+          '</div>';
 
         app.innerHTML =
           '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;padding:16px;">' +
-            '<div class="card" style="max-width:430px;width:100%;border-top:4px solid #d97706;">' +
+            '<div class="card" style="max-width:440px;width:100%;border-top:4px solid #d97706;">' +
               '<h3 style="margin-top:0;margin-bottom:4px;">' + esc(db.company) + '</h3>' +
-              '<div style="font-size:12px;color:#475569;margin-bottom:10px;">Chrome Install &amp; Offline Login</div>' +
+              '<div style="font-size:12px;color:#475569;margin-bottom:10px;">Install App • Send Invite Link • Login</div>' +
               inAppBanner +
               installStepBox +
-              '<div style="font-size:12px;font-weight:bold;color:#1e293b;margin-bottom:4px;">Step 2: Enter Registered Mobile Number &amp; PIN</div>' +
+              sendToSomeoneBox +
+              '<div style="font-size:12px;font-weight:bold;color:#1e293b;margin-bottom:4px;">3. Login with Mobile Number &amp; PIN</div>' +
               '<div id="loginErr" style="display:none;background:#fee2e2;color:#991b1b;padding:8px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-bottom:8px;"></div>' +
               '<label>Registered Mobile Number</label><input id="inPh" value="' + esc(prefillPh || '') + '" placeholder="Enter mobile number" />' +
-              '<label>Password / PIN (Auto Generated PIN Updated)</label><input id="inPin" type="text" value="' + esc(prefillPin || (prefillPh ? generatePinForPhone(prefillPh) : '')) + '" placeholder="Enter PIN" />' +
-              '<button id="btnLogin" type="button" class="btn b1" style="width:100%;">2. Login &amp; Open App</button>' +
+              '<label>Password / PIN</label><input id="inPin" type="text" value="' + esc(prefillPin || (prefillPh ? generatePinForPhone(prefillPh) : '')) + '" placeholder="Enter PIN" />' +
+              '<button id="btnLogin" type="button" class="btn b1" style="width:100%;">Login &amp; Open App</button>' +
             '</div>' +
           '</div>';
         bindLoginEvents();
