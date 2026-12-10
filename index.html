@@ -1841,5 +1841,152 @@
       render();
     })();
   </script>
-</body>
+</body><script>
+    (function () {
+      var PRIMARY_KEY = "yathum_complete_v38_3_singlefile";
+      var BACKUP_KEY = "yathum_part2_safe_backup_v1";
+
+      function safeRead(key) {
+        try { return localStorage.getItem(key) || ""; } catch (e) { return ""; }
+      }
+
+      function safeWrite(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      // 1. ஏற்கனவே சேமித்த டேட்டா இருந்தால் அதை முதலில் பாதுகாப்பான பேக்கப்பில் வைக்கவும்
+      var existingRaw = safeRead(PRIMARY_KEY);
+      if (existingRaw && !safeRead(BACKUP_KEY)) {
+        safeWrite(BACKUP_KEY, existingRaw);
+      }
+
+      // 2. Auto-Save & Non-Destructive Guard (எந்த மாற்றம் நடந்தாலும் தானாகச் சேமிக்கும்)
+      function autoSaveSnapshot() {
+        try {
+          var currentMain = safeRead(PRIMARY_KEY);
+          if (currentMain) {
+            // முன்பு இருந்த டேட்டா காலியாகாமல் இருக்கச் சரிபார்ப்பு
+            var parsedMain = JSON.parse(currentMain);
+            if (parsedMain && Array.isArray(parsedMain.sites) && parsedMain.sites.length > 0) {
+              safeWrite(BACKUP_KEY, currentMain);
+            }
+          }
+        } catch (e) {}
+      }
+
+      window.addEventListener("beforeunload", autoSaveSnapshot);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden") autoSaveSnapshot();
+      });
+
+      // 3. Full Project Report (A-Z History) & Excess / Loss Helper
+      window.YathumPart2 = {
+        getBackupData: function () {
+          return safeRead(BACKUP_KEY) || safeRead(PRIMARY_KEY);
+        },
+        downloadJsonBackup: function () {
+          var dataStr = this.getBackupData();
+          if (!dataStr) return;
+          var blob = new Blob([dataStr], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          var d = new Date();
+          var stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+          a.href = url;
+          a.download = "Yathum-Project-Backup-" + stamp + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        },
+        buildFullProjectHistoryText: function () {
+          try {
+            var raw = this.getBackupData();
+            if (!raw) return "No project data available.";
+            var data = JSON.parse(raw);
+            var out = [];
+            out.push((data.company || "YATHUM ENGINEERING AND CONSTRUCTIONS") + " — FULL PROJECT REPORT (A to Z)");
+            out.push("Generated: " + new Date().toLocaleString("en-IN"));
+            out.push("====================================================");
+            (data.sites || []).forEach(function (s) {
+              var rec = (s.receipts || []).reduce(function (sum, r) { return sum + (Number(r.amt) || 0); }, 0);
+              var pur = (s.pur || []).reduce(function (sum, p) { return sum + (Number(p.amt) || 0); }, 0);
+              var lab = (s.lab || []).reduce(function (sum, l) {
+                if (l.isContract) return sum + (Number(l.contractAmt) || 0);
+                var b = ((Number(l.masonCnt) || 0) * (Number(l.masonWage) || 0)) +
+                        ((Number(l.helperCnt) || 0) * (Number(l.helperWage) || 0)) +
+                        ((Number(l.sithaluCnt) || 0) * (Number(l.sithaluWage) || 0));
+                return sum + (b > 0 ? b : ((Number(l.workers) || 0) * (Number(l.wage) || 0)));
+              }, 0);
+              var dprLab = (s.dpr || []).reduce(function (sum, d) {
+                return sum + (typeof d.labourCost === "number" ? Number(d.labourCost) : 0);
+              }, 0);
+              var totLab = lab + dprLab;
+              var urgent = Number(s.urgentAdvance) || 0;
+              var outFlow = pur + totLab + urgent;
+              var diff = rec - outFlow;
+
+              out.push("");
+              out.push("PROJECT: " + (s.code || "") + " - " + (s.name || ""));
+              out.push("Client: " + (s.client || "-") + " | Phone: " + (s.clientPhone || "-"));
+              out.push("Contract: Rs. " + (Number(s.contract) || 0).toLocaleString("en-IN") +
+                       " | Received: Rs. " + rec.toLocaleString("en-IN") +
+                       " | Total Outflow: Rs. " + outFlow.toLocaleString("en-IN"));
+              if (urgent > 0) {
+                out.push("EXCESS / URGENT CASH SENT: Rs. " + urgent.toLocaleString("en-IN"));
+              }
+              if (diff < 0) {
+                out.push("LOSS OF WORK / MINUS: Rs. " + Math.abs(diff).toLocaleString("en-IN"));
+              } else {
+                out.push("BALANCE / SURPLUS: Rs. " + diff.toLocaleString("en-IN"));
+              }
+              out.push("--- Day-by-Day DPR & Labour ---");
+              (s.dpr || []).forEach(function (d) {
+                out.push("  [" + (d.date || "") + "] " + (d.work || "") + " | Labour: Rs. " + (Number(d.labourCost) || 0).toLocaleString("en-IN"));
+              });
+              out.push("--- Transfers ---");
+              (s.transfers || []).forEach(function (t) {
+                out.push("  [" + (t.date || "") + "] " + (t.fromSite || "") + " -> " + (t.toSite || "") + " | " + (t.item || "") + " | Rs. " + (Number(t.amt) || 0).toLocaleString("en-IN"));
+              });
+            });
+            return out.join("\n");
+          } catch (e) {
+            return "Error building full project report.";
+          }
+        }
+      };
+
+      // 4. UI-ல் Full Project Report & JSON Backup பொத்தான்களை மேலே சேர்க்க
+      var appEl = document.getElementById("app");
+      if (appEl) {
+        var bar = document.createElement("div");
+        bar.style.cssText = "background:#eef2ff;border-bottom:1px solid #c7d2fe;padding:6px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;";
+        bar.innerHTML = '<strong style="color:#1e1b4b;">Part-2 Data Guard & Full Project Report:</strong>';
+
+        var btnFull = document.createElement("button");
+        btnFull.className = "btn btn-indigo";
+        btnFull.textContent = "Full Project Report (A-Z)";
+        btnFull.onclick = function () {
+          var txt = window.YathumPart2.buildFullProjectHistoryText();
+          var w = window.open("", "_blank");
+          if (w) {
+            w.document.write("<pre style='font-family:Arial,sans-serif;white-space:pre-wrap;padding:16px;'>" + txt.replace(/</g, "&lt;") + "</pre>");
+          } else {
+            alert(txt.slice(0, 1500));
+          }
+        };
+
+        var btnBak = document.createElement("button");
+        btnBak.className = "btn btn-green";
+        btnBak.textContent = "Download Safe JSON Backup";
+        btnBak.onclick = function () {
+          window.YathumPart2.downloadJsonBackup();
+        };
+
+        bar.appendChild(btnFull);
+        bar.appendChild(btnBak);
+        document.body.insertBefore(bar, appEl);
+      }
+    })();
+  </script>
 </html>
