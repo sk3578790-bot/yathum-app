@@ -56,6 +56,13 @@
   <div id="app"></div>
 
   <script>
+    window.onerror = function (msg, url, line) {
+      var el = document.getElementById('app');
+      if (el && (!el.innerHTML || el.innerHTML.trim() === '')) {
+        el.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;background:#0f172a;color:#fff;min-height:100vh;"><h3>YATHUM ENGINEERING AND CONSTRUCTIONS</h3><p>Display recovered (' + String(msg || 'Error') + ').</p><button onclick="location.reload()" style="padding:10px 16px;font-weight:bold;cursor:pointer;">Reload</button></div>';
+      }
+      return false;
+    };
     (function () {
       function todayIso() {
         var d = new Date();
@@ -66,10 +73,10 @@
       }
 
       var TODAY = todayIso();
-      var STORAGE_KEY = 'yathum_pro_v44';
-      var SESSION_KEY = 'yathum_session_v44';
-      var BOUND_USER_KEY = 'yathum_bound_user_v44';
-      var PREV_KEYS = ['yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
+      var STORAGE_KEY = 'yathum_pro_v45';
+      var SESSION_KEY = 'yathum_session_v45';
+      var BOUND_USER_KEY = 'yathum_bound_user_v45';
+      var PREV_KEYS = ['yathum_pro_v43', 'yathum_pro_v37', 'yathum_pro_v35', 'yathum_pro_v34', 'yathum_pro_v22', 'yathum_pro_v21', 'yathum_pro_v20', 'yathum_pro_v19', 'yathum_pro_v18', 'yathum_pro_v17', 'yathum_pro_v16'];
 
       
       
@@ -660,16 +667,16 @@
 
       function setupOfflineServiceWorker() {
         try {
-          if (!('serviceWorker' in navigator)) return;
-          if (!window.location || window.location.protocol !== 'https:') return;
-          var swCode =
-            "var CACHE='yathum-offline-v38';" +
-            "self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(['./',location.href]).catch(function(){});}));});" +
-            "self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});" +
-            "self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(function(cached){return fetch(e.request).then(function(res){if(res&&res.status===200){var cl=res.clone();caches.open(CACHE).then(function(c){c.put(e.request,cl);});}return res;}).catch(function(){return cached||caches.match('./');});}));});";
-          var swBlob = new Blob([swCode], { type: 'application/javascript' });
-          var swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(function () {});
+          if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              regs.forEach(function (r) { r.unregister().catch(function () {}); });
+            }).catch(function () {});
+          }
+          if (typeof caches !== 'undefined' && caches.keys) {
+            caches.keys().then(function (names) {
+              names.forEach(function (n) { caches.delete(n).catch(function () {}); });
+            }).catch(function () {});
+          }
         } catch (e) {}
       }
 
@@ -2133,21 +2140,28 @@
         } catch (e) {}
       });
 
-      if (savedUid && !hintPhone) {
-        var restored = db.users.find(function (x) { return x.id === savedUid; });
-        if (restored) {
-          db.uid = restored.id;
-          setStorage(BOUND_USER_KEY, restored.id);
-          setStorage(SESSION_KEY, restored.id);
-          saveDb();
-          render();
+      try {
+        if (savedUid && !hintPhone) {
+          var restored = db.users.find(function (x) { return x.id === savedUid; });
+          if (restored) {
+            db.uid = restored.id;
+            setStorage(BOUND_USER_KEY, restored.id);
+            setStorage(SESSION_KEY, restored.id);
+            saveDb();
+            render();
+          } else {
+            setStorage(SESSION_KEY, '');
+            setStorage(BOUND_USER_KEY, '');
+            renderLoginScreen(hintPhone, hintPin);
+          }
         } else {
-          setStorage(SESSION_KEY, '');
-          setStorage(BOUND_USER_KEY, '');
           renderLoginScreen(hintPhone, hintPin);
         }
-      } else {
-        renderLoginScreen(hintPhone, hintPin);
+      } catch (bootErr) {
+        var appFallback = document.getElementById('app');
+        if (appFallback) {
+          appFallback.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;background:#0f172a;color:#fff;min-height:100vh;"><h3>YATHUM ENGINEERING AND CONSTRUCTIONS</h3><p>Safe recovery loaded. Click below to open login screen:</p><button onclick="location.reload()" style="padding:10px 16px;font-weight:bold;cursor:pointer;">Reload App</button></div>';
+        }
       }
     })();
   </script>
