@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yathum Engineering & Constructions — V38+ Full Portal</title>
+  <title>Yathum Engineering & Constructions — V38 Portal</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -107,7 +107,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -156,6 +156,7 @@
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.ok { background: #dcfce7; color: #166534; }
     .badge.upi { background: #f3e8ff; color: #6b21a8; }
+    .badge.vastu { background: #ffedd5; color: #9a3412; }
 
     .photo-grid {
       display: grid;
@@ -190,7 +191,7 @@
   <div id="loginView" class="auth-wrap">
     <div class="auth-card">
       <div class="auth-title">YATHUM ENGINEERING & CONSTRUCTIONS</div>
-      <div class="auth-sub">Enter your Mobile Number & Password / PIN</div>
+      <div class="auth-sub">V38 Portal — Enter Mobile Number & Password / PIN</div>
 
       <form id="loginForm" autocomplete="on">
         <label for="loginMobile">Mobile Number</label>
@@ -205,11 +206,11 @@
     </div>
   </div>
 
-  <!-- Main Portal -->
+  <!-- Main V38 Portal -->
   <div id="appView" class="hidden">
     <header>
       <div>
-        <div style="font-weight:800; font-size:15px;">YATHUM ENGINEERING & CONSTRUCTIONS</div>
+        <div style="font-weight:800; font-size:15px;">YATHUM ENGINEERING & CONSTRUCTIONS (V38)</div>
         <div id="sessionMeta" style="font-size:12px; opacity:0.85;"></div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -239,32 +240,38 @@
           <div id="kpiClients" class="kpi-val" style="color:var(--info);">0</div>
           <div class="kpi-sub">Client records & UPI IDs</div>
         </div>
+        <div class="kpi" onclick="switchTab('vastu')">
+          <div class="kpi-label">Vastu Calendar</div>
+          <div id="kpiVastu" class="kpi-val" style="color:#9a3412;">0</div>
+          <div class="kpi-sub">Muhurtham & site days</div>
+        </div>
         <div class="kpi" onclick="switchTab('weekly')">
-          <div class="kpi-label">Weekly Reports & Folders</div>
+          <div class="kpi-label">Weekly & NoteCam</div>
           <div id="kpiWeekly" class="kpi-val">0</div>
-          <div id="kpiPhotosSub" class="kpi-sub">NoteCam Photos: 0</div>
+          <div id="kpiPhotosSub" class="kpi-sub">Stamped Photos: 0</div>
         </div>
         <div class="kpi" onclick="switchTab('warrant')">
-          <div class="kpi-label">Pick-up Warrant / Return</div>
+          <div class="kpi-label">Warrant / Return</div>
           <div id="kpiWarrants" class="kpi-val" style="color:var(--accent);">0</div>
           <div class="kpi-sub">Material tracking</div>
         </div>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="projects" onclick="switchTab('projects')">Projects & Budgets</button>
+        <button class="tab-btn active" data-tab="projects" onclick="switchTab('projects')">Projects, Budget & Plan</button>
         <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">Client, UPD & UPI</button>
+        <button class="tab-btn" data-tab="vastu" onclick="switchTab('vastu')">Vastu Calendar</button>
         <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">NoteCam Site Photos</button>
-        <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">Weekly Report (Auto Folder)</button>
+        <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">Weekly Report</button>
         <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">Pick-up Warrant / Return</button>
         <button class="tab-btn owner-only" data-tab="access" onclick="switchTab('access')">Access & Sync</button>
       </div>
 
-      <!-- 1. Projects, Budgets & Contracts -->
+      <!-- 1. Projects, Budget, Contract & Plan -->
       <section id="tab-projects" class="tab-panel">
         <div class="grid-2">
           <div class="card owner-only">
-            <div class="card-title" id="projFormTitle">Create / Update Project, Budget & Contract</div>
+            <div class="card-title" id="projFormTitle">Create / Update Project, Budget, Contract & Plan</div>
             <form id="projForm">
               <input type="hidden" id="editProjId" />
               <label for="pTitle">Project / Site</label>
@@ -276,21 +283,21 @@
               <label for="pType">Type</label>
               <select id="pType">
                 <option value="Budget & Contract">Budget & Contract</option>
-                <option value="New Budget">New Budget</option>
+                <option value="Estimate & Plan">Estimate & Plan</option>
                 <option value="Contract Only">Contract Only</option>
               </select>
 
-              <label for="pTotal">Total Budget (₹)</label>
+              <label for="pTotal">Total Budget / Estimate (₹)</label>
               <input id="pTotal" type="number" min="0" placeholder="2400000" required />
 
               <label for="pTaken">Amount Taken (₹)</label>
               <input id="pTaken" type="number" min="0" placeholder="1100000" required />
 
               <label for="pUpi">Client / Payment UPI ID</label>
-              <input id="pUpi" type="text" placeholder="e.g. clientname@okaxis or yathum@ybl" />
+              <input id="pUpi" type="text" placeholder="e.g. clientname@okaxis" />
 
-              <label for="pUpd">UPD / Vastu & Project Notes</label>
-              <textarea id="pUpd" rows="2" placeholder="UPD details, Vastu notes, site specs..."></textarea>
+              <label for="pPlan">Plan / Estimate & UPD Notes</label>
+              <textarea id="pPlan" rows="2" placeholder="Floor plan notes, estimate details, UPD..."></textarea>
 
               <div class="actions">
                 <button type="submit" class="btn-accent" id="projSaveBtn">Save</button>
@@ -300,7 +307,7 @@
           </div>
 
           <div class="card">
-            <div class="card-title">Projects List</div>
+            <div class="card-title">Projects, Budgets & Plans</div>
             <div id="projList"></div>
           </div>
         </div>
@@ -325,8 +332,8 @@
               <label for="cUpi">Client UPI ID</label>
               <input id="cUpi" type="text" placeholder="e.g. kumar@okicici" />
 
-              <label for="cUpd">UPD & Vastu Notes</label>
-              <textarea id="cUpd" rows="3" placeholder="Client UPD, Vastu notes, payment/receipt remarks..."></textarea>
+              <label for="cUpd">Client UPD Notes</label>
+              <textarea id="cUpd" rows="3" placeholder="Client UPD updates, payment receipts, site remarks..."></textarea>
 
               <div class="actions">
                 <button type="submit" class="btn-primary" id="clientSaveBtn">Save Client</button>
@@ -342,7 +349,36 @@
         </div>
       </section>
 
-      <!-- 3. NoteCam Direct Camera & Site Photos -->
+      <!-- 3. Vastu Calendar -->
+      <section id="tab-vastu" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Add Vastu Day / Muhurtham Note</div>
+            <form id="vastuForm">
+              <label for="vDate">Date</label>
+              <input id="vDate" type="date" required />
+
+              <label for="vSite">Site / Project</label>
+              <select id="vSite"></select>
+
+              <label for="vTitle">Occasion / Vastu Day</label>
+              <input id="vTitle" type="text" placeholder="e.g. Bhoomi Pooja / Vasal Vaippu / Valarpirai" required />
+
+              <label for="vNotes">Direction & Vastu Remarks</label>
+              <textarea id="vNotes" rows="2" placeholder="Facing direction, thinnai, main door/kitchen notes..."></textarea>
+
+              <button type="submit" class="btn-accent full">Save Vastu Entry</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Vastu Calendar Entries</div>
+            <div id="vastuList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. NoteCam Direct Camera & Stamp Photos -->
       <section id="tab-engineer" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
@@ -374,11 +410,11 @@
         </div>
       </section>
 
-      <!-- 4. Weekly Report + Auto Folder Save -->
+      <!-- 5. Weekly Report + Auto Folder Bundle -->
       <section id="tab-weekly" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">Submit Weekly Report (Auto Folder Bundle)</div>
+            <div class="card-title">Submit Weekly Report</div>
             <form id="weeklyForm">
               <label for="wkProject">Site / Project</label>
               <select id="wkProject"></select>
@@ -386,8 +422,8 @@
               <label for="wkWeek">Week / Date Range</label>
               <input id="wkWeek" type="text" placeholder="e.g. Week 2 (Dec 04 - Dec 10, 2026)" required />
 
-              <label for="wkFolder">Auto Folder Name</label>
-              <input id="wkFolder" type="text" placeholder="Auto-generated if left blank (e.g. Weekly_Reports/Kumar_Week2)" />
+              <label for="wkFolder">Folder Name</label>
+              <input id="wkFolder" type="text" placeholder="Auto-named if blank (e.g. Weekly_Reports/Kumar_Week2)" />
 
               <label for="wkBy">Submitted By</label>
               <input id="wkBy" type="text" placeholder="Engineer / Owner name" required />
@@ -398,18 +434,18 @@
               <label for="wkSummary">Work Done & Next Plan</label>
               <textarea id="wkSummary" rows="3" placeholder="Completed work, materials used, next week plan..." required></textarea>
 
-              <button type="submit" class="btn-accent full">Submit & Auto-Save Folder Report</button>
+              <button type="submit" class="btn-accent full">Submit & Save Weekly Report</button>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title">Saved Weekly Report Folders</div>
+            <div class="card-title">Saved Weekly Reports</div>
             <div id="weeklyList"></div>
           </div>
         </div>
       </section>
 
-      <!-- 5. Pick-up Warrant / Return -->
+      <!-- 6. Pick-up Warrant / Return -->
       <section id="tab-warrant" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
@@ -447,7 +483,7 @@
         </div>
       </section>
 
-      <!-- 6. Access & Online Sync (Owner Only) -->
+      <!-- 7. Access & Online Sync (Owner Only) -->
       <section id="tab-access" class="tab-panel hidden owner-only">
         <div class="grid-2">
           <div class="card">
@@ -499,8 +535,8 @@
   </div>
 
   <script>
-    const DB_KEY = "yathum_v38_full_portal_v1";
-    const SESSION_KEY = "yathum_v38_full_session_v1";
+    const DB_KEY = "yathum_v38_portal_db_v1";
+    const SESSION_KEY = "yathum_v38_portal_session_v1";
     let memDB = null;
     let memSession = null;
 
@@ -522,11 +558,14 @@
           total: 2400000,
           taken: 1100000,
           upi: "kumar@okicici",
-          upd: "UPD: Ground floor + parapet, Vastu verified."
+          plan: "Single-storey ground floor plan + estimate + UPD."
         }
       ],
       clients: [
-        { id: "c1", name: "Kumar", phone: "9840011122", plot: "27' x 41' Ground Floor", upi: "kumar@okicici", upd: "UPD & Vastu notes updated." }
+        { id: "c1", name: "Kumar", phone: "9840011122", plot: "27' x 41' Ground Floor", upi: "kumar@okicici", upd: "Client UPD notes updated." }
+      ],
+      vastuDays: [
+        { id: "v1", date: "2026-12-14", site: "Kumar Residence - 27'x41' Ground Floor", title: "Good Vastu Day", notes: "North/East facing alignment notes." }
       ],
       updates: [],
       weeklyReports: [],
@@ -572,6 +611,7 @@
         p.access.users = Array.isArray(p.access.users) ? p.access.users : [];
         p.projects = Array.isArray(p.projects) ? p.projects : [];
         p.clients = Array.isArray(p.clients) ? p.clients : [];
+        p.vastuDays = Array.isArray(p.vastuDays) ? p.vastuDays : [];
         p.updates = Array.isArray(p.updates) ? p.updates : [];
         p.weeklyReports = Array.isArray(p.weeklyReports) ? p.weeklyReports : [];
         p.warrants = Array.isArray(p.warrants) ? p.warrants : [];
@@ -686,7 +726,7 @@
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
     }
 
-    // Projects
+    // Projects, Budget, Contract & Plan
     document.getElementById("projForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
@@ -699,7 +739,7 @@
         total: Number(document.getElementById("pTotal").value || 0),
         taken: Number(document.getElementById("pTaken").value || 0),
         upi: document.getElementById("pUpi").value.trim(),
-        upd: document.getElementById("pUpd").value.trim()
+        plan: document.getElementById("pPlan").value.trim()
       };
       if (editId) {
         const i = db.projects.findIndex(x => x.id === editId);
@@ -721,8 +761,8 @@
       document.getElementById("pTotal").value = p.total;
       document.getElementById("pTaken").value = p.taken;
       document.getElementById("pUpi").value = p.upi || "";
-      document.getElementById("pUpd").value = p.upd || "";
-      document.getElementById("projFormTitle").textContent = "Edit Project / Budget";
+      document.getElementById("pPlan").value = p.plan || "";
+      document.getElementById("projFormTitle").textContent = "Edit Project / Budget / Plan";
       document.getElementById("projSaveBtn").textContent = "Update";
       document.getElementById("projCancelBtn").classList.remove("hidden");
       switchTab("projects");
@@ -738,7 +778,7 @@
     function resetProjForm() {
       document.getElementById("projForm").reset();
       document.getElementById("editProjId").value = "";
-      document.getElementById("projFormTitle").textContent = "Create / Update Project, Budget & Contract";
+      document.getElementById("projFormTitle").textContent = "Create / Update Project, Budget, Contract & Plan";
       document.getElementById("projSaveBtn").textContent = "Save";
       document.getElementById("projCancelBtn").classList.add("hidden");
     }
@@ -748,11 +788,11 @@
       if (!p) return;
       const bal = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
       shareWhatsApp(
-        `*YATHUM ENGINEERING & CONSTRUCTIONS*\nProject: ${p.title}\nClient: ${p.client}\nBudget: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(bal)}\nUPI ID: ${p.upi || "-"}\nUPD/Notes: ${p.upd || "-"}`
+        `*YATHUM ENGINEERING & CONSTRUCTIONS (V38)*\nProject: ${p.title}\nClient: ${p.client}\nBudget/Estimate: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(bal)}\nUPI ID: ${p.upi || "-"}\nPlan/UPD: ${p.plan || "-"}`
       );
     }
 
-    // Clients, UPD & UPI
+    // Client, UPD & UPI
     document.getElementById("clientForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
@@ -803,6 +843,27 @@
       document.getElementById("clientFormTitle").textContent = "Add / Update Client, UPD & UPI ID";
       document.getElementById("clientSaveBtn").textContent = "Save Client";
       document.getElementById("clientCancelBtn").classList.add("hidden");
+    }
+
+    // Vastu Calendar
+    document.getElementById("vastuForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      db.vastuDays.unshift({
+        id: "v_" + Date.now(),
+        date: document.getElementById("vDate").value,
+        site: document.getElementById("vSite").value,
+        title: document.getElementById("vTitle").value.trim(),
+        notes: document.getElementById("vNotes").value.trim()
+      });
+      saveDB(db);
+      e.target.reset();
+    });
+
+    function shareVastuWA(id) {
+      const v = loadDB().vastuDays.find(x => x.id === id);
+      if (!v) return;
+      shareWhatsApp(`*Vastu Calendar*\nDate: ${v.date}\nSite: ${v.site}\nOccasion: ${v.title}\nNotes: ${v.notes || "-"}`);
     }
 
     // NoteCam Stamp & Site Photos
@@ -861,7 +922,7 @@
       shareWhatsApp(`*NoteCam Site Update*\nSite: ${u.site}\nEngineer: ${u.engineer}\nLocation: ${u.location || "-"}\nTime: ${u.time}\nUpdate: ${u.note}`);
     }
 
-    // Weekly Report + Auto Folder Save
+    // Weekly Report + Auto Folder Bundle
     function downloadWeeklyFolderBundle(reportObj, allUpdates) {
       const matchingPhotos = allUpdates
         .filter(u => u.site === reportObj.project)
@@ -1030,7 +1091,7 @@
       const blob = new Blob([data], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "yathum-backup.json";
+      a.download = "yathum-v38-backup.json";
       a.click();
     }
 
@@ -1041,7 +1102,7 @@
 
       const totalBudget = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
       const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
-      const contractCount = db.projects.filter(p => p.type !== "New Budget").length;
+      const contractCount = db.projects.filter(p => p.type !== "Estimate & Plan").length;
       const photoCount = db.updates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
 
       document.getElementById("kpiProjects").textContent = db.projects.length;
@@ -1049,18 +1110,20 @@
       document.getElementById("kpiTaken").textContent = fmtINR(totalTaken);
       document.getElementById("kpiBudgetSub").textContent = "Total Budget: " + fmtINR(totalBudget);
       document.getElementById("kpiClients").textContent = db.clients.length;
+      document.getElementById("kpiVastu").textContent = db.vastuDays.length;
       document.getElementById("kpiWeekly").textContent = db.weeklyReports.length;
-      document.getElementById("kpiPhotosSub").textContent = "NoteCam Photos: " + photoCount;
+      document.getElementById("kpiPhotosSub").textContent = "Stamped Photos: " + photoCount;
       document.getElementById("kpiWarrants").textContent = db.warrants.length;
 
       const pList = document.getElementById("projList");
       const engSite = document.getElementById("engSite");
       const wkProj = document.getElementById("wkProject");
-      engSite.innerHTML = "";
-      wkProj.innerHTML = "";
+      const vSite = document.getElementById("vSite");
+      [engSite, wkProj, vSite].forEach(sel => { if (sel) sel.innerHTML = ""; });
 
       pList.innerHTML = db.projects.length ? db.projects.map(p => {
-        [engSite, wkProj].forEach(sel => {
+        [engSite, wkProj, vSite].forEach(sel => {
+          if (!sel) return;
           const opt = document.createElement("option");
           opt.value = p.title;
           opt.textContent = p.title;
@@ -1077,7 +1140,7 @@
               Balance: <strong style="color:var(--danger);">${fmtINR(bal)}</strong>
             </div>
             ${p.upi ? `<div style="font-size:12px; margin-top:4px;"><span class="badge upi">UPI: ${esc(p.upi)}</span></div>` : ""}
-            ${p.upd ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${esc(p.upd)}</div>` : ""}
+            ${p.plan ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${esc(p.plan)}</div>` : ""}
             <div class="actions">
               <button class="btn-wa btn-sm" onclick="shareProjectWA('${p.id}')">WhatsApp</button>
               ${p.upi ? `<button class="btn-outline btn-sm" onclick="copyUpi('${esc(p.upi)}')">Copy UPI</button>` : ""}
@@ -1106,6 +1169,18 @@
           </div>
         </div>
       `).join("") : "<p style='color:var(--muted); font-size:13px;'>No clients yet.</p>";
+
+      const vList = document.getElementById("vastuList");
+      vList.innerHTML = db.vastuDays.length ? db.vastuDays.map(v => `
+        <div class="list-item">
+          <div class="row-between"><strong>${esc(v.title)}</strong><span class="badge vastu">${esc(v.date)}</span></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Site: ${esc(v.site)}</div>
+          ${v.notes ? `<p style="font-size:13px; margin-top:6px;">${esc(v.notes)}</p>` : ""}
+          <div class="actions">
+            <button class="btn-wa btn-sm" onclick="shareVastuWA('${v.id}')">WhatsApp</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No Vastu calendar entries yet.</p>";
 
       const eFeed = document.getElementById("engFeed");
       eFeed.innerHTML = db.updates.length ? db.updates.map(u => `
