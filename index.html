@@ -58,6 +58,13 @@
     table.lab-tbl th, table.lab-tbl td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
     table.lab-tbl th { background: #eef2ff; color: #1e1b4b; font-weight: bold; }
     table.lab-tbl input { margin: 0; padding: 5px 7px; font-size: 12px; width: 88px; }
+    .hub-shell { margin: 12px 16px 24px 16px; background: #fff; border: 1px solid #cbd5e1; border-top: 4px solid #1e1b4b; border-radius: 10px; padding: 14px; }
+    .hub-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; margin-bottom: 12px; }
+    .hub-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hub-tab-btn { padding: 7px 12px; border: 1px solid #1e1b4b; border-radius: 6px; background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .hub-tab-btn.active { background: #1e1b4b; color: #fff; }
+    .hub-panel { display: none; }
+    .hub-panel.active { display: block; }
   </style>
 </head>
 <body>
@@ -563,20 +570,22 @@
       function saveWeeklyPdfAuto(showNotice) {
         var lines = buildWeeklyReportLines();
         try {
-          var doc = new jsPDF({ unit: "pt", format: "a4" });
-          doc.setFontSize(13);
-          doc.text(state.company + " - Weekly Report", 36, 42);
-          doc.setFontSize(9.5);
-          var y = 66;
-          lines.forEach(function (ln) {
-            var wrapped = doc.splitTextToSize(String(ln), 520);
-            wrapped.forEach(function (wLine) {
-              if (y > 790) { doc.addPage(); y = 42; }
-              doc.text(wLine, 36, y);
-              y += 14;
+          if (typeof jsPDF === "function") {
+            var doc = new jsPDF({ unit: "pt", format: "a4" });
+            doc.setFontSize(13);
+            doc.text(state.company + " - Weekly Report", 36, 42);
+            doc.setFontSize(9.5);
+            var y = 66;
+            lines.forEach(function (ln) {
+              var wrapped = doc.splitTextToSize(String(ln), 520);
+              wrapped.forEach(function (wLine) {
+                if (y > 790) { doc.addPage(); y = 42; }
+                doc.text(wLine, 36, y);
+                y += 14;
+              });
             });
-          });
-          doc.save("Weekly-Report-" + todayStr() + ".pdf");
+            doc.save("Weekly-Report-" + todayStr() + ".pdf");
+          }
           if (showNotice) {
             state.msg = "Weekly Report Auto-Saved as PDF (Weekly-Report-" + todayStr() + ".pdf)";
             render();
@@ -1684,7 +1693,8 @@
           } else if (state.tab === "share") {
             var shUrl = el("input", { value: state.shareUrl || "", placeholder: "https://your-app-link" });
             var shPh = el("input", { value: state.forwardPhone || "", placeholder: "10-digit WhatsApp mobile" });
-            var msgTxt = (state.company + "\n" + (shUrl.value.trim() || state.shareUrl || "Open file in Chrome on Laptop/Phone to install & login with Mobile + PIN."));
+            var msgTxt = (state.company + "
+" + (shUrl.value.trim() || state.shareUrl || "Open file in Chrome on Laptop/Phone to install & login with Mobile + PIN."));
             var intl = intlPhone(shPh.value || state.forwardPhone);
             var waUrl = intl ? ("https://wa.me/" + intl + "?text=" + encodeURIComponent(msgTxt)) : ("https://wa.me/?text=" + encodeURIComponent(msgTxt));
             content.appendChild(el("div", { className: "card" }, [
@@ -1841,7 +1851,9 @@
       render();
     })();
   </script>
-</body><script>
+
+  <!-- Part 2: Data Guard & Full Project Report (A-Z) -->
+  <script>
     (function () {
       var PRIMARY_KEY = "yathum_complete_v38_3_singlefile";
       var BACKUP_KEY = "yathum_part2_safe_backup_v1";
@@ -1854,18 +1866,15 @@
         try { localStorage.setItem(key, val); } catch (e) {}
       }
 
-      // 1. ஏற்கனவே சேமித்த டேட்டா இருந்தால் அதை முதலில் பாதுகாப்பான பேக்கப்பில் வைக்கவும்
       var existingRaw = safeRead(PRIMARY_KEY);
       if (existingRaw && !safeRead(BACKUP_KEY)) {
         safeWrite(BACKUP_KEY, existingRaw);
       }
 
-      // 2. Auto-Save & Non-Destructive Guard (எந்த மாற்றம் நடந்தாலும் தானாகச் சேமிக்கும்)
       function autoSaveSnapshot() {
         try {
           var currentMain = safeRead(PRIMARY_KEY);
           if (currentMain) {
-            // முன்பு இருந்த டேட்டா காலியாகாமல் இருக்கச் சரிபார்ப்பு
             var parsedMain = JSON.parse(currentMain);
             if (parsedMain && Array.isArray(parsedMain.sites) && parsedMain.sites.length > 0) {
               safeWrite(BACKUP_KEY, currentMain);
@@ -1879,7 +1888,6 @@
         if (document.visibilityState === "hidden") autoSaveSnapshot();
       });
 
-      // 3. Full Project Report (A-Z History) & Excess / Loss Helper
       window.YathumPart2 = {
         getBackupData: function () {
           return safeRead(BACKUP_KEY) || safeRead(PRIMARY_KEY);
@@ -1956,14 +1964,17 @@
         }
       };
 
-      // 4. UI-ல் Full Project Report & JSON Backup பொத்தான்களை மேலே சேர்க்க
-      var appEl = document.getElementById("app");
-      if (appEl) {
+      function mountPart2Bar() {
+        if (document.getElementById("yathumPart2Bar")) return;
+        var appEl = document.getElementById("app");
+        if (!appEl) return;
         var bar = document.createElement("div");
+        bar.id = "yathumPart2Bar";
         bar.style.cssText = "background:#eef2ff;border-bottom:1px solid #c7d2fe;padding:6px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;";
         bar.innerHTML = '<strong style="color:#1e1b4b;">Part-2 Data Guard & Full Project Report:</strong>';
 
         var btnFull = document.createElement("button");
+        btnFull.type = "button";
         btnFull.className = "btn btn-indigo";
         btnFull.textContent = "Full Project Report (A-Z)";
         btnFull.onclick = function () {
@@ -1977,6 +1988,7 @@
         };
 
         var btnBak = document.createElement("button");
+        btnBak.type = "button";
         btnBak.className = "btn btn-green";
         btnBak.textContent = "Download Safe JSON Backup";
         btnBak.onclick = function () {
@@ -1987,8 +1999,17 @@
         bar.appendChild(btnBak);
         document.body.insertBefore(bar, appEl);
       }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", mountPart2Bar);
+      } else {
+        mountPart2Bar();
+      }
     })();
-  </script><script>
+  </script>
+
+  <!-- Part 3: Vasthu Calendar, Notifications, AI Prompt, WhatsApp Link & Permissions -->
+  <script>
     (function () {
       var STORAGE_KEY = "yathum_complete_v38_3_singlefile";
       var PART3_KEY = "yathum_part3_addons_v1";
@@ -2026,16 +2047,6 @@
 
       function getMainData() {
         return readJson(STORAGE_KEY, null);
-      }
-
-      function saveMainDataSafe(data) {
-        if (!data || typeof data !== "object") return;
-        // ஏற்கனவே சேமித்த sites/users/staff காலியாகாமல் பாதுகாக்கும் Guard
-        var prev = getMainData();
-        if (prev && Array.isArray(prev.sites) && prev.sites.length > 0 && (!Array.isArray(data.sites) || data.sites.length === 0)) {
-          data.sites = prev.sites;
-        }
-        writeJson(STORAGE_KEY, data);
       }
 
       function buildCalendarHtml(year, monthIndex) {
@@ -2108,30 +2119,30 @@
           "</ul></div>";
       }
 
-      function mountPart3Panel() {
-        if (document.getElementById("yathumPart3Panel")) return;
+      window.mountPart3Panel = function (targetContainer) {
+        if (document.getElementById("yathumPart3Panel")) return document.getElementById("yathumPart3Panel");
         var panel = document.createElement("div");
         panel.id = "yathumPart3Panel";
-        panel.style.cssText = "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #059669;border-radius:10px;padding:14px;";
+        panel.style.cssText = "background:#fff;border:1px solid #cbd5e1;border-top:4px solid #059669;border-radius:10px;padding:14px;";
 
         panel.innerHTML = "" +
           "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;'>" +
             "<strong style='font-size:14px;color:#0f172a;'>Part-3 Add-On: வாஸ்து காலண்டர், நோட்டிபிகேஷன், AI Prompt, WhatsApp Link & Checkbox Permissions</strong>" +
-            "<button id='p3ToggleBtn' class='btn btn-indigo'>Open / Hide Part-3 Tools</button>" +
+            "<button id='p3ToggleBtn' type='button' class='btn btn-indigo'>Open / Hide Part-3 Tools</button>" +
           "</div>" +
           "<div id='p3Body' style='margin-top:10px;'>" +
             "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;'>" +
-              "<button id='p3CalDec2026' class='btn btn-amber'>Dec 2026 Calendar</button>" +
-              "<button id='p3CalJan2027' class='btn btn-amber'>Jan 2027 Calendar</button>" +
-              "<button id='p3NotifBtn' class='btn btn-indigo'>Refresh Zero Summary Alerts</button>" +
-              "<button id='p3WaShareBtn' class='btn btn-green'>Copy / Share App Link</button>" +
+              "<button id='p3CalDec2026' type='button' class='btn btn-amber'>Dec 2026 Calendar</button>" +
+              "<button id='p3CalJan2027' type='button' class='btn btn-amber'>Jan 2027 Calendar</button>" +
+              "<button id='p3NotifBtn' type='button' class='btn btn-indigo'>Refresh Zero Summary Alerts</button>" +
+              "<button id='p3WaShareBtn' type='button' class='btn btn-green'>Copy / Share App Link</button>" +
             "</div>" +
             "<div id='p3DynamicArea'>" + buildCalendarHtml(2026, 11) + buildNotificationsHtml() + "</div>" +
 
             "<div style='margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;'>" +
               "<div style='font-weight:bold;font-size:13px;margin-bottom:6px;'>AI Studio Prompt (Interior / Elevation / Structural / Estimate)</div>" +
               "<input id='p3AiPrompt' placeholder='உங்கள் AI Prompt டைப் செய்யவும் (எ.கா: 1277 sq.ft Chettinad elevation + modular kitchen + black granite)' style='margin-bottom:8px;' />" +
-              "<button id='p3AiRunBtn' class='btn btn-indigo'>Run AI Prompt</button>" +
+              "<button id='p3AiRunBtn' type='button' class='btn btn-indigo'>Run AI Prompt</button>" +
               "<div id='p3AiResult' style='margin-top:8px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;display:none;'></div>" +
             "</div>" +
 
@@ -2147,7 +2158,7 @@
                 "<label style='display:inline-flex;align-items:center;gap:6px;font-weight:normal;'><input type='checkbox' id='chkOwnPay' style='width:auto;margin:0;' /> View Own Received & Given Payment Only</label>" +
                 "<label style='display:inline-flex;align-items:center;gap:6px;font-weight:normal;'><input type='checkbox' id='chkSendReport' style='width:auto;margin:0;' /> Auto-Send Contractor Own Details</label>" +
               "</div>" +
-              "<button id='p3SavePermBtn' class='btn btn-green'>Save Checkbox Permissions</button>" +
+              "<button id='p3SavePermBtn' type='button' class='btn btn-green'>Save Checkbox Permissions</button>" +
             "</div>" +
 
             "<div style='margin-top:14px;border-top:1px solid #e2e8f0;padding-top:12px;'>" +
@@ -2157,12 +2168,12 @@
                 "<div><label>Photo Note</label><input id='p3PhotoNote' placeholder='Site stage / work photo note' /></div>" +
               "</div>" +
               "<input type='file' id='p3PhotoFile' accept='image/*' style='margin-top:4px;' />" +
-              "<button id='p3UploadPhotoBtn' class='btn btn-amber'>Update Photo (Notify Owner)</button>" +
+              "<button id='p3UploadPhotoBtn' type='button' class='btn btn-amber'>Update Photo (Notify Owner)</button>" +
               "<div id='p3OwnPayBox' style='margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;font-size:12px;'></div>" +
             "</div>" +
           "</div>";
 
-        document.body.appendChild(panel);
+        (targetContainer || document.body).appendChild(panel);
 
         document.getElementById("p3ToggleBtn").onclick = function () {
           var b = document.getElementById("p3Body");
@@ -2229,7 +2240,6 @@
           alert("Photo updated & notification sent to Owner.");
         };
 
-        // குறிப்பிட்ட கான்ட்ராக்டருக்கு எவ்வளவு வாங்கினோம் / எவ்வளவு கொடுத்தோம் என்ற சுருக்கம்
         var main = getMainData() || {};
         var ownPayLines = [];
         (main.sites || []).forEach(function (s) {
@@ -2242,15 +2252,13 @@
         document.getElementById("p3OwnPayBox").innerHTML =
           "<strong>Contractor Own Payment Summary (Visible only to concerned contractor):</strong><br/>" +
           (ownPayLines.length ? ownPayLines.join("<br/>") : "No contractor payment entries yet.");
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", mountPart3Panel);
-      } else {
-        mountPart3Panel();
-      }
+        return panel;
+      };
     })();
-  </script><script>
+  </script>
+
+  <!-- Part 4: Project Report + Live Running Plus Feed -->
+  <script>
     (function () {
       var STORAGE_KEY = "yathum_complete_v38_3_singlefile";
       var PART4_KEY = "yathum_part4_project_feed_v1";
@@ -2377,11 +2385,11 @@
           "</div>";
       }
 
-      function mountPart4() {
-        if (document.getElementById("yathumPart4Panel")) return;
+      window.mountPart4 = function (targetContainer) {
+        if (document.getElementById("yathumPart4Panel")) return document.getElementById("yathumPart4Panel");
         var box = document.createElement("div");
         box.id = "yathumPart4Panel";
-        box.style.cssText = "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #4f46e5;border-radius:10px;padding:14px;";
+        box.style.cssText = "background:#fff;border:1px solid #cbd5e1;border-top:4px solid #4f46e5;border-radius:10px;padding:14px;";
 
         var main = getMain() || {};
         var sites = Array.isArray(main.sites) ? main.sites : [];
@@ -2393,7 +2401,7 @@
         box.innerHTML = "" +
           "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;'>" +
             "<strong style='font-size:14px;color:#0f172a;'>Part-4: Project Report (Project 1 / 2) + Live Running Plus Feed + Site Engineer Update</strong>" +
-            "<button id='p4RefreshBtn' class='btn btn-indigo'>Refresh Live Running Feed</button>" +
+            "<button id='p4RefreshBtn' type='button' class='btn btn-indigo'>Refresh Live Running Feed</button>" +
           "</div>" +
           "<div class='grid2' style='margin-top:10px;'>" +
             "<div><label>Select Project (Project 1 / Project 2)</label><select id='p4SiteSelect'>" + opts + "</select></div>" +
@@ -2404,11 +2412,11 @@
             "<div><label>Helper + Sithalu Count</label><input id='p4HelperSithalu' type='number' min='0' value='2' /></div>" +
             "<div><label>Plus Amount (Rs. — Optional)</label><input id='p4PlusAmt' type='number' min='0' value='0' /></div>" +
           "</div>" +
-          "<button id='p4AddLiveBtn' class='btn btn-green'>+ Add to Running Feed & Project Report</button>" +
+          "<button id='p4AddLiveBtn' type='button' class='btn btn-green'>+ Add to Running Feed & Project Report</button>" +
           "<div id='p4RunningList' style='margin-top:12px;max-height:240px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#f8fafc;'></div>" +
           "<div id='p4ProjectReportArea'></div>";
 
-        document.body.appendChild(box);
+        (targetContainer || document.body).appendChild(box);
 
         function refreshView() {
           var curMain = getMain() || {};
@@ -2469,15 +2477,13 @@
         };
 
         refreshView();
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", mountPart4);
-      } else {
-        mountPart4();
-      }
+        return box;
+      };
     })();
-  </script><script>
+  </script>
+
+  <!-- Part 5: Additional Work, Contractor Sq.Ft/Excess/Balance & Zero Master View -->
+  <script>
     (function () {
       var STORAGE_KEY = "yathum_complete_v38_3_singlefile";
       var PART5_KEY = "yathum_part5_addwork_zero_v1";
@@ -2498,8 +2504,8 @@
       }
 
       var p5Store = readJson(PART5_KEY, {
-        extraWorksBySite: {},      // siteId -> [{ date, desc, amt, billClient, note }]
-        tradeContractsBySite: {} // siteId -> [{ trade, name, sqft, rate, agreedAmt, excessAmt, paidAmt, note, askClient }]
+        extraWorksBySite: {},
+        tradeContractsBySite: {}
       });
 
       function getMain() {
@@ -2515,7 +2521,6 @@
         writeJson(STORAGE_KEY, main);
       }
 
-      // 1. Additional Work சேர்க்கும்போது Agreement தொகையில் தானாகக் கூட்டும் Helper
       function syncAgreementWithAdditionalWork(siteObj) {
         var sid = siteObj.id || siteObj.code || "default";
         var extras = p5Store.extraWorksBySite[sid] || [];
@@ -2529,7 +2534,6 @@
         return { baseContract: baseContract, extraSum: extraSum, updatedContract: siteObj.contract };
       }
 
-      // 2. Zero File / Zero Summary Master View (எல்லாம் ஒரே இடத்தில் விசிபிளாகத் தெரிய)
       function buildZeroMasterHtml() {
         var main = getMain() || {};
         var sites = Array.isArray(main.sites) ? main.sites : [];
@@ -2603,8 +2607,8 @@
         return html || "<div style='font-size:12px;color:#64748b;'>No projects found.</div>";
       }
 
-      function mountPart5() {
-        if (document.getElementById("yathumPart5Panel")) return;
+      window.mountPart5 = function (targetContainer) {
+        if (document.getElementById("yathumPart5Panel")) return document.getElementById("yathumPart5Panel");
         var main = getMain() || {};
         var sites = Array.isArray(main.sites) ? main.sites : [];
 
@@ -2614,12 +2618,12 @@
 
         var panel = document.createElement("div");
         panel.id = "yathumPart5Panel";
-        panel.style.cssText = "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #d97706;border-radius:10px;padding:14px;";
+        panel.style.cssText = "background:#fff;border:1px solid #cbd5e1;border-top:4px solid #d97706;border-radius:10px;padding:14px;";
 
         panel.innerHTML = "" +
           "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;'>" +
             "<strong style='font-size:14px;color:#0f172a;'>Part-5: Additional Work -> Agreement Auto-Update, Contractor Sq.Ft / Excess / Balance & Zero Master View</strong>" +
-            "<button id='p5RefreshZeroBtn' class='btn btn-amber'>Refresh Zero Master View</button>" +
+            "<button id='p5RefreshZeroBtn' type='button' class='btn btn-amber'>Refresh Zero Master View</button>" +
           "</div>" +
 
           "<div style='margin-top:10px;'>" +
@@ -2634,7 +2638,7 @@
               "<div><label>Additional Amount (Rs.)</label><input id='p5AddAmt' type='number' min='0' value='50000' /></div>" +
               "<div><label>Client-கிட்ட கேட்கணுமா?</label><select id='p5AddAsk'><option value='yes'>Yes — Client-கிட்ட கேட்கணும்</option><option value='no'>No — கேட்கக் கூடாது</option></select></div>" +
             "</div>" +
-            "<button id='p5SaveAddBtn' class='btn btn-green'>+ Add Additional Work & Update Agreement</button>" +
+            "<button id='p5SaveAddBtn' type='button' class='btn btn-green'>+ Add Additional Work & Update Agreement</button>" +
           "</div>" +
 
           "<div style='margin-top:12px;border:1px solid #e2e8f0;border-radius:8px;padding:10px;background:#f8fafc;'>" +
@@ -2651,7 +2655,7 @@
               "<div><label>Already Paid (Rs.)</label><input id='p5TrPaid' type='number' min='0' value='20000' /></div>" +
               "<div><label>Excess-க்கு Client-கிட்ட கேட்கணுமா?</label><select id='p5TrAsk'><option value='no'>No — கேட்கக் கூடாது</option><option value='yes'>Yes — கேட்கணும்</option></select></div>" +
             "</div>" +
-            "<button id='p5SaveTradeBtn' class='btn btn-indigo'>+ Save Contractor / Painter & Calculate Balance</button>" +
+            "<button id='p5SaveTradeBtn' type='button' class='btn btn-indigo'>+ Save Contractor / Painter & Calculate Balance</button>" +
             "<div id='p5TradeList' style='margin-top:10px;'></div>" +
           "</div>" +
 
@@ -2660,7 +2664,7 @@
             "<div id='p5ZeroMasterBox'>" + buildZeroMasterHtml() + "</div>" +
           "</div>";
 
-        document.body.appendChild(panel);
+        (targetContainer || document.body).appendChild(panel);
 
         function currentSiteObj() {
           var m = getMain() || {};
@@ -2749,7 +2753,6 @@
           });
           writeJson(PART5_KEY, p5Store);
 
-          // Main site lab பட்டியலிலும் சேர்த்து ஒத்திசைக்க (பழையவற்றை அழிக்காமல்)
           ctx.site.lab = Array.isArray(ctx.site.lab) ? ctx.site.lab : [];
           ctx.site.lab.unshift({
             date: new Date().toISOString().slice(0, 10),
@@ -2776,142 +2779,101 @@
         };
 
         refreshTradesAndZero();
+        return panel;
+      };
+    })();
+  </script>
+
+  <!-- Clean Unified Hub for Part 3, Part 4 & Part 5 -->
+  <script>
+    (function () {
+      if (window.__yathumUnifiedHubInitialized) return;
+      window.__yathumUnifiedHubInitialized = true;
+
+      function initUnifiedHub() {
+        if (document.getElementById("yathumUnifiedHub")) return;
+
+        var hub = document.createElement("div");
+        hub.id = "yathumUnifiedHub";
+        hub.className = "hub-shell";
+
+        var head = document.createElement("div");
+        head.className = "hub-head";
+
+        var title = document.createElement("strong");
+        title.textContent = "Yathum V38 Merged Hub — Part 3, Part 4 & Part 5";
+        title.style.cssText = "font-size:14px;color:#0f172a;";
+
+        var tabBar = document.createElement("div");
+        tabBar.className = "hub-tabs";
+
+        var stage = document.createElement("div");
+        stage.id = "yathumUnifiedStage";
+
+        var slot3 = document.createElement("div");
+        slot3.className = "hub-panel";
+        var slot4 = document.createElement("div");
+        slot4.className = "hub-panel";
+        var slot5 = document.createElement("div");
+        slot5.className = "hub-panel";
+
+        stage.appendChild(slot3);
+        stage.appendChild(slot4);
+        stage.appendChild(slot5);
+
+        head.appendChild(title);
+        head.appendChild(tabBar);
+        hub.appendChild(head);
+        hub.appendChild(stage);
+
+        var appEl = document.getElementById("app");
+        if (appEl && appEl.parentNode === document.body) {
+          document.body.insertBefore(hub, appEl.nextSibling);
+        } else {
+          document.body.appendChild(hub);
+        }
+
+        if (typeof window.mountPart3Panel === "function") window.mountPart3Panel(slot3);
+        if (typeof window.mountPart4 === "function") window.mountPart4(slot4);
+        if (typeof window.mountPart5 === "function") window.mountPart5(slot5);
+
+        var configs = [
+          { label: "Part 3 (Vasthu / AI / Permissions)", panel: slot3 },
+          { label: "Part 4 (Project Report & Live Feed)", panel: slot4 },
+          { label: "Part 5 (Add Work & Zero Master)", panel: slot5 }
+        ];
+
+        var buttons = [];
+
+        function selectTab(activeIndex) {
+          for (var i = 0; i < configs.length; i++) {
+            var isAct = i === activeIndex;
+            buttons[i].className = "hub-tab-btn" + (isAct ? " active" : "");
+            configs[i].panel.className = "hub-panel" + (isAct ? " active" : "");
+          }
+        }
+
+        configs.forEach(function (cfg, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hub-tab-btn";
+          btn.textContent = cfg.label;
+          btn.addEventListener("click", function () {
+            selectTab(idx);
+          });
+          buttons.push(btn);
+          tabBar.appendChild(btn);
+        });
+
+        selectTab(0);
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", mountPart5);
+        document.addEventListener("DOMContentLoaded", initUnifiedHub);
       } else {
-        mountPart5();
+        initUnifiedHub();
       }
     })();
-  </script
-</script><script>
-  (function () {
-    if (window.__yathumPart345CleanHub) return;
-    window.__yathumPart345CleanHub = true;
-
-    function mountPart345Hub() {
-      try {
-        if (document.getElementById("yathumPart345MergedHub")) return;
-
-        var hub = document.createElement("div");
-        hub.id = "yathumPart345MergedHub";
-        hub.style.cssText =
-          "margin:12px 16px;background:#fff;border:1px solid #cbd5e1;border-top:4px solid #1d4ed8;border-radius:10px;padding:14px;";
-
-        var header = document.createElement("div");
-        header.style.cssText =
-          "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;";
-
-        var title = document.createElement("strong");
-        title.textContent = "Yathum Merged Sections (Part 3, Part 4 & Part 5)";
-        title.style.cssText = "font-size:14px;color:#0f172a;";
-        header.appendChild(title);
-
-        var tabBar = document.createElement("div");
-        tabBar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
-
-        var bodyBox = document.createElement("div");
-        bodyBox.id = "yathumPart345Stage";
-        bodyBox.style.cssText =
-          "padding:10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;min-height:80px;";
-
-        var allNodes = Array.prototype.slice.call(
-          document.querySelectorAll("div, section, article, fieldset")
-        );
-
-        function findSection(terms) {
-          var best = null;
-          var bestLen = Infinity;
-          for (var i = 0; i < allNodes.length; i++) {
-            var el = allNodes[i];
-            if (!el || el === hub || hub.contains(el)) continue;
-            if (el.tagName === "BODY" || el.tagName === "HTML") continue;
-
-            var txt = (el.innerText || el.textContent || "").trim();
-            if (txt.length < 25 || txt.length > 60000) continue;
-
-            var head = el.querySelector("h1, h2, h3, h4, h5, legend, strong");
-            var headTxt = head ? (head.innerText || head.textContent || "").toLowerCase() : "";
-            var attrTxt = ((el.id || "") + " " + (typeof el.className === "string" ? el.className : "")).toLowerCase();
-
-            var matched = false;
-            for (var t = 0; t < terms.length; t++) {
-              var term = terms[t];
-              if (headTxt.indexOf(term) !== -1 || attrTxt.indexOf(term) !== -1 || txt.slice(0, 120).toLowerCase().indexOf(term) !== -1) {
-                matched = true;
-                break;
-              }
-            }
-
-            if (matched && txt.length < bestLen) {
-              bestLen = txt.length;
-              best = el;
-            }
-          }
-          return best;
-        }
-
-        var p3Existing = document.getElementById("yathumPart3Panel") || findSection(["part-3", "part 3", "வாஸ்து காலண்டர்"]);
-        var p4Existing = findSection(["part-4", "part 4", "part4"]);
-        var p5Existing = findSection(["part-5", "part 5", "part5"]);
-
-        var tabs = [
-          { label: "Part 3 (Add-On & Tools)", el: p3Existing },
-          { label: "Part 4", el: p4Existing },
-          { label: "Part 5", el: p5Existing }
-        ];
-
-        function openTab(idx) {
-          var buttons = tabBar.querySelectorAll("button");
-          for (var b = 0; b < buttons.length; b++) {
-            var active = b === idx;
-            buttons[b].style.background = active ? "#1d4ed8" : "#ffffff";
-            buttons[b].style.color = active ? "#ffffff" : "#0f172a";
-          }
-
-          bodyBox.innerHTML = "";
-          var chosen = tabs[idx];
-          if (chosen && chosen.el) {
-            chosen.el.style.display = "block";
-            bodyBox.appendChild(chosen.el);
-          } else {
-            bodyBox.innerHTML =
-              "<div style='font-size:12px;color:#475569;'>" +
-              (chosen ? chosen.label : "Section") +
-              " இந்தப் பக்கத்தில் தனித்தனியாகக் கிடைக்கவில்லை (அல்லது வேறு பெயரில் உள்ளது).</div>";
-          }
-        }
-
-        for (var k = 0; k < tabs.length; k++) {
-          (function (index) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.textContent = tabs[index].label;
-            btn.style.cssText =
-              "padding:6px 12px;border:1px solid #1d4ed8;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;";
-            btn.addEventListener("click", function () {
-              openTab(index);
-            });
-            tabBar.appendChild(btn);
-          })(k);
-        }
-
-        header.appendChild(tabBar);
-        hub.appendChild(header);
-        hub.appendChild(bodyBox);
-        document.body.appendChild(hub);
-
-        openTab(0);
-      } catch (err) {}
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () {
-        setTimeout(mountPart345Hub, 200);
-      }, { once: true });
-    } else {
-      setTimeout(mountPart345Hub, 200);
-    }
-  })();
-</script></html>
+  </script>
+</body>
+</html>
