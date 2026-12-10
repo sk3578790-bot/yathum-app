@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Full V38 Suite</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
@@ -16,7 +16,7 @@
     .topnav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .topnav button.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
     .layout { display: flex; min-height: calc(100vh - 105px); }
-    .sidebar { width: 280px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .sidebar { width: 290px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
     .sidebar button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .sidebar button.active { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
     .sidebar button.last-btn { background: #fef3c7; border-color: #d97706; color: #78350f; }
@@ -26,12 +26,12 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       .layout { display: block; }
       .sidebar { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; }
       .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
     }
-    .btn { padding: 7px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .btn { padding: 7px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-indigo { background: #4f46e5; color: #fff; }
     .btn-green { background: #059669; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
@@ -40,16 +40,19 @@
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .banner-ok { background: #dcfce7; color: #166534; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .banner-info { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
-    .banner-err { background: #fee2e2; color: #991b1b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .banner-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .banner-err { background: #fee2e2; color: #991b1b; padding: 10px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
     .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
     .kpi-label { font-size: 11px; color: #475569; }
     .kpi-val { font-size: 15px; font-weight: bold; margin-top: 4px; }
     .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .folder { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 10px; margin-top: 8px; }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #eef2ff; color: #3730a3; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-ok { background: #dcfce7; color: #166534; }
     .thumb-img { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; padding: 16px; }
-    .login-card { max-width: 420px; width: 100%; background: #fff; border-radius: 10px; padding: 18px; border-top: 4px solid #d97706; }
+    .login-card { max-width: 440px; width: 100%; background: #fff; border-radius: 10px; padding: 18px; border-top: 4px solid #d97706; }
   </style>
 </head>
 <body>
@@ -66,9 +69,9 @@
     });
 
     (function () {
-      var STORAGE_KEY = "yathum_full_v38_ready";
-      var SESSION_KEY = "yathum_full_v38_session";
-      var LEGACY_KEYS = ["yathum_pro_v38", "yathum_pro_v37", "yathum_clean_v1", "yathum_ready_v1"];
+      var STORAGE_KEY = "yathum_complete_v38_singlefile";
+      var SESSION_KEY = "yathum_complete_session";
+      var LEGACY_KEYS = ["yathum_full_v38_ready", "yathum_pro_v38", "yathum_pro_v37", "yathum_clean_v1", "yathum_ready_v1"];
 
       function todayStr() {
         var d = new Date();
@@ -83,6 +86,12 @@
         var d = digits(s);
         if (d.length === 12 && d.indexOf("91") === 0) return d.slice(2);
         return d;
+      }
+
+      function intlPhone(s) {
+        var d = digits(s);
+        if (!d) return "";
+        return d.length === 10 ? "91" + d : d;
       }
 
       function money(n) {
@@ -104,14 +113,35 @@
         } catch (e) {}
       }
 
+      var deferredInstall = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredInstall = e;
+        render();
+      });
+
+      window.triggerInstall = function () {
+        if (deferredInstall) {
+          deferredInstall.prompt();
+          deferredInstall.userChoice.then(function () {
+            deferredInstall = null;
+            render();
+          }).catch(function () {});
+          return;
+        }
+        alert("Chrome-ல் Install செய்ய: மேலே வலதுபுறம் 3 புள்ளி (⋮) அழுத்தி 'Install app' அல்லது 'Add to Home screen' தேர்வு செய்யவும்.");
+      };
+
       var state = {
         uid: "",
         tab: "zero_summary",
         sid: "",
         stab: "summary",
         msg: "",
-        notif: "Auto-Calculation Active — Client Received, Due, Outflow & DPR visible.",
         draftPhoto: "",
+        logo: "",
+        shareUrl: "",
+        forwardPhone: "",
         syncUrl: "",
         lastSync: "",
         docName: "",
@@ -120,16 +150,36 @@
         aiOut: "",
         company: "YATHUM ENGINEERING AND CONSTRUCTIONS",
         place: "Devakottai, Tamil Nadu",
-        materials: ["Steel", "Cement", "M-Sand", "River Sand", "Tiles", "Paint", "Wood", "Interior"],
-        trades: ["Mason Team", "Mason Contract Team", "Bar Bender", "Tiles", "Wood", "Paint / Painter", "Interior"],
+        materials: ["Steel", "Cement", "M-Sand", "River Sand", "Tiles", "Wood", "Paint", "Electrical", "Interior"],
+        contractorsList: [
+          "Mason Team",
+          "Mason Contract Team",
+          "Painter Team",
+          "Electrician Team",
+          "Tiles & Granite Team",
+          "Wood & Carpentry Team",
+          "Interior Team"
+        ],
         addWorkTypes: ["1. Septic Tank", "2. Compound Wall", "3. Water Tank / Sump", "4. Basement Height"],
         users: [
           { id: "u1", name: "Sathish Kumar", role: "MD / Owner", phone: "9500203764", pin: "1234", canEdit: true },
           { id: "u2", name: "Sivalingam", role: "Site Engineer", phone: "7904902341", pin: "2222", canEdit: false },
           { id: "u3", name: "Yadhav", role: "Office / Purchase", phone: "8428293034", pin: "3333", canEdit: false }
         ],
+        staff: [
+          { name: "Sivalingam", role: "Site Engineer", phone: "7904902341", salary: 18000, paid: 0 },
+          { name: "Yadhav", role: "Office / Purchase", phone: "8428293034", salary: 12000, paid: 0 }
+        ],
         officeExp: [
-          { date: todayStr(), cat: "Petrol", note: "Site visit", amt: 300 }
+          { date: todayStr(), cat: "Petrol", note: "Site inspection & material check", amt: 300 }
+        ],
+        vasthuManai: [
+          { kind: "வாஸ்து", month: "டிசம்பர் 2026", date: "2026-12-10", day: "வியாழன்", time: "09:00 - 10:00 | 04:30 - 05:30", title: "வளர்பிறை முகூர்த்த & வாஸ்து நாள்", note: "மனை அளவீடு & ஆரம்ப வேலை" },
+          { kind: "வாஸ்து", month: "டிசம்பர் 2026", date: "2026-12-18", day: "வெள்ளி", time: "09:00 - 10:00 | 12:15 - 01:15", title: "வாஸ்து & சுப நாள்", note: "கான்கிரீட் & முக்கிய கட்டம்" },
+          { kind: "வாஸ்து", month: "ஜனவரி 2027", date: "2027-01-18", day: "திங்கள்", time: "07:30 - 08:30 | 04:30 - 05:30", title: "தை வளர்பிறை முகூர்த்த நாள்", note: "தை மாத சுப நாள்" },
+          { kind: "வாஸ்து", month: "ஜனவரி 2027", date: "2027-01-22", day: "வெள்ளி", time: "09:00 - 10:00 | 12:15 - 01:15", title: "தை வாஸ்து நாள்", note: "தை வாஸ்து நாள்" },
+          { kind: "மனையடி சாஸ்திரம்", month: "அடி அளவு", date: "மனையடி", day: "சுப அடி", time: "1 அடி, 3 அடி, 5 அடி, 7 அடி, 9 அடி, 11 அடி, 13 அடி, 15 அடி, 17 அடி, 19 அடி, 21 அடி...", title: "ஒற்றைப்படை சுப மனையடி கணக்கு", note: "நில நீள-அகல மனையடி பொருத்தம் சரிபார்க்க" },
+          { kind: "மனையடி சாஸ்திரம்", month: "திசை & நிலை", date: "திசை விதி", day: "வாஸ்து நிலை", time: "கிழக்கு / வடக்கு / வடகிழக்கு", title: "வாசல் நிலை & சமையலறை / பூஜை திசை", note: "தரைத்தள (Ground Floor) அமைப்பு, காற்றோட்டம் & வெளிச்சம்" }
         ],
         sites: [
           {
@@ -139,22 +189,35 @@
             client: "Ganesan S/o Vadivelu",
             clientAddress: "Royal Garden, Puduvayal, Sivagangai Dist.",
             contract: 3300000,
+            urgentAdvance: 25000,
+            budgets: {
+              material: 900000,
+              labour: 750000,
+              "Mason Team": 220000,
+              "Mason Contract Team": 250000,
+              "Painter Team": 140000,
+              "Electrician Team": 110000,
+              "Interior Team": 250000
+            },
             receipts: [
               { date: "2026-10-15", amt: 500000, note: "Advance" },
               { date: "2026-11-20", amt: 500000, note: "Foundation" }
-            ],
-            schedules: [
-              { date: todayStr(), title: "Concrete & Plinth Masonry Schedule", status: "In Progress" }
-            ],
-            addWorks: [
-              { date: todayStr(), type: "1. Septic Tank", detail: "6x8 Septic tank", amt: 65000 }
             ],
             pur: [
               { date: todayStr(), item: "Cement", stockQty: "45 Bags", party: "Royal Traders", amt: 24000, upi: "royaltraders@okicici" }
             ],
             lab: [
-              { date: todayStr(), team: "Mason Team", trade: "Mason Team", isContract: false, workDone: "Plinth masonry & footing", workers: 4, wage: 850, contractAmt: 0, upi: "mason.team@ybl" },
-              { date: todayStr(), team: "Mason Contract Team", trade: "Mason Contract Team", isContract: true, workDone: "Brickwork & plastering", workers: 0, wage: 0, contractAmt: 95000, upi: "mason.contract@ybl" }
+              { date: todayStr(), team: "Mason Team", trade: "Mason Team", isContract: false, workDone: "Plinth masonry & footing", workers: 4, wage: 850, contractAmt: 0, paidAmt: 10200, upi: "mason.team@ybl" },
+              { date: todayStr(), team: "Mason Contract Team", trade: "Mason Contract Team", isContract: true, workDone: "Brickwork & plastering", workers: 0, wage: 0, contractAmt: 95000, paidAmt: 40000, upi: "mason.contract@ybl" },
+              { date: todayStr(), team: "Painter Team", trade: "Painter Team", isContract: false, workDone: "Putty & wall prep", workers: 2, wage: 900, contractAmt: 0, paidAmt: 3600, upi: "painter.team@ybl" },
+              { date: todayStr(), team: "Electrician Team", trade: "Electrician Team", isContract: true, workDone: "Conduit & wiring phase 1", workers: 0, wage: 0, contractAmt: 45000, paidAmt: 15000, upi: "electric.team@ybl" }
+            ],
+            transfers: [
+              { date: todayStr(), fromSite: "Project 1", toSite: "Project 2", item: "Cement", qty: "10 Bags", amt: 5200, note: "Urgent site requirement" }
+            ],
+            chatLogs: [
+              { time: "Today", by: "Sivalingam", text: "Plinth masonry & 4 workers attendance updated." },
+              { time: "Today", by: "Sathish Kumar", text: "Check cement budget & weekly report." }
             ],
             dpr: [
               { date: todayStr(), work: "Foundation & plinth masonry progress logged", by: "Sathish Kumar", photo: "" }
@@ -167,18 +230,27 @@
             client: "Client 2",
             clientAddress: "Devakottai, Sivagangai Dist.",
             contract: 2600000,
+            urgentAdvance: 10000,
+            budgets: {
+              material: 750000,
+              labour: 600000,
+              "Mason Team": 180000,
+              "Painter Team": 110000,
+              "Electrician Team": 95000,
+              "Interior Team": 200000
+            },
             receipts: [
               { date: "2026-11-10", amt: 600000, note: "Initial Advance" }
             ],
-            schedules: [
-              { date: todayStr(), title: "Marking & Excavation", status: "Scheduled" }
-            ],
-            addWorks: [],
             pur: [
               { date: todayStr(), item: "Steel", stockQty: "2.5 Tons", party: "Sri Steel Agency", amt: 145000, upi: "sristeel@okaxis" }
             ],
             lab: [
-              { date: todayStr(), team: "Bar Bender Team", trade: "Bar Bender", isContract: false, workDone: "Column & footing reinforcement", workers: 3, wage: 900, contractAmt: 0, upi: "barbender@ybl" }
+              { date: todayStr(), team: "Mason Team", trade: "Mason Team", isContract: false, workDone: "Column & footing work", workers: 3, wage: 900, contractAmt: 0, paidAmt: 5400, upi: "mason2@ybl" }
+            ],
+            transfers: [],
+            chatLogs: [
+              { time: "Today", by: "Sivalingam", text: "Steel stock 2.5 Tons verified at site." }
             ],
             dpr: [
               { date: todayStr(), work: "Site marking & steel stock check completed", by: "Sivalingam", photo: "" }
@@ -197,6 +269,9 @@
             if (!p || typeof p !== "object") continue;
             if (p.company) state.company = p.company;
             if (p.place) state.place = p.place;
+            if (p.logo) state.logo = p.logo;
+            if (p.shareUrl) state.shareUrl = p.shareUrl;
+            if (p.forwardPhone) state.forwardPhone = p.forwardPhone;
             if (p.syncUrl) state.syncUrl = p.syncUrl;
             if (p.docName) state.docName = p.docName;
             if (p.docText) state.docText = p.docText;
@@ -205,16 +280,19 @@
                 return Object.assign({}, usr, { canEdit: usr.role === "MD / Owner" });
               });
             }
+            if (Array.isArray(p.staff) && p.staff.length) state.staff = p.staff;
             if (Array.isArray(p.officeExp) && p.officeExp.length) state.officeExp = p.officeExp;
             if (Array.isArray(p.sites) && p.sites.length) {
               state.sites = p.sites.map(function (st, idx) {
                 return Object.assign({}, st, {
                   code: st.code || ("Project " + (idx + 1)),
+                  urgentAdvance: Number(st.urgentAdvance) || 0,
+                  budgets: Object.assign({ material: 800000, labour: 650000 }, st.budgets || {}),
                   receipts: Array.isArray(st.receipts) ? st.receipts : [],
-                  schedules: Array.isArray(st.schedules) ? st.schedules : [],
-                  addWorks: Array.isArray(st.addWorks) ? st.addWorks : [],
                   pur: Array.isArray(st.pur) ? st.pur : [],
                   lab: Array.isArray(st.lab) ? st.lab : [],
+                  transfers: Array.isArray(st.transfers) ? st.transfers : [],
+                  chatLogs: Array.isArray(st.chatLogs) ? st.chatLogs : [],
                   dpr: Array.isArray(st.dpr) ? st.dpr : []
                 });
               });
@@ -237,7 +315,7 @@
         state.lastSync = new Date().toLocaleTimeString("en-IN");
         var url = (state.syncUrl || "").trim();
         if (!url) {
-          if (notifyUser) state.msg = "Saved locally (" + state.lastSync + "). Set Sync URL in Owner Access for live cloud sync.";
+          if (notifyUser) state.msg = "Saved locally (" + state.lastSync + "). Set Sync URL in Owner Access for live multi-phone cloud sync.";
           saveState();
           render();
           return;
@@ -248,15 +326,15 @@
           body: JSON.stringify({
             company: state.company,
             sites: state.sites,
+            staff: state.staff,
             officeExp: state.officeExp,
             updatedAt: new Date().toISOString()
           })
         })
           .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })
           .then(function (remote) {
-            if (remote && Array.isArray(remote.sites) && remote.sites.length) {
-              state.sites = remote.sites;
-            }
+            if (remote && Array.isArray(remote.sites) && remote.sites.length) state.sites = remote.sites;
+            if (remote && Array.isArray(remote.officeExp) && remote.officeExp.length) state.officeExp = remote.officeExp;
             if (notifyUser) state.msg = "Online sync updated at " + state.lastSync;
             saveState();
             render();
@@ -276,61 +354,81 @@
         return state.sites.find(function (s) { return s.id === state.sid; }) || null;
       }
 
-      function labCost(l) {
+      function labTotal(l) {
         if (!l) return 0;
         if (l.isContract) return Number(l.contractAmt) || 0;
         return (Number(l.workers) || 0) * (Number(l.wage) || 0);
       }
 
       function calcSite(s) {
-        var pur = 0, lab = 0, addW = 0, workers = 0;
+        var pur = 0, lab = 0, paidLab = 0, workers = 0, transOut = 0, transIn = 0;
+        var byTrade = {};
         (s.pur || []).forEach(function (p) { pur += Number(p.amt) || 0; });
         (s.lab || []).forEach(function (l) {
+          var cost = labTotal(l);
+          var tr = l.trade || l.team || "Other";
           if (!l.isContract) workers += Number(l.workers) || 0;
-          lab += labCost(l);
+          lab += cost;
+          paidLab += Number(l.paidAmt) || 0;
+          byTrade[tr] = (byTrade[tr] || 0) + cost;
         });
-        (s.addWorks || []).forEach(function (a) { addW += Number(a.amt) || 0; });
+        (s.transfers || []).forEach(function (t) {
+          var a = Number(t.amt) || 0;
+          if (t.fromSite === (s.code || s.name) || t.fromSite === s.name) transOut += a;
+          if (t.toSite === (s.code || s.name) || t.toSite === s.name) transIn += a;
+        });
         var rec = (s.receipts || []).reduce(function (sum, r) { return sum + (Number(r.amt) || 0); }, 0);
         var con = Number(s.contract) || 0;
-        var out = pur + lab + addW;
+        var urgent = Number(s.urgentAdvance) || 0;
+        var out = pur + lab + urgent + transOut - transIn;
+        var profitOrLoss = rec - out;
+        var alerts = [];
+        var bMat = Number((s.budgets && s.budgets.material) || 0);
+        var bLab = Number((s.budgets && s.budgets.labour) || 0);
+        if (bMat > 0 && pur > bMat) alerts.push("Material Budget Exceeded (" + money(pur) + " > " + money(bMat) + ")");
+        if (bLab > 0 && lab > bLab) alerts.push("Labour Budget Exceeded (" + money(lab) + " > " + money(bLab) + ")");
+        Object.keys(byTrade).forEach(function (tr) {
+          var tb = Number((s.budgets && s.budgets[tr]) || 0);
+          if (tb > 0 && byTrade[tr] > tb) alerts.push(tr + " Budget Exceeded (" + money(byTrade[tr]) + " > " + money(tb) + ")");
+        });
+        if (profitOrLoss < 0) alerts.push("SITE IN MINUS / LOSS: " + money(Math.abs(profitOrLoss)));
         return {
           contract: con,
           received: rec,
           due: con - rec,
           pur: pur,
           lab: lab,
-          addW: addW,
+          paidLab: paidLab,
+          balLab: Math.max(0, lab - paidLab),
           workers: workers,
+          urgent: urgent,
+          transOut: transOut,
+          transIn: transIn,
           out: out,
-          bal: rec - out
+          profitOrLoss: profitOrLoss,
+          byTrade: byTrade,
+          alerts: alerts
         };
       }
 
-      function calcAll() {
-        var contract = 0, received = 0, due = 0, pur = 0, lab = 0, addW = 0, out = 0, bal = 0, dprCount = 0;
+      function calcWeeklyDeduction() {
+        var siteOut = 0, siteRec = 0;
         state.sites.forEach(function (s) {
           var c = calcSite(s);
-          contract += c.contract;
-          received += c.received;
-          due += c.due;
-          pur += c.pur;
-          lab += c.lab;
-          addW += c.addW;
-          out += c.out;
-          bal += c.bal;
-          dprCount += (s.dpr || []).length;
+          siteOut += c.out;
+          siteRec += c.received;
         });
-        return { contract: contract, received: received, due: due, pur: pur, lab: lab, addW: addW, out: out, bal: bal, dprCount: dprCount };
-      }
-
-      function refreshSiteNotif(s, prefix) {
-        if (!s) return;
-        var c = calcSite(s);
-        state.notif = (prefix ? prefix + " -> " : "") +
-          "Received: " + money(c.received) +
-          " | Due: " + money(c.due) +
-          " | Outflow (Sent/Spent): " + money(c.out) +
-          " | Balance: " + money(c.bal);
+        var offTotal = (state.officeExp || []).reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+        var staffTotal = (state.staff || []).reduce(function (a, b) { return a + (Number(b.salary) || 0); }, 0);
+        var totalDeducted = siteOut + offTotal + staffTotal;
+        return {
+          siteRec: siteRec,
+          siteOut: siteOut,
+          offTotal: offTotal,
+          staffTotal: staffTotal,
+          totalDeducted: totalDeducted,
+          netAfterDeduction: siteRec - totalDeducted
+        };
       }
 
       function triggerUpi(upi, name, amt, note) {
@@ -345,37 +443,37 @@
           navigator.clipboard.writeText(uri).catch(function () {});
         }
         try { window.open(uri, "_self"); } catch (e) {}
-        state.msg = "UPI ready for " + name + " (" + money(amt) + ")";
+        state.msg = "UPI copied/triggered for " + name + " (" + money(amt) + ")";
         render();
       }
 
-      function loadAgreement(fileName, text) {
-        var clean = String(text || "").trim();
+      function loadAgreementFile(fileName, rawText) {
+        var clean = String(rawText || "").trim();
         var sqMatch = clean.match(/(\d[\d,]*)\s*(?:sq\.?\s*ft|sqft)/i);
         var sq = sqMatch ? Number(String(sqMatch[1]).replace(/,/g, "")) : 1277;
-        var items = [];
         var lower = clean.toLowerCase();
+        var tasks = [];
         [
           ["foundation", "Foundation & Footing Work"],
           ["masonry", "Masonry & Brickwork"],
-          ["plaster", "Plastering Work"],
+          ["plaster", "Plastering & Finishing"],
           ["steel", "Steel & Reinforcement"],
           ["cement", "Cement Supply"],
           ["tile", "Tiles & Flooring"],
-          ["elevation", "Front Elevation Design"],
-          ["structural", "Structural Design & Detailing"],
-          ["septic", "Septic Tank"]
+          ["interior", "Interior & Cabinetry"],
+          ["structural", "Structural Design & Reinforcement"],
+          ["elevation", "Front Elevation & Facade Design"]
         ].forEach(function (pair) {
-          if (lower.indexOf(pair[0]) !== -1) items.push(pair[1]);
+          if (lower.indexOf(pair[0]) !== -1) tasks.push(pair[1]);
         });
-        if (!items.length) items = ["Residential Construction Scope", "DPR & Stage Billing", "Quality & Material Check"];
+        if (!tasks.length) tasks = ["Residential Construction Scope", "DPR & Weekly Billing", "Material & Budget Control"];
         state.docName = fileName || "Agreement";
         state.docText = clean;
         state.docLoaded = {
           fileName: state.docName,
           sqFt: sq,
           estimate: sq * 2584,
-          tasks: items
+          tasks: tasks
         };
       }
 
@@ -411,16 +509,16 @@
       function renderLogin(errText) {
         var app = document.getElementById("app");
         app.innerHTML = "";
-        var ph = el("input", { placeholder: "Mobile Number" });
-        var pin = el("input", { type: "password", placeholder: "PIN" });
+        var ph = el("input", { placeholder: "Registered Mobile Number" });
+        var pin = el("input", { type: "password", placeholder: "Password / PIN" });
         var err = el("div", { className: "banner-err", style: { display: errText ? "block" : "none" }, text: errText || "" });
 
-        function login() {
+        function doLogin() {
           var p = normPhone(ph.value);
           var n = String(pin.value || "").trim();
           var u = state.users.find(function (x) { return normPhone(x.phone) === p && String(x.pin) === n; });
           if (!u) {
-            err.textContent = "சரியான Mobile Number மற்றும் PIN உள்ளிடவும்.";
+            err.textContent = "அனுமதிக்கப்பட்ட Mobile Number மற்றும் PIN உள்ளிடவும்.";
             err.style.display = "block";
             return;
           }
@@ -432,17 +530,27 @@
           render();
         }
 
-        ph.addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
-        pin.addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
+        ph.addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(); });
+        pin.addEventListener("keydown", function (e) { if (e.key === "Enter") doLogin(); });
 
         app.appendChild(el("div", { className: "login-wrap" }, [
           el("div", { className: "login-card" }, [
             el("h3", { style: { margin: "0 0 4px 0" }, text: state.company }),
-            el("div", { style: { fontSize: "12px", color: "#475569", marginBottom: "10px" }, text: state.place + " — Mobile & PIN Login" }),
+            el("div", { style: { fontSize: "12px", color: "#475569", marginBottom: "10px" }, text: state.place + " — Install & Authorized Login" }),
+            el("div", { className: "banner-info" }, [
+              el("strong", { text: "Step 1: " }),
+              "முதலில் Chrome-ல் Install செய்து கொள்ளவும் (Data Off ஆனாலும் Offline-ல் வேலை செய்யும்)."
+            ]),
+            el("button", {
+              className: "btn btn-green",
+              style: { width: "100%", marginBottom: "12px" },
+              text: deferredInstall ? "Install App Now (Chrome Home Screen)" : "Install App on Home Screen",
+              onClick: window.triggerInstall
+            }),
             err,
             field("Registered Mobile Number", ph),
-            field("PIN", pin),
-            el("button", { className: "btn btn-indigo", style: { width: "100%" }, text: "Login", onClick: login })
+            field("Password / PIN", pin),
+            el("button", { className: "btn btn-indigo", style: { width: "100%" }, text: "Login to App", onClick: doLogin })
           ])
         ]));
       }
@@ -455,48 +563,70 @@
 
         var isOwner = u.role === "MD / Owner";
         var s = activeSite();
+        var wkSummary = calcWeeklyDeduction();
+
+        var topLeft = [];
+        if (isDataImage(state.logo)) {
+          topLeft.push(el("img", { className: "thumb-img", style: { display: "inline-block", width: "30px", height: "30px", maxHeight: "30px", margin: "0 8px 0 0", verticalAlign: "middle" }, src: state.logo, alt: "Logo" }));
+        }
+        topLeft.push(el("strong", { text: state.company }));
+        topLeft.push(el("span", { style: { fontSize: "12px", color: "#cbd5e1", marginLeft: "8px" }, text: u.name + " (" + u.role + ")" }));
 
         var topbar = el("div", { className: "topbar" }, [
-          el("div", null, [
-            el("strong", { text: state.company }),
-            el("span", { style: { fontSize: "12px", color: "#cbd5e1", marginLeft: "8px" }, text: u.name + " (" + u.role + ")" })
-          ]),
+          el("div", null, topLeft),
           el("div", { className: "actions", style: { marginTop: "0" } }, [
             el("button", { className: "btn btn-green", text: "Online Update", onClick: function () { syncOnline(true); } }),
+            el("button", { className: "btn btn-amber", text: "Install App", onClick: window.triggerInstall }),
             el("button", { className: "btn btn-red", text: "Logout", onClick: function () { state.uid = ""; saveState(); render(); } })
           ])
         ]);
 
-        var navBtns = [
-          el("button", { className: !s && state.tab === "zero_summary" ? "active" : "", text: "0. Summary & DPR", onClick: function () { state.sid = ""; state.tab = "zero_summary"; render(); } }),
+        var topNavButtons = [
+          el("button", { className: !s && state.tab === "zero_summary" ? "active" : "", text: "0. Summary & Alerts", onClick: function () { state.sid = ""; state.tab = "zero_summary"; render(); } }),
           el("button", { className: !s && state.tab === "projects" ? "active" : "", text: "Projects (" + state.sites.length + ")", onClick: function () { state.sid = ""; state.tab = "projects"; render(); } }),
-          el("button", { className: !s && state.tab === "weekly_ai" ? "active" : "", text: "Weekly & AI Hub", onClick: function () { state.sid = ""; state.tab = "weekly_ai"; render(); } }),
-          el("button", { className: !s && state.tab === "office" ? "active" : "", text: "Office Exp", onClick: function () { state.sid = ""; state.tab = "office"; render(); } })
+          el("button", { className: !s && state.tab === "weekly_folder" ? "active" : "", text: "Weekly Folder & Reports", onClick: function () { state.sid = ""; state.tab = "weekly_folder"; render(); } }),
+          el("button", { className: !s && state.tab === "vasthu" ? "active" : "", text: "வாஸ்து & மனையடி", onClick: function () { state.sid = ""; state.tab = "vasthu"; render(); } }),
+          el("button", { className: !s && state.tab === "ai_studio" ? "active" : "", text: "AI Studio (Photo/Plan/Doc)", onClick: function () { state.sid = ""; state.tab = "ai_studio"; render(); } }),
+          el("button", { className: !s && state.tab === "office" ? "active" : "", text: "Office Exp", onClick: function () { state.sid = ""; state.tab = "office"; render(); } }),
+          el("button", { className: !s && state.tab === "share" ? "active" : "", text: "WhatsApp Share", onClick: function () { state.sid = ""; state.tab = "share"; render(); } })
         ];
         if (isOwner) {
-          navBtns.push(el("button", { className: !s && state.tab === "access" ? "active" : "", text: "Owner Access", onClick: function () { state.sid = ""; state.tab = "access"; render(); } }));
+          topNavButtons.push(el("button", { className: !s && state.tab === "staff_access" ? "active" : "", text: "Staff, Salary & Access", onClick: function () { state.sid = ""; state.tab = "staff_access"; render(); } }));
         }
-        var topnav = el("div", { className: "topnav" }, navBtns);
+        var topnav = el("div", { className: "topnav" }, topNavButtons);
 
         var sidebar = el("div", { className: "sidebar" });
         var content = el("div", { className: "content" });
 
         if (state.msg) content.appendChild(el("div", { className: "banner-ok", text: state.msg }));
-        if (state.notif) content.appendChild(el("div", { className: "banner-info", text: state.notif }));
+
+        if (isOwner) {
+          content.appendChild(el("div", {
+            className: wkSummary.netAfterDeduction < 0 ? "banner-warn" : "banner-info",
+            text: "Notification: Received " + money(wkSummary.siteRec) +
+              " | Site Outflow " + money(wkSummary.siteOut) +
+              " | Staff Salary " + money(wkSummary.staffTotal) +
+              " | Office Exp " + money(wkSummary.offTotal) +
+              " | Net After Deduction: " + money(wkSummary.netAfterDeduction)
+          }));
+        }
 
         if (s) {
           var c = calcSite(s);
-          sidebar.appendChild(el("button", { text: "<- 0. Summary / All Projects", onClick: function () { state.sid = ""; state.tab = "zero_summary"; render(); } }));
-          var stabs = [
+          sidebar.appendChild(el("button", { text: "<- 0. Summary / Projects", onClick: function () { state.sid = ""; state.tab = "zero_summary"; render(); } }));
+          var siteTabs = [
             ["summary", "0. Project Summary", false],
-            ["dpr", "1. DPR & Photos (" + s.dpr.length + ")", false],
-            ["material", "2. Material & UPI", false],
-            ["labour", "3. Labour & Contract (" + s.lab.length + ")", false]
+            ["dpr_chat", "1. DPR, Photos & Chat (" + s.dpr.length + ")", false],
+            ["contractors", "2. Contractors & UPI (" + s.lab.length + ")", false],
+            ["material", "3. Material, Stock & UPI", false],
+            ["transfer", "4. Site-to-Site Transfer (" + s.transfers.length + ")", false]
           ];
-          if (isOwner) stabs.push(["payment", "4. Client Payment", false]);
-          stabs.push(["archive", "Last File: Archive", true]);
+          if (isOwner) {
+            siteTabs.push(["payment", "5. Client Payment & Budget", false]);
+          }
+          siteTabs.push(["archive", "Last File: Weekly & Archive", true]);
 
-          stabs.forEach(function (pair) {
+          siteTabs.forEach(function (pair) {
             sidebar.appendChild(el("button", {
               className: (state.stab === pair[0] ? "active " : "") + (pair[2] ? "last-btn" : ""),
               text: pair[1],
@@ -504,31 +634,35 @@
             }));
           });
 
+          if (c.alerts.length && isOwner) {
+            content.appendChild(el("div", { className: "banner-warn", text: "Alert: " + c.alerts.join(" | ") }));
+          }
+
           if (state.stab === "summary") {
-            var sumKids = [
+            var sKids = [
               el("h3", { style: { marginTop: "0" }, text: (s.code ? s.code + ": " : "") + s.name }),
               el("div", { style: { fontSize: "12px", color: "#475569" }, text: "Client: " + s.client + " | Address: " + (s.clientAddress || "-") })
             ];
             if (isOwner) {
-              sumKids.push(el("div", { className: "grid4", style: { marginTop: "10px" } }, [
+              sKids.push(el("div", { className: "grid4", style: { marginTop: "10px" } }, [
                 el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Client Received" }), el("div", { className: "kpi-val", style: { color: "#059669" }, text: money(c.received) })]),
                 el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Client Due" }), el("div", { className: "kpi-val", style: { color: "#d97706" }, text: money(c.due) })]),
                 el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Outflow (Sent/Spent)" }), el("div", { className: "kpi-val", style: { color: "#dc2626" }, text: money(c.out) })]),
-                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Balance" }), el("div", { className: "kpi-val", style: { color: "#4f46e5" }, text: money(c.bal) })])
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: c.profitOrLoss >= 0 ? "Profit / Balance" : "Loss / Minus" }), el("div", { className: "kpi-val", style: { color: c.profitOrLoss >= 0 ? "#059669" : "#dc2626" }, text: money(c.profitOrLoss) })])
               ]));
             }
-            content.appendChild(el("div", { className: "card" }, sumKids));
+            content.appendChild(el("div", { className: "card" }, sKids));
 
-            var dBox = el("div", { className: "card" }, [el("h4", { style: { marginTop: "0" }, text: "Daily Progress Report (DPR)" })]);
+            var dprListCard = el("div", { className: "card" }, [el("h4", { style: { marginTop: "0" }, text: "Daily Progress Report (DPR)" })]);
             s.dpr.forEach(function (d) {
-              var ch = [el("strong", { text: "[" + d.date + "] " + d.work }), el("div", { style: { fontSize: "12px", color: "#475569" }, text: "By: " + d.by })];
+              var ch = [el("strong", { text: "[" + d.date + "] " + d.work + " " }), el("span", { className: "pill", text: d.by })];
               if (isDataImage(d.photo)) ch.push(el("img", { className: "thumb-img", src: d.photo, alt: "DPR" }));
-              dBox.appendChild(el("div", { className: "box" }, ch));
+              dprListCard.appendChild(el("div", { className: "box" }, ch));
             });
-            content.appendChild(dBox);
-          } else if (state.stab === "dpr") {
+            content.appendChild(dprListCard);
+          } else if (state.stab === "dpr_chat") {
             var dDt = el("input", { type: "date", value: todayStr() });
-            var dTx = el("input", { placeholder: "Site Engineer DPR update..." });
+            var dTx = el("input", { placeholder: "Daily progress update / photo note..." });
             var dFl = el("input", { type: "file", accept: "image/*" });
             dFl.addEventListener("change", function () {
               var f = dFl.files && dFl.files[0];
@@ -537,49 +671,177 @@
               fr.onload = function () { state.draftPhoto = String(fr.result || ""); render(); };
               fr.readAsDataURL(f);
             });
-            var dCardKids = [
-              el("h4", { style: { marginTop: "0" }, text: "Site Engineer DPR Update" }),
-              el("div", { className: "grid2" }, [field("Date", dDt), field("Progress Note", dTx)]),
-              field("Site Photo", dFl)
+            var dprCardKids = [
+              el("h4", { style: { marginTop: "0" }, text: "Daily Progress & Photo Feed" }),
+              el("div", { className: "grid2" }, [field("Date", dDt), field("Progress Update", dTx)]),
+              field("Daily Photo", dFl)
             ];
-            if (isDataImage(state.draftPhoto)) dCardKids.push(el("img", { className: "thumb-img", src: state.draftPhoto, alt: "Preview" }));
-            dCardKids.push(el("button", {
+            if (isDataImage(state.draftPhoto)) dprCardKids.push(el("img", { className: "thumb-img", src: state.draftPhoto, alt: "Preview" }));
+            dprCardKids.push(el("button", {
               className: "btn btn-amber",
-              text: "Save DPR",
+              text: "Post Daily Update",
               onClick: function () {
                 if (!dTx.value.trim() && !state.draftPhoto) return;
-                s.dpr.unshift({ date: dDt.value || todayStr(), work: dTx.value.trim() || "Site photo", by: u.name, photo: state.draftPhoto });
+                s.dpr.unshift({ date: dDt.value || todayStr(), work: dTx.value.trim() || "Daily site photo", by: u.name, photo: state.draftPhoto });
+                s.chatLogs.unshift({ time: todayStr(), by: u.name, text: dTx.value.trim() || "Photo uploaded" });
                 state.draftPhoto = "";
-                state.msg = "DPR saved";
+                state.msg = "Daily update posted & saved to Weekly Folder";
                 saveState();
                 syncOnline(false);
                 render();
               }
             }));
+
             s.dpr.forEach(function (d, idx) {
-              var bCh = [el("strong", { text: "[" + d.date + "] " + d.work + " " }), el("span", { className: "pill", text: d.by })];
-              if (isDataImage(d.photo)) bCh.push(el("img", { className: "thumb-img", src: d.photo, alt: "DPR" }));
+              var itemKids = [
+                el("strong", { text: "[" + d.date + "] " + d.work + " " }),
+                el("span", { className: "pill", text: d.by })
+              ];
+              if (isDataImage(d.photo)) itemKids.push(el("img", { className: "thumb-img", src: d.photo, alt: "Site Photo" }));
               if (isOwner) {
-                bCh.push(el("button", { className: "btn btn-red", style: { marginTop: "6px" }, text: "Delete", onClick: function () { s.dpr.splice(idx, 1); refreshSiteNotif(s, "DPR Deleted"); saveState(); render(); } }));
+                itemKids.push(el("button", {
+                  className: "btn btn-red",
+                  style: { marginTop: "6px" },
+                  text: "Delete",
+                  onClick: function () { s.dpr.splice(idx, 1); saveState(); render(); }
+                }));
               }
-              dCardKids.push(el("div", { className: "box" }, bCh));
+              dprCardKids.push(el("div", { className: "box" }, itemKids));
             });
-            content.appendChild(el("div", { className: "card" }, dCardKids));
+
+            var chIn = el("input", { placeholder: "WhatsApp style quick site message..." });
+            var chatCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Site Chat / Notes" }),
+              field("Message", chIn),
+              el("button", {
+                className: "btn btn-indigo",
+                text: "Send Message",
+                onClick: function () {
+                  if (!chIn.value.trim()) return;
+                  s.chatLogs.unshift({ time: todayStr(), by: u.name, text: chIn.value.trim() });
+                  state.msg = "Message sent";
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            s.chatLogs.forEach(function (cl) {
+              chatCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: cl.by + " (" + cl.time + "): " }),
+                cl.text
+              ]));
+            });
+
+            content.appendChild(el("div", { className: "card" }, dprCardKids));
+            content.appendChild(chatCard);
+          } else if (state.stab === "contractors") {
+            var cTr = el("select", null, state.contractorsList.map(function (t) { return el("option", { value: t, text: t }); }));
+            var cTm = el("input", { placeholder: "Contractor / Team Name" });
+            var cTp = el("select", null, [
+              el("option", { value: "wage", text: "Day Wage (Workers x Wage)" }),
+              el("option", { value: "contract", text: "Separate Contract Amount" })
+            ]);
+            var cWk = el("input", { type: "number", value: "2" });
+            var cWg = el("input", { type: "number", value: "850" });
+            var cCa = el("input", { type: "number", value: "50000" });
+            var cPd = el("input", { type: "number", value: "10000" });
+            var cUp = el("input", { placeholder: "upi@bank or mobile" });
+
+            var cCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Individual Contractors (Mason, Painter, Electrician, Interior)" }),
+              el("div", { className: "grid2" }, [
+                field("Trade / Contractor Type", cTr),
+                field("Team / Name", cTm),
+                field("Billing Mode", cTp),
+                field("Workers Count", cWk),
+                isOwner ? field("Wage / Worker (Rs.)", cWg) : null,
+                isOwner ? field("Contract Value (Rs.)", cCa) : null,
+                isOwner ? field("Already Paid (Rs.)", cPd) : null,
+                field("UPI ID / Mobile", cUp)
+              ]),
+              el("button", {
+                className: "btn btn-indigo",
+                text: "+ Save Contractor Entry",
+                onClick: function () {
+                  var isC = cTp.value === "contract";
+                  s.lab.unshift({
+                    date: todayStr(),
+                    team: cTm.value.trim() || cTr.value,
+                    trade: cTr.value,
+                    isContract: isC,
+                    workers: isC ? 0 : (Number(cWk.value) || 0),
+                    wage: isC ? 0 : (isOwner ? (Number(cWg.value) || 0) : 0),
+                    contractAmt: isC ? (isOwner ? (Number(cCa.value) || 0) : 0) : 0,
+                    paidAmt: isOwner ? (Number(cPd.value) || 0) : 0,
+                    upi: cUp.value.trim()
+                  });
+                  state.msg = "Contractor entry saved";
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+
+            s.lab.forEach(function (lb, idx) {
+              var tot = labTotal(lb);
+              var paid = Number(lb.paidAmt) || 0;
+              var bal = Math.max(0, tot - paid);
+              var trBudget = Number((s.budgets && s.budgets[lb.trade]) || 0);
+              var over = trBudget > 0 && (c.byTrade[lb.trade] || 0) > trBudget;
+              var btns = [];
+              if (isOwner && lb.upi) {
+                btns.push(el("button", { className: "btn btn-green", text: "Pay / Copy UPI", onClick: function () { triggerUpi(lb.upi, lb.team, bal > 0 ? bal : tot, lb.trade); } }));
+              }
+              if (isOwner) {
+                btns.push(el("button", {
+                  className: "btn btn-gray",
+                  text: "Edit",
+                  onClick: function () {
+                    var np = prompt("Paid Amount (Rs.):", paid);
+                    if (np !== null && !isNaN(Number(np))) lb.paidAmt = Number(np);
+                    if (lb.isContract) {
+                      var nc = prompt("Contract Amount (Rs.):", lb.contractAmt);
+                      if (nc !== null && !isNaN(Number(nc))) lb.contractAmt = Number(nc);
+                    } else {
+                      var nw = prompt("Workers:", lb.workers);
+                      var ng = prompt("Wage (Rs.):", lb.wage);
+                      if (nw !== null && !isNaN(Number(nw))) lb.workers = Number(nw);
+                      if (ng !== null && !isNaN(Number(ng))) lb.wage = Number(ng);
+                    }
+                    saveState();
+                    render();
+                  }
+                }));
+                btns.push(el("button", { className: "btn btn-red", text: "Delete", onClick: function () { s.lab.splice(idx, 1); saveState(); render(); } }));
+              }
+              cCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: lb.team + " (" + lb.trade + ") " }),
+                over ? el("span", { className: "pill pill-warn", text: "Budget Exceeded" }) : null,
+                el("div", {
+                  style: { fontSize: "12px", color: "#334155", marginTop: "4px" },
+                  text: isOwner
+                    ? "Total: " + money(tot) + " | Paid: " + money(paid) + " | Balance Due: " + money(bal) + (lb.upi ? " | UPI: " + lb.upi : "")
+                    : "Workers: " + lb.workers + (lb.isContract ? " | Contract Team" : "")
+                }),
+                el("div", { className: "actions" }, btns)
+              ]));
+            });
+            content.appendChild(cCard);
           } else if (state.stab === "material") {
             var mSel = el("select", null, state.materials.map(function (m) { return el("option", { value: m, text: m }); }));
-            var mQty = el("input", { placeholder: "Qty / Stock (e.g. 50 Bags)" });
+            var mQty = el("input", { placeholder: "Stock / Qty (e.g. 50 Bags)" });
             var mSup = el("input", { placeholder: "Supplier" });
             var mAmt = el("input", { type: "number", value: "10000" });
             var mUpi = el("input", { placeholder: "upi@bank or mobile" });
             var mCard = el("div", { className: "card" }, [
               el("h4", { style: { marginTop: "0" }, text: "Material, Stock & UPI" }),
-              el("div", { className: "grid2" }, [field("Item", mSel), field("Stock / Qty", mQty), field("Supplier", mSup), isOwner ? field("Amount (Rs.)", mAmt) : null, field("UPI ID", mUpi)]),
+              el("div", { className: "grid2" }, [field("Material", mSel), field("Stock / Qty", mQty), field("Supplier", mSup), isOwner ? field("Amount (Rs.)", mAmt) : null, field("UPI ID", mUpi)]),
               el("button", {
                 className: "btn btn-green",
                 text: "Save Material",
                 onClick: function () {
                   s.pur.unshift({ date: todayStr(), item: mSel.value, stockQty: mQty.value.trim(), party: mSup.value.trim() || "Supplier", amt: isOwner ? (Number(mAmt.value) || 0) : 0, upi: mUpi.value.trim() });
-                  refreshSiteNotif(s, "Material Saved");
+                  state.msg = "Material saved";
                   saveState();
                   render();
                 }
@@ -588,112 +850,156 @@
             s.pur.forEach(function (p, idx) {
               var btns = [];
               if (isOwner && p.upi) btns.push(el("button", { className: "btn btn-green", text: "Pay / Copy UPI", onClick: function () { triggerUpi(p.upi, p.party, p.amt, p.item); } }));
-              if (isOwner) btns.push(el("button", { className: "btn btn-red", text: "Delete", onClick: function () { s.pur.splice(idx, 1); refreshSiteNotif(s, "Material Deleted"); saveState(); render(); } }));
+              if (isOwner) btns.push(el("button", { className: "btn btn-red", text: "Delete", onClick: function () { s.pur.splice(idx, 1); saveState(); render(); } }));
               mCard.appendChild(el("div", { className: "box" }, [
                 el("strong", { text: p.item + (p.stockQty ? " (" + p.stockQty + ")" : "") + " - " + p.party + (isOwner ? " — " + money(p.amt) : "") }),
                 el("div", { className: "actions" }, btns)
               ]));
             });
             content.appendChild(mCard);
-          } else if (state.stab === "labour") {
-            var lTr = el("select", null, state.trades.map(function (t) { return el("option", { value: t, text: t }); }));
-            var lTm = el("input", { placeholder: "Team / Contractor name" });
-            var lTp = el("select", null, [el("option", { value: "wage", text: "Day Wage" }), el("option", { value: "contract", text: "Contract Amount" })]);
-            var lWk = el("input", { type: "number", value: "2" });
-            var lWg = el("input", { type: "number", value: "850" });
-            var lCa = el("input", { type: "number", value: "50000" });
-            var lUp = el("input", { placeholder: "upi@bank or mobile" });
-            var lCard = el("div", { className: "card" }, [
-              el("h4", { style: { marginTop: "0" }, text: "Labour & Contract Teams" }),
-              el("div", { className: "grid2" }, [field("Trade", lTr), field("Team", lTm), field("Type", lTp), field("Workers", lWk), isOwner ? field("Wage (Rs.)", lWg) : null, isOwner ? field("Contract Amt (Rs.)", lCa) : null, field("UPI ID", lUp)]),
+          } else if (state.stab === "transfer") {
+            var otherSites = state.sites.filter(function (x) { return x.id !== s.id; });
+            var toSel = el("select", null, (otherSites.length ? otherSites : state.sites).map(function (x) {
+              return el("option", { value: x.code || x.name, text: (x.code ? x.code + ": " : "") + x.name });
+            }));
+            var tItem = el("input", { placeholder: "Item (e.g. Cement / Steel / Tiles)" });
+            var tQty = el("input", { placeholder: "Qty (e.g. 15 Bags)" });
+            var tAmt = el("input", { type: "number", value: "7500" });
+            var tCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Site-to-Site Material Transfer" }),
+              el("div", { className: "grid2" }, [field("To Project", toSel), field("Item", tItem), field("Quantity", tQty), isOwner ? field("Value (Rs.)", tAmt) : null]),
               el("button", {
                 className: "btn btn-indigo",
-                text: "Save Labour",
+                text: "Record Transfer",
                 onClick: function () {
-                  var ic = lTp.value === "contract";
-                  s.lab.unshift({ date: todayStr(), team: lTm.value.trim() || lTr.value, trade: lTr.value, isContract: ic, workers: ic ? 0 : (Number(lWk.value) || 0), wage: ic ? 0 : (isOwner ? (Number(lWg.value) || 0) : 0), contractAmt: ic ? (isOwner ? (Number(lCa.value) || 0) : 0) : 0, upi: lUp.value.trim() });
-                  refreshSiteNotif(s, "Labour Saved");
+                  if (!tItem.value.trim()) return;
+                  var entry = {
+                    date: todayStr(),
+                    fromSite: s.code || s.name,
+                    toSite: toSel.value,
+                    item: tItem.value.trim(),
+                    qty: tQty.value.trim(),
+                    amt: isOwner ? (Number(tAmt.value) || 0) : 0,
+                    note: "Inter-site transfer"
+                  };
+                  s.transfers.unshift(entry);
+                  var dest = state.sites.find(function (x) { return (x.code || x.name) === toSel.value; });
+                  if (dest && dest.id !== s.id) dest.transfers.unshift(entry);
+                  state.msg = "Material transfer recorded";
                   saveState();
                   render();
                 }
               })
             ]);
-            s.lab.forEach(function (lb, idx) {
-              var cost = labCost(lb);
-              var btns = [];
-              if (isOwner && lb.upi) btns.push(el("button", { className: "btn btn-green", text: "Pay / Copy UPI", onClick: function () { triggerUpi(lb.upi, lb.team, cost, lb.trade); } }));
-              if (isOwner) btns.push(el("button", { className: "btn btn-red", text: "Delete", onClick: function () { s.lab.splice(idx, 1); refreshSiteNotif(s, "Labour Deleted"); saveState(); render(); } }));
-              lCard.appendChild(el("div", { className: "box" }, [
-                el("strong", { text: lb.team + " (" + lb.trade + ")" + (isOwner ? " — " + money(cost) : " — " + lb.workers + " Workers") }),
-                el("div", { className: "actions" }, btns)
+            s.transfers.forEach(function (t, idx) {
+              tCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: "[" + t.date + "] " + t.fromSite + " -> " + t.toSite + ": " + t.item + (t.qty ? " (" + t.qty + ")" : "") + (isOwner ? " — " + money(t.amt) : "") }),
+                isOwner ? el("button", { className: "btn btn-red", style: { float: "right" }, text: "Delete", onClick: function () { s.transfers.splice(idx, 1); saveState(); render(); } }) : null
               ]));
             });
-            content.appendChild(lCard);
+            content.appendChild(tCard);
           } else if (state.stab === "payment" && isOwner) {
             var rDt = el("input", { type: "date", value: todayStr() });
             var rAm = el("input", { type: "number", value: "200000" });
             var rNt = el("input", { placeholder: "Receipt note" });
+            var urgIn = el("input", { type: "number", value: String(s.urgentAdvance || 0) });
+            var bMatIn = el("input", { type: "number", value: String((s.budgets && s.budgets.material) || 800000) });
+            var bLabIn = el("input", { type: "number", value: String((s.budgets && s.budgets.labour) || 650000) });
+
             var pCard = el("div", { className: "card" }, [
-              el("h4", { style: { marginTop: "0" }, text: "Client Payments Received" }),
-              el("div", { className: "grid2" }, [field("Date", rDt), field("Amount (Rs.)", rAm)]),
-              field("Note", rNt),
+              el("h4", { style: { marginTop: "0" }, text: "Client Payments, Urgent Cash & Budget Limits" }),
+              el("div", { className: "grid2" }, [field("Receipt Date", rDt), field("Amount Received (Rs.)", rAm)]),
+              field("Receipt Note", rNt),
               el("button", {
                 className: "btn btn-green",
-                text: "+ Add Receipt",
+                text: "+ Add Client Receipt",
                 onClick: function () {
                   var v = Number(rAm.value) || 0;
                   if (v <= 0) return;
                   s.receipts.unshift({ date: rDt.value || todayStr(), amt: v, note: rNt.value.trim() });
-                  refreshSiteNotif(s, "Payment Added");
+                  state.msg = "Client payment added";
+                  saveState();
+                  render();
+                }
+              }),
+              el("hr", { style: { margin: "14px 0", border: "0", borderTop: "1px solid #e2e8f0" } }),
+              el("div", { className: "grid3" }, [
+                field("Urgent Amount Sent (Rs.)", urgIn),
+                field("Material Budget Limit (Rs.)", bMatIn),
+                field("Labour Budget Limit (Rs.)", bLabIn)
+              ]),
+              el("button", {
+                className: "btn btn-indigo",
+                text: "Save Urgent & Budgets",
+                onClick: function () {
+                  s.urgentAdvance = Number(urgIn.value) || 0;
+                  s.budgets = Object.assign({}, s.budgets, {
+                    material: Number(bMatIn.value) || 0,
+                    labour: Number(bLabIn.value) || 0
+                  });
+                  state.msg = "Urgent amount & budgets updated";
                   saveState();
                   render();
                 }
               })
             ]);
+
             s.receipts.forEach(function (r, idx) {
               pCard.appendChild(el("div", { className: "box" }, [
                 el("strong", { text: r.date + " — " + money(r.amt) }),
                 el("span", { style: { marginLeft: "8px", fontSize: "12px" }, text: r.note || "" }),
-                el("button", { className: "btn btn-red", style: { float: "right" }, text: "Delete", onClick: function () { s.receipts.splice(idx, 1); refreshSiteNotif(s, "Payment Deleted"); saveState(); render(); } })
+                el("button", { className: "btn btn-red", style: { float: "right" }, text: "Delete", onClick: function () { s.receipts.splice(idx, 1); saveState(); render(); } })
               ]));
             });
             content.appendChild(pCard);
           } else if (state.stab === "archive") {
             content.appendChild(el("div", { className: "card" }, [
-              el("h4", { style: { marginTop: "0" }, text: "Last File — Project Archive" }),
-              el("div", { className: "folder", text: (s.code || "") + " - " + s.name + " | Client: " + s.client + (isOwner ? " | Received: " + money(c.received) + " | Due: " + money(c.due) + " | Outflow: " + money(c.out) : "") })
+              el("h4", { style: { marginTop: "0" }, text: "Last File — Weekly & Project Archive" }),
+              el("div", {
+                className: "folder",
+                text: (s.code || "") + " - " + s.name + " | Client: " + s.client +
+                  (isOwner ? " | Received: " + money(c.received) + " | Due: " + money(c.due) + " | Outflow: " + money(c.out) + " | Net: " + money(c.profitOrLoss) : "")
+              })
             ]));
           }
         } else {
-          sidebar.appendChild(el("button", { className: state.tab === "zero_summary" ? "active" : "", text: "0. Summary & DPR", onClick: function () { state.tab = "zero_summary"; render(); } }));
+          sidebar.appendChild(el("button", { className: state.tab === "zero_summary" ? "active" : "", text: "0. Summary & Alerts", onClick: function () { state.tab = "zero_summary"; render(); } }));
           sidebar.appendChild(el("button", { className: state.tab === "projects" ? "active" : "", text: "Projects (" + state.sites.length + ")", onClick: function () { state.tab = "projects"; render(); } }));
-          sidebar.appendChild(el("button", { className: state.tab === "weekly_ai" ? "active" : "", text: "Weekly & AI Hub", onClick: function () { state.tab = "weekly_ai"; render(); } }));
+          sidebar.appendChild(el("button", { className: state.tab === "weekly_folder" ? "active" : "", text: "Weekly Folder & Reports", onClick: function () { state.tab = "weekly_folder"; render(); } }));
+          sidebar.appendChild(el("button", { className: state.tab === "vasthu" ? "active" : "", text: "வாஸ்து & மனையடி", onClick: function () { state.tab = "vasthu"; render(); } }));
+          sidebar.appendChild(el("button", { className: state.tab === "ai_studio" ? "active" : "", text: "AI Studio (Photo/Plan/Doc)", onClick: function () { state.tab = "ai_studio"; render(); } }));
           sidebar.appendChild(el("button", { className: state.tab === "office" ? "active" : "", text: "Office Exp", onClick: function () { state.tab = "office"; render(); } }));
-          if (isOwner) sidebar.appendChild(el("button", { className: state.tab === "access" ? "active" : "", text: "Owner Access", onClick: function () { state.tab = "access"; render(); } }));
+          sidebar.appendChild(el("button", { className: state.tab === "share" ? "active" : "", text: "WhatsApp Share", onClick: function () { state.tab = "share"; render(); } }));
+          if (isOwner) {
+            sidebar.appendChild(el("button", { className: state.tab === "staff_access" ? "active" : "", text: "Staff, Salary & Access", onClick: function () { state.tab = "staff_access"; render(); } }));
+          }
 
           if (state.tab === "zero_summary") {
-            var all = calcAll();
-            var zKids = [el("h3", { style: { marginTop: "0" }, text: "0. Master Summary — Client Receipts, Outflow & DPR" })];
+            var zCard = el("div", { className: "card" }, [el("h3", { style: { marginTop: "0" }, text: "0. Master Summary — Client Receipts, Outflow, Profit/Loss & DPR" })]);
             if (isOwner) {
-              zKids.push(el("div", { className: "grid4" }, [
-                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Total Client Received" }), el("div", { className: "kpi-val", style: { color: "#059669" }, text: money(all.received) })]),
-                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Total Client Due" }), el("div", { className: "kpi-val", style: { color: "#d97706" }, text: money(all.due) })]),
-                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Total Sent / Outflow" }), el("div", { className: "kpi-val", style: { color: "#dc2626" }, text: money(all.out) })]),
-                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Net Balance" }), el("div", { className: "kpi-val", style: { color: "#4f46e5" }, text: money(all.bal) })])
+              zCard.appendChild(el("div", { className: "grid4" }, [
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Client Received" }), el("div", { className: "kpi-val", style: { color: "#059669" }, text: money(wkSummary.siteRec) })]),
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Site Outflow + Urgent" }), el("div", { className: "kpi-val", style: { color: "#dc2626" }, text: money(wkSummary.siteOut) })]),
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Weekly Deducted (All)" }), el("div", { className: "kpi-val", style: { color: "#d97706" }, text: money(wkSummary.totalDeducted) })]),
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Net Balance" }), el("div", { className: "kpi-val", style: { color: wkSummary.netAfterDeduction >= 0 ? "#059669" : "#dc2626" }, text: money(wkSummary.netAfterDeduction) })])
               ]));
             }
-            content.appendChild(el("div", { className: "card" }, zKids));
+            content.appendChild(zCard);
 
-            var dprAllCard = el("div", { className: "card" }, [el("h4", { style: { marginTop: "0" }, text: "All Sites Daily Progress (DPR)" })]);
+            var allDprCard = el("div", { className: "card" }, [el("h4", { style: { marginTop: "0" }, text: "Daily Progress & Site Updates" })]);
             state.sites.forEach(function (sp) {
+              var sc = calcSite(sp);
+              if (isOwner && sc.alerts.length) {
+                allDprCard.appendChild(el("div", { className: "banner-warn", text: (sp.code || sp.name) + ": " + sc.alerts.join(" | ") }));
+              }
               (sp.dpr || []).forEach(function (d) {
-                dprAllCard.appendChild(el("div", { className: "box" }, [
+                allDprCard.appendChild(el("div", { className: "box" }, [
                   el("strong", { text: (sp.code || sp.name) + " — [" + d.date + "] " + d.work + " " }),
                   el("span", { className: "pill", text: d.by })
                 ]));
               });
             });
-            content.appendChild(dprAllCard);
+            content.appendChild(allDprCard);
           } else if (state.tab === "projects") {
             if (isOwner) {
               var pn = el("input", { placeholder: "Project Name (e.g. Project 3 - Karaikudi)" });
@@ -701,7 +1007,7 @@
               var pa = el("input", { placeholder: "Address" });
               var pco = el("input", { type: "number", value: "2800000" });
               content.appendChild(el("div", { className: "card" }, [
-                el("h4", { style: { marginTop: "0" }, text: "Add New Project (Project 1, Project 2...)" }),
+                el("h4", { style: { marginTop: "0" }, text: "Create New Project" }),
                 el("div", { className: "grid2" }, [field("Project Name", pn), field("Client Name", pc), field("Address", pa), field("Contract (Rs.)", pco)]),
                 el("button", {
                   className: "btn btn-green",
@@ -716,11 +1022,13 @@
                       client: pc.value.trim() || "Client",
                       clientAddress: pa.value.trim(),
                       contract: Number(pco.value) || 0,
+                      urgentAdvance: 0,
+                      budgets: { material: 800000, labour: 650000 },
                       receipts: [],
-                      schedules: [],
-                      addWorks: [],
                       pur: [],
                       lab: [],
+                      transfers: [],
+                      chatLogs: [],
                       dpr: []
                     });
                     state.msg = "Project " + num + " added";
@@ -733,71 +1041,127 @@
 
             state.sites.forEach(function (sp) {
               var sc = calcSite(sp);
-              var info = "Client: " + sp.client + (sp.clientAddress ? " | " + sp.clientAddress : "") +
-                (isOwner ? " | Received: " + money(sc.received) + " | Due: " + money(sc.due) + " | Outflow: " + money(sc.out) : " | DPR: " + sp.dpr.length);
               content.appendChild(el("div", { className: "card" }, [
                 el("h4", { style: { margin: "0 0 4px 0" }, text: (sp.code ? sp.code + ": " : "") + sp.name }),
-                el("div", { style: { fontSize: "13px", color: "#334155", marginBottom: "8px" }, text: info }),
+                el("div", {
+                  style: { fontSize: "13px", color: "#334155", marginBottom: "8px" },
+                  text: "Client: " + sp.client +
+                    (isOwner ? " | Received: " + money(sc.received) + " | Due: " + money(sc.due) + " | Outflow: " + money(sc.out) + " | " + (sc.profitOrLoss >= 0 ? "Profit: " : "Loss: ") + money(Math.abs(sc.profitOrLoss)) : " | DPR: " + sp.dpr.length)
+                }),
                 el("button", { className: "btn btn-indigo", text: "Open Project", onClick: function () { state.sid = sp.id; state.stab = "summary"; render(); } })
               ]));
             });
-          } else if (state.tab === "weekly_ai") {
-            var docFl = el("input", { type: "file", accept: ".txt,.md,.csv,.json" });
+          } else if (state.tab === "weekly_folder") {
+            var wFolder = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Weekly Folder — Contractor, Material, Salary & Expense Deductions" })
+            ]);
+
+            if (isOwner) {
+              wFolder.appendChild(el("div", { className: "grid4" }, [
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Site Outflow" }), el("div", { className: "kpi-val", text: money(wkSummary.siteOut) })]),
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Staff Salary" }), el("div", { className: "kpi-val", text: money(wkSummary.staffTotal) })]),
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Office Expense" }), el("div", { className: "kpi-val", text: money(wkSummary.offTotal) })]),
+                el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Total Deducted (Minus)" }), el("div", { className: "kpi-val", style: { color: "#dc2626" }, text: money(wkSummary.totalDeducted) })])
+              ]));
+            }
+
+            state.sites.forEach(function (sp) {
+              var sc = calcSite(sp);
+              var fBox = el("div", { className: "folder" }, [
+                el("strong", { text: "Weekly Folder: " + (sp.code || sp.name) + " — " + sp.name })
+              ]);
+              Object.keys(sc.byTrade).forEach(function (tr) {
+                fBox.appendChild(el("div", { className: "box" }, [
+                  el("strong", { text: tr + (isOwner ? " — Weekly/Total: " + money(sc.byTrade[tr]) : "") })
+                ]));
+              });
+              fBox.appendChild(el("div", { className: "box" }, [
+                "DPR Logs: " + sp.dpr.length + " | Transfers: " + sp.transfers.length + (isOwner ? " | Material: " + money(sc.pur) + " | Urgent: " + money(sc.urgent) : "")
+              ]));
+              wFolder.appendChild(fBox);
+            });
+            content.appendChild(wFolder);
+          } else if (state.tab === "vasthu") {
+            var vGrid = el("div", { className: "grid3" });
+            state.vasthuManai.forEach(function (item) {
+              vGrid.appendChild(el("div", { className: "box", style: { borderTop: "4px solid #4f46e5" } }, [
+                el("span", { className: "pill", text: item.kind + " • " + item.month }),
+                el("div", { style: { fontWeight: "bold", marginTop: "6px" }, text: item.date + " (" + item.day + ")" }),
+                el("div", { style: { fontSize: "12px", marginTop: "3px" }, text: item.time }),
+                el("div", { style: { fontWeight: "bold", marginTop: "4px" }, text: item.title }),
+                el("div", { style: { fontSize: "12px", color: "#475569", marginTop: "3px" }, text: item.note })
+              ]));
+            });
+            content.appendChild(el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "வாஸ்து & மனையடி சாஸ்திரம் (Vasthu & Manaiyadi Sasthiram)" }),
+              vGrid
+            ]));
+          } else if (state.tab === "ai_studio") {
+            var docFl = el("input", { type: "file", accept: ".txt,.md,.csv,.json,image/*" });
             docFl.addEventListener("change", function () {
               var f = docFl.files && docFl.files[0];
               if (!f) return;
               var fr = new FileReader();
               fr.onload = function () {
-                loadAgreement(f.name, String(fr.result || ""));
-                state.aiOut = "Agreement Loaded: " + state.docLoaded.fileName + " | Area: " + state.docLoaded.sqFt + " Sq.Ft | Est: " + money(state.docLoaded.estimate) + " | Tasks: " + state.docLoaded.tasks.join(", ");
-                state.msg = "Agreement loaded & tasks generated";
+                var resStr = String(fr.result || "");
+                if (resStr.indexOf("data:image/") === 0) state.draftPhoto = resStr;
+                loadAgreementFile(f.name, resStr.indexOf("data:image/") === 0 ? "Photo uploaded for Interior / Elevation" : resStr);
+                state.aiOut = "Loaded: " + state.docLoaded.fileName + " | Area: " + state.docLoaded.sqFt + " Sq.Ft | Est: " + money(state.docLoaded.estimate) + " | Tasks: " + state.docLoaded.tasks.join(", ");
+                state.msg = "Agreement / Photo loaded";
                 saveState();
                 render();
               };
-              fr.readAsText(f);
+              if (f.type && f.type.indexOf("image/") === 0) fr.readAsDataURL(f);
+              else fr.readAsText(f);
             });
 
-            var aiMode = el("select", null, [
-              el("option", { value: "weekly", text: "Weekly Report (Labour, Material, DPR)" }),
-              el("option", { value: "estimate", text: "Estimate AI (Sq.Ft & Scope Cost)" }),
-              el("option", { value: "structural", text: "Structural AI (Footing, Column, Beam, Slab)" }),
-              el("option", { value: "elevation", text: "Elevation AI (South Indian / Chettinad / Dual-Tone)" })
+            var aiType = el("select", null, [
+              el("option", { value: "agreement", text: "Agreement Load -> Work Tasks & Scope" }),
+              el("option", { value: "estimate", text: "Plan / Area -> Estimate Calculation" }),
+              el("option", { value: "interior", text: "Photo / Room -> Interior Concept" }),
+              el("option", { value: "structural", text: "Structural -> Footing, Column, Beam & Slab" }),
+              el("option", { value: "elevation", text: "Elevation -> South Indian / Chettinad Facade" })
             ]);
             var sqIn = el("input", { type: "number", value: String((state.docLoaded && state.docLoaded.sqFt) || 1277) });
             var rtIn = el("input", { type: "number", value: "2584" });
-            var noteIn = el("input", { placeholder: "Extra notes (e.g. ground floor, thinnai, jaali...)" });
+            var prIn = el("input", { placeholder: "Enter room/photo note, plan details, or agreement focus..." });
             var outBox = el("div", { className: "box", style: { display: state.aiOut ? "block" : "none" }, text: state.aiOut || "" });
 
-            content.appendChild(el("div", { className: "card" }, [
-              el("h4", { style: { marginTop: "0" }, text: "Weekly Report, Agreement Load & AI (Estimate / Structural / Elevation)" }),
-              field("Upload & Load Agreement / Scope File", docFl),
-              el("div", { className: "grid2" }, [field("AI / Report Type", aiMode), field("Area (Sq.Ft)", sqIn), field("Rate / Sq.Ft (Rs.)", rtIn), field("Notes", noteIn)]),
-              el("button", {
-                className: "btn btn-indigo",
-                text: "Generate Report / AI Plan",
-                onClick: function () {
-                  var sq = Number(sqIn.value) || 1277;
-                  var rt = Number(rtIn.value) || 2584;
-                  var all = calcAll();
-                  if (aiMode.value === "weekly") {
-                    state.aiOut = "WEEKLY REPORT (" + todayStr() + ") | Projects: " + state.sites.length + " | DPR Entries: " + all.dprCount + (isOwner ? " | Received: " + money(all.received) + " | Outflow: " + money(all.out) : "") + (noteIn.value.trim() ? " | Note: " + noteIn.value.trim() : "");
-                  } else if (aiMode.value === "estimate") {
-                    var tot = sq * rt;
-                    state.aiOut = "ESTIMATE AI (" + sq + " Sq.Ft @ " + money(rt) + ") -> Budget: " + money(Math.round(tot * 0.88)) + " | Standard: " + money(tot) + " | Premium: " + money(Math.round(tot * 1.18));
-                  } else if (aiMode.value === "structural") {
-                    state.aiOut = "STRUCTURAL AI (" + sq + " Sq.Ft) -> Soil & Footing check, RCC column/beam grid, plinth beam, slab curing (21 days), reinforcement checklist.";
-                  } else {
-                    state.aiOut = "ELEVATION AI (" + sq + " Sq.Ft) -> Clean facade proportions, dual-tone palette, terracotta/jali accent, front thinnai & planter balance.";
-                  }
-                  render();
+            var aiKids = [
+              el("h4", { style: { marginTop: "0" }, text: "AI Studio — Agreement Load, Estimate, Interior, Structural & Elevation" }),
+              field("Upload Agreement File or Photo", docFl)
+            ];
+            if (isDataImage(state.draftPhoto)) aiKids.push(el("img", { className: "thumb-img", src: state.draftPhoto, alt: "Uploaded" }));
+            aiKids.push(el("div", { className: "grid2" }, [field("AI Module", aiType), field("Area (Sq.Ft)", sqIn), field("Rate / Sq.Ft (Rs.)", rtIn), field("Prompt / Details", prIn)]));
+            aiKids.push(el("button", {
+              className: "btn btn-indigo",
+              text: "Generate AI Output",
+              onClick: function () {
+                var sq = Number(sqIn.value) || 1277;
+                var rt = Number(rtIn.value) || 2584;
+                var pTxt = prIn.value.trim();
+                if (aiType.value === "agreement") {
+                  var info = state.docLoaded || { fileName: "Agreement", tasks: ["Foundation", "Masonry", "Plastering", "Finishing"] };
+                  state.aiOut = "AGREEMENT WORK PLAN (" + info.fileName + ", " + sq + " Sq.Ft): " + info.tasks.join(" -> ") + (pTxt ? " | Note: " + pTxt : "");
+                } else if (aiType.value === "estimate") {
+                  var std = sq * rt;
+                  state.aiOut = "ESTIMATE (" + sq + " Sq.Ft x " + money(rt) + "): Budget " + money(Math.round(std * 0.88)) + " | Standard " + money(std) + " | Premium " + money(Math.round(std * 1.18));
+                } else if (aiType.value === "interior") {
+                  state.aiOut = "INTERIOR IDEA (" + (pTxt || "Living & Kitchen") + "): Termite-proof/low-maintenance finishes, clean storage, warm lighting, natural ventilation.";
+                } else if (aiType.value === "structural") {
+                  state.aiOut = "STRUCTURAL PLAN (" + sq + " Sq.Ft): Soil & footing check, column/beam alignment, plinth beam, 21-day slab curing.";
+                } else {
+                  state.aiOut = "ELEVATION PLAN (" + sq + " Sq.Ft): Clean single-level / parapet lines, dual-tone palette, terracotta jaali / thinnai accents.";
                 }
-              }),
-              outBox
-            ]));
+                render();
+              }
+            }));
+            aiKids.push(outBox);
+            content.appendChild(el("div", { className: "card" }, aiKids));
           } else if (state.tab === "office") {
             var oc = el("input", { placeholder: "Category (Petrol / Food / Office)" });
             var oa = el("input", { type: "number", value: "200" });
-            var on = el("input", { placeholder: "Note" });
+            var on = el("input", { placeholder: "Expense note" });
             var oCard = el("div", { className: "card" }, [
               el("h4", { style: { marginTop: "0" }, text: "Office Expense" }),
               el("div", { className: "grid2" }, [field("Category", oc), isOwner ? field("Amount (Rs.)", oa) : null]),
@@ -819,31 +1183,112 @@
               ]));
             });
             content.appendChild(oCard);
-          } else if (state.tab === "access" && isOwner) {
-            var sy = el("input", { value: state.syncUrl || "", placeholder: "https://your-sync-url" });
-            var accCard = el("div", { className: "card" }, [
-              el("h4", { style: { marginTop: "0" }, text: "Owner Settings & Online Sync URL" }),
-              field("Online Sync Endpoint URL", sy),
+          } else if (state.tab === "share") {
+            var shUrl = el("input", { value: state.shareUrl || "", placeholder: "https://your-app-link" });
+            var shPh = el("input", { value: state.forwardPhone || "", placeholder: "10-digit WhatsApp mobile" });
+            var msgTxt = (state.company + "\n" + (shUrl.value.trim() || state.shareUrl || "Open file in Chrome on Laptop/Phone to install & login with Mobile + PIN."));
+            var intl = intlPhone(shPh.value || state.forwardPhone);
+            var waUrl = intl ? ("https://wa.me/" + intl + "?text=" + encodeURIComponent(msgTxt)) : ("https://wa.me/?text=" + encodeURIComponent(msgTxt));
+            content.appendChild(el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "WhatsApp Share & Forward" }),
+              field("App Link", shUrl),
+              field("WhatsApp Mobile Number", shPh),
               el("div", { className: "actions" }, [
-                el("button", { className: "btn btn-indigo", text: "Save Sync URL", onClick: function () { state.syncUrl = sy.value.trim(); state.msg = "Sync URL saved"; saveState(); render(); } }),
+                el("button", {
+                  className: "btn btn-indigo",
+                  text: "Save Details",
+                  onClick: function () {
+                    state.shareUrl = shUrl.value.trim();
+                    state.forwardPhone = normPhone(shPh.value);
+                    state.msg = "Share details saved";
+                    saveState();
+                    render();
+                  }
+                }),
+                el("a", { className: "btn btn-green", href: waUrl, target: "_blank", rel: "noopener", text: "Send via WhatsApp" })
+              ])
+            ]));
+          } else if (state.tab === "staff_access" && isOwner) {
+            var coIn = el("input", { value: state.company });
+            var plIn = el("input", { value: state.place });
+            var syIn = el("input", { value: state.syncUrl || "", placeholder: "https://your-online-sync-endpoint" });
+            var lgIn = el("input", { type: "file", accept: "image/*" });
+            lgIn.addEventListener("change", function () {
+              var f = lgIn.files && lgIn.files[0];
+              if (!f) return;
+              var fr = new FileReader();
+              fr.onload = function () { state.logo = String(fr.result || ""); state.msg = "Logo saved"; saveState(); render(); };
+              fr.readAsDataURL(f);
+            });
+
+            var coCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Company Profile, Logo & Online Sync" }),
+              el("div", { className: "grid2" }, [field("Company Name", coIn), field("Location", plIn)]),
+              field("Online Sync URL", syIn),
+              field("Company Logo", lgIn),
+              el("div", { className: "actions" }, [
+                el("button", {
+                  className: "btn btn-indigo",
+                  text: "Save Company & Sync",
+                  onClick: function () {
+                    state.company = coIn.value.trim() || state.company;
+                    state.place = plIn.value.trim() || state.place;
+                    state.syncUrl = syIn.value.trim();
+                    state.msg = "Company settings saved";
+                    saveState();
+                    render();
+                  }
+                }),
                 el("button", { className: "btn btn-green", text: "Sync Now", onClick: function () { syncOnline(true); } })
               ])
             ]);
 
-            var uNm = el("input", { placeholder: "Name" });
-            var uRl = el("select", null, [el("option", { value: "Site Engineer", text: "Site Engineer" }), el("option", { value: "Office / Purchase", text: "Office / Purchase" }), el("option", { value: "MD / Owner", text: "MD / Owner" })]);
-            var uPh = el("input", { placeholder: "10-digit Mobile" });
-            var uPn = el("input", { placeholder: "PIN" });
-            var uCard = el("div", { className: "card" }, [
-              el("h4", { style: { marginTop: "0" }, text: "Mobile Number Access & PINs" }),
-              el("div", { className: "grid2" }, [field("Name", uNm), field("Role", uRl), field("Mobile", uPh), field("PIN", uPn)]),
+            var stNm = el("input", { placeholder: "Staff name" });
+            var stRl = el("select", null, ["Site Engineer", "Office / Purchase", "Supervisor"].map(function (r) { return el("option", { value: r, text: r }); }));
+            var stPh = el("input", { placeholder: "10-digit mobile" });
+            var stSl = el("input", { type: "number", value: "18000" });
+            var stCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Staff Salary & Access" }),
+              el("div", { className: "grid2" }, [field("Staff Name", stNm), field("Role", stRl), field("Mobile", stPh), field("Monthly Salary (Rs.)", stSl)]),
               el("button", {
                 className: "btn btn-green",
-                text: "+ Add User",
+                text: "+ Add Staff & Salary",
                 onClick: function () {
-                  var p = normPhone(uPh.value);
-                  if (!uNm.value.trim() || !p || !uPn.value.trim()) return;
-                  state.users.push({ id: "u_" + Date.now(), name: uNm.value.trim(), role: uRl.value, phone: p, pin: uPn.value.trim(), canEdit: uRl.value === "MD / Owner" });
+                  var ph = normPhone(stPh.value);
+                  if (!stNm.value.trim() || !ph) return;
+                  state.staff.push({ name: stNm.value.trim(), role: stRl.value, phone: ph, salary: Number(stSl.value) || 0, paid: 0 });
+                  if (!state.users.some(function (x) { return normPhone(x.phone) === ph; })) {
+                    state.users.push({ id: "u_" + Date.now(), name: stNm.value.trim(), role: stRl.value === "Supervisor" ? "Site Engineer" : stRl.value, phone: ph, pin: "4444", canEdit: false });
+                  }
+                  state.msg = "Staff & access added";
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            state.staff.forEach(function (st, idx) {
+              stCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: st.name + " (" + st.role + ") — Mobile: " + st.phone + " | Salary: " + money(st.salary) }),
+                el("button", { className: "btn btn-red", style: { float: "right" }, text: "Delete", onClick: function () { state.staff.splice(idx, 1); saveState(); render(); } })
+              ]));
+            });
+
+            var uNm = el("input", { placeholder: "User name" });
+            var uRl = el("select", null, ["Site Engineer", "Office / Purchase", "MD / Owner"].map(function (r) { return el("option", { value: r, text: r }); }));
+            var uPh = el("input", { placeholder: "10-digit mobile" });
+            var uPn = el("input", { placeholder: "PIN" });
+            var uCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Authorized Mobile Numbers & PINs" }),
+              el("div", { className: "grid2" }, [field("Name", uNm), field("Role", uRl), field("Mobile", uPh), field("PIN", uPn)]),
+              el("button", {
+                className: "btn btn-indigo",
+                text: "+ Add Authorized User",
+                onClick: function () {
+                  var ph = normPhone(uPh.value);
+                  var pn = uPn.value.trim();
+                  if (!uNm.value.trim() || !ph || !pn) return;
+                  state.users.push({ id: "u_" + Date.now(), name: uNm.value.trim(), role: uRl.value, phone: ph, pin: pn, canEdit: uRl.value === "MD / Owner" });
+                  state.msg = "Authorized user added";
                   saveState();
                   render();
                 }
@@ -856,7 +1301,8 @@
               ]));
             });
 
-            content.appendChild(accCard);
+            content.appendChild(coCard);
+            content.appendChild(stCard);
             content.appendChild(uCard);
           }
         }
