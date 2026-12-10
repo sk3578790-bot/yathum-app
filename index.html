@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yathum Engineering & Constructions — V38+ Live & AI Portal</title>
+  <title>Yathum Engineering & Constructions — V38+ Field, UPD, Camera & Weekly Report</title>
   <style>
     :root {
       --bg: #eef2f6;
@@ -37,13 +37,23 @@
     .auth-card {
       background: var(--card);
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       padding: 28px;
       border-radius: 14px;
-      box-shadow: 0 20px 44px rgba(0,0,0,0.24);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.25);
     }
     .auth-title { font-size: 20px; font-weight: 800; color: var(--primary); }
     .auth-sub { font-size: 13px; color: var(--muted); margin: 4px 0 18px; }
+    .hint-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .err-text { color: var(--danger); font-size: 12px; font-weight: 700; margin-bottom: 10px; }
 
     label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
     input, select, textarea {
@@ -103,9 +113,9 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
     .dot.offline { background: #facc15; }
 
-    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px; }
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px; }
 
-    /* 6-Card Setup Grid */
+    /* 6-Card Setup */
     .six-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
@@ -147,6 +157,9 @@
       margin-bottom: 10px;
       background: #fafcff;
     }
+    .clickable-item { cursor: pointer; transition: border-color 0.12s ease, background 0.12s ease; }
+    .clickable-item:hover { border-color: var(--primary-2); background: #f1f7fd; }
+
     .row-between { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
     .badge {
       display: inline-block;
@@ -159,21 +172,85 @@
     }
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.owner { background: #ede9fe; color: #5b21b6; }
 
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
       margin-top: 8px;
     }
-    .photo-grid img {
-      width: 100%;
-      height: 85px;
-      object-fit: cover;
-      border-radius: 6px;
+    .photo-card {
       border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0f172a;
     }
+    .photo-card img {
+      width: 100%;
+      height: 110px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-stamp {
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      font-size: 10px;
+      padding: 5px 7px;
+      line-height: 1.3;
+    }
+
+    .camera-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      background: #000;
+    }
+
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-panel {
+      background: var(--card);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 840px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.3);
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .detail-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+    .detail-box .k { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .detail-box .v { font-size: 15px; font-weight: 800; color: var(--primary); margin-top: 2px; }
 
     .ai-output {
       background: #f0fdfa;
@@ -193,23 +270,27 @@
   <div id="loginView" class="auth-wrap">
     <div class="auth-card">
       <div class="auth-title">YATHUM CONSTRUCTIONS</div>
-      <div class="auth-sub">V38+ Live Project, Budget, Client, Engineer & AI Portal</div>
-      <form id="loginForm">
-        <label for="userName">Name</label>
-        <input id="userName" type="text" placeholder="e.g. Saravanan / Site Engineer" required />
+      <div class="auth-sub">Project, Client UPD, NoteCam Photos, Weekly Report & Access Portal</div>
 
-        <label for="userRole">Role</label>
-        <select id="userRole">
-          <option value="Admin / Owner">Admin / Owner (Full Access)</option>
-          <option value="Site Engineer">Site Engineer (Live Updates & Photos)</option>
+      <div class="hint-box">
+        <strong>Owner Login:</strong> Mobile <code>9876543210</code> | PIN <code>1234</code><br/>
+        <strong>Site Engineer Login:</strong> Mobile <code>9876543211</code> | PIN <code>2222</code> (or <code>9876543212</code> / <code>3333</code>)
+      </div>
+
+      <form id="loginForm">
+        <label for="loginRole">Role</label>
+        <select id="loginRole">
+          <option value="Owner">Owner / Admin (Full Control)</option>
+          <option value="Site Engineer">Site Engineer (Live Photos, UPD & Weekly Report)</option>
         </select>
 
-        <label for="mobileNo">Mobile Number</label>
-        <input id="mobileNo" type="tel" placeholder="9876543210" required />
+        <label for="loginMobile">Mobile Number</label>
+        <input id="loginMobile" type="tel" placeholder="9876543210" required />
 
-        <label for="pinCode">PIN</label>
-        <input id="pinCode" type="password" maxlength="6" placeholder="1234" required />
+        <label for="loginPin">Password / PIN</label>
+        <input id="loginPin" type="password" maxlength="12" placeholder="Enter PIN" required />
 
+        <div id="loginError" class="err-text hidden"></div>
         <button type="submit" class="btn-primary full">Login</button>
       </form>
     </div>
@@ -227,6 +308,7 @@
           <span class="dot offline" id="syncDot"></span>
           <span id="syncText">Local Mode (Sync Ready)</span>
         </span>
+        <button class="btn-outline btn-sm" onclick="shareSummary('Portal Snapshot')">Share</button>
         <button class="btn-outline btn-sm" onclick="syncNow()">Online Update / Sync</button>
         <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
       </div>
@@ -235,34 +317,34 @@
     <div class="container">
       <!-- 6-Card Setup -->
       <div class="six-grid">
-        <div class="setup-card" onclick="switchTab('budgets')">
+        <div class="setup-card" onclick="switchTab('projects')">
           <div class="setup-label">1. Total Budgets</div>
           <div id="cardBudgetCount" class="setup-val">0</div>
-          <div class="setup-sub">Budget records & entries</div>
+          <div class="setup-sub">Click project for full details</div>
         </div>
 
-        <div class="setup-card" onclick="switchTab('budgets')">
+        <div class="setup-card" onclick="switchTab('projects')">
           <div class="setup-label">2. Total Contracts</div>
           <div id="cardContractCount" class="setup-val">0</div>
           <div class="setup-sub">Active contract records</div>
         </div>
 
-        <div class="setup-card" onclick="switchTab('budgets')">
+        <div class="setup-card" onclick="switchTab('projects')">
           <div class="setup-label">3. Amount Taken</div>
           <div id="cardTakenAmount" class="setup-val" style="color:var(--success);">₹0</div>
           <div id="cardBudgetSum" class="setup-sub">Total Budget: ₹0</div>
         </div>
 
         <div class="setup-card" onclick="switchTab('clients')">
-          <div class="setup-label">4. Client Details</div>
+          <div class="setup-label">4. Client & UPD Details</div>
           <div id="cardClientCount" class="setup-val" style="color:var(--info);">0</div>
-          <div class="setup-sub">Clients, plots & receipts</div>
+          <div id="cardUpdCount" class="setup-sub">0 UPD entries</div>
         </div>
 
         <div class="setup-card" onclick="switchTab('warrant')">
           <div class="setup-label">5. Pick-up Warrant / Return</div>
           <div id="cardWarrantCount" class="setup-val" style="color:var(--accent);">0</div>
-          <div class="setup-sub">Pick-up & return tracking</div>
+          <div class="setup-sub">Pick-up & return records</div>
         </div>
 
         <div class="setup-card" onclick="switchTab('engineer')">
@@ -274,59 +356,84 @@
 
       <!-- Navigation Tabs -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="budgets" onclick="switchTab('budgets')">Add New Budget & Contract</button>
-        <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">Client Details</button>
-        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">Site Engineer Updates & Photos</button>
+        <button class="tab-btn active" data-tab="projects" onclick="switchTab('projects')">Projects & Budget</button>
+        <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">Client & UPD</button>
+        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">NoteCam Photos & Live Feed</button>
+        <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">Weekly Report</button>
         <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">Pick-up Warrant / Return</button>
+        <button class="tab-btn owner-only" data-tab="access" onclick="switchTab('access')">Access Control</button>
         <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">AI Assistant</button>
         <button class="tab-btn" data-tab="sync" onclick="switchTab('sync')">Online Sync</button>
       </div>
 
-      <!-- TAB 1: Budgets & Contracts -->
-      <section id="tab-budgets" class="tab-panel">
+      <!-- TAB 1: Projects & Budget -->
+      <section id="tab-projects" class="tab-panel">
         <div class="grid-2">
-          <div class="card">
-            <div class="card-title" id="budgetFormTitle">Add New Budget</div>
-            <form id="budgetForm">
-              <input type="hidden" id="editBudgetId" />
-              <label for="bTitle">Budget / Site Title</label>
-              <input id="bTitle" type="text" placeholder="e.g. Kumar Site - 27'x41' Ground Floor" required />
+          <div class="card owner-only">
+            <div class="card-title" id="projFormTitle">Create / Update Project & Budget</div>
+            <form id="projForm">
+              <input type="hidden" id="editProjId" />
+              <label for="pTitle">Project / Site Name</label>
+              <input id="pTitle" type="text" placeholder="e.g. Kumar Residence - 27'x41' Ground Floor" required />
 
-              <label for="bType">Category</label>
-              <select id="bType">
+              <label for="pClient">Client Name</label>
+              <input id="pClient" type="text" placeholder="e.g. Kumar" required />
+
+              <label for="pType">Record Type</label>
+              <select id="pType">
                 <option value="Budget & Contract">Budget & Contract</option>
                 <option value="New Budget">New Budget</option>
                 <option value="Contract Only">Contract Only</option>
               </select>
 
-              <label for="bTotal">Total Budget Amount (₹)</label>
-              <input id="bTotal" type="number" min="0" placeholder="2500000" required />
+              <label for="pTotal">Total Budget Amount (₹)</label>
+              <input id="pTotal" type="number" min="0" placeholder="2500000" required />
 
-              <label for="bTaken">Amount Taken (₹)</label>
-              <input id="bTaken" type="number" min="0" placeholder="1200000" required />
+              <label for="pTaken">Amount Taken (₹)</label>
+              <input id="pTaken" type="number" min="0" placeholder="1200000" required />
 
-              <label for="bEngineer">Site Engineer(s)</label>
-              <input id="bEngineer" type="text" placeholder="e.g. Arun, Praveen" required />
+              <label for="pEngineer">Assigned Site Engineer(s)</label>
+              <input id="pEngineer" type="text" placeholder="e.g. Arun" required />
+
+              <label for="pVastu">Vastu & Site Specifications</label>
+              <textarea id="pVastu" rows="2" placeholder="East/North facing, portico & passage right, staircase left, Vastu notes..."></textarea>
 
               <div class="actions">
-                <button type="submit" class="btn-accent" id="budgetSaveBtn">Save Budget</button>
-                <button type="button" class="btn-outline hidden" id="budgetCancelBtn" onclick="resetBudgetForm()">Cancel</button>
+                <button type="submit" class="btn-accent" id="projSaveBtn">Save Project</button>
+                <button type="button" class="btn-outline hidden" id="projCancelBtn" onclick="resetProjForm()">Cancel</button>
               </div>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title">Budgets & Contracts List</div>
-            <div id="budgetList"></div>
+            <div class="card-title">Projects Directory (Click Any Project for Full Details)</div>
+            <div id="projList"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: Client Details -->
+      <!-- TAB 2: Client & UPD -->
       <section id="tab-clients" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title" id="clientFormTitle">Add / Update Client Details</div>
+            <div class="card-title">Client UPD (Payment / Receipt / Progress Update)</div>
+            <form id="updForm">
+              <label for="updClientSelect">Select Client</label>
+              <select id="updClientSelect"></select>
+
+              <label for="updAmount">UPD Amount Received (₹)</label>
+              <input id="updAmount" type="number" min="0" placeholder="e.g. 200000" required />
+
+              <label for="updDate">UPD / Receipt Date</label>
+              <input id="updDate" type="date" required />
+
+              <label for="updNote">UPD Remarks / Stage</label>
+              <input id="updNote" type="text" placeholder="e.g. Lintel stage advance received via UPI/Bank" required />
+
+              <button type="submit" class="btn-success full">Submit Client UPD</button>
+            </form>
+
+            <div class="card-title" style="margin-top:18px;" id="clientFormTitle">Add / Edit Client Record</div>
             <form id="clientForm">
               <input type="hidden" id="editClientId" />
               <label for="cName">Client Name</label>
@@ -338,11 +445,8 @@
               <label for="cPlot">Plot Size & Structure</label>
               <input id="cPlot" type="text" placeholder="e.g. 27' x 41' (Ground Floor + Parapet)" required />
 
-              <label for="cReceiptDate">Last Receipt Date</label>
-              <input id="cReceiptDate" type="date" required />
-
-              <label for="cNotes">Client Specifications & Notes</label>
-              <textarea id="cNotes" rows="3" placeholder="e.g. Black granite countertop, aluminum cabinets, wooden windows..."></textarea>
+              <label for="cVastu">Vastu & Client Notes</label>
+              <textarea id="cVastu" rows="2" placeholder="Vastu details, elevation, kitchen/bath specs..."></textarea>
 
               <div class="actions">
                 <button type="submit" class="btn-primary" id="clientSaveBtn">Save Client</button>
@@ -352,60 +456,115 @@
           </div>
 
           <div class="card">
-            <div class="card-title">Client Directory</div>
+            <div class="card-title">Clients & UPD History</div>
             <div id="clientList"></div>
+            <div class="card-title" style="margin-top:14px;">Recent UPD Log</div>
+            <div id="updLogList"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: Site Engineer Updates & Photos -->
+      <!-- TAB 3: NoteCam Photos & Live Feed -->
       <section id="tab-engineer" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
-            <div class="card-title">Site Engineer — Post Progress & Photos</div>
+            <div class="card-title">Site Engineer — Direct Camera (NoteCam Stamp) & Photo Upload</div>
             <form id="engForm">
               <label for="engName">Site Engineer Name</label>
-              <input id="engName" type="text" placeholder="e.g. Arun (Site Engineer 1)" required />
+              <input id="engName" type="text" placeholder="e.g. Arun" required />
 
-              <label for="engSite">Site / Budget</label>
+              <label for="engSite">Project / Site</label>
               <select id="engSite"></select>
 
-              <label for="engNote">Progress Update</label>
-              <textarea id="engNote" rows="3" placeholder="Masonry progress, labor count, material status, next steps..." required></textarea>
+              <label for="engLocation">Site Location / Stamp Note (Optional)</label>
+              <input id="engLocation" type="text" placeholder="e.g. Ground Floor Column / North Wall" />
 
-              <label for="engPhotos">Site Photos (Multiple Allowed)</label>
-              <input id="engPhotos" type="file" accept="image/*" multiple />
+              <label for="engNote">Live Site Update</label>
+              <textarea id="engNote" rows="2" placeholder="Work completed today, materials, site status..." required></textarea>
 
-              <button type="submit" class="btn-primary full">Post Update & Photos</button>
+              <div class="camera-box">
+                <div class="row-between" style="margin-bottom:8px;">
+                  <strong style="font-size:12px;">Direct Camera Capture (with Date/Time/Site Stamp)</strong>
+                  <div class="actions" style="margin-top:0;">
+                    <button type="button" class="btn-primary btn-sm" onclick="startCamera()">Open Camera</button>
+                    <button type="button" class="btn-accent btn-sm" onclick="captureStampedPhoto()">Snap Photo</button>
+                    <button type="button" class="btn-outline btn-sm" onclick="stopCamera()">Stop</button>
+                  </div>
+                </div>
+                <video id="camVideo" autoplay playsinline></video>
+                <canvas id="camCanvas" class="hidden"></canvas>
+              </div>
+
+              <label for="engPhotos">Or Choose Existing Photos (Auto-Stamped)</label>
+              <input id="engPhotos" type="file" accept="image/*" capture="environment" multiple />
+
+              <div id="stagedPhotosPreview" class="photo-grid" style="margin-bottom:12px;"></div>
+
+              <button type="submit" class="btn-primary full">Post Live Update & Photos</button>
             </form>
           </div>
 
           <div class="card">
-            <div class="card-title">Live Site Engineer Feed</div>
+            <div class="card-title">Live Site Engineer Photo Feed</div>
             <div id="engFeed"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: Pick-up Warrant / Return -->
+      <!-- TAB 4: Weekly Report -->
+      <section id="tab-weekly" class="tab-panel hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Submit Weekly Site Report</div>
+            <form id="weeklyForm">
+              <label for="wkProject">Project / Site</label>
+              <select id="wkProject"></select>
+
+              <label for="wkEngineer">Submitted By (Site Engineer)</label>
+              <input id="wkEngineer" type="text" placeholder="e.g. Arun" required />
+
+              <label for="wkWeek">Week / Period</label>
+              <input id="wkWeek" type="text" placeholder="e.g. Week 2 — Dec 2026" required />
+
+              <label for="wkLabor">Mason & Labor Count</label>
+              <input id="wkLabor" type="text" placeholder="e.g. 2 Masons, 4 Helpers" required />
+
+              <label for="wkSummary">Weekly Work Done & Pending Items</label>
+              <textarea id="wkSummary" rows="4" placeholder="Completed masonry/plastering/slab work, materials used, next week plan..." required></textarea>
+
+              <button type="submit" class="btn-accent full">Submit Weekly Report</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Submitted Weekly Reports</div>
+            <div id="weeklyList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Pick-up Warrant / Return -->
       <section id="tab-warrant" class="tab-panel hidden">
         <div class="grid-2">
           <div class="card">
             <div class="card-title">Record Pick-up Warrant / Return</div>
             <form id="warrantForm">
+              <label for="wProject">Linked Project</label>
+              <select id="wProject"></select>
+
               <label for="wType">Type</label>
               <select id="wType">
                 <option value="Pick-up Warrant">Pick-up Warrant</option>
                 <option value="Return">Return</option>
               </select>
 
-              <label for="wItem">Item / Material / Equipment</label>
+              <label for="wItem">Item / Material / Tool</label>
               <input id="wItem" type="text" placeholder="e.g. Scaffolding pipes / Cement bags / Cutter" required />
 
               <label for="wQty">Quantity</label>
               <input id="wQty" type="text" placeholder="e.g. 25 Nos / 12 Bags" required />
 
-              <label for="wPerson">Handled By / Site Engineer</label>
+              <label for="wPerson">Handled By</label>
               <input id="wPerson" type="text" placeholder="Name" required />
 
               <label for="wStatus">Status</label>
@@ -425,29 +584,69 @@
         </div>
       </section>
 
-      <!-- TAB 5: AI Assistant -->
+      <!-- TAB 6: Owner & Engineer Access Control -->
+      <section id="tab-access" class="tab-panel hidden owner-only">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Owner Access & PIN Settings</div>
+            <form id="ownerAccessForm">
+              <label for="ownerNameInput">Owner Name</label>
+              <input id="ownerNameInput" type="text" required />
+
+              <label for="ownerMobileInput">Owner Mobile Number</label>
+              <input id="ownerMobileInput" type="tel" required />
+
+              <label for="ownerPinInput">Owner Password / PIN</label>
+              <input id="ownerPinInput" type="text" required />
+
+              <button type="submit" class="btn-primary full">Update Owner Access</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Add / Update Site Engineer Access</div>
+            <form id="engAccessForm">
+              <label for="newEngName">Site Engineer Name</label>
+              <input id="newEngName" type="text" placeholder="e.g. Karthik" required />
+
+              <label for="newEngMobile">Site Engineer Mobile</label>
+              <input id="newEngMobile" type="tel" placeholder="9876543213" required />
+
+              <label for="newEngPin">Site Engineer Password / PIN</label>
+              <input id="newEngPin" type="text" placeholder="4444" required />
+
+              <label for="newEngAssigned">Assigned Site</label>
+              <input id="newEngAssigned" type="text" placeholder="e.g. Kumar Residence - 27'x41' Ground Floor" required />
+
+              <button type="submit" class="btn-accent full">Save Engineer Access</button>
+            </form>
+
+            <div class="card-title" style="margin-top:16px;">Configured Site Engineers</div>
+            <div id="engAccessList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: AI Assistant -->
       <section id="tab-ai" class="tab-panel hidden">
         <div class="card">
-          <div class="card-title">AI Site, Budget & Weekly Briefing Assistant</div>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-            Generate an instant AI summary of your budgets, amount taken, pending pick-up warrants/returns, and site engineer photo updates. You can also enter custom instructions below.
-          </p>
+          <div class="card-title">AI Project, UPD, Weekly Report & Site Briefing</div>
           <label for="aiPromptInput">Custom AI Instruction (Optional)</label>
-          <input id="aiPromptInput" type="text" placeholder="e.g. Highlight pending warrants, budget utilization, and tomorrow's site checklist" />
+          <input id="aiPromptInput" type="text" placeholder="e.g. Highlight UPD receipts, weekly report progress, and pending warrants" />
           <div class="actions">
             <button type="button" class="btn-ai" onclick="runAISummary()">Generate AI Briefing</button>
-            <button type="button" class="btn-outline" onclick="copyAISummary()">Copy Briefing</button>
+            <button type="button" class="btn-outline" onclick="shareSummary('AI Briefing')">Share Briefing</button>
           </div>
           <div id="aiOutputBox" class="ai-output hidden"></div>
         </div>
       </section>
 
-      <!-- TAB 6: Online Sync -->
+      <!-- TAB 8: Online Sync -->
       <section id="tab-sync" class="tab-panel hidden">
         <div class="card">
           <div class="card-title">Online Update / Multi-Engineer Sync</div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-            Saves locally right away and syncs to your cloud API / Webhook endpoint when configured, so 2 or 10+ site engineers and owners stay aligned.
+            Saves immediately in browser storage and syncs to your cloud API / Webhook endpoint when configured.
           </p>
           <label for="apiUrlInput">Sync API / Webhook URL (Optional)</label>
           <input id="apiUrlInput" type="url" placeholder="https://your-api-endpoint.example.com/yathum-sync" />
@@ -461,29 +660,86 @@
     </div>
   </div>
 
+  <!-- Full Project Detail Modal -->
+  <div id="projectDetailModal" class="modal-backdrop hidden" onclick="closeProjectModal(event)">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div class="row-between">
+        <div>
+          <span class="badge owner" id="modalBadge">Project</span>
+          <h2 id="modalProjTitle" style="font-size:19px; color:var(--primary); margin-top:6px;"></h2>
+        </div>
+        <div class="actions" style="margin-top:0;">
+          <button class="btn-accent btn-sm" id="modalShareBtn">Share Project</button>
+          <button class="btn-outline btn-sm" onclick="closeProjectModal()">Close</button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-box"><div class="k">Total Budget</div><div class="v" id="modalBudget">₹0</div></div>
+        <div class="detail-box"><div class="k">Amount Taken</div><div class="v" style="color:var(--success);" id="modalTaken">₹0</div></div>
+        <div class="detail-box"><div class="k">Balance Amount</div><div class="v" style="color:var(--danger);" id="modalBalance">₹0</div></div>
+        <div class="detail-box"><div class="k">Engineer(s)</div><div class="v" style="font-size:13px;" id="modalEngineer">-</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">Client, UPD & Vastu Details</div>
+        <div id="modalClientVastu" style="font-size:13px;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">NoteCam Site Photos & Updates</div>
+        <div id="modalUpdates"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div class="card-title">Weekly Reports</div>
+        <div id="modalWeekly"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">Pick-up Warrants & Returns</div>
+        <div id="modalWarrants"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const DB_KEY = "yathum_v38_plus_portal_v1";
-    const AUTH_KEY = "yathum_v38_plus_session_v1";
+    const DB_KEY = "yathum_v38_nc_upd_wk_v1";
+    const SESSION_KEY = "yathum_v38_nc_upd_wk_session_v1";
+
+    let camStream = null;
+    let stagedPhotos = [];
 
     const initialData = {
       apiUrl: "",
       lastSync: null,
-      budgets: [
+      access: {
+        owner: { name: "Owner (Yathum)", mobile: "9876543210", pin: "1234" },
+        engineers: [
+          { id: "e1", name: "Arun", mobile: "9876543211", pin: "2222", assignedSite: "Kumar Residence - 27'x41' Ground Floor" },
+          { id: "e2", name: "Praveen", mobile: "9876543212", pin: "3333", assignedSite: "Karthik Residence - 28'x40' Ground Floor" }
+        ]
+      },
+      projects: [
         {
-          id: "b1",
-          title: "Kumar Site — 27'x41' Ground Floor",
+          id: "p1",
+          title: "Kumar Residence - 27'x41' Ground Floor",
+          client: "Kumar",
           type: "Budget & Contract",
           total: 2400000,
           taken: 1100000,
-          engineer: "Arun"
+          engineer: "Arun",
+          vastu: "East facing plot, portico & passage right, staircase left, ground floor + parapet."
         },
         {
-          id: "b2",
-          title: "Karthik Site — 28'x40' Residential",
+          id: "p2",
+          title: "Karthik Residence - 28'x40' Ground Floor",
+          client: "Karthik",
           type: "New Budget",
           total: 2650000,
           taken: 1350000,
-          engineer: "Praveen"
+          engineer: "Praveen",
+          vastu: "North facing plot, wooden windows, aluminum cabinets, Vastu-compliant layout."
         }
       ],
       clients: [
@@ -492,31 +748,50 @@
           name: "Kumar",
           phone: "9840011122",
           plot: "27' x 41' (Ground Floor + Parapet)",
-          receiptDate: "2026-12-05",
-          notes: "Portico & passage on right, staircase on left, black granite kitchen."
+          vastu: "Portico & passage right, staircase left, black granite countertop."
         },
         {
           id: "c2",
           name: "Karthik",
           phone: "9840033344",
           plot: "28' x 40' (Ground Floor)",
-          receiptDate: "2026-12-08",
-          notes: "Aluminum cabinets, wooden windows, decorative bathroom accent wall."
+          vastu: "North entry, aluminum cabinets, decorative bathroom accent wall."
+        }
+      ],
+      upds: [
+        {
+          id: "upd1",
+          clientName: "Kumar",
+          amount: 1100000,
+          date: "2026-12-05",
+          note: "Initial & masonry UPD received"
         }
       ],
       updates: [
         {
           id: "u1",
           engineer: "Arun",
-          site: "Kumar Site — 27'x41' Ground Floor",
-          note: "Brickwork 70% completed. Lintel beam work scheduled for tomorrow.",
+          site: "Kumar Residence - 27'x41' Ground Floor",
+          note: "Brickwork 70% completed. Lintel beam work scheduled.",
           time: "Today, 11:30 AM",
           photos: []
+        }
+      ],
+      weeklyReports: [
+        {
+          id: "wk1",
+          project: "Kumar Residence - 27'x41' Ground Floor",
+          engineer: "Arun",
+          week: "Week 1 — Dec 2026",
+          labor: "2 Masons, 4 Helpers",
+          summary: "Foundation & plinth beam completed; wall masonry in progress.",
+          submittedAt: "2026-12-07"
         }
       ],
       warrants: [
         {
           id: "w1",
+          project: "Karthik Residence - 28'x40' Ground Floor",
           type: "Pick-up Warrant",
           item: "Steel Centering Sheets",
           qty: "18 Nos",
@@ -525,6 +800,7 @@
         },
         {
           id: "w2",
+          project: "Kumar Residence - 27'x41' Ground Floor",
           type: "Return",
           item: "Unused Wall Tile Boxes",
           qty: "6 Boxes",
@@ -561,91 +837,194 @@
     // Auth
     document.getElementById("loginForm").addEventListener("submit", e => {
       e.preventDefault();
-      const session = {
-        name: document.getElementById("userName").value.trim(),
-        role: document.getElementById("userRole").value,
-        mobile: document.getElementById("mobileNo").value.trim()
-      };
-      localStorage.setItem(AUTH_KEY, JSON.stringify(session));
-      bootApp();
+      const role = document.getElementById("loginRole").value;
+      const mobile = document.getElementById("loginMobile").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      const errEl = document.getElementById("loginError");
+      const db = loadDB();
+
+      if (role === "Owner") {
+        const o = db.access.owner;
+        if (mobile !== o.mobile || pin !== o.pin) {
+          errEl.textContent = "Invalid Owner mobile number or PIN.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "Owner", name: o.name, mobile: o.mobile }));
+        bootApp();
+      } else {
+        const eng = db.access.engineers.find(x => x.mobile === mobile && x.pin === pin);
+        if (!eng) {
+          errEl.textContent = "Invalid Site Engineer mobile or PIN.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          role: "Site Engineer",
+          name: eng.name,
+          mobile: eng.mobile,
+          assignedSite: eng.assignedSite || ""
+        }));
+        bootApp();
+      }
     });
 
     function logout() {
-      localStorage.removeItem(AUTH_KEY);
+      stopCamera();
+      localStorage.removeItem(SESSION_KEY);
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
     }
 
+    function applyRolePermissions(session) {
+      const isOwner = session.role === "Owner";
+      document.querySelectorAll(".owner-only").forEach(el => {
+        el.classList.toggle("hidden", !isOwner);
+      });
+      if (!isOwner) {
+        const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab;
+        if (activeTab === "access") switchTab("projects");
+        const engName = document.getElementById("engName");
+        const wkEng = document.getElementById("wkEngineer");
+        if (engName && !engName.value) engName.value = session.name;
+        if (wkEng && !wkEng.value) wkEng.value = session.name;
+      }
+    }
+
     function bootApp() {
-      const s = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
       if (!s) return;
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("sessionMeta").textContent = `${s.name} (${s.role}) • ${s.mobile}`;
+      applyRolePermissions(s);
+
       const db = loadDB();
       document.getElementById("apiUrlInput").value = db.apiUrl || "";
+      document.getElementById("ownerNameInput").value = db.access.owner.name;
+      document.getElementById("ownerMobileInput").value = db.access.owner.mobile;
+      document.getElementById("ownerPinInput").value = db.access.owner.pin;
       render();
     }
 
     function switchTab(name) {
+      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (name === "access" && s?.role !== "Owner") return;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
     }
 
-    // Budgets CRUD
-    document.getElementById("budgetForm").addEventListener("submit", e => {
+    // Share Helper
+    function shareText(title, body) {
+      const fullText = `${title}\n${body}`;
+      if (navigator.share) {
+        navigator.share({ title, text: fullText }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(fullText);
+        alert("Summary copied to clipboard for sharing.");
+      }
+    }
+
+    function shareSummary(label) {
+      const db = loadDB();
+      const totalBudget = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
+      const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
+      const body = [
+        `Budgets: ${db.projects.length} | Total Budget: ${fmtINR(totalBudget)} | Amount Taken: ${fmtINR(totalTaken)}`,
+        `Clients: ${db.clients.length} | UPDs: ${db.upds.length}`,
+        `Site Updates: ${db.updates.length} | Weekly Reports: ${db.weeklyReports.length} | Warrants/Returns: ${db.warrants.length}`
+      ].join("\n");
+      shareText(`Yathum Constructions — ${label}`, body);
+    }
+
+    // Projects CRUD
+    document.getElementById("projForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
-      const editId = document.getElementById("editBudgetId").value;
+      const editId = document.getElementById("editProjId").value;
       const item = {
-        id: editId || "b_" + Date.now(),
-        title: document.getElementById("bTitle").value.trim(),
-        type: document.getElementById("bType").value,
-        total: Number(document.getElementById("bTotal").value || 0),
-        taken: Number(document.getElementById("bTaken").value || 0),
-        engineer: document.getElementById("bEngineer").value.trim()
+        id: editId || "p_" + Date.now(),
+        title: document.getElementById("pTitle").value.trim(),
+        client: document.getElementById("pClient").value.trim(),
+        type: document.getElementById("pType").value,
+        total: Number(document.getElementById("pTotal").value || 0),
+        taken: Number(document.getElementById("pTaken").value || 0),
+        engineer: document.getElementById("pEngineer").value.trim(),
+        vastu: document.getElementById("pVastu").value.trim()
       };
       if (editId) {
-        const i = db.budgets.findIndex(x => x.id === editId);
-        if (i > -1) db.budgets[i] = item;
+        const i = db.projects.findIndex(x => x.id === editId);
+        if (i > -1) db.projects[i] = item;
       } else {
-        db.budgets.unshift(item);
+        db.projects.unshift(item);
       }
       saveDB(db);
-      resetBudgetForm();
+      resetProjForm();
     });
 
-    function editBudget(id) {
-      const b = loadDB().budgets.find(x => x.id === id);
-      if (!b) return;
-      document.getElementById("editBudgetId").value = b.id;
-      document.getElementById("bTitle").value = b.title;
-      document.getElementById("bType").value = b.type;
-      document.getElementById("bTotal").value = b.total;
-      document.getElementById("bTaken").value = b.taken;
-      document.getElementById("bEngineer").value = b.engineer;
-      document.getElementById("budgetFormTitle").textContent = "Edit Budget / Contract";
-      document.getElementById("budgetSaveBtn").textContent = "Update Budget";
-      document.getElementById("budgetCancelBtn").classList.remove("hidden");
-      switchTab("budgets");
+    function editProject(id, ev) {
+      if (ev) ev.stopPropagation();
+      const p = loadDB().projects.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("editProjId").value = p.id;
+      document.getElementById("pTitle").value = p.title;
+      document.getElementById("pClient").value = p.client;
+      document.getElementById("pType").value = p.type;
+      document.getElementById("pTotal").value = p.total;
+      document.getElementById("pTaken").value = p.taken;
+      document.getElementById("pEngineer").value = p.engineer;
+      document.getElementById("pVastu").value = p.vastu || "";
+      document.getElementById("projFormTitle").textContent = "Edit Project & Budget";
+      document.getElementById("projSaveBtn").textContent = "Update Project";
+      document.getElementById("projCancelBtn").classList.remove("hidden");
+      switchTab("projects");
     }
 
-    function deleteBudget(id) {
-      if (!confirm("Delete this budget item?")) return;
+    function deleteProject(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (!confirm("Delete this project?")) return;
       const db = loadDB();
-      db.budgets = db.budgets.filter(x => x.id !== id);
+      db.projects = db.projects.filter(x => x.id !== id);
       saveDB(db);
     }
 
-    function resetBudgetForm() {
-      document.getElementById("budgetForm").reset();
-      document.getElementById("editBudgetId").value = "";
-      document.getElementById("budgetFormTitle").textContent = "Add New Budget";
-      document.getElementById("budgetSaveBtn").textContent = "Save Budget";
-      document.getElementById("budgetCancelBtn").classList.add("hidden");
+    function resetProjForm() {
+      document.getElementById("projForm").reset();
+      document.getElementById("editProjId").value = "";
+      document.getElementById("projFormTitle").textContent = "Create / Update Project & Budget";
+      document.getElementById("projSaveBtn").textContent = "Save Project";
+      document.getElementById("projCancelBtn").classList.add("hidden");
     }
 
-    // Clients CRUD
+    // Client UPD & Client CRUD
+    document.getElementById("updForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      const clientName = document.getElementById("updClientSelect").value;
+      const amount = Number(document.getElementById("updAmount").value || 0);
+      const date = document.getElementById("updDate").value;
+      const note = document.getElementById("updNote").value.trim();
+
+      db.upds.unshift({
+        id: "upd_" + Date.now(),
+        clientName,
+        amount,
+        date,
+        note
+      });
+
+      // Also add amount to matching project taken amount if client matches
+      const proj = db.projects.find(p => p.client.toLowerCase() === (clientName || "").toLowerCase());
+      if (proj) {
+        proj.taken = Number(proj.taken || 0) + amount;
+      }
+
+      saveDB(db);
+      e.target.reset();
+    });
+
     document.getElementById("clientForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
@@ -655,8 +1034,7 @@
         name: document.getElementById("cName").value.trim(),
         phone: document.getElementById("cPhone").value.trim(),
         plot: document.getElementById("cPlot").value.trim(),
-        receiptDate: document.getElementById("cReceiptDate").value,
-        notes: document.getElementById("cNotes").value.trim()
+        vastu: document.getElementById("cVastu").value.trim()
       };
       if (editId) {
         const i = db.clients.findIndex(x => x.id === editId);
@@ -675,12 +1053,10 @@
       document.getElementById("cName").value = c.name;
       document.getElementById("cPhone").value = c.phone;
       document.getElementById("cPlot").value = c.plot;
-      document.getElementById("cReceiptDate").value = c.receiptDate;
-      document.getElementById("cNotes").value = c.notes;
-      document.getElementById("clientFormTitle").textContent = "Edit Client Details";
+      document.getElementById("cVastu").value = c.vastu || "";
+      document.getElementById("clientFormTitle").textContent = "Edit Client Record";
       document.getElementById("clientSaveBtn").textContent = "Update Client";
       document.getElementById("clientCancelBtn").classList.remove("hidden");
-      switchTab("clients");
     }
 
     function deleteClient(id) {
@@ -693,25 +1069,116 @@
     function resetClientForm() {
       document.getElementById("clientForm").reset();
       document.getElementById("editClientId").value = "";
-      document.getElementById("clientFormTitle").textContent = "Add / Update Client Details";
+      document.getElementById("clientFormTitle").textContent = "Add / Edit Client Record";
       document.getElementById("clientSaveBtn").textContent = "Save Client";
       document.getElementById("clientCancelBtn").classList.add("hidden");
     }
 
-    // Engineer Updates + Photos
-    function readFilesAsDataURLs(fileList) {
-      const files = Array.from(fileList || []);
-      return Promise.all(files.map(file => new Promise(resolve => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(file);
-      }))).then(arr => arr.filter(Boolean));
+    // NoteCam Stamp & Direct Camera
+    function buildStampText() {
+      const eng = document.getElementById("engName").value.trim() || "Engineer";
+      const site = document.getElementById("engSite").value || "Site";
+      const loc = document.getElementById("engLocation").value.trim();
+      const nowStr = new Date().toLocaleString("en-IN");
+      return `YATHUM • ${site} • ${eng}${loc ? " • " + loc : ""} • ${nowStr}`;
     }
 
-    document.getElementById("engForm").addEventListener("submit", async e => {
+    async function startCamera() {
+      try {
+        stopCamera();
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        document.getElementById("camVideo").srcObject = camStream;
+      } catch (err) {
+        alert("Direct camera could not open (" + err.message + "). Use Choose Photo below.");
+      }
+    }
+
+    function stopCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      const vid = document.getElementById("camVideo");
+      if (vid) vid.srcObject = null;
+    }
+
+    function captureStampedPhoto() {
+      const vid = document.getElementById("camVideo");
+      if (!vid || !vid.srcObject) {
+        alert("Click Open Camera first.");
+        return;
+      }
+      const canvas = document.getElementById("camCanvas");
+      canvas.width = vid.videoWidth || 640;
+      canvas.height = vid.videoHeight || 480;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+
+      const stamp = buildStampText();
+      const barH = Math.max(36, Math.round(canvas.height * 0.08));
+      ctx.fillStyle = "rgba(13, 37, 63, 0.85)";
+      ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${Math.max(12, Math.round(barH * 0.36))}px sans-serif`;
+      ctx.fillText(stamp, 10, canvas.height - Math.round(barH * 0.35));
+
+      stagedPhotos.push({ src: canvas.toDataURL("image/jpeg", 0.85), stamp });
+      renderStagedPhotos();
+    }
+
+    function stampImageDataURL(dataUrl, stamp) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width || 640;
+          canvas.height = img.height || 480;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const barH = Math.max(34, Math.round(canvas.height * 0.075));
+          ctx.fillStyle = "rgba(13, 37, 63, 0.85)";
+          ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `bold ${Math.max(12, Math.round(barH * 0.36))}px sans-serif`;
+          ctx.fillText(stamp, 10, canvas.height - Math.round(barH * 0.35));
+          resolve({ src: canvas.toDataURL("image/jpeg", 0.85), stamp });
+        };
+        img.onerror = () => resolve({ src: dataUrl, stamp });
+        img.src = dataUrl;
+      });
+    }
+
+    document.getElementById("engPhotos").addEventListener("change", async e => {
+      const files = Array.from(e.target.files || []);
+      const stamp = buildStampText();
+      for (const f of files) {
+        const reader = new FileReader();
+        const dataUrl = await new Promise(res => {
+          reader.onload = () => res(reader.result);
+          reader.readAsDataURL(f);
+        });
+        const stamped = await stampImageDataURL(dataUrl, stamp);
+        stagedPhotos.push(stamped);
+      }
+      renderStagedPhotos();
+    });
+
+    function renderStagedPhotos() {
+      const box = document.getElementById("stagedPhotosPreview");
+      box.innerHTML = stagedPhotos.map(p => `
+        <div class="photo-card">
+          <img src="${p.src}" alt="Stamped Site Photo" />
+          <div class="photo-stamp">${esc(p.stamp)}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("engForm").addEventListener("submit", e => {
       e.preventDefault();
-      const photos = await readFilesAsDataURLs(document.getElementById("engPhotos").files);
       const db = loadDB();
       db.updates.unshift({
         id: "u_" + Date.now(),
@@ -719,19 +1186,41 @@
         site: document.getElementById("engSite").value,
         note: document.getElementById("engNote").value.trim(),
         time: new Date().toLocaleString("en-IN"),
-        photos
+        photos: [...stagedPhotos]
       });
       saveDB(db);
+      stagedPhotos = [];
+      renderStagedPhotos();
       document.getElementById("engNote").value = "";
       document.getElementById("engPhotos").value = "";
     });
 
-    // Pick-up Warrant / Return
+    // Weekly Report Submit
+    document.getElementById("weeklyForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      db.weeklyReports.unshift({
+        id: "wk_" + Date.now(),
+        project: document.getElementById("wkProject").value,
+        engineer: document.getElementById("wkEngineer").value.trim(),
+        week: document.getElementById("wkWeek").value.trim(),
+        labor: document.getElementById("wkLabor").value.trim(),
+        summary: document.getElementById("wkSummary").value.trim(),
+        submittedAt: new Date().toLocaleDateString("en-IN")
+      });
+      saveDB(db);
+      document.getElementById("wkWeek").value = "";
+      document.getElementById("wkLabor").value = "";
+      document.getElementById("wkSummary").value = "";
+    });
+
+    // Warrant / Return
     document.getElementById("warrantForm").addEventListener("submit", e => {
       e.preventDefault();
       const db = loadDB();
       db.warrants.unshift({
         id: "w_" + Date.now(),
+        project: document.getElementById("wProject").value,
         type: document.getElementById("wType").value,
         item: document.getElementById("wItem").value.trim(),
         qty: document.getElementById("wQty").value.trim(),
@@ -750,47 +1239,146 @@
       saveDB(db);
     }
 
+    // Access Control
+    document.getElementById("ownerAccessForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      db.access.owner = {
+        name: document.getElementById("ownerNameInput").value.trim(),
+        mobile: document.getElementById("ownerMobileInput").value.trim(),
+        pin: document.getElementById("ownerPinInput").value.trim()
+      };
+      saveDB(db);
+      alert("Owner access updated.");
+    });
+
+    document.getElementById("engAccessForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const db = loadDB();
+      const name = document.getElementById("newEngName").value.trim();
+      const mobile = document.getElementById("newEngMobile").value.trim();
+      const pin = document.getElementById("newEngPin").value.trim();
+      const assignedSite = document.getElementById("newEngAssigned").value.trim();
+
+      const idx = db.access.engineers.findIndex(x => x.mobile === mobile);
+      const rec = { id: idx > -1 ? db.access.engineers[idx].id : "e_" + Date.now(), name, mobile, pin, assignedSite };
+      if (idx > -1) db.access.engineers[idx] = rec;
+      else db.access.engineers.push(rec);
+
+      saveDB(db);
+      e.target.reset();
+    });
+
+    function deleteEngineerAccess(id) {
+      if (!confirm("Revoke this engineer's login access?")) return;
+      const db = loadDB();
+      db.access.engineers = db.access.engineers.filter(x => x.id !== id);
+      saveDB(db);
+    }
+
+    // Full Project Detail Modal
+    function openProjectDetail(id) {
+      const db = loadDB();
+      const p = db.projects.find(x => x.id === id);
+      if (!p) return;
+
+      const balance = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
+      const clientObj = db.clients.find(c => c.name.toLowerCase() === (p.client || "").toLowerCase());
+      const clientUpds = db.upds.filter(u => u.clientName.toLowerCase() === (p.client || "").toLowerCase());
+      const projUpdates = db.updates.filter(u => u.site === p.title);
+      const projWeekly = db.weeklyReports.filter(w => w.project === p.title);
+      const projWarrants = db.warrants.filter(w => w.project === p.title);
+
+      document.getElementById("modalBadge").textContent = p.type;
+      document.getElementById("modalProjTitle").textContent = p.title;
+      document.getElementById("modalBudget").textContent = fmtINR(p.total);
+      document.getElementById("modalTaken").textContent = fmtINR(p.taken);
+      document.getElementById("modalBalance").textContent = fmtINR(balance);
+      document.getElementById("modalEngineer").textContent = p.engineer || "-";
+
+      document.getElementById("modalClientVastu").innerHTML = `
+        <div><strong>Client:</strong> ${esc(p.client)} ${clientObj ? `• <strong>Phone:</strong> ${esc(clientObj.phone)} • <strong>Plot:</strong> ${esc(clientObj.plot)}` : ""}</div>
+        <div style="margin-top:6px;"><strong>Vastu & Specs:</strong> ${esc(p.vastu || clientObj?.vastu || "-")}</div>
+        <div style="margin-top:8px;"><strong>Client UPD Records:</strong> ${clientUpds.length
+          ? clientUpds.map(u => `<span class="badge ok" style="margin-right:6px;">${fmtINR(u.amount)} (${esc(u.date)}) — ${esc(u.note)}</span>`).join("")
+          : "No UPD entries yet."}</div>
+      `;
+
+      document.getElementById("modalUpdates").innerHTML = projUpdates.length
+        ? projUpdates.map(u => `
+          <div class="list-item">
+            <div class="row-between"><strong>${esc(u.engineer)}</strong><span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span></div>
+            <p style="font-size:13px; margin-top:4px;">${esc(u.note)}</p>
+            ${u.photos?.length ? `<div class="photo-grid">${u.photos.map(ph => `
+              <div class="photo-card"><img src="${ph.src || ph}" alt="Site Photo" /><div class="photo-stamp">${esc(ph.stamp || u.time)}</div></div>
+            `).join("")}</div>` : ""}
+          </div>
+        `).join("")
+        : "<p style='font-size:13px; color:var(--muted);'>No site updates for this project yet.</p>";
+
+      document.getElementById("modalWeekly").innerHTML = projWeekly.length
+        ? projWeekly.map(w => `
+          <div class="list-item">
+            <div class="row-between"><strong>${esc(w.week)} • ${esc(w.engineer)}</strong><span class="badge">${esc(w.labor)}</span></div>
+            <p style="font-size:13px; margin-top:4px;">${esc(w.summary)}</p>
+          </div>
+        `).join("")
+        : "<p style='font-size:13px; color:var(--muted);'>No weekly reports submitted for this project yet.</p>";
+
+      document.getElementById("modalWarrants").innerHTML = projWarrants.length
+        ? projWarrants.map(w => `
+          <div class="list-item">
+            <div class="row-between">
+              <div><span class="badge ${w.type === "Return" ? "warn" : ""}">${esc(w.type)}</span> <strong style="margin-left:6px;">${esc(w.item)}</strong> (${esc(w.qty)})</div>
+              <span class="badge ${w.status === "Completed" ? "ok" : "warn"}">${esc(w.status)}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Handled By: ${esc(w.person)}</div>
+          </div>
+        `).join("")
+        : "<p style='font-size:13px; color:var(--muted);'>No pick-up warrants or returns for this project.</p>";
+
+      document.getElementById("modalShareBtn").onclick = () => {
+        shareText(p.title, `Budget: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(balance)} | Engineer: ${p.engineer} | Vastu: ${p.vastu || "-"}`);
+      };
+
+      document.getElementById("projectDetailModal").classList.remove("hidden");
+    }
+
+    function closeProjectModal(ev) {
+      if (!ev || ev.target.id === "projectDetailModal") {
+        document.getElementById("projectDetailModal").classList.add("hidden");
+      }
+    }
+
     // AI Briefing
     function runAISummary() {
       const db = loadDB();
       const customNote = document.getElementById("aiPromptInput").value.trim();
-      const totalBudget = db.budgets.reduce((s, b) => s + Number(b.total || 0), 0);
-      const totalTaken = db.budgets.reduce((s, b) => s + Number(b.taken || 0), 0);
+      const totalBudget = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
+      const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
       const pendingWarrants = db.warrants.filter(w => w.status !== "Completed");
-      const photoCount = db.updates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
 
       const lines = [
         "AI BRIEFING — YATHUM ENGINEERING & CONSTRUCTIONS",
         "--------------------------------------------------",
-        `• Budgets & Contracts: ${db.budgets.length} budgets | Total Value: ${fmtINR(totalBudget)} | Amount Taken: ${fmtINR(totalTaken)}`,
-        `• Clients Registered: ${db.clients.length}`,
-        `• Site Engineer Updates: ${db.updates.length} reports | ${photoCount} site photos attached`,
-        `• Pick-up Warrants / Returns: ${db.warrants.length} total (${pendingWarrants.length} pending)`,
+        `• Projects: ${db.projects.length} | Total Budget: ${fmtINR(totalBudget)} | Amount Taken: ${fmtINR(totalTaken)}`,
+        `• Clients: ${db.clients.length} | Client UPD Entries: ${db.upds.length}`,
+        `• Site Photo Updates: ${db.updates.length} | Weekly Reports: ${db.weeklyReports.length}`,
+        `• Pick-up Warrants / Returns: ${db.warrants.length} (${pendingWarrants.length} pending)`,
         "",
-        "Latest Site Activity:",
-        ...db.updates.slice(0, 3).map(u => `  - [${u.site}] ${u.engineer}: ${u.note}`),
+        "Latest Weekly Reports:",
+        ...db.weeklyReports.slice(0, 3).map(w => `  - [${w.project}] ${w.week} (${w.engineer}, ${w.labor}): ${w.summary}`),
         "",
         "Pending Pick-up Warrants / Returns:",
         ...(pendingWarrants.length
-          ? pendingWarrants.map(w => `  - ${w.type}: ${w.item} (${w.qty}) — ${w.person}`)
+          ? pendingWarrants.map(w => `  - ${w.type}: ${w.item} (${w.qty}) @ ${w.project} — ${w.person}`)
           : ["  - All pick-up warrants and returns are completed."])
       ];
-
-      if (customNote) {
-        lines.push("", `Focus Request: ${customNote}`);
-      }
+      if (customNote) lines.push("", `Focus Instruction: ${customNote}`);
 
       const box = document.getElementById("aiOutputBox");
       box.textContent = lines.join("\n");
       box.classList.remove("hidden");
-    }
-
-    function copyAISummary() {
-      const box = document.getElementById("aiOutputBox");
-      if (box.classList.contains("hidden") || !box.textContent.trim()) {
-        runAISummary();
-      }
-      navigator.clipboard?.writeText(box.textContent);
     }
 
     // Sync
@@ -812,7 +1400,7 @@
         saveDB(db);
         dot.classList.remove("offline");
         text.textContent = "Local Synced";
-        if (log) log.textContent = "Local data synced at " + db.lastSync + ". Add a cloud API URL to sync across multiple site engineers.";
+        if (log) log.textContent = "Local data synced at " + db.lastSync;
         return;
       }
 
@@ -831,137 +1419,149 @@
       } catch (err) {
         dot.classList.add("offline");
         text.textContent = "Sync Failed (Local Saved)";
-        if (log) log.textContent = "Could not reach sync server (" + err.message + "). Data remains saved locally.";
+        if (log) log.textContent = "Could not reach server (" + err.message + "). Data saved locally.";
       }
     }
 
     function render() {
       const db = loadDB();
-      const budgetCount = db.budgets.length;
-      const contractCount = db.budgets.filter(b => b.type !== "New Budget").length;
-      const totalBudgetSum = db.budgets.reduce((s, b) => s + Number(b.total || 0), 0);
-      const totalTaken = db.budgets.reduce((s, b) => s + Number(b.taken || 0), 0);
-      const engineers = new Set();
-      [...db.budgets.map(b => b.engineer), ...db.updates.map(u => u.engineer)].forEach(raw => {
-        String(raw || "").split(",").map(x => x.trim()).filter(Boolean).forEach(name => engineers.add(name));
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      const isOwner = session?.role === "Owner";
+
+      const totalBudgetSum = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
+      const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
+      const contractCount = db.projects.filter(p => p.type !== "New Budget").length;
+
+      const engineers = new Set(db.access.engineers.map(e => e.name));
+      [...db.projects.map(p => p.engineer), ...db.updates.map(u => u.engineer), ...db.weeklyReports.map(w => w.engineer)].forEach(raw => {
+        String(raw || "").split(",").map(x => x.trim()).filter(Boolean).forEach(n => engineers.add(n));
       });
 
-      document.getElementById("cardBudgetCount").textContent = budgetCount;
+      document.getElementById("cardBudgetCount").textContent = db.projects.length;
       document.getElementById("cardContractCount").textContent = contractCount;
       document.getElementById("cardTakenAmount").textContent = fmtINR(totalTaken);
       document.getElementById("cardBudgetSum").textContent = "Total Budget: " + fmtINR(totalBudgetSum);
       document.getElementById("cardClientCount").textContent = db.clients.length;
+      document.getElementById("cardUpdCount").textContent = db.upds.length + " UPD entries";
       document.getElementById("cardWarrantCount").textContent = db.warrants.length;
       document.getElementById("cardEngineerCount").textContent = engineers.size;
-      document.getElementById("cardUpdateCount").textContent = db.updates.length + " site updates";
+      document.getElementById("cardUpdateCount").textContent = db.updates.length + " site photo updates";
 
-      const bList = document.getElementById("budgetList");
+      // Projects list & dropdowns
+      const pList = document.getElementById("projList");
       const engSite = document.getElementById("engSite");
-      engSite.innerHTML = "";
+      const wkProject = document.getElementById("wkProject");
+      const wProject = document.getElementById("wProject");
+      [engSite, wkProject, wProject].forEach(sel => { if (sel) sel.innerHTML = ""; });
 
-      if (!db.budgets.length) {
-        bList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No budgets added yet.</p>";
-      } else {
-        bList.innerHTML = db.budgets.map(b => {
+      pList.innerHTML = db.projects.length ? db.projects.map(p => {
+        [engSite, wkProject, wProject].forEach(sel => {
+          if (!sel) return;
           const opt = document.createElement("option");
-          opt.value = b.title;
-          opt.textContent = b.title;
-          engSite.appendChild(opt);
-
-          return `
-            <div class="list-item">
-              <div class="row-between">
-                <strong>${esc(b.title)}</strong>
-                <span class="badge">${esc(b.type)}</span>
-              </div>
-              <div style="font-size:12px; color:var(--muted); margin-top:4px;">Engineer(s): ${esc(b.engineer)}</div>
-              <div style="font-size:13px; margin-top:6px;">
-                Budget: <strong>${fmtINR(b.total)}</strong> |
-                Amount Taken: <strong style="color:var(--success);">${fmtINR(b.taken)}</strong>
-              </div>
-              <div class="actions">
-                <button class="btn-outline btn-sm" onclick="editBudget('${b.id}')">Edit</button>
-                <button class="btn-danger btn-sm" onclick="deleteBudget('${b.id}')">Delete</button>
-              </div>
+          opt.value = p.title;
+          opt.textContent = p.title;
+          sel.appendChild(opt);
+        });
+        const balance = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
+        return `
+          <div class="list-item clickable-item" onclick="openProjectDetail('${p.id}')">
+            <div class="row-between">
+              <strong>${esc(p.title)}</strong>
+              <span class="badge">${esc(p.type)}</span>
             </div>
-          `;
-        }).join("");
-      }
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Client: <strong>${esc(p.client)}</strong> • Engineer: ${esc(p.engineer)}</div>
+            <div style="font-size:13px; margin-top:6px;">
+              Budget: <strong>${fmtINR(p.total)}</strong> |
+              Taken: <strong style="color:var(--success);">${fmtINR(p.taken)}</strong> |
+              Balance: <strong style="color:var(--danger);">${fmtINR(balance)}</strong>
+            </div>
+            ${p.vastu ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">Vastu: ${esc(p.vastu)}</div>` : ""}
+            <div class="actions">
+              <button class="btn-outline btn-sm" onclick="event.stopPropagation(); openProjectDetail('${p.id}')">Full Details</button>
+              <button class="btn-outline btn-sm" onclick="event.stopPropagation(); shareText('${esc(p.title)}', 'Budget: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(balance)} | Engineer: ${esc(p.engineer)}')">Share</button>
+              ${isOwner ? `
+                <button class="btn-outline btn-sm" onclick="editProject('${p.id}', event)">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteProject('${p.id}', event)">Delete</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") : "<p style='color:var(--muted); font-size:13px;'>No projects yet.</p>";
 
-      const cList = document.getElementById("clientList");
-      if (!db.clients.length) {
-        cList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No clients added yet.</p>";
-      } else {
-        cList.innerHTML = db.clients.map(c => `
+      // Client selector & list
+      const updClientSelect = document.getElementById("updClientSelect");
+      updClientSelect.innerHTML = "";
+      db.clients.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.name;
+        opt.textContent = `${c.name} (${c.phone})`;
+        updClientSelect.appendChild(opt);
+      });
+
+      document.getElementById("clientList").innerHTML = db.clients.length ? db.clients.map(c => {
+        const cUpds = db.upds.filter(u => u.clientName.toLowerCase() === c.name.toLowerCase());
+        const cSum = cUpds.reduce((s, u) => s + Number(u.amount || 0), 0);
+        return `
           <div class="list-item">
             <div class="row-between">
               <strong>${esc(c.name)} • ${esc(c.phone)}</strong>
-              <span class="badge">Receipt: ${esc(c.receiptDate || "-")}</span>
+              <span class="badge ok">UPD Total: ${fmtINR(cSum)}</span>
             </div>
             <div style="font-size:12px; color:var(--muted); margin-top:4px;">Plot: ${esc(c.plot)}</div>
-            ${c.notes ? `<p style="font-size:13px; margin-top:6px;">${esc(c.notes)}</p>` : ""}
+            ${c.vastu ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">Vastu: ${esc(c.vastu)}</div>` : ""}
             <div class="actions">
-              <button class="btn-outline btn-sm" onclick="editClient('${c.id}')">Edit</button>
-              <button class="btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
+              <button class="btn-outline btn-sm" onclick="shareText('Client UPD — ${esc(c.name)}', 'Phone: ${esc(c.phone)} | Plot: ${esc(c.plot)} | UPD Total: ${fmtINR(cSum)}')">Share</button>
+              ${isOwner ? `
+                <button class="btn-outline btn-sm" onclick="editClient('${c.id}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
+              ` : ""}
             </div>
           </div>
-        `).join("");
-      }
+        `;
+      }).join("") : "<p style='color:var(--muted); font-size:13px;'>No clients added yet.</p>";
 
-      const eFeed = document.getElementById("engFeed");
-      if (!db.updates.length) {
-        eFeed.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No site updates posted yet.</p>";
-      } else {
-        eFeed.innerHTML = db.updates.map(u => `
-          <div class="list-item">
-            <div class="row-between">
-              <strong>${esc(u.engineer)} • ${esc(u.site)}</strong>
-              <span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span>
-            </div>
-            <p style="font-size:13px; margin-top:6px;">${esc(u.note)}</p>
-            ${u.photos && u.photos.length ? `
-              <div class="photo-grid">
-                ${u.photos.map(src => `<img src="${src}" alt="Site Photo" />`).join("")}
-              </div>
-            ` : ""}
+      document.getElementById("updLogList").innerHTML = db.upds.length ? db.upds.map(u => `
+        <div class="list-item">
+          <div class="row-between">
+            <strong>${esc(u.clientName)} — ${fmtINR(u.amount)}</strong>
+            <span class="badge">${esc(u.date)}</span>
           </div>
-        `).join("");
-      }
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">${esc(u.note)}</div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No UPD entries yet.</p>";
 
-      const wList = document.getElementById("warrantList");
-      if (!db.warrants.length) {
-        wList.innerHTML = "<p style='color:var(--muted); font-size:13px;'>No pick-up warrant or return records yet.</p>";
-      } else {
-        wList.innerHTML = db.warrants.map(w => `
-          <div class="list-item">
-            <div class="row-between">
-              <div>
-                <span class="badge ${w.type === "Return" ? "warn" : ""}">${esc(w.type)}</span>
-                <strong style="margin-left:6px;">${esc(w.item)}</strong>
-              </div>
-              <span class="badge ${w.status === "Completed" ? "ok" : "warn"}">${esc(w.status)}</span>
-            </div>
-            <div style="font-size:12px; color:var(--muted); margin-top:6px;">
-              Qty: <strong>${esc(w.qty)}</strong> | Handled By: ${esc(w.person)}
-            </div>
-            <div class="actions">
-              <button class="btn-outline btn-sm" onclick="toggleWarrantStatus('${w.id}')">Toggle Status</button>
-            </div>
+      // Engineer feed
+      document.getElementById("engFeed").innerHTML = db.updates.length ? db.updates.map(u => `
+        <div class="list-item">
+          <div class="row-between">
+            <strong>${esc(u.engineer)} • ${esc(u.site)}</strong>
+            <span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span>
           </div>
-        `).join("");
-      }
+          <p style="font-size:13px; margin-top:6px;">${esc(u.note)}</p>
+          ${u.photos?.length ? `<div class="photo-grid">${u.photos.map(ph => `
+            <div class="photo-card"><img src="${ph.src || ph}" alt="Site Photo" /><div class="photo-stamp">${esc(ph.stamp || u.time)}</div></div>
+          `).join("")}</div>` : ""}
+          <div class="actions">
+            <button class="btn-outline btn-sm" onclick="shareText('Site Update — ${esc(u.site)}', 'By ${esc(u.engineer)} (${esc(u.time)}): ${esc(u.note)}')">Share Update</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No live photo updates yet.</p>";
 
-      if (db.lastSync) {
-        document.getElementById("syncDot").classList.remove("offline");
-        document.getElementById("syncText").textContent = db.apiUrl ? "Online Synced" : "Local Synced";
-      }
-    }
+      // Weekly reports list
+      document.getElementById("weeklyList").innerHTML = db.weeklyReports.length ? db.weeklyReports.map(w => `
+        <div class="list-item">
+          <div class="row-between">
+            <strong>${esc(w.project)} — ${esc(w.week)}</strong>
+            <span class="badge">${esc(w.submittedAt)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Engineer: ${esc(w.engineer)} | Labor: ${esc(w.labor)}</div>
+          <p style="font-size:13px; margin-top:6px;">${esc(w.summary)}</p>
+          <div class="actions">
+            <button class="btn-outline btn-sm" onclick="shareText('Weekly Report — ${esc(w.project)}', '${esc(w.week)} | Engineer: ${esc(w.engineer)} | Labor: ${esc(w.labor)}\n${esc(w.summary)}')">Share Report</button>
+          </div>
+        </div>
+      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No weekly reports submitted yet.</p>";
 
-    window.addEventListener("storage", e => {
-      if (e.key === DB_KEY) render();
-    });
-
-    bootApp();
-  </script>
-</body>
-</html>
+      // Warrants / Returns
+      document.getElementById("warrantList").innerHTML = db.warrants.length ? db.warrants.map(w => `
+   
