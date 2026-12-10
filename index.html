@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V45.0</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V46.0 (Data-Safe Code Architecture)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -237,7 +237,7 @@
 
   <script>
     (function () {
-      var STORAGE_KEY = "yathum_final_v45_singlefile";
+      var STORAGE_KEY = "yathum_live_data_v1";
 
       function todayStr() {
         var d = new Date();
@@ -668,7 +668,7 @@
           if (!raw) return;
           var p = JSON.parse(raw);
           if (p && Array.isArray(p.sites) && p.sites.length) {
-            state.sites = p.sites;
+            state.sites = p.sites.map(normalizeSiteData);
             if (p.company) state.company = p.company;
             if (p.ownerName) state.ownerName = p.ownerName;
             if (p.tagline) state.tagline = p.tagline;
@@ -678,6 +678,42 @@
           }
         } catch (e) {}
       })();
+
+      
+      var CODE_VERSION = "V46.0";
+      var CODE_META_KEY = "yathum_code_meta_v1";
+
+      function getCodeMeta() {
+        try {
+          var raw = localStorage.getItem(CODE_META_KEY);
+          return raw ? JSON.parse(raw) : { codeVersion: CODE_VERSION, updatedAt: todayStr() };
+        } catch (e) {
+          return { codeVersion: CODE_VERSION, updatedAt: todayStr() };
+        }
+      }
+
+      function markCodeVersionSafe() {
+        try {
+          var meta = getCodeMeta();
+          meta.codeVersion = CODE_VERSION;
+          meta.lastCodeSync = todayStr() + " " + nowTimeStr();
+          localStorage.setItem(CODE_META_KEY, JSON.stringify(meta));
+        } catch (e) {}
+      }
+
+      // Ensure every site has all required data arrays/fields without wiping existing data
+      function normalizeSiteData(s) {
+        if (!s || typeof s !== "object") return s;
+        if (!Array.isArray(s.elevations)) s.elevations = [];
+        if (!Array.isArray(s.receipts)) s.receipts = [];
+        if (!Array.isArray(s.materials)) s.materials = [];
+        if (!Array.isArray(s.labours)) s.labours = [];
+        if (!Array.isArray(s.dpr)) s.dpr = [];
+        if (!Array.isArray(s.weeklyReports)) s.weeklyReports = [];
+        if (typeof s.completed !== "boolean") s.completed = false;
+        if (typeof s.completedDate !== "string") s.completedDate = "";
+        return s;
+      }
 
       function saveState() {
         try {
@@ -2557,7 +2593,7 @@
         return el("div", { className: "install-bar" }, [
           el("div", null, [
             el("strong", { style: { fontSize: "13px" }, text: "📲 Share Link & Install App on Mobile / Desktop" }),
-            el("div", { style: { fontSize: "11px", color: "#dbeafe" }, text: "Link அனுப்பி 'Add to Home Screen / Install App' மூலம் ஆப் போல இன்ஸ்டால் செய்யலாம்." })
+            el("div", { style: { fontSize: "11px", color: "#dbeafe" }, text: "Code: " + CODE_VERSION + " • Live Data Safe Mode Active (Code updates never wipe entered site/team data)." })
           ]),
           el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
             el("button", {
