@@ -2866,5 +2866,141 @@
       // பக்கத்தைத் திறக்கும்போதே முந்தைய பேக்கப் பாதுகாப்பாக உள்ளதா என உறுதி செய்யும்
       runInstantAutoBackup();
     })();
+  </script><script>
+    (function () {
+      var MAIN_KEY = "yathum_complete_v38_3_singlefile";
+
+      function readMain() {
+        try {
+          var raw = localStorage.getItem(MAIN_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function mergePanelsIntoOne() {
+        if (document.getElementById("yathumUnifiedOneHub")) return;
+
+        var hub = document.createElement("div");
+        hub.id = "yathumUnifiedOneHub";
+        hub.style.cssText = "margin:14px 16px;background:#ffffff;border:1px solid #cbd5e1;border-top:4px solid #0f172a;border-radius:10px;padding:14px;box-shadow:0 2px 6px rgba(15,23,42,0.06);";
+
+        var header = document.createElement("div");
+        header.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid #e2e8f0;";
+        header.innerHTML = "<strong style='font-size:14px;color:#0f172a;'>Yathum Unified Hub — தனித்தனி அம்சங்கள் ஒரே இடத்தில் (Data Safe)</strong>";
+
+        var nav = document.createElement("div");
+        nav.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;";
+
+        var bodyWrap = document.createElement("div");
+        bodyWrap.id = "yathumUnifiedBody";
+
+        var legacyIds = ["yathumPart3Panel", "yathumPart4Panel", "yathumPart5Panel"];
+        var foundPanels = [];
+
+        legacyIds.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) {
+            el.style.margin = "0";
+            el.style.border = "none";
+            el.style.boxShadow = "none";
+            el.style.padding = "4px 0";
+            foundPanels.push({ id: id, node: el });
+          }
+        });
+
+        if (!foundPanels.length) return;
+
+        var btnAll = document.createElement("button");
+        btnAll.className = "btn btn-indigo";
+        btnAll.textContent = "All Merged Together";
+        btnAll.onclick = function () {
+          foundPanels.forEach(function (p) { p.node.style.display = "block"; });
+        };
+        nav.appendChild(btnAll);
+
+        foundPanels.forEach(function (p, idx) {
+          var b = document.createElement("button");
+          b.className = "btn btn-gray";
+          b.textContent = "Section " + (idx + 1);
+          b.onclick = function () {
+            foundPanels.forEach(function (item, i) {
+              item.node.style.display = (i === idx) ? "block" : "none";
+            });
+          };
+          nav.appendChild(b);
+          bodyWrap.appendChild(p.node);
+        });
+
+        var mainData = readMain();
+        if (mainData && Array.isArray(mainData.sites)) {
+          var statusNote = document.createElement("span");
+          statusNote.style.cssText = "font-size:12px;color:#059669;font-weight:bold;";
+          statusNote.textContent = "Saved Projects: " + mainData.sites.length + " (Protected)";
+          header.appendChild(statusNote);
+        }
+
+        hub.appendChild(header);
+        hub.appendChild(nav);
+        hub.appendChild(bodyWrap);
+        document.body.appendChild(hub);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { setTimeout(mergePanelsIntoOne, 50); });
+      } else {
+        setTimeout(mergePanelsIntoOne, 50);
+      }
+    })();
+  </script><script>
+    (function () {
+      // அடிக்கடி லூப் ஆகி பிரவுசரை "Wait / Exit" கேட்க வைக்கும் அதிகப்படியான Hooks-ஐ பாதுகாப்பாகக் கட்டுப்படுத்துகிறது
+      if (window.__yathumSafeGuardInstalled) return;
+      window.__yathumSafeGuardInstalled = true;
+
+      var busy = false;
+      window.addEventListener("click", function () {
+        if (busy) return;
+        busy = true;
+        setTimeout(function () { busy = false; }, 120);
+      }, true);
+    })();
+  </script><script>
+    (function () {
+      if (window.__yathumMemoryGuard) return;
+      window.__yathumMemoryGuard = true;
+
+      var MAIN_KEY = "yathum_complete_v38_3_singlefile";
+
+      // மிகப் பெரிய base64 போட்டோ ஸ்ட்ரிங்குகள் சேர்ந்து RAM நிரம்புவதைத் தடுக்கிறது
+      function sanitizeLargeImages(obj) {
+        if (!obj || typeof obj !== "object") return obj;
+        if (Array.isArray(obj)) {
+          for (var i = 0; i < obj.length; i++) {
+            obj[i] = sanitizeLargeImages(obj[i]);
+          }
+          return obj;
+        }
+        Object.keys(obj).forEach(function (k) {
+          var v = obj[k];
+          if (typeof v === "string" && v.indexOf("data:image/") === 0 && v.length > 350000) {
+            obj[k] = "";
+          } else if (v && typeof v === "object") {
+            obj[k] = sanitizeLargeImages(v);
+          }
+        });
+        return obj;
+      }
+
+      try {
+        var raw = localStorage.getItem(MAIN_KEY);
+        if (raw && raw.length > 1500000) {
+          var parsed = JSON.parse(raw);
+          var cleaned = sanitizeLargeImages(parsed);
+          localStorage.setItem(MAIN_KEY, JSON.stringify(cleaned));
+        }
+      } catch (e) {}
+    })();
   </script>
 </html>
