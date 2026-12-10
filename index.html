@@ -1,1368 +1,1337 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d253f" />
-  <title>Yathum Engineering & Constructions — V38</title>
+  <meta name="theme-color" content="#0f172a" />
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS</title>
   <style>
-    :root {
-      --bg: #eef2f6;
-      --card: #ffffff;
-      --primary: #0d253f;
-      --primary-2: #1b4965;
-      --accent: #d97706;
-      --accent-hover: #b45309;
-      --wa: #16a34a;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --success: #15803d;
-      --danger: #b91c1c;
-      --info: #0369a1;
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+    button, input, select, textarea { font-family: inherit; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; margin-top: 4px; margin-bottom: 10px; font-size: 14px; background: #fff; }
+    label { display: block; font-size: 12px; font-weight: bold; color: #334155; margin-top: 4px; }
+    .topbar { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 3px solid #d97706; }
+    .topnav { background: #fff; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .topnav button { padding: 7px 12px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .topnav button.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .layout { display: flex; min-height: calc(100vh - 105px); }
+    .sidebar { width: 270px; background: #fff; border-right: 1px solid #cbd5e1; padding: 12px; }
+    .sidebar button { width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .sidebar button.active { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
+    .sidebar button.archive-btn { background: #fef3c7; border-color: #d97706; color: #78350f; }
+    .sidebar button.archive-btn.active { background: #d97706; color: #fff; }
+    .content { flex: 1; padding: 16px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 780px) {
+      .layout { display: block; }
+      .sidebar { width: auto; border-right: none; border-bottom: 1px solid #cbd5e1; }
+      .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.45; }
-    .hidden { display: none !important; }
-
-    /* Install & Share Bar */
-    .top-utility {
-      background: #081829;
-      color: #fff;
-      padding: 8px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-    }
-
-    /* Login */
-    .auth-wrap {
-      min-height: calc(100vh - 42px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-    }
-    .auth-card {
-      background: var(--card);
-      width: 100%;
-      max-width: 400px;
-      padding: 28px;
-      border-radius: 14px;
-      box-shadow: 0 20px 44px rgba(0,0,0,0.25);
-    }
-    .auth-title { font-size: 19px; font-weight: 800; color: var(--primary); }
-    .auth-sub { font-size: 13px; color: var(--muted); margin: 4px 0 20px; }
-    .err-text { color: var(--danger); font-size: 12px; font-weight: 700; margin-bottom: 10px; }
-
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      background: #fff;
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-2); }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      transition: 0.15s ease;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-2); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: var(--accent-hover); }
-    .btn-wa { background: var(--wa); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; }
-    .full { width: 100%; }
-
-    /* Header */
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.15);
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
-    .dot.offline { background: #facc15; }
-
-    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      cursor: pointer;
-    }
-    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 21px; font-weight: 800; color: var(--primary); margin-top: 4px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { background: #dbe4ee; color: var(--text); }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .card-title { font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 12px; }
-
-    .list-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #fafcff;
-    }
-    .row-between { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: var(--info);
-    }
-    .badge.warn { background: #fef3c7; color: #92400e; }
-    .badge.ok { background: #dcfce7; color: #166534; }
-    .badge.upi { background: #f3e8ff; color: #6b21a8; }
-    .badge.vastu { background: #ffedd5; color: #9a3412; }
-
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .photo-card {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .photo-card img {
-      width: 100%;
-      height: 88px;
-      object-fit: cover;
-      display: block;
-    }
-    .photo-meta {
-      font-size: 10px;
-      color: var(--muted);
-      padding: 5px;
-      background: #f8fafc;
-    }
+    .btn { padding: 7px 12px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .btn-indigo { background: #4f46e5; color: #fff; }
+    .btn-green { background: #059669; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #0f172a; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .banner-ok { background: #dcfce7; color: #166534; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .banner-info { background: #e0e7ff; border: 1px solid #6366f1; color: #1e1b4b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .banner-err { background: #fee2e2; color: #991b1b; padding: 9px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
+    .kpi { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
+    .kpi-label { font-size: 11px; color: #475569; }
+    .kpi-val { font-size: 15px; font-weight: bold; margin-top: 4px; }
+    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .folder { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 10px; margin-top: 8px; }
+    .vasthu-card { background: #f8fafc; border: 1px solid #cbd5e1; border-top: 4px solid #4f46e5; border-radius: 8px; padding: 10px; }
+    .logo-img { width: 32px; height: 32px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+    .thumb-img { max-width: 100%; max-height: 150px; border-radius: 6px; margin-top: 6px; display: block; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #eef2ff; color: #3730a3; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; padding: 16px; }
+    .login-card { max-width: 420px; width: 100%; background: #fff; border-radius: 10px; padding: 18px; border-top: 4px solid #d97706; }
   </style>
 </head>
 <body>
-
-  <!-- Install App & Share Link Bar -->
-  <div class="top-utility">
-    <div><strong>YATHUM V38</strong> • Install App & Share Portal Link</div>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn-accent btn-sm" id="installAppBtn" onclick="triggerInstallApp()">Install App</button>
-      <button type="button" class="btn-outline btn-sm" onclick="copyPortalLink()">Copy Link</button>
-      <button type="button" class="btn-wa btn-sm" onclick="sharePortalLinkWA()">Share Link (WA)</button>
-    </div>
-  </div>
-
-  <!-- Login -->
-  <div id="loginView" class="auth-wrap">
-    <div class="auth-card">
-      <div class="auth-title">YATHUM ENGINEERING & CONSTRUCTIONS</div>
-      <div class="auth-sub">V38 — Enter Mobile Number & Password / PIN</div>
-
-      <form id="loginForm" autocomplete="on">
-        <label for="loginMobile">Mobile Number</label>
-        <input id="loginMobile" name="username" type="tel" placeholder="Mobile number" required />
-
-        <label for="loginPin">Password / PIN</label>
-        <input id="loginPin" name="password" type="password" placeholder="Password or PIN" required />
-
-        <div id="loginError" class="err-text hidden"></div>
-        <button type="submit" class="btn-primary full">Login</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Main V38 App -->
-  <div id="appView" class="hidden">
-    <header>
-      <div>
-        <div style="font-weight:800; font-size:15px;">YATHUM ENGINEERING & CONSTRUCTIONS (V38)</div>
-        <div id="sessionMeta" style="font-size:12px; opacity:0.85;"></div>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="sync-pill">
-          <span class="dot offline" id="syncDot"></span>
-          <span id="syncText">Local Ready</span>
-        </span>
-        <button class="btn-outline btn-sm" onclick="onlineUpdateSync()">Online Update</button>
-        <button class="btn-outline btn-sm" onclick="logout()">Logout</button>
-      </div>
-    </header>
-
-    <div class="container">
-      <div class="kpi-grid">
-        <div class="kpi" onclick="switchTab('projects')">
-          <div class="kpi-label">Budgets & Contracts</div>
-          <div id="kpiProjects" class="kpi-val">0</div>
-          <div id="kpiContractSub" class="kpi-sub">Contracts: 0</div>
-        </div>
-        <div class="kpi" onclick="switchTab('projects')">
-          <div class="kpi-label">Amount Taken</div>
-          <div id="kpiTaken" class="kpi-val" style="color:var(--success);">₹0</div>
-          <div id="kpiBudgetSub" class="kpi-sub">Total Budget: ₹0</div>
-        </div>
-        <div class="kpi" onclick="switchTab('clients')">
-          <div class="kpi-label">Clients, UPD & UPI</div>
-          <div id="kpiClients" class="kpi-val" style="color:var(--info);">0</div>
-          <div class="kpi-sub">Client records & UPI IDs</div>
-        </div>
-        <div class="kpi" onclick="switchTab('vastu')">
-          <div class="kpi-label">Vastu Calendar</div>
-          <div id="kpiVastu" class="kpi-val" style="color:#9a3412;">0</div>
-          <div class="kpi-sub">Muhurtham & site days</div>
-        </div>
-        <div class="kpi" onclick="switchTab('weekly')">
-          <div class="kpi-label">Weekly & NoteCam</div>
-          <div id="kpiWeekly" class="kpi-val">0</div>
-          <div id="kpiPhotosSub" class="kpi-sub">Stamped Photos: 0</div>
-        </div>
-        <div class="kpi" onclick="switchTab('warrant')">
-          <div class="kpi-label">Warrant / Return</div>
-          <div id="kpiWarrants" class="kpi-val" style="color:var(--accent);">0</div>
-          <div class="kpi-sub">Material tracking</div>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="projects" onclick="switchTab('projects')">Projects, Budget & Plan</button>
-        <button class="tab-btn" data-tab="clients" onclick="switchTab('clients')">Client, UPD & UPI</button>
-        <button class="tab-btn" data-tab="vastu" onclick="switchTab('vastu')">Vastu Calendar</button>
-        <button class="tab-btn" data-tab="engineer" onclick="switchTab('engineer')">NoteCam Site Photos</button>
-        <button class="tab-btn" data-tab="weekly" onclick="switchTab('weekly')">Weekly Report (Sat Auto)</button>
-        <button class="tab-btn" data-tab="warrant" onclick="switchTab('warrant')">Pick-up Warrant / Return</button>
-        <button class="tab-btn owner-only" data-tab="access" onclick="switchTab('access')">Access & Online Sync</button>
-      </div>
-
-      <!-- 1. Projects, Budget, Contract & Plan -->
-      <section id="tab-projects" class="tab-panel">
-        <div class="grid-2">
-          <div class="card owner-only">
-            <div class="card-title" id="projFormTitle">Create / Update Project, Budget, Contract & Plan</div>
-            <form id="projForm">
-              <input type="hidden" id="editProjId" />
-              <label for="pTitle">Project / Site</label>
-              <input id="pTitle" type="text" placeholder="e.g. Kumar Residence - 27'x41' Ground Floor" required />
-
-              <label for="pClient">Client Name</label>
-              <input id="pClient" type="text" placeholder="e.g. Kumar" required />
-
-              <label for="pType">Type</label>
-              <select id="pType">
-                <option value="Budget & Contract">Budget & Contract</option>
-                <option value="Estimate & Plan">Estimate & Plan</option>
-                <option value="Contract Only">Contract Only</option>
-              </select>
-
-              <label for="pTotal">Total Budget / Estimate (₹)</label>
-              <input id="pTotal" type="number" min="0" placeholder="2400000" required />
-
-              <label for="pTaken">Amount Taken (₹)</label>
-              <input id="pTaken" type="number" min="0" placeholder="1100000" required />
-
-              <label for="pUpi">Client / Payment UPI ID</label>
-              <input id="pUpi" type="text" placeholder="e.g. clientname@okaxis" />
-
-              <label for="pPlan">Plan / Estimate & UPD Notes</label>
-              <textarea id="pPlan" rows="2" placeholder="Floor plan notes, estimate details, UPD..."></textarea>
-
-              <div class="actions">
-                <button type="submit" class="btn-accent" id="projSaveBtn">Save</button>
-                <button type="button" class="btn-outline hidden" id="projCancelBtn" onclick="resetProjForm()">Cancel</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Projects, Budgets & Plans</div>
-            <div id="projList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Client, UPD & UPI ID -->
-      <section id="tab-clients" class="tab-panel hidden">
-        <div class="grid-2">
-          <div class="card owner-only">
-            <div class="card-title" id="clientFormTitle">Add / Update Client, UPD & UPI ID</div>
-            <form id="clientForm">
-              <input type="hidden" id="editClientId" />
-              <label for="cName">Client Name</label>
-              <input id="cName" type="text" placeholder="Client name" required />
-
-              <label for="cPhone">Phone Number</label>
-              <input id="cPhone" type="tel" placeholder="9876543210" required />
-
-              <label for="cPlot">Plot / Site Details</label>
-              <input id="cPlot" type="text" placeholder="e.g. 27' x 41' Ground Floor" required />
-
-              <label for="cUpi">Client UPI ID</label>
-              <input id="cUpi" type="text" placeholder="e.g. kumar@okicici" />
-
-              <label for="cUpd">Client UPD Notes</label>
-              <textarea id="cUpd" rows="3" placeholder="Client UPD updates, payment receipts, site remarks..."></textarea>
-
-              <div class="actions">
-                <button type="submit" class="btn-primary" id="clientSaveBtn">Save Client</button>
-                <button type="button" class="btn-outline hidden" id="clientCancelBtn" onclick="resetClientForm()">Cancel</button>
-              </div>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Clients, UPD & UPI Directory</div>
-            <div id="clientList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Vastu Calendar -->
-      <section id="tab-vastu" class="tab-panel hidden">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">Add Vastu Day / Muhurtham Note</div>
-            <form id="vastuForm">
-              <label for="vDate">Date</label>
-              <input id="vDate" type="date" required />
-
-              <label for="vSite">Site / Project</label>
-              <select id="vSite"></select>
-
-              <label for="vTitle">Occasion / Vastu Day</label>
-              <input id="vTitle" type="text" placeholder="e.g. Bhoomi Pooja / Vasal Vaippu / Valarpirai" required />
-
-              <label for="vNotes">Direction & Vastu Remarks</label>
-              <textarea id="vNotes" rows="2" placeholder="Facing direction, thinnai, main door/kitchen notes..."></textarea>
-
-              <button type="submit" class="btn-accent full">Save Vastu Entry</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Vastu Calendar Entries</div>
-            <div id="vastuList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. NoteCam Direct Camera & Stamp Photos -->
-      <section id="tab-engineer" class="tab-panel hidden">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">NoteCam Site Photo & Update</div>
-            <form id="engForm">
-              <label for="engName">Engineer Name</label>
-              <input id="engName" type="text" placeholder="Engineer name" required />
-
-              <label for="engSite">Site</label>
-              <select id="engSite"></select>
-
-              <label for="engLocation">Stamp Location / Stage</label>
-              <input id="engLocation" type="text" placeholder="e.g. Foundation / Lintel / Brickwork" />
-
-              <label for="engNote">Site Update</label>
-              <textarea id="engNote" rows="2" placeholder="Progress details..." required></textarea>
-
-              <label for="engPhotos">Capture / Select Photo (NoteCam Stamp)</label>
-              <input id="engPhotos" type="file" accept="image/*" capture="environment" multiple />
-
-              <button type="submit" class="btn-primary full">Post Update</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-title">NoteCam Updates & Photos</div>
-            <div id="engFeed"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. Weekly Report (Saturday Auto Folder) -->
-      <section id="tab-weekly" class="tab-panel hidden">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">Saturday Auto Weekly Report & Folder</div>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-              வாரத்தில் போடப்படும் போட்டோக்கள் & அப்டேட்கள் சேர்ந்து, <strong>சனிக்கிழமை (Saturday)</strong> தானாகவே வார அறிக்கை உருவாகி <code>Weekly_Reports/Saturday_...</code> ஃபோல்டர் பெயருடன் சேமிக்கப்படும். இப்போதே உருவாக்க கீழே உள்ள பட்டனையும் பயன்படுத்தலாம்.
-            </p>
-            <div class="actions" style="margin-bottom:14px;">
-              <button type="button" class="btn-accent" onclick="runSaturdayAutoWeekly(true)">Generate Saturday Weekly Folder Now</button>
-            </div>
-
-            <form id="weeklyForm">
-              <label for="wkProject">Site / Project</label>
-              <select id="wkProject"></select>
-
-              <label for="wkWeek">Week / Saturday Date</label>
-              <input id="wkWeek" type="text" placeholder="e.g. Saturday Week (Dec 12, 2026)" required />
-
-              <label for="wkFolder">Folder Name</label>
-              <input id="wkFolder" type="text" placeholder="Auto: Weekly_Reports/Saturday_..." />
-
-              <label for="wkBy">Submitted By</label>
-              <input id="wkBy" type="text" placeholder="Engineer / Owner name" required />
-
-              <label for="wkLabor">Mason / Labor Count</label>
-              <input id="wkLabor" type="text" placeholder="e.g. 2 Masons + 4 Helpers" required />
-
-              <label for="wkSummary">Work Done & Next Plan</label>
-              <textarea id="wkSummary" rows="3" placeholder="Completed work, materials used, next week plan..." required></textarea>
-
-              <button type="submit" class="btn-primary full">Save Weekly Report Folder</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Saved Weekly Report Folders</div>
-            <div id="weeklyList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 6. Pick-up Warrant / Return -->
-      <section id="tab-warrant" class="tab-panel hidden">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">Pick-up Warrant / Return</div>
-            <form id="warrantForm">
-              <label for="wType">Type</label>
-              <select id="wType">
-                <option value="Pick-up Warrant">Pick-up Warrant</option>
-                <option value="Return">Return</option>
-              </select>
-
-              <label for="wItem">Item</label>
-              <input id="wItem" type="text" placeholder="Material / item" required />
-
-              <label for="wQty">Quantity</label>
-              <input id="wQty" type="text" placeholder="e.g. 10 Nos" required />
-
-              <label for="wPerson">Person</label>
-              <input id="wPerson" type="text" placeholder="Name" required />
-
-              <label for="wStatus">Status</label>
-              <select id="wStatus">
-                <option value="Pending">Pending</option>
-                <option value="Completed">Completed</option>
-              </select>
-
-              <button type="submit" class="btn-accent full">Save</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Pick-up Warrant / Return List</div>
-            <div id="warrantList"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. Access & Two-Way Online Update (Owner Only) -->
-      <section id="tab-access" class="tab-panel hidden owner-only">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">Owner Login & Online Update Settings</div>
-            <form id="ownerForm">
-              <label for="oName">Owner Name</label>
-              <input id="oName" type="text" required />
-
-              <label for="oMobile">Owner Mobile Number</label>
-              <input id="oMobile" type="tel" required />
-
-              <label for="oPin">Owner Password / PIN</label>
-              <input id="oPin" type="text" required />
-
-              <button type="submit" class="btn-primary full">Save Owner Credentials</button>
-            </form>
-
-            <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
-
-            <label for="syncEndpoint">Online Update / Sync Endpoint URL (Two-Way)</label>
-            <input id="syncEndpoint" type="url" placeholder="https://your-server.example.com/sync" />
-            <div class="actions">
-              <button type="button" class="btn-outline" onclick="saveSyncUrl()">Save URL</button>
-              <button type="button" class="btn-primary" onclick="onlineUpdateSync()">Online Update Now</button>
-              <button type="button" class="btn-outline" onclick="exportBackupJSON()">Export Backup JSON</button>
-            </div>
-            <div id="syncStatusMsg" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Engineer / Staff Mobile & PIN Access</div>
-            <form id="userAccessForm">
-              <label for="uName">Name</label>
-              <input id="uName" type="text" placeholder="Engineer name" required />
-
-              <label for="uMobile">Mobile Number</label>
-              <input id="uMobile" type="tel" placeholder="9876543211" required />
-
-              <label for="uPin">Password / PIN</label>
-              <input id="uPin" type="text" placeholder="2222" required />
-
-              <button type="submit" class="btn-accent full">Add / Update User Access</button>
-            </form>
-            <div id="userAccessList" style="margin-top:12px;"></div>
-          </div>
-        </div>
-      </section>
-    </div>
-  </div>
+  <div id="app"></div>
 
   <script>
-    const DB_KEY = "yathum_v38_complete_db_v1";
-    const SESSION_KEY = "yathum_v38_complete_session_v1";
-    let memDB = null;
-    let memSession = null;
-    let deferredInstallPrompt = null;
+    (function () {
+      var STORAGE_KEY = "yathum_clean_v1";
+      var SESSION_KEY = "yathum_clean_session_v1";
+      var LEGACY_KEYS = ["yathum_pro_v38", "yathum_pro_v37", "yathum_pro_v35"];
 
-    const defaultDB = {
-      syncUrl: "",
-      lastSync: null,
-      lastAutoSaturdayKey: null,
-      access: {
-        owner: { name: "Owner", mobile: "9876543210", pin: "1234" },
-        users: [
-          { id: "u1", name: "Engineer 1", mobile: "9876543211", pin: "2222" }
-        ]
-      },
-      projects: [
-        {
-          id: "p1",
-          title: "Kumar Residence - 27'x41' Ground Floor",
-          client: "Kumar",
-          type: "Budget & Contract",
-          total: 2400000,
-          taken: 1100000,
-          upi: "kumar@okicici",
-          plan: "Single-storey ground floor plan + estimate + UPD."
-        }
-      ],
-      clients: [
-        { id: "c1", name: "Kumar", phone: "9840011122", plot: "27' x 41' Ground Floor", upi: "kumar@okicici", upd: "Client UPD notes updated." }
-      ],
-      vastuDays: [
-        { id: "v1", date: "2026-12-12", site: "Kumar Residence - 27'x41' Ground Floor", title: "Saturday Vastu Day", notes: "North/East facing alignment notes." }
-      ],
-      updates: [],
-      weeklyReports: [],
-      warrants: [
-        { id: "w1", type: "Pick-up Warrant", item: "Scaffolding Pipes", qty: "15 Nos", person: "Engineer 1", status: "Pending" }
-      ]
-    };
-
-    window.addEventListener("beforeinstallprompt", e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    function triggerInstallApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
-      } else {
-        alert("Browser menu (⋮) -> 'Add to Home screen' / 'Install app' வழியாக ஆப்பாக இன்ஸ்டால் செய்யலாம்.");
+      function todayStr() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
       }
-    }
 
-    function getPortalShareUrl() {
-      const loc = window.location.href;
-      if (loc && (loc.startsWith("http://") || loc.startsWith("https://"))) return loc;
-      return "Yathum V38 Portal (Save & share index.html or host on your web link)";
-    }
-
-    function copyPortalLink() {
-      const link = getPortalShareUrl();
-      navigator.clipboard?.writeText(link);
-      alert("Link copied:\n" + link);
-    }
-
-    function sharePortalLinkWA() {
-      const link = getPortalShareUrl();
-      shareWhatsApp(`*Yathum Engineering & Constructions (V38)*\nPortal Link / Access:\n${link}`);
-    }
-
-    function cloneObj(v) { return JSON.parse(JSON.stringify(v)); }
-
-    function readStore(k) {
-      try { return localStorage.getItem(k); }
-      catch (_) {
-        if (k === DB_KEY) return memDB ? JSON.stringify(memDB) : null;
-        if (k === SESSION_KEY) return memSession ? JSON.stringify(memSession) : null;
-        return null;
+      function digits(s) {
+        return String(s || "").replace(/[^0-9]/g, "");
       }
-    }
 
-    function writeStore(k, v) {
-      try { localStorage.setItem(k, v); }
-      catch (_) {
-        if (k === DB_KEY) memDB = JSON.parse(v);
-        if (k === SESSION_KEY) memSession = JSON.parse(v);
-      }
-    }
-
-    function clearStore(k) {
-      try { localStorage.removeItem(k); }
-      catch (_) { if (k === SESSION_KEY) memSession = null; }
-    }
-
-    function loadDB() {
-      const raw = readStore(DB_KEY);
-      if (!raw) {
-        const d = cloneObj(defaultDB);
-        writeStore(DB_KEY, JSON.stringify(d));
+      function normPhone(s) {
+        var d = digits(s);
+        if (d.length === 12 && d.indexOf("91") === 0) return d.slice(2);
         return d;
       }
-      try {
-        const p = JSON.parse(raw);
-        if (!p.access || !p.access.owner) return cloneObj(defaultDB);
-        p.access.users = Array.isArray(p.access.users) ? p.access.users : [];
-        p.projects = Array.isArray(p.projects) ? p.projects : [];
-        p.clients = Array.isArray(p.clients) ? p.clients : [];
-        p.vastuDays = Array.isArray(p.vastuDays) ? p.vastuDays : [];
-        p.updates = Array.isArray(p.updates) ? p.updates : [];
-        p.weeklyReports = Array.isArray(p.weeklyReports) ? p.weeklyReports : [];
-        p.warrants = Array.isArray(p.warrants) ? p.warrants : [];
-        return p;
-      } catch (_) {
-        return cloneObj(defaultDB);
-      }
-    }
 
-    function saveDB(db, skipRender = false) {
-      writeStore(DB_KEY, JSON.stringify(db));
-      if (!skipRender) render();
-    }
-
-    function getSession() {
-      const raw = readStore(SESSION_KEY);
-      if (!raw) return null;
-      try { return JSON.parse(raw); }
-      catch (_) { return null; }
-    }
-
-    function fmtINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function safeSlug(s) {
-      return String(s || "Report").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "Report";
-    }
-
-    function shareWhatsApp(text) {
-      if (!text) return;
-      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
-    }
-
-    function copyUpi(upi) {
-      if (!upi) return;
-      navigator.clipboard?.writeText(upi);
-      alert("UPI ID copied: " + upi);
-    }
-
-    // Login
-    document.getElementById("loginForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const mobile = document.getElementById("loginMobile").value.trim();
-      const pin = document.getElementById("loginPin").value.trim();
-      const errEl = document.getElementById("loginError");
-      const db = loadDB();
-
-      if (mobile === String(db.access.owner.mobile).trim() && pin === String(db.access.owner.pin).trim()) {
-        errEl.classList.add("hidden");
-        const sess = { role: "Owner", name: db.access.owner.name, mobile: db.access.owner.mobile };
-        writeStore(SESSION_KEY, JSON.stringify(sess));
-        openApp(sess);
-        return;
+      function intlPhone(s) {
+        var d = digits(s);
+        if (!d) return "";
+        return d.length === 10 ? "91" + d : d;
       }
 
-      const usr = db.access.users.find(u => String(u.mobile).trim() === mobile && String(u.pin).trim() === pin);
-      if (usr) {
-        errEl.classList.add("hidden");
-        const sess = { role: "User", name: usr.name, mobile: usr.mobile };
-        writeStore(SESSION_KEY, JSON.stringify(sess));
-        openApp(sess);
-        return;
+      function money(n) {
+        return "Rs. " + (Number(n) || 0).toLocaleString("en-IN");
       }
 
-      errEl.textContent = "Invalid mobile number or password/PIN.";
-      errEl.classList.remove("hidden");
-    });
-
-    function logout() {
-      clearStore(SESSION_KEY);
-      document.getElementById("appView").classList.add("hidden");
-      document.getElementById("loginView").classList.remove("hidden");
-      document.getElementById("loginPin").value = "";
-    }
-
-    function applyRole(sess) {
-      const isOwner = sess && sess.role === "Owner";
-      document.querySelectorAll(".owner-only").forEach(el => el.classList.toggle("hidden", !isOwner));
-      if (!isOwner) {
-        const active = document.querySelector(".tab-btn.active")?.dataset.tab;
-        if (active === "access") switchTab("projects");
-        const engInp = document.getElementById("engName");
-        if (engInp && !engInp.value) engInp.value = sess.name;
-        const wkInp = document.getElementById("wkBy");
-        if (wkInp && !wkInp.value) wkInp.value = sess.name;
+      function isDataImage(src) {
+        return typeof src === "string" && src.indexOf("data:image/") === 0;
       }
-    }
 
-    function openApp(sess) {
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-      document.getElementById("sessionMeta").textContent = `${sess.name} (${sess.role}) • ${sess.mobile}`;
-      applyRole(sess);
-
-      const db = loadDB();
-      document.getElementById("oName").value = db.access.owner.name;
-      document.getElementById("oMobile").value = db.access.owner.mobile;
-      document.getElementById("oPin").value = db.access.owner.pin;
-      document.getElementById("syncEndpoint").value = db.syncUrl || "";
-      render();
-      checkSaturdayAutoWeekly();
-    }
-
-    function switchTab(name) {
-      const sess = getSession();
-      if (name === "access" && sess?.role !== "Owner") return;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "tab-" + name));
-    }
-
-    // Projects, Budget, Contract & Plan
-    document.getElementById("projForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const db = loadDB();
-      const editId = document.getElementById("editProjId").value;
-      const item = {
-        id: editId || "p_" + Date.now(),
-        title: document.getElementById("pTitle").value.trim(),
-        client: document.getElementById("pClient").value.trim(),
-        type: document.getElementById("pType").value,
-        total: Number(document.getElementById("pTotal").value || 0),
-        taken: Number(document.getElementById("pTaken").value || 0),
-        upi: document.getElementById("pUpi").value.trim(),
-        plan: document.getElementById("pPlan").value.trim()
-      };
-      if (editId) {
-        const i = db.projects.findIndex(x => x.id === editId);
-        if (i > -1) db.projects[i] = item;
-      } else {
-        db.projects.unshift(item);
+      function readStorage(k) {
+        try { return String(localStorage.getItem(k) || ""); } catch (e) { return ""; }
       }
-      saveDB(db);
-      resetProjForm();
-    });
 
-    function editProject(id) {
-      const p = loadDB().projects.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("editProjId").value = p.id;
-      document.getElementById("pTitle").value = p.title;
-      document.getElementById("pClient").value = p.client;
-      document.getElementById("pType").value = p.type;
-      document.getElementById("pTotal").value = p.total;
-      document.getElementById("pTaken").value = p.taken;
-      document.getElementById("pUpi").value = p.upi || "";
-      document.getElementById("pPlan").value = p.plan || "";
-      document.getElementById("projFormTitle").textContent = "Edit Project / Budget / Plan";
-      document.getElementById("projSaveBtn").textContent = "Update";
-      document.getElementById("projCancelBtn").classList.remove("hidden");
-      switchTab("projects");
-    }
-
-    function deleteProject(id) {
-      if (!confirm("Delete this project?")) return;
-      const db = loadDB();
-      db.projects = db.projects.filter(x => x.id !== id);
-      saveDB(db);
-    }
-
-    function resetProjForm() {
-      document.getElementById("projForm").reset();
-      document.getElementById("editProjId").value = "";
-      document.getElementById("projFormTitle").textContent = "Create / Update Project, Budget, Contract & Plan";
-      document.getElementById("projSaveBtn").textContent = "Save";
-      document.getElementById("projCancelBtn").classList.add("hidden");
-    }
-
-    function shareProjectWA(id) {
-      const p = loadDB().projects.find(x => x.id === id);
-      if (!p) return;
-      const bal = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
-      shareWhatsApp(
-        `*YATHUM ENGINEERING & CONSTRUCTIONS (V38)*\nProject: ${p.title}\nClient: ${p.client}\nBudget/Estimate: ${fmtINR(p.total)} | Taken: ${fmtINR(p.taken)} | Balance: ${fmtINR(bal)}\nUPI ID: ${p.upi || "-"}\nPlan/UPD: ${p.plan || "-"}`
-      );
-    }
-
-    // Client, UPD & UPI
-    document.getElementById("clientForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const db = loadDB();
-      const editId = document.getElementById("editClientId").value;
-      const item = {
-        id: editId || "c_" + Date.now(),
-        name: document.getElementById("cName").value.trim(),
-        phone: document.getElementById("cPhone").value.trim(),
-        plot: document.getElementById("cPlot").value.trim(),
-        upi: document.getElementById("cUpi").value.trim(),
-        upd: document.getElementById("cUpd").value.trim()
-      };
-      if (editId) {
-        const i = db.clients.findIndex(x => x.id === editId);
-        if (i > -1) db.clients[i] = item;
-      } else {
-        db.clients.unshift(item);
+      function writeStorage(k, v) {
+        try {
+          if (v) localStorage.setItem(k, String(v));
+          else localStorage.removeItem(k);
+        } catch (e) {}
       }
-      saveDB(db);
-      resetClientForm();
-    });
 
-    function editClient(id) {
-      const c = loadDB().clients.find(x => x.id === id);
-      if (!c) return;
-      document.getElementById("editClientId").value = c.id;
-      document.getElementById("cName").value = c.name;
-      document.getElementById("cPhone").value = c.phone;
-      document.getElementById("cPlot").value = c.plot;
-      document.getElementById("cUpi").value = c.upi || "";
-      document.getElementById("cUpd").value = c.upd || "";
-      document.getElementById("clientFormTitle").textContent = "Edit Client, UPD & UPI";
-      document.getElementById("clientSaveBtn").textContent = "Update Client";
-      document.getElementById("clientCancelBtn").classList.remove("hidden");
-      switchTab("clients");
-    }
-
-    function deleteClient(id) {
-      if (!confirm("Delete this client?")) return;
-      const db = loadDB();
-      db.clients = db.clients.filter(x => x.id !== id);
-      saveDB(db);
-    }
-
-    function resetClientForm() {
-      document.getElementById("clientForm").reset();
-      document.getElementById("editClientId").value = "";
-      document.getElementById("clientFormTitle").textContent = "Add / Update Client, UPD & UPI ID";
-      document.getElementById("clientSaveBtn").textContent = "Save Client";
-      document.getElementById("clientCancelBtn").classList.add("hidden");
-    }
-
-    // Vastu Calendar
-    document.getElementById("vastuForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const db = loadDB();
-      db.vastuDays.unshift({
-        id: "v_" + Date.now(),
-        date: document.getElementById("vDate").value,
-        site: document.getElementById("vSite").value,
-        title: document.getElementById("vTitle").value.trim(),
-        notes: document.getElementById("vNotes").value.trim()
-      });
-      saveDB(db);
-      e.target.reset();
-    });
-
-    function shareVastuWA(id) {
-      const v = loadDB().vastuDays.find(x => x.id === id);
-      if (!v) return;
-      shareWhatsApp(`*Vastu Calendar*\nDate: ${v.date}\nSite: ${v.site}\nOccasion: ${v.title}\nNotes: ${v.notes || "-"}`);
-    }
-
-    // NoteCam Stamp & Site Photos
-    function stampPhoto(dataUrl, stampText) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxW = 860;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          const h = Math.max(40, Math.round(canvas.height * 0.12));
-          ctx.fillStyle = "rgba(13, 37, 63, 0.88)";
-          ctx.fillRect(0, canvas.height - h, canvas.width, h);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = `bold ${Math.max(12, Math.round(h * 0.34))}px sans-serif`;
-          ctx.fillText(stampText.slice(0, 110), 10, canvas.height - Math.round(h * 0.36));
-          resolve(canvas.toDataURL("image/jpeg", 0.85));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
-
-    document.getElementById("engForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const eng = document.getElementById("engName").value.trim();
-      const site = document.getElementById("engSite").value;
-      const loc = document.getElementById("engLocation").value.trim() || "Site";
-      const note = document.getElementById("engNote").value.trim();
-      const time = new Date().toLocaleString("en-IN");
-      const stampText = `NOTECAM | ${site} | ${loc} | ${eng} | ${time}`;
-
-      const files = Array.from(document.getElementById("engPhotos").files || []);
-      const photos = (await Promise.all(files.map(f => new Promise(res => {
-        const r = new FileReader();
-        r.onload = async () => res({ dataUrl: await stampPhoto(r.result, stampText), stamp: stampText });
-        r.onerror = () => res(null);
-        r.readAsDataURL(f);
-      })))).filter(Boolean);
-
-      const db = loadDB();
-      db.updates.unshift({ id: "u_" + Date.now(), engineer: eng, site, location: loc, note, time, photos });
-      saveDB(db);
-      document.getElementById("engNote").value = "";
-      document.getElementById("engPhotos").value = "";
-    });
-
-    function shareUpdateWA(id) {
-      const u = loadDB().updates.find(x => x.id === id);
-      if (!u) return;
-      shareWhatsApp(`*NoteCam Site Update*\nSite: ${u.site}\nEngineer: ${u.engineer}\nLocation: ${u.location || "-"}\nTime: ${u.time}\nUpdate: ${u.note}`);
-    }
-
-    // Weekly Report + Saturday Auto Folder
-    function downloadWeeklyFolderBundle(reportObj, allUpdates) {
-      const matchingPhotos = allUpdates
-        .filter(u => !reportObj.project || u.site === reportObj.project)
-        .flatMap(u => (u.photos || []).map(ph => typeof ph === "string" ? ph : ph.dataUrl));
-
-      const bundle = {
-        folderPath: reportObj.folderName,
-        generatedAt: new Date().toISOString(),
-        weeklyReport: reportObj,
-        attachedPhotosCount: matchingPhotos.length,
-        photos: matchingPhotos
+      var state = {
+        uid: "",
+        tab: "projects",
+        sid: "",
+        stab: "summary",
+        msg: "",
+        notif: "Auto-Calculation Active — Enter work, material, or payment to see totals.",
+        draftPhoto: "",
+        logo: "",
+        shareUrl: "",
+        forwardPhone: "",
+        syncUrl: "",
+        lastSync: "",
+        docName: "",
+        docText: "",
+        aiNoteOutput: "",
+        aiEstOutput: null,
+        editUserId: "",
+        company: "YATHUM ENGINEERING AND CONSTRUCTIONS",
+        place: "Devakottai, Tamil Nadu",
+        materials: ["Steel", "Cement", "M-Sand", "River Sand", "Tiles", "Paint", "Wood", "Interior"],
+        trades: [
+          "Mason Team",
+          "Mason Contract Team",
+          "M-Sand & Sand (Civil Labour)",
+          "Steel & Centring (Carpenter)",
+          "Bar Bender",
+          "Tiles",
+          "Wood",
+          "Paint / Painter",
+          "Interior",
+          "Additional Works"
+        ],
+        addWorkTypes: [
+          "1. Septic Tank",
+          "2. Compound Wall",
+          "3. Water Tank / Sump",
+          "4. Basement Height"
+        ],
+        users: [
+          { id: "u1", name: "Sathish Kumar", role: "MD / Owner", phone: "9500203764", pin: "1234" },
+          { id: "u2", name: "Sivalingam", role: "Site Engineer", phone: "7904902341", pin: "2222" },
+          { id: "u3", name: "Yadhav", role: "Office / Purchase", phone: "8428293034", pin: "3333" }
+        ],
+        staff: [
+          { name: "Sivalingam", role: "Site Engineer", phone: "7904902341", upi: "7904902341@okaxis", salary: 18000 },
+          { name: "Yadhav", role: "Office / Purchase", phone: "8428293034", upi: "8428293034@ybl", salary: 12000 }
+        ],
+        officeExp: [
+          { date: todayStr(), cat: "Petrol", note: "Site visit", amt: 300 }
+        ],
+        vasthu: [
+          { month: "டிசம்பர் 2026", date: "2026-12-10", day: "வியாழன்", time: "09:00 - 10:00 | 04:30 - 05:30", title: "வளர்பிறை முகூர்த்த & வாஸ்து நாள்", note: "மனை அளவீடு & ஆரம்ப வேலை" },
+          { month: "டிசம்பர் 2026", date: "2026-12-14", day: "திங்கள்", time: "07:30 - 08:30 | 04:30 - 05:30", title: "வளர்பிறை முகூர்த்த நாள்", note: "காலை சுப முகூர்த்தம்" },
+          { month: "டிசம்பர் 2026", date: "2026-12-18", day: "வெள்ளி", time: "09:00 - 10:00 | 12:15 - 01:15", title: "வாஸ்து & சுப நாள்", note: "கான்கிரீட் & முக்கிய கட்டம்" },
+          { month: "ஜனவரி 2027", date: "2027-01-18", day: "திங்கள்", time: "07:30 - 08:30 | 04:30 - 05:30", title: "தை வளர்பிறை முகூர்த்த நாள்", note: "தை மாத சுப நாள்" },
+          { month: "ஜனவரி 2027", date: "2027-01-22", day: "வெள்ளி", time: "09:00 - 10:00 | 12:15 - 01:15", title: "தை வாஸ்து நாள்", note: "தை வாஸ்து நாள்" },
+          { month: "பிப்ரவரி 2027", date: "2027-02-11", day: "வியாழன்", time: "09:00 - 10:00 | 04:30 - 05:30", title: "மாசி வளர்பிறை வாஸ்து நாள்", note: "மாசி வாஸ்து & பூமி பூஜை" }
+        ],
+        sites: [
+          {
+            id: "s1",
+            name: "1,277 Sq.Ft House - Royal Garden, Puduvayal",
+            client: "Ganesan S/o Vadivelu",
+            clientAddress: "Royal Garden, Puduvayal, Sivagangai Dist.",
+            contract: 3300000,
+            received: 1000000,
+            receipts: [
+              { date: "2026-10-15", amt: 500000, note: "Advance" },
+              { date: "2026-11-20", amt: 500000, note: "Foundation" }
+            ],
+            schedules: [
+              { date: todayStr(), title: "Concrete & Plinth Masonry Schedule", status: "In Progress" }
+            ],
+            addWorks: [
+              { date: todayStr(), type: "1. Septic Tank", detail: "6x8 Septic tank", amt: 65000 }
+            ],
+            pur: [
+              { date: todayStr(), item: "Cement", stockQty: "45 Bags in Stock", party: "Royal Traders", amt: 24000, upi: "royaltraders@okicici" }
+            ],
+            lab: [
+              { date: todayStr(), team: "Mason Team", trade: "Mason Team", isContract: false, workDone: "Plinth masonry & footing work", workers: 4, wage: 850, contractAmt: 0, upi: "mason.team@ybl" },
+              { date: todayStr(), team: "Mason Contract Team", trade: "Mason Contract Team", isContract: true, workDone: "Brickwork & plastering contract", workers: 0, wage: 0, contractAmt: 95000, upi: "mason.contract@ybl" }
+            ],
+            dpr: [
+              { date: todayStr(), work: "Royal Garden daily progress logged", by: "Sathish Kumar", photo: "" }
+            ]
+          }
+        ]
       };
 
-      const fileBase = safeSlug(reportObj.folderName.replace(/\//g, "_"));
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${fileBase}.json`;
-      a.click();
-    }
-
-    function runSaturdayAutoWeekly(forceManual = false) {
-      const now = new Date();
-      const isSaturday = now.getDay() === 6;
-      if (!isSaturday && !forceManual) return;
-
-      const db = loadDB();
-      const dateKey = now.toISOString().slice(0, 10);
-      const autoKey = `SAT_${dateKey}`;
-      if (!forceManual && db.lastAutoSaturdayKey === autoKey) return;
-
-      const projTitle = db.projects[0]?.title || "All Sites";
-      const weekUpdates = db.updates.slice(0, 20);
-      const photoTotal = weekUpdates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
-      const notesSummary = weekUpdates.length
-        ? weekUpdates.map(u => `• [${u.time}] ${u.site}: ${u.note}`).join("\n")
-        : "Weekly site updates compiled on Saturday.";
-
-      const folderName = `Weekly_Reports/Saturday_${dateKey}_${safeSlug(projTitle)}`;
-      const reportObj = {
-        id: "wk_sat_" + Date.now(),
-        project: projTitle,
-        week: `Saturday (${now.toLocaleDateString("en-IN")})`,
-        folderName,
-        by: "Auto Saturday System",
-        labor: `Updates: ${weekUpdates.length} | Photos: ${photoTotal}`,
-        summary: notesSummary,
-        savedAt: now.toLocaleString("en-IN")
-      };
-
-      db.weeklyReports.unshift(reportObj);
-      db.lastAutoSaturdayKey = autoKey;
-      saveDB(db);
-      downloadWeeklyFolderBundle(reportObj, db.updates);
-      if (forceManual) alert("Saturday Weekly Report folder bundle created:\n" + folderName);
-    }
-
-    function checkSaturdayAutoWeekly() {
-      runSaturdayAutoWeekly(false);
-    }
-
-    document.getElementById("weeklyForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const project = document.getElementById("wkProject").value;
-      const week = document.getElementById("wkWeek").value.trim();
-      const customFolder = document.getElementById("wkFolder").value.trim();
-      const folderName = customFolder || `Weekly_Reports/Saturday_${safeSlug(project)}_${safeSlug(week)}`;
-
-      const reportObj = {
-        id: "wk_" + Date.now(),
-        project,
-        week,
-        folderName,
-        by: document.getElementById("wkBy").value.trim(),
-        labor: document.getElementById("wkLabor").value.trim(),
-        summary: document.getElementById("wkSummary").value.trim(),
-        savedAt: new Date().toLocaleString("en-IN")
-      };
-
-      const db = loadDB();
-      db.weeklyReports.unshift(reportObj);
-      saveDB(db);
-      downloadWeeklyFolderBundle(reportObj, db.updates);
-
-      e.target.reset();
-      const sess = getSession();
-      if (sess?.name) document.getElementById("wkBy").value = sess.name;
-    });
-
-    function shareWeeklyWA(id) {
-      const w = loadDB().weeklyReports.find(x => x.id === id);
-      if (!w) return;
-      shareWhatsApp(
-        `*Weekly Report Folder: ${w.folderName}*\nProject: ${w.project}\nWeek: ${w.week}\nBy: ${w.by}\nLabor: ${w.labor}\nSummary: ${w.summary}`
-      );
-    }
-
-    function exportWeeklyById(id) {
-      const db = loadDB();
-      const w = db.weeklyReports.find(x => x.id === id);
-      if (!w) return;
-      downloadWeeklyFolderBundle(w, db.updates);
-    }
-
-    // Pick-up Warrant / Return
-    document.getElementById("warrantForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const db = loadDB();
-      db.warrants.unshift({
-        id: "w_" + Date.now(),
-        type: document.getElementById("wType").value,
-        item: document.getElementById("wItem").value.trim(),
-        qty: document.getElementById("wQty").value.trim(),
-        person: document.getElementById("wPerson").value.trim(),
-        status: document.getElementById("wStatus").value
-      });
-      saveDB(db);
-      e.target.reset();
-    });
-
-    function toggleWarrant(id) {
-      const db = loadDB();
-      const w = db.warrants.find(x => x.id === id);
-      if (!w) return;
-      w.status = w.status === "Completed" ? "Pending" : "Completed";
-      saveDB(db);
-    }
-
-    // Access & Two-Way Online Update
-    document.getElementById("ownerForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const db = loadDB();
-      db.access.owner = {
-        name: document.getElementById("oName").value.trim(),
-        mobile: document.getElementById("oMobile").value.trim(),
-        pin: document.getElementById("oPin").value.trim()
-      };
-      saveDB(db);
-      alert("Owner credentials updated.");
-    });
-
-    document.getElementById("userAccessForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const db = loadDB();
-      const name = document.getElementById("uName").value.trim();
-      const mobile = document.getElementById("uMobile").value.trim();
-      const pin = document.getElementById("uPin").value.trim();
-      const idx = db.access.users.findIndex(x => x.mobile === mobile);
-      const rec = { id: idx > -1 ? db.access.users[idx].id : "usr_" + Date.now(), name, mobile, pin };
-      if (idx > -1) db.access.users[idx] = rec;
-      else db.access.users.push(rec);
-      saveDB(db);
-      e.target.reset();
-    });
-
-    function removeUser(id) {
-      if (!confirm("Remove access for this user?")) return;
-      const db = loadDB();
-      db.access.users = db.access.users.filter(x => x.id !== id);
-      saveDB(db);
-    }
-
-    function saveSyncUrl() {
-      const db = loadDB();
-      db.syncUrl = document.getElementById("syncEndpoint").value.trim();
-      saveDB(db);
-      document.getElementById("syncStatusMsg").textContent = "Sync URL saved.";
-    }
-
-    async function onlineUpdateSync() {
-      const db = loadDB();
-      const dot = document.getElementById("syncDot");
-      const txt = document.getElementById("syncText");
-      const msg = document.getElementById("syncStatusMsg");
-
-      if (!db.syncUrl) {
-        db.lastSync = new Date().toLocaleString("en-IN");
-        saveDB(db);
-        dot.classList.remove("offline");
-        txt.textContent = "Local Updated";
-        if (msg) msg.textContent = "Saved locally at " + db.lastSync + ". Add Sync URL for cloud two-way sync.";
-        return;
+      function loadSaved() {
+        var keys = [STORAGE_KEY].concat(LEGACY_KEYS);
+        for (var i = 0; i < keys.length; i++) {
+          try {
+            var raw = localStorage.getItem(keys[i]);
+            if (!raw) continue;
+            var parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") continue;
+            ["logo", "company", "place", "shareUrl", "forwardPhone", "syncUrl", "lastSync", "docName", "docText"].forEach(function (k) {
+              if (typeof parsed[k] === "string" && parsed[k]) state[k] = parsed[k];
+            });
+            if (Array.isArray(parsed.users) && parsed.users.length) state.users = parsed.users;
+            if (Array.isArray(parsed.staff) && parsed.staff.length) state.staff = parsed.staff;
+            if (Array.isArray(parsed.officeExp) && parsed.officeExp.length) state.officeExp = parsed.officeExp;
+            if (Array.isArray(parsed.vasthu) && parsed.vasthu.length) state.vasthu = parsed.vasthu;
+            if (Array.isArray(parsed.sites) && parsed.sites.length) state.sites = parsed.sites;
+            break;
+          } catch (e) {}
+        }
       }
 
-      try {
-        const res = await fetch(db.syncUrl, {
+      loadSaved();
+
+      function saveState() {
+        try {
+          var clone = Object.assign({}, state, { uid: "", draftPhoto: "" });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clone));
+          if (state.uid) writeStorage(SESSION_KEY, state.uid);
+        } catch (e) {}
+      }
+
+      function syncOnline(showMsg) {
+        state.lastSync = new Date().toLocaleTimeString("en-IN");
+        var url = (state.syncUrl || "").trim();
+        if (!url) {
+          if (showMsg) state.msg = "Saved locally (" + state.lastSync + "). Add Sync URL in Owner Access for cloud sync.";
+          saveState();
+          render();
+          return;
+        }
+        fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(db)
+          body: JSON.stringify({
+            company: state.company,
+            place: state.place,
+            users: state.users,
+            staff: state.staff,
+            officeExp: state.officeExp,
+            sites: state.sites,
+            updatedAt: new Date().toISOString()
+          })
+        })
+          .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })
+          .then(function (remote) {
+            if (remote && typeof remote === "object") {
+              if (Array.isArray(remote.sites) && remote.sites.length) state.sites = remote.sites;
+              if (Array.isArray(remote.officeExp) && remote.officeExp.length) state.officeExp = remote.officeExp;
+            }
+            if (showMsg) state.msg = "Online sync updated at " + state.lastSync;
+            saveState();
+            render();
+          })
+          .catch(function () {
+            if (showMsg) state.msg = "Offline / Saved locally at " + state.lastSync;
+            saveState();
+            render();
+          });
+      }
+
+      function activeUser() {
+        return state.users.find(function (u) { return u.id === state.uid; }) || null;
+      }
+
+      function activeSite() {
+        return state.sites.find(function (s) { return s.id === state.sid; }) || null;
+      }
+
+      function labCost(item) {
+        if (!item) return 0;
+        if (item.isContract) return Number(item.contractAmt) || 0;
+        return (Number(item.workers) || 0) * (Number(item.wage) || 0);
+      }
+
+      function calcSite(s) {
+        var pur = 0, lab = 0, workers = 0, addW = 0;
+        (s.pur || []).forEach(function (p) { pur += Number(p.amt) || 0; });
+        (s.lab || []).forEach(function (l) {
+          if (!l.isContract) workers += Number(l.workers) || 0;
+          lab += labCost(l);
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const remoteData = await res.json().catch(() => null);
-        if (remoteData && typeof remoteData === "object") {
-          if (Array.isArray(remoteData.projects)) db.projects = remoteData.projects;
-          if (Array.isArray(remoteData.clients)) db.clients = remoteData.clients;
-          if (Array.isArray(remoteData.vastuDays)) db.vastuDays = remoteData.vastuDays;
-          if (Array.isArray(remoteData.updates)) db.updates = remoteData.updates;
-          if (Array.isArray(remoteData.weeklyReports)) db.weeklyReports = remoteData.weeklyReports;
-          if (Array.isArray(remoteData.warrants)) db.warrants = remoteData.warrants;
+        (s.addWorks || []).forEach(function (a) { addW += Number(a.amt) || 0; });
+        var rec = Array.isArray(s.receipts) && s.receipts.length
+          ? s.receipts.reduce(function (sum, r) { return sum + (Number(r.amt) || 0); }, 0)
+          : (Number(s.received) || 0);
+        var con = Number(s.contract) || 0;
+        var out = pur + lab + addW;
+        return {
+          contract: con,
+          received: rec,
+          due: con - rec,
+          pur: pur,
+          lab: lab,
+          workers: workers,
+          addW: addW,
+          out: out,
+          bal: rec - out,
+          extraNeeded: Math.max(0, out - rec)
+        };
+      }
+
+      function refreshNotif(s, prefix) {
+        if (!s) return;
+        var c = calcSite(s);
+        state.notif = (prefix ? prefix + " -> " : "") +
+          "Labour/Contract: " + money(c.lab) +
+          " | Material: " + money(c.pur) +
+          " | Add.Works: " + money(c.addW) +
+          " | Total Outflow: " + money(c.out) +
+          " | Client Due: " + money(c.due) +
+          " | Balance: " + money(c.bal);
+      }
+
+      function el(tag, props, children) {
+        var node = document.createElement(tag);
+        if (props) {
+          Object.keys(props).forEach(function (k) {
+            var v = props[k];
+            if (k === "className") node.className = v;
+            else if (k === "text") node.textContent = v;
+            else if (k === "value") node.value = v;
+            else if (k === "type") node.type = v;
+            else if (k === "placeholder") node.placeholder = v;
+            else if (k === "rows") node.rows = v;
+            else if (k === "readOnly") node.readOnly = v;
+            else if (k === "style") {
+              Object.keys(v).forEach(function (sk) { node.style[sk] = v[sk]; });
+            } else if (k.indexOf("on") === 0 && typeof v === "function") {
+              node.addEventListener(k.slice(2).toLowerCase(), v);
+            } else {
+              node.setAttribute(k, v);
+            }
+          });
         }
-        db.lastSync = new Date().toLocaleString("en-IN");
-        saveDB(db);
-        dot.classList.remove("offline");
-        txt.textContent = "Online Synced";
-        if (msg) msg.textContent = "Two-way online update completed at " + db.lastSync;
-      } catch (err) {
-        dot.classList.add("offline");
-        txt.textContent = "Offline / Local Saved";
-        if (msg) msg.textContent = "Could not reach server (" + err.message + "). Saved locally.";
+        if (Array.isArray(children)) {
+          children.forEach(function (ch) {
+            if (ch === null || ch === undefined || ch === false) return;
+            if (typeof ch === "string" || typeof ch === "number") {
+              node.appendChild(document.createTextNode(String(ch)));
+            } else {
+              node.appendChild(ch);
+            }
+          });
+        }
+        return node;
       }
-    }
 
-    function exportBackupJSON() {
-      const data = JSON.stringify(loadDB(), null, 2);
-      const blob = new Blob([data], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "yathum-v38-backup.json";
-      a.click();
-    }
+      function field(labelText, inputNode) {
+        return el("div", null, [el("label", { text: labelText }), inputNode]);
+      }
 
-    function render() {
-      const db = loadDB();
-      const sess = getSession();
-      const isOwner = sess?.role === "Owner";
+      function makeUpiLink(upiOrPhone, payee, amt, note) {
+        var raw = String(upiOrPhone || "").trim();
+        var pa = raw.indexOf("@") !== -1 ? raw : (digits(raw) ? digits(raw) + "@upi" : "");
+        if (!pa) return "";
+        return "upi://pay?pa=" + encodeURIComponent(pa) +
+          "&pn=" + encodeURIComponent(payee || state.company) +
+          (Number(amt) > 0 ? "&am=" + encodeURIComponent(String(Number(amt) || 0)) : "") +
+          "&cu=INR&tn=" + encodeURIComponent(note || state.company);
+      }
 
-      const totalBudget = db.projects.reduce((s, p) => s + Number(p.total || 0), 0);
-      const totalTaken = db.projects.reduce((s, p) => s + Number(p.taken || 0), 0);
-      const contractCount = db.projects.filter(p => p.type !== "Estimate & Plan").length;
-      const photoCount = db.updates.reduce((s, u) => s + (u.photos ? u.photos.length : 0), 0);
+      function triggerUpi(upiOrPhone, payee, amt, note) {
+        var uri = makeUpiLink(upiOrPhone, payee, amt, note);
+        if (!uri) {
+          state.msg = "UPI ID or mobile number missing for " + payee;
+          render();
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(uri).catch(function () {});
+        }
+        try { window.open(uri, "_self"); } catch (e) {}
+        state.msg = "UPI payment link copied for " + payee + " (" + money(amt) + ")";
+        render();
+      }
 
-      document.getElementById("kpiProjects").textContent = db.projects.length;
-      document.getElementById("kpiContractSub").textContent = "Contracts: " + contractCount;
-      document.getElementById("kpiTaken").textContent = fmtINR(totalTaken);
-      document.getElementById("kpiBudgetSub").textContent = "Total Budget: " + fmtINR(totalBudget);
-      document.getElementById("kpiClients").textContent = db.clients.length;
-      document.getElementById("kpiVastu").textContent = db.vastuDays.length;
-      document.getElementById("kpiWeekly").textContent = db.weeklyReports.length;
-      document.getElementById("kpiPhotosSub").textContent = "Stamped Photos: " + photoCount;
-      document.getElementById("kpiWarrants").textContent = db.warrants.length;
+      function printBill(title, metaList, rowsData, summaryText) {
+        var w = window.open("", "_blank", "width=800,height=840");
+        if (!w) {
+          state.msg = "Please allow pop-ups to open bill";
+          render();
+          return;
+        }
+        var doc = w.document;
+        doc.open();
+        doc.write("<!DOCTYPE html><html><head><meta charset=\"utf-8\"/><title>" + title.replace(/</g, "&lt;") + "</title><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;font-size:13px}th{background:#f1f5f9}.sum{margin-top:12px;background:#f8fafc;padding:10px;border:1px solid #cbd5e1;border-radius:6px}@media print{.noprint{display:none}}</style></head><body></body></html>");
+        doc.close();
+        var body = doc.body;
+        var pBtn = doc.createElement("button");
+        pBtn.className = "noprint";
+        pBtn.textContent = "Print / Save as PDF";
+        pBtn.onclick = function () { w.print(); };
+        body.appendChild(pBtn);
 
-      const pList = document.getElementById("projList");
-      const engSite = document.getElementById("engSite");
-      const wkProj = document.getElementById("wkProject");
-      const vSite = document.getElementById("vSite");
-      [engSite, wkProj, vSite].forEach(sel => { if (sel) sel.innerHTML = ""; });
+        var h2 = doc.createElement("h2");
+        h2.textContent = state.company + " — " + title;
+        body.appendChild(h2);
 
-      pList.innerHTML = db.projects.length ? db.projects.map(p => {
-        [engSite, wkProj, vSite].forEach(sel => {
-          if (!sel) return;
-          const opt = document.createElement("option");
-          opt.value = p.title;
-          opt.textContent = p.title;
-          sel.appendChild(opt);
+        metaList.forEach(function (m) {
+          var p = doc.createElement("p");
+          p.textContent = m;
+          body.appendChild(p);
         });
-        const bal = Math.max(0, Number(p.total || 0) - Number(p.taken || 0));
-        return `
-          <div class="list-item">
-            <div class="row-between"><strong>${esc(p.title)}</strong><span class="badge">${esc(p.type)}</span></div>
-            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Client: ${esc(p.client)}</div>
-            <div style="font-size:13px; margin-top:6px;">
-              Budget: <strong>${fmtINR(p.total)}</strong> |
-              Taken: <strong style="color:var(--success);">${fmtINR(p.taken)}</strong> |
-              Balance: <strong style="color:var(--danger);">${fmtINR(bal)}</strong>
-            </div>
-            ${p.upi ? `<div style="font-size:12px; margin-top:4px;"><span class="badge upi">UPI: ${esc(p.upi)}</span></div>` : ""}
-            ${p.plan ? `<div style="font-size:12px; color:var(--muted); margin-top:4px;">${esc(p.plan)}</div>` : ""}
-            <div class="actions">
-              <button class="btn-wa btn-sm" onclick="shareProjectWA('${p.id}')">WhatsApp</button>
-              ${p.upi ? `<button class="btn-outline btn-sm" onclick="copyUpi('${esc(p.upi)}')">Copy UPI</button>` : ""}
-              ${isOwner ? `
-                <button class="btn-outline btn-sm" onclick="editProject('${p.id}')">Edit</button>
-                <button class="btn-danger btn-sm" onclick="deleteProject('${p.id}')">Delete</button>
-              ` : ""}
-            </div>
-          </div>
-        `;
-      }).join("") : "<p style='color:var(--muted); font-size:13px;'>No projects yet.</p>";
 
-      const cList = document.getElementById("clientList");
-      cList.innerHTML = db.clients.length ? db.clients.map(c => `
-        <div class="list-item">
-          <div class="row-between"><strong>${esc(c.name)}</strong><span class="badge">${esc(c.phone)}</span></div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Plot: ${esc(c.plot)}</div>
-          ${c.upi ? `<div style="font-size:12px; margin-top:4px;"><span class="badge upi">UPI: ${esc(c.upi)}</span></div>` : ""}
-          ${c.upd ? `<div style="font-size:12px; margin-top:6px;">${esc(c.upd)}</div>` : ""}
-          <div class="actions">
-            ${c.upi ? `<button class="btn-outline btn-sm" onclick="copyUpi('${esc(c.upi)}')">Copy UPI</button>` : ""}
-            ${isOwner ? `
-              <button class="btn-outline btn-sm" onclick="editClient('${c.id}')">Edit</button>
-              <button class="btn-danger btn-sm" onclick="deleteClient('${c.id}')">Delete</button>
-            ` : ""}
-          </div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No clients yet.</p>";
+        var tbl = doc.createElement("table");
+        var thead = doc.createElement("thead");
+        var hr = doc.createElement("tr");
+        ["Particulars", "Date", "Amount"].forEach(function (thTxt) {
+          var th = doc.createElement("th");
+          th.textContent = thTxt;
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
 
-      const vList = document.getElementById("vastuList");
-      vList.innerHTML = db.vastuDays.length ? db.vastuDays.map(v => `
-        <div class="list-item">
-          <div class="row-between"><strong>${esc(v.title)}</strong><span class="badge vastu">${esc(v.date)}</span></div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Site: ${esc(v.site)}</div>
-          ${v.notes ? `<p style="font-size:13px; margin-top:6px;">${esc(v.notes)}</p>` : ""}
-          <div class="actions">
-            <button class="btn-wa btn-sm" onclick="shareVastuWA('${v.id}')">WhatsApp</button>
-          </div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No Vastu calendar entries yet.</p>";
+        var tbody = doc.createElement("tbody");
+        rowsData.forEach(function (row) {
+          var tr = doc.createElement("tr");
+          row.forEach(function (cell) {
+            var td = doc.createElement("td");
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        body.appendChild(tbl);
 
-      const eFeed = document.getElementById("engFeed");
-      eFeed.innerHTML = db.updates.length ? db.updates.map(u => `
-        <div class="list-item">
-          <div class="row-between"><strong>${esc(u.engineer)} • ${esc(u.site)}</strong><span style="font-size:11px; color:var(--muted);">${esc(u.time)}</span></div>
-          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${esc(u.location || "Site")}</div>
-          <p style="font-size:13px; margin-top:6px;">${esc(u.note)}</p>
-          ${u.photos?.length ? `<div class="photo-grid">${u.photos.map(ph => {
-            const src = typeof ph === "string" ? ph : ph.dataUrl;
-            const st = typeof ph === "string" ? "" : ph.stamp;
-            return `<div class="photo-card"><img src="${src}" alt="NoteCam Photo" />${st ? `<div class="photo-meta">${esc(st)}</div>` : ""}</div>`;
-          }).join("")}</div>` : ""}
-          <div class="actions">
-            <button class="btn-wa btn-sm" onclick="shareUpdateWA('${u.id}')">WhatsApp</button>
-          </div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No site updates yet.</p>";
-
-      const wkList = document.getElementById("weeklyList");
-      wkList.innerHTML = db.weeklyReports.length ? db.weeklyReports.map(w => `
-        <div class="list-item">
-          <div class="row-between"><strong>${esc(w.project)} • ${esc(w.week)}</strong><span class="badge ok">${esc(w.by)}</span></div>
-          <div style="font-size:11px; color:var(--info); margin-top:4px;">Folder: <strong>${esc(w.folderName || "Weekly_Reports")}</strong> • Saved: ${esc(w.savedAt || "-")}</div>
-          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Labor: ${esc(w.labor)}</div>
-          <p style="font-size:13px; margin-top:6px;">${esc(w.summary)}</p>
-          <div class="actions">
-            <button class="btn-outline btn-sm" onclick="exportWeeklyById('${w.id}')">Download Folder Bundle</button>
-            <button class="btn-wa btn-sm" onclick="shareWeeklyWA('${w.id}')">WhatsApp</button>
-          </div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No weekly reports saved yet.</p>";
-
-      const wList = document.getElementById("warrantList");
-      wList.innerHTML = db.warrants.length ? db.warrants.map(w => `
-        <div class="list-item">
-          <div class="row-between">
-            <div><span class="badge ${w.type === "Return" ? "warn" : ""}">${esc(w.type)}</span> <strong style="margin-left:6px;">${esc(w.item)}</strong></div>
-            <span class="badge ${w.status === "Completed" ? "ok" : "warn"}">${esc(w.status)}</span>
-          </div>
-          <div style="font-size:12px; color:var(--muted); margin-top:6px;">Qty: <strong>${esc(w.qty)}</strong> | Person: ${esc(w.person)}</div>
-          <div class="actions">
-            <button class="btn-outline btn-sm" onclick="toggleWarrant('${w.id}')">Change Status</button>
-          </div>
-        </div>
-      `).join("") : "<p style='color:var(--muted); font-size:13px;'>No records yet.</p>";
-
-      const uaList = document.getElementById("userAccessList");
-      if (uaList) {
-        uaList.innerHTML = db.access.users.length ? db.access.users.map(u => `
-          <div class="list-item">
-            <div class="row-between"><strong>${esc(u.name)} • ${esc(u.mobile)}</strong><span class="badge ok">PIN: ${esc(u.pin)}</span></div>
-            <div class="actions"><button class="btn-danger btn-sm" onclick="removeUser('${u.id}')">Remove</button></div>
-          </div>
-        `).join("") : "<p style='color:var(--muted); font-size:13px;'>No extra users added.</p>";
+        var sumDiv = doc.createElement("div");
+        sumDiv.className = "sum";
+        sumDiv.textContent = summaryText;
+        body.appendChild(sumDiv);
       }
 
-      if (db.lastSync) {
-        document.getElementById("syncDot").classList.remove("offline");
-        document.getElementById("syncText").textContent = db.syncUrl ? "Online Synced" : "Local Updated";
-      }
-    }
+      function renderLogin(errText) {
+        var app = document.getElementById("app");
+        app.innerHTML = "";
+        var phInput = el("input", { placeholder: "Enter mobile number" });
+        var pinInput = el("input", { type: "password", placeholder: "Enter PIN" });
+        var errBox = el("div", {
+          className: "banner-err",
+          style: { display: errText ? "block" : "none" },
+          text: errText || ""
+        });
 
-    (function init() {
-      loadDB();
-      checkSaturdayAutoWeekly();
-      const s = getSession();
-      if (s && s.mobile) openApp(s);
-    })();
-  </script>
-</body>
-</html>
+        function doLogin() {
+          var ph = normPhone(phInput.value);
+          var pin = String(pinInput.value || "").trim();
+          var found = state.users.find(function (u) {
+            return normPhone(u.phone) === ph && String(u.pin || "").trim() === pin;
+          });
+          if (!found) {
+            errBox.textContent = "Invalid Mobile Number or PIN.";
+            errBox.style.display = "block";
+            return;
+          }
+          state.uid = found.id;
+          state.sid = "";
+          state.tab = "projects";
+          state.msg = "Welcome, " + found.name + " (" + found.role + ")";
+          saveState();
+          render();
+        }
+
+        phInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); doLogin(); }
+        });
+        pinInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); doLogin(); }
+        });
+
+        var card = el("div", { className: "login-card" }, [
+          el("h3", { style: { margin: "0 0 4px 0" }, text: state.company }),
+          el("div", { style: { fontSize: "12px", color: "#475569", marginBottom: "12px" }, text: state.place + " — Mobile & PIN Login" }),
+          errBox,
+          field("Mobile Number", phInput),
+          field("PIN", pinInput),
+          el("button", { className: "btn btn-indigo", style: { width: "100%" }, text: "Login", onClick: doLogin })
+        ]);
+
+        app.appendChild(el("div", { className: "login-wrap" }, [card]));
+      }
+
+      function render() {
+        var app = document.getElementById("app");
+        app.innerHTML = "";
+
+        var u = activeUser();
+        if (!u) {
+          renderLogin("");
+          return;
+        }
+
+        var isOwner = u.role === "MD / Owner";
+        var s = activeSite();
+
+        var topLeftChildren = [];
+        if (isDataImage(state.logo)) {
+          topLeftChildren.push(el("img", { className: "logo-img", src: state.logo, alt: "Logo" }));
+        }
+        topLeftChildren.push(el("strong", { text: state.company }));
+        topLeftChildren.push(el("span", { style: { fontSize: "12px", color: "#cbd5e1", marginLeft: "6px" }, text: "(" + state.place + ")" }));
+
+        var topbar = el("div", { className: "topbar" }, [
+          el("div", null, topLeftChildren),
+          el("div", { style: { display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, [
+            el("span", { style: { fontSize: "12px" }, text: u.name + " (" + u.role + ")" }),
+            el("button", { className: "btn btn-green", text: "Online Update", onClick: function () { syncOnline(true); } }),
+            el("button", {
+              className: "btn btn-red",
+              text: "Logout",
+              onClick: function () {
+                state.uid = "";
+                writeStorage(SESSION_KEY, "");
+                render();
+              }
+            })
+          ])
+        ]);
+
+        function navBtn(label, targetTab) {
+          return el("button", {
+            className: !s && state.tab === targetTab ? "active" : "",
+            text: label,
+            onClick: function () {
+              if ((targetTab === "staff" || targetTab === "access") && !isOwner) {
+                state.msg = "Owner access only";
+                render();
+                return;
+              }
+              state.sid = "";
+              state.tab = targetTab;
+              state.msg = "";
+              render();
+            }
+          });
+        }
+
+        var navItems = [navBtn("Projects", "projects")];
+        if (isOwner) navItems.push(navBtn("Staff", "staff"));
+        navItems.push(navBtn("Office Exp", "office"));
+        navItems.push(navBtn("வாஸ்து", "vasthu"));
+        navItems.push(navBtn("AI Assistant", "ai_hub"));
+        navItems.push(navBtn("Shortcut", "shortcut"));
+        if (isOwner) navItems.push(navBtn("Owner Access", "access"));
+        var topnav = el("div", { className: "topnav" }, navItems);
+
+        var sidebar = el("div", { className: "sidebar" });
+        var content = el("div", { className: "content" });
+
+        if (state.msg) {
+          content.appendChild(el("div", { className: "banner-ok", text: state.msg }));
+        }
+        if (state.notif) {
+          content.appendChild(el("div", { className: "banner-info", text: state.notif }));
+        }
+
+        if (s) {
+          var c = calcSite(s);
+          sidebar.appendChild(el("button", {
+            text: "<- All Projects",
+            onClick: function () { state.sid = ""; state.tab = "projects"; render(); }
+          }));
+
+          var siteTabs = [
+            ["summary", "0. Project Summary", false],
+            ["schedule", "1. Work Schedule (" + s.schedules.length + ")", false]
+          ];
+          if (isOwner) siteTabs.push(["client", "2. Client & Payment", false]);
+          siteTabs.push(["material", "3. Material & UPI", false]);
+          siteTabs.push(["labour", "4. Labour & Contract (" + s.lab.length + ")", false]);
+          siteTabs.push(["addworks", "5. Additional Works (" + s.addWorks.length + ")", false]);
+          siteTabs.push(["dpr", "6. DPR & Photos (" + s.dpr.length + ")", false]);
+          siteTabs.push(["ai", "7. AI Cost & Doc", false]);
+          siteTabs.push(["archive", "Last File: Archive", true]);
+
+          siteTabs.forEach(function (pair) {
+            var cls = (state.stab === pair[0] ? "active " : "") + (pair[2] ? "archive-btn" : "");
+            sidebar.appendChild(el("button", {
+              className: cls.trim(),
+              text: pair[1],
+              onClick: function () { state.stab = pair[0]; state.msg = ""; render(); }
+            }));
+          });
+
+          if (state.stab === "summary") {
+            var sumCard = el("div", { className: "card" }, [
+              el("h3", { style: { marginTop: "0" }, text: s.name }),
+              el("div", { style: { fontSize: "12px", color: "#475569" }, text: "Client: " + s.client + (s.clientAddress ? " | Address: " + s.clientAddress : "") }),
+              isOwner
+                ? el("div", { className: "grid4", style: { marginTop: "10px" } }, [
+                    el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Client Received" }), el("div", { className: "kpi-val", style: { color: "#059669" }, text: money(c.received) })]),
+                    el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Client Due" }), el("div", { className: "kpi-val", style: { color: "#d97706" }, text: money(c.due) })]),
+                    el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Total Outflow" }), el("div", { className: "kpi-val", style: { color: "#dc2626" }, text: money(c.out) })]),
+                    el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Balance" }), el("div", { className: "kpi-val", style: { color: "#4f46e5" }, text: money(c.bal) })])
+                  ])
+                : el("div", { className: "grid3", style: { marginTop: "10px" } }, [
+                    el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Active Workers" }), el("div", { className: "kpi-val", text: String(c.workers) })]),
+                    el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "Schedules" }), el("div", { className: "kpi-val", text: String(s.schedules.length) })]),
+                    el("div", { className: "kpi" }, [el("div", { className: "kpi-label", text: "DPR Logs" }), el("div", { className: "kpi-val", text: String(s.dpr.length) })])
+                  ])
+            ]);
+            content.appendChild(sumCard);
+
+            if (isOwner) {
+              var labListBox = el("div", { className: "card" }, [el("h4", { style: { marginTop: "0" }, text: "Labour & Contract Teams" })]);
+              s.lab.forEach(function (lb, idx) {
+                var amt = labCost(lb);
+                var rowBtns = [];
+                if (lb.upi) {
+                  rowBtns.push(el("button", {
+                    className: "btn btn-green",
+                    text: "Pay / Copy UPI",
+                    onClick: function () { triggerUpi(lb.upi, lb.team, amt, s.name + " - " + lb.team); }
+                  }));
+                }
+                rowBtns.push(el("button", {
+                  className: "btn btn-amber",
+                  text: "PDF",
+                  onClick: function () {
+                    printBill("Labour Bill - " + lb.team, ["Project: " + s.name, "Trade: " + lb.trade, "Work: " + (lb.workDone || "-")], [[lb.team, lb.date, money(amt)]], "Total: " + money(amt));
+                  }
+                }));
+                rowBtns.push(el("button", {
+                  className: "btn btn-red",
+                  text: "Delete",
+                  onClick: function () {
+                    s.lab.splice(idx, 1);
+                    refreshNotif(s, "Labour Deleted");
+                    saveState();
+                    render();
+                  }
+                }));
+                labListBox.appendChild(el("div", { className: "box" }, [
+                  el("strong", { text: lb.team + " (" + (lb.trade || "") + ") — " + money(amt) }),
+                  el("div", { style: { fontSize: "12px", color: "#475569", marginTop: "3px" }, text: (lb.workDone || "") + (lb.upi ? " | UPI: " + lb.upi : "") }),
+                  el("div", { className: "actions" }, rowBtns)
+                ]));
+              });
+
+              var purListBox = el("div", { className: "card" }, [el("h4", { style: { marginTop: "0" }, text: "Material & UPI" })]);
+              s.pur.forEach(function (p, idx) {
+                var pBtns = [];
+                if (p.upi) {
+                  pBtns.push(el("button", {
+                    className: "btn btn-green",
+                    text: "Pay / Copy UPI",
+                    onClick: function () { triggerUpi(p.upi, p.party, p.amt, s.name + " - " + p.item); }
+                  }));
+                }
+                pBtns.push(el("button", {
+                  className: "btn btn-red",
+                  text: "Delete",
+                  onClick: function () {
+                    s.pur.splice(idx, 1);
+                    refreshNotif(s, "Material Deleted");
+                    saveState();
+                    render();
+                  }
+                }));
+                purListBox.appendChild(el("div", { className: "box" }, [
+                  el("strong", { text: p.item + " (" + (p.stockQty || "Stock") + ") — " + money(p.amt) }),
+                  el("div", { style: { fontSize: "12px", color: "#475569", marginTop: "3px" }, text: "Supplier: " + p.party + (p.upi ? " | UPI: " + p.upi : "") }),
+                  el("div", { className: "actions" }, pBtns)
+                ]));
+              });
+
+              content.appendChild(el("div", { className: "grid2" }, [labListBox, purListBox]));
+            }
+          } else if (state.stab === "schedule") {
+            var schDt = el("input", { type: "date", value: todayStr() });
+            var schSt = el("select", null, ["Scheduled", "In Progress", "Overdue", "Completed"].map(function (st) {
+              return el("option", { value: st, text: st });
+            }));
+            var schTx = el("input", { placeholder: "Work schedule task" });
+            var schCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Work Schedule" }),
+              el("div", { className: "grid2" }, [field("Date", schDt), field("Status", schSt)]),
+              field("Task", schTx),
+              el("button", {
+                className: "btn btn-indigo",
+                text: "+ Add Schedule",
+                onClick: function () {
+                  if (!schTx.value.trim()) return;
+                  s.schedules.unshift({ date: schDt.value || todayStr(), title: schTx.value.trim(), status: schSt.value });
+                  state.msg = "Schedule added";
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            s.schedules.forEach(function (sc, idx) {
+              var ch = [
+                el("strong", { text: "[" + sc.date + "] " + sc.title + " " }),
+                el("span", { className: "pill", text: sc.status })
+              ];
+              if (isOwner) {
+                ch.push(el("button", {
+                  className: "btn btn-red",
+                  style: { marginLeft: "8px" },
+                  text: "Delete",
+                  onClick: function () { s.schedules.splice(idx, 1); saveState(); render(); }
+                }));
+              }
+              schCard.appendChild(el("div", { className: "box" }, ch));
+            });
+            content.appendChild(schCard);
+          } else if (state.stab === "client" && isOwner) {
+            var rDt = el("input", { type: "date", value: todayStr() });
+            var rAmt = el("input", { type: "number", value: "200000" });
+            var rNote = el("input", { placeholder: "Stage / note" });
+            var clCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Client & Payment Receipts" }),
+              el("div", { className: "box" }, [
+                el("strong", { text: "Client: " + s.client }),
+                el("div", { style: { fontSize: "12px", marginTop: "4px" }, text: "Contract: " + money(s.contract) + " | Received: " + money(c.received) + " | Due: " + money(c.due) }),
+                el("div", { className: "actions" }, [
+                  el("button", {
+                    className: "btn btn-gray",
+                    text: "Edit Client & Contract",
+                    onClick: function () {
+                      var nc = prompt("Client Name:", s.client);
+                      var na = prompt("Address:", s.clientAddress || "");
+                      var nco = prompt("Contract (Rs.):", s.contract);
+                      if (nc !== null && nc.trim()) s.client = nc.trim();
+                      if (na !== null) s.clientAddress = na.trim();
+                      if (nco !== null && !isNaN(Number(nco))) s.contract = Number(nco);
+                      refreshNotif(s, "Client Updated");
+                      saveState();
+                      render();
+                    }
+                  }),
+                  el("button", {
+                    className: "btn btn-amber",
+                    text: "Client PDF",
+                    onClick: function () {
+                      var rows = s.receipts.map(function (r) { return [r.note || "Receipt", r.date, money(r.amt)]; });
+                      printBill("Client Statement - " + s.client, ["Project: " + s.name, "Client: " + s.client], rows, "Contract: " + money(c.contract) + " | Received: " + money(c.received) + " | Due: " + money(c.due));
+                    }
+                  })
+                ])
+              ]),
+              el("div", { className: "grid2" }, [field("Date", rDt), field("Amount (Rs.)", rAmt)]),
+              field("Note", rNote),
+              el("button", {
+                className: "btn btn-green",
+                text: "+ Add Receipt",
+                onClick: function () {
+                  var val = Number(rAmt.value) || 0;
+                  if (val <= 0) return;
+                  s.receipts.unshift({ date: rDt.value || todayStr(), amt: val, note: rNote.value.trim() });
+                  s.received = s.receipts.reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+                  refreshNotif(s, "Receipt Added");
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            s.receipts.forEach(function (r, idx) {
+              clCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: r.date + " — " + money(r.amt) }),
+                el("span", { style: { fontSize: "12px", marginLeft: "6px" }, text: r.note || "" }),
+                el("button", {
+                  className: "btn btn-red",
+                  style: { float: "right" },
+                  text: "Delete",
+                  onClick: function () {
+                    s.receipts.splice(idx, 1);
+                    s.received = s.receipts.reduce(function (a, b) { return a + (Number(b.amt) || 0); }, 0);
+                    refreshNotif(s, "Receipt Deleted");
+                    saveState();
+                    render();
+                  }
+                })
+              ]));
+            });
+            content.appendChild(clCard);
+          } else if (state.stab === "material") {
+            var matSel = el("select", null, state.materials.map(function (m) { return el("option", { value: m, text: m }); }));
+            var stInput = el("input", { placeholder: "e.g. 50 Bags" });
+            var supInput = el("input", { placeholder: "Supplier name" });
+            var amtInput = el("input", { type: "number", value: "10000" });
+            var upiInput = el("input", { placeholder: "upi@bank or mobile" });
+
+            var mCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Material, Stock & UPI" }),
+              el("div", { className: "grid2" }, [
+                field("Material", matSel),
+                field("Stock / Qty", stInput),
+                field("Supplier", supInput),
+                field("Amount (Rs.)", amtInput),
+                field("UPI ID / Mobile", upiInput)
+              ]),
+              el("button", {
+                className: "btn btn-green",
+                text: "Save Material",
+                onClick: function () {
+                  s.pur.unshift({
+                    date: todayStr(),
+                    item: matSel.value,
+                    stockQty: stInput.value.trim(),
+                    party: supInput.value.trim() || "Supplier",
+                    amt: isOwner ? (Number(amtInput.value) || 0) : 0,
+                    upi: upiInput.value.trim()
+                  });
+                  refreshNotif(s, "Material Saved");
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            s.pur.forEach(function (p, idx) {
+              var btns = [];
+              if (isOwner && p.upi) {
+                btns.push(el("button", {
+                  className: "btn btn-green",
+                  text: "Pay / Copy UPI",
+                  onClick: function () { triggerUpi(p.upi, p.party, p.amt, p.item); }
+                }));
+              }
+              if (isOwner) {
+                btns.push(el("button", {
+                  className: "btn btn-red",
+                  text: "Delete",
+                  onClick: function () { s.pur.splice(idx, 1); refreshNotif(s, "Material Deleted"); saveState(); render(); }
+                }));
+              }
+              mCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: p.item + " (" + (p.stockQty || "Stock") + ") - " + p.party + (isOwner ? " — " + money(p.amt) : "") }),
+                el("div", { className: "actions" }, btns)
+              ]));
+            });
+            content.appendChild(mCard);
+          } else if (state.stab === "labour") {
+            var trSel = el("select", null, state.trades.map(function (tr) { return el("option", { value: tr, text: tr }); }));
+            var tmInput = el("input", { placeholder: "Team or contractor name" });
+            var tpSel = el("select", null, [
+              el("option", { value: "wage", text: "Day Wage (Workers x Wage)" }),
+              el("option", { value: "contract", text: "Contract Amount (Lump Sum)" })
+            ]);
+            var wrInput = el("input", { placeholder: "Work done / scope" });
+            var wkInput = el("input", { type: "number", value: "2" });
+            var wgInput = el("input", { type: "number", value: "850" });
+            var caInput = el("input", { type: "number", value: "75000" });
+            var luInput = el("input", { placeholder: "upi@bank or mobile" });
+
+            var lCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Labour & Contract Teams" }),
+              el("div", { className: "grid2" }, [
+                field("Trade", trSel),
+                field("Team Name", tmInput),
+                field("Type", tpSel),
+                field("Work Report", wrInput),
+                field("Workers", wkInput),
+                field("Wage / Worker (Rs.)", wgInput),
+                field("Contract Amount (Rs.)", caInput),
+                field("UPI ID / Mobile", luInput)
+              ]),
+              el("button", {
+                className: "btn btn-indigo",
+                text: "Save & Calculate",
+                onClick: function () {
+                  var isCon = tpSel.value === "contract";
+                  s.lab.unshift({
+                    date: todayStr(),
+                    team: tmInput.value.trim() || trSel.value,
+                    trade: trSel.value,
+                    isContract: isCon,
+                    workDone: wrInput.value.trim(),
+                    workers: isCon ? 0 : (Number(wkInput.value) || 0),
+                    wage: isCon ? 0 : (isOwner ? (Number(wgInput.value) || 0) : 0),
+                    contractAmt: isCon ? (isOwner ? (Number(caInput.value) || 0) : 0) : 0,
+                    upi: luInput.value.trim()
+                  });
+                  refreshNotif(s, "Labour Saved");
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            s.lab.forEach(function (lb, idx) {
+              var amt = labCost(lb);
+              var lBtns = [];
+              if (isOwner && lb.upi) {
+                lBtns.push(el("button", {
+                  className: "btn btn-green",
+                  text: "Pay / Copy UPI",
+                  onClick: function () { triggerUpi(lb.upi, lb.team, amt, lb.trade); }
+                }));
+              }
+              if (isOwner) {
+                lBtns.push(el("button", {
+                  className: "btn btn-red",
+                  text: "Delete",
+                  onClick: function () { s.lab.splice(idx, 1); refreshNotif(s, "Labour Deleted"); saveState(); render(); }
+                }));
+              }
+              lCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: lb.team + " (" + lb.trade + ")" + (isOwner ? " — " + money(amt) : (!lb.isContract ? " — " + lb.workers + " Workers" : "")) }),
+                el("div", { style: { fontSize: "12px", color: "#475569", marginTop: "3px" }, text: lb.workDone || "" }),
+                el("div", { className: "actions" }, lBtns)
+              ]));
+            });
+            content.appendChild(lCard);
+          } else if (state.stab === "addworks") {
+            var awSel = el("select", null, state.addWorkTypes.map(function (w) { return el("option", { value: w, text: w }); }));
+            var awAmt = el("input", { type: "number", value: "50000" });
+            var awDet = el("input", { placeholder: "Work details" });
+            var awCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Additional Works" }),
+              el("div", { className: "grid2" }, [field("Work Type", awSel), field("Amount (Rs.)", awAmt)]),
+              field("Details", awDet),
+              el("button", {
+                className: "btn btn-green",
+                text: "+ Add Work",
+                onClick: function () {
+                  s.addWorks.unshift({
+                    date: todayStr(),
+                    type: awSel.value,
+                    detail: awDet.value.trim() || awSel.value,
+                    amt: isOwner ? (Number(awAmt.value) || 0) : 0
+                  });
+                  refreshNotif(s, "Additional Work Added");
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            s.addWorks.forEach(function (aw, idx) {
+              var ch = [el("strong", { text: aw.type + " - " + aw.detail + (isOwner ? " — " + money(aw.amt) : "") })];
+              if (isOwner) {
+                ch.push(el("button", {
+                  className: "btn btn-red",
+                  style: { marginLeft: "8px" },
+                  text: "Delete",
+                  onClick: function () { s.addWorks.splice(idx, 1); refreshNotif(s, "Additional Work Deleted"); saveState(); render(); }
+                }));
+              }
+              awCard.appendChild(el("div", { className: "box" }, ch));
+            });
+            content.appendChild(awCard);
+          } else if (state.stab === "dpr") {
+            var dDt = el("input", { type: "date", value: todayStr() });
+            var dTx = el("input", { placeholder: "Daily progress notes" });
+            var dFile = el("input", { type: "file", accept: "image/*" });
+            dFile.addEventListener("change", function () {
+              var f = dFile.files && dFile.files[0];
+              if (!f) return;
+              var fr = new FileReader();
+              fr.onload = function () { state.draftPhoto = String(fr.result || ""); render(); };
+              fr.readAsDataURL(f);
+            });
+            var dprChildren = [
+              el("h4", { style: { marginTop: "0" }, text: "DPR & Photos" }),
+              el("div", { className: "grid2" }, [field("Date", dDt), field("Work Summary", dTx)]),
+              field("Site Photo", dFile)
+            ];
+            if (isDataImage(state.draftPhoto)) {
+              dprChildren.push(el("img", { className: "thumb-img", src: state.draftPhoto, alt: "Preview" }));
+            }
+            dprChildren.push(el("button", {
+              className: "btn btn-amber",
+              style: { marginTop: "8px" },
+              text: "Save DPR",
+              onClick: function () {
+                if (!dTx.value.trim() && !state.draftPhoto) return;
+                s.dpr.unshift({ date: dDt.value || todayStr(), work: dTx.value.trim() || "Site photo", by: u.name, photo: state.draftPhoto });
+                state.draftPhoto = "";
+                state.msg = "DPR saved";
+                saveState();
+                render();
+              }
+            }));
+            s.dpr.forEach(function (d, idx) {
+              var bCh = [el("strong", { text: d.work }), el("div", { style: { fontSize: "12px", color: "#475569" }, text: "By: " + d.by })];
+              if (isDataImage(d.photo)) bCh.push(el("img", { className: "thumb-img", src: d.photo, alt: "DPR" }));
+              if (isOwner) {
+                bCh.push(el("button", {
+                  className: "btn btn-red",
+                  style: { marginTop: "8px" },
+                  text: "Delete",
+                  onClick: function () { s.dpr.splice(idx, 1); saveState(); render(); }
+                }));
+              }
+              dprChildren.push(el("div", { className: "folder" }, [el("strong", { text: "Folder: " + d.date }), el("div", { className: "box" }, bCh)]));
+            });
+            content.appendChild(el("div", { className: "card" }, dprChildren));
+          } else if (state.stab === "ai") {
+            var sqIn = el("input", { type: "number", value: "1277" });
+            var rtIn = el("input", { type: "number", value: "2584" });
+            var scIn = el("textarea", { rows: "2", value: state.docText || "", placeholder: "Scope keywords (steel, cement, tiles, interior, septic...)" });
+            var outBox = el("div", {
+              className: "box",
+              style: { display: state.aiEstOutput ? "block" : "none" },
+              text: state.aiEstOutput ? ("Budget: " + money(state.aiEstOutput.budget) + " | Standard: " + money(state.aiEstOutput.standard) + " | Premium: " + money(state.aiEstOutput.premium)) : ""
+            });
+            var estBtns = [
+              el("button", {
+                className: "btn btn-indigo",
+                text: "Calculate Estimate",
+                onClick: function () {
+                  var sq = Number(sqIn.value) || 1277;
+                  var rt = Number(rtIn.value) || 2584;
+                  var std = sq * rt;
+                  state.aiEstOutput = {
+                    budget: Math.round(std * 0.88),
+                    standard: std,
+                    premium: Math.round(std * 1.18)
+                  };
+                  render();
+                }
+              })
+            ];
+            if (isOwner) {
+              estBtns.push(el("button", {
+                className: "btn btn-green",
+                text: "Save Standard to Contract",
+                onClick: function () {
+                  var sq2 = Number(sqIn.value) || 1277;
+                  var rt2 = Number(rtIn.value) || 2584;
+                  s.contract = sq2 * rt2;
+                  refreshNotif(s, "Contract Updated");
+                  saveState();
+                  render();
+                }
+              }));
+            }
+            content.appendChild(el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "AI Cost Estimator" }),
+              el("div", { className: "grid2" }, [field("Area (Sq.Ft)", sqIn), field("Rate / Sq.Ft (Rs.)", rtIn)]),
+              field("Scope Notes", scIn),
+              el("div", { className: "actions" }, estBtns),
+              outBox
+            ]));
+          } else if (state.stab === "archive") {
+            var archChildren = [
+              el("h3", { style: { marginTop: "0" }, text: "Last File — Project Archive" }),
+              el("div", { className: "folder" }, [
+                el("strong", { text: "Project Details" }),
+                el("div", { className: "box", text: s.name + " | Client: " + s.client + (isOwner ? " | Contract: " + money(c.contract) + " | Outflow: " + money(c.out) : "") })
+              ])
+            ];
+            content.appendChild(el("div", { className: "card" }, archChildren));
+          }
+        } else {
+          var sideTabsMain = [["projects", "Projects (" + state.sites.length + ")"]];
+          if (isOwner) sideTabsMain.push(["staff", "Staff & Salary (" + state.staff.length + ")"]);
+          sideTabsMain.push(["office", "Office Expense"]);
+          sideTabsMain.push(["vasthu", "வாஸ்து (" + state.vasthu.length + ")"]);
+          sideTabsMain.push(["ai_hub", "AI Assistant"]);
+          sideTabsMain.push(["shortcut", "Mobile Shortcut"]);
+          if (isOwner) sideTabsMain.push(["access", "Owner Access"]);
+
+          sideTabsMain.forEach(function (pair) {
+            sidebar.appendChild(el("button", {
+              className: state.tab === pair[0] ? "active" : "",
+              text: pair[1],
+              onClick: function () { state.tab = pair[0]; state.msg = ""; render(); }
+            }));
+          });
+
+          if (state.tab === "projects") {
+            if (isOwner) {
+              var pnIn = el("input", { placeholder: "Project name" });
+              var pcIn = el("input", { placeholder: "Client name" });
+              var paIn = el("input", { placeholder: "Client address" });
+              var pcoIn = el("input", { type: "number", value: "2500000" });
+              content.appendChild(el("div", { className: "card" }, [
+                el("h4", { style: { marginTop: "0" }, text: "Create New Project" }),
+                el("div", { className: "grid2" }, [
+                  field("Project Name", pnIn),
+                  field("Client Name", pcIn),
+                  field("Client Address", paIn),
+                  field("Contract Amount (Rs.)", pcoIn)
+                ]),
+                el("button", {
+                  className: "btn btn-green",
+                  text: "+ Create Project",
+                  onClick: function () {
+                    if (!pnIn.value.trim()) return;
+                    state.sites.push({
+                      id: "s_" + Date.now(),
+                      name: pnIn.value.trim(),
+                      client: pcIn.value.trim() || "Client",
+                      clientAddress: paIn.value.trim(),
+                      contract: Number(pcoIn.value) || 0,
+                      received: 0,
+                      receipts: [],
+                      schedules: [],
+                      addWorks: [],
+                      pur: [],
+                      lab: [],
+                      dpr: []
+                    });
+                    state.msg = "Project created";
+                    saveState();
+                    render();
+                  }
+                })
+              ]));
+            }
+
+            state.sites.forEach(function (sp) {
+              var sc = calcSite(sp);
+              var infoLine = "Client: " + sp.client + (sp.clientAddress ? " | " + sp.clientAddress : "") +
+                (isOwner ? " | Received: " + money(sc.received) + " | Due: " + money(sc.due) + " | Outflow: " + money(sc.out) : " | Workers: " + sc.workers);
+              content.appendChild(el("div", { className: "card" }, [
+                el("h4", { style: { margin: "0 0 6px 0" }, text: sp.name }),
+                el("p", { style: { fontSize: "13px", color: "#334155", margin: "0 0 10px 0" }, text: infoLine }),
+                el("button", {
+                  className: "btn btn-indigo",
+                  text: "Open Project",
+                  onClick: function () { state.sid = sp.id; state.stab = "summary"; render(); }
+                })
+              ]));
+            });
+          } else if (state.tab === "staff" && isOwner) {
+            var stNm = el("input", { placeholder: "Staff name" });
+            var stRl = el("select", null, ["Site Engineer", "Office / Purchase", "Supervisor"].map(function (r) { return el("option", { value: r, text: r }); }));
+            var stSal = el("input", { type: "number", value: "18000" });
+            var stUpi = el("input", { placeholder: "Mobile or upi@bank" });
+            var sCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Staff & Monthly Salary" }),
+              el("div", { className: "grid2" }, [field("Name", stNm), field("Role", stRl), field("Salary (Rs.)", stSal), field("Mobile / UPI", stUpi)]),
+              el("button", {
+                className: "btn btn-green",
+                text: "+ Add Staff",
+                onClick: function () {
+                  if (!stNm.value.trim()) return;
+                  state.staff.push({ name: stNm.value.trim(), role: stRl.value, phone: digits(stUpi.value), upi: stUpi.value.trim(), salary: Number(stSal.value) || 0 });
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            state.staff.forEach(function (st, idx) {
+              sCard.appendChild(el("div", { className: "box" }, [
+                el("strong", { text: st.name + " (" + st.role + ") — " + money(st.salary) }),
+                el("button", {
+                  className: "btn btn-red",
+                  style: { float: "right" },
+                  text: "Delete",
+                  onClick: function () { state.staff.splice(idx, 1); saveState(); render(); }
+                })
+              ]));
+            });
+            content.appendChild(sCard);
+          } else if (state.tab === "office") {
+            var ocSel = el("select", null, ["Petrol", "Food", "Garland", "Office"].map(function (c) { return el("option", { value: c, text: c }); }));
+            var oaIn = el("input", { type: "number", value: "200" });
+            var onIn = el("input", { placeholder: "Expense note" });
+            var oCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Office Expense" }),
+              el("div", { className: "grid2" }, [field("Category", ocSel), field("Amount (Rs.)", oaIn)]),
+              field("Note", onIn),
+              el("button", {
+                className: "btn btn-indigo",
+                text: "Save Expense",
+                onClick: function () {
+                  state.officeExp.unshift({ date: todayStr(), cat: ocSel.value, note: onIn.value.trim() || ocSel.value, amt: isOwner ? (Number(oaIn.value) || 0) : 0 });
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+            state.officeExp.forEach(function (o, idx) {
+              var ch = [el("strong", { text: "[" + o.date + "] " + o.cat + " - " + o.note + (isOwner ? " — " + money(o.amt) : "") })];
+              if (isOwner) {
+                ch.push(el("button", {
+                  className: "btn btn-red",
+                  style: { float: "right" },
+                  text: "Delete",
+                  onClick: function () { state.officeExp.splice(idx, 1); saveState(); render(); }
+                }));
+              }
+              oCard.appendChild(el("div", { className: "box" }, ch));
+            });
+            content.appendChild(oCard);
+          } else if (state.tab === "vasthu") {
+            var vGrid = el("div", { className: "grid3", style: { marginTop: "10px" } });
+            state.vasthu.forEach(function (v) {
+              vGrid.appendChild(el("div", { className: "vasthu-card" }, [
+                el("div", { style: { fontSize: "11px", fontWeight: "bold", color: "#4f46e5" }, text: v.month }),
+                el("strong", { text: v.date + " (" + v.day + ")" }),
+                el("div", { style: { fontSize: "12px", marginTop: "4px" }, text: v.time }),
+                el("div", { style: { fontWeight: "bold", marginTop: "4px" }, text: v.title }),
+                el("div", { style: { fontSize: "12px", color: "#475569", marginTop: "3px" }, text: v.note || "" })
+              ]));
+            });
+            content.appendChild(el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "தமிழ் வாஸ்து & முகூர்த்த நாட்கள்" }),
+              vGrid
+            ]));
+          } else if (state.tab === "ai_hub") {
+            var sitePick = el("select", null, state.sites.map(function (sp) { return el("option", { value: sp.id, text: sp.name }); }));
+            var promptIn = el("input", { placeholder: "Enter note or focus" });
+            var aiBox = el("div", {
+              className: "box",
+              style: { display: state.aiNoteOutput ? "block" : "none" },
+              text: state.aiNoteOutput || ""
+            });
+            content.appendChild(el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "AI Assistant" }),
+              field("Select Project", sitePick),
+              field("Note / Prompt", promptIn),
+              el("div", { className: "actions" }, [
+                el("button", {
+                  className: "btn btn-indigo",
+                  text: "Generate Note",
+                  onClick: function () {
+                    var chosen = state.sites.find(function (x) { return x.id === sitePick.value; }) || state.sites[0];
+                    state.aiNoteOutput = (chosen ? chosen.name + " | Client: " + chosen.client + " | " : "") + (promptIn.value.trim() || "Site inspection & progress update");
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-green",
+                  text: "Save to DPR",
+                  onClick: function () {
+                    var chosen = state.sites.find(function (x) { return x.id === sitePick.value; }) || state.sites[0];
+                    if (!chosen) return;
+                    chosen.dpr.unshift({ date: todayStr(), work: promptIn.value.trim() || "AI progress note", by: u.name, photo: "" });
+                    state.msg = "Added to DPR";
+                    saveState();
+                    render();
+                  }
+                })
+              ]),
+              aiBox
+            ]));
+          } else if (state.tab === "shortcut") {
+            var urlIn = el("input", { value: state.shareUrl || "", placeholder: "https://your-domain/app" });
+            var fwdIn = el("input", { value: state.forwardPhone || "", placeholder: "10-digit mobile number" });
+            content.appendChild(el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Mobile Shortcut & WhatsApp Share" }),
+              field("Hosted App URL", urlIn),
+              field("WhatsApp Mobile Number", fwdIn),
+              el("div", { className: "actions" }, [
+                el("button", {
+                  className: "btn btn-indigo",
+                  text: "Save Details",
+                  onClick: function () {
+                    state.shareUrl = urlIn.value.trim();
+                    state.forwardPhone = normPhone(fwdIn.value);
+                    state.msg = "Saved";
+                    saveState();
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-green",
+                  text: "Open WhatsApp",
+                  onClick: function () {
+                    var link = (urlIn.value.trim() || state.shareUrl || window.location.href || "");
+                    var txt = state.company + "\n" + link;
+                    var num = intlPhone(fwdIn.value || state.forwardPhone);
+                    var wa = num ? ("https://wa.me/" + num + "?text=" + encodeURIComponent(txt)) : ("https://wa.me/?text=" + encodeURIComponent(txt));
+                    window.open(wa, "_blank", "noopener");
+                  }
+                })
+              ])
+            ]));
+          } else if (state.tab === "access" && isOwner) {
+            var coIn = el("input", { value: state.company });
+            var plIn = el("input", { value: state.place });
+            var syIn = el("input", { value: state.syncUrl || "", placeholder: "https://your-sync-endpoint" });
+            var lgIn = el("input", { type: "file", accept: "image/*" });
+            lgIn.addEventListener("change", function () {
+              var f = lgIn.files && lgIn.files[0];
+              if (!f) return;
+              var fr = new FileReader();
+              fr.onload = function () { state.logo = String(fr.result || ""); saveState(); render(); };
+              fr.readAsDataURL(f);
+            });
+
+            var accCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Owner Settings & Online Sync" }),
+              el("div", { className: "grid2" }, [field("Company Name", coIn), field("Location", plIn)]),
+              field("Online Sync Endpoint URL", syIn),
+              field("Company Logo", lgIn),
+              el("div", { className: "actions" }, [
+                el("button", {
+                  className: "btn btn-indigo",
+                  text: "Save Settings",
+                  onClick: function () {
+                    state.company = coIn.value.trim() || state.company;
+                    state.place = plIn.value.trim() || state.place;
+                    state.syncUrl = syIn.value.trim();
+                    state.msg = "Settings saved";
+                    saveState();
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-green",
+                  text: "Sync Now",
+                  onClick: function () { syncOnline(true); }
+                })
+              ])
+            ]);
+
+            var uNm = el("input", { placeholder: "User name" });
+            var uRl = el("select", null, ["Site Engineer", "Office / Purchase", "MD / Owner"].map(function (r) { return el("option", { value: r, text: r }); }));
+            var uPh = el("input", { placeholder: "10-digit mobile" });
+            var uPn = el("input", { placeholder: "PIN" });
+            var uCard = el("div", { className: "card" }, [
+              el("h4", { style: { marginTop: "0" }, text: "Add Team User" }),
+              el("div", { className: "grid2" }, [field("Name", uNm), field("Role", uRl), field("Mobile", uPh), field("PIN", uPn)]),
+              el("button", {
+                className: "btn btn-green",
+                text: "+ Add User",
+                onClick: function () {
+                  var ph = normPhone(uPh.value);
+                  var pn = uPn.value.trim();
+                  if (!uNm.value.trim() || !ph || !pn) return;
+                  state.users.push({ id: "u_" + Date.now(), name: uNm.value.trim(), role: uRl.value, phone: ph, pin: pn });
+                  state.msg = "User added";
+                  saveState();
+                  render();
+                }
+              })
+            ]);
+
+            state.users.forEach(function (usr, idx) {
+              var ch = [el("strong", { text: usr.name + " (" + usr.role + ") — Mobile: " + usr.phone + " | PIN: " + usr.pin })];
+              if (usr.id !== "u1") {
+                ch.push(el("button", {
+                  className: "btn 
