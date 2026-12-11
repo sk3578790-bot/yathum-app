@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V64.5 Fixed</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Full Pro App V64.5</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -13,7 +13,6 @@
     label { display: block; font-size: 12px; font-weight: bold; color: #1e293b; margin-top: 4px; }
     .container { max-width: 1200px; margin: 0 auto; padding: 10px; }
 
-    /* Hero Banner */
     .hero-banner {
       background: linear-gradient(115deg, #ffffff 0%, #f1f5f9 42%, #dbeafe 72%, #bfdbfe 100%);
       border-radius: 14px;
@@ -36,7 +35,6 @@
     .live-pill { background: #0f294a; color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: bold; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #38bdf8; }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
 
-    /* 4 Top KPI Cards */
     .kpi-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .kpi-card { border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: transform 0.12s ease; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
     .kpi-card:hover { transform: translateY(-2px); }
@@ -53,7 +51,6 @@
     .kpi-num { font-size: 19px; font-weight: 900; margin-top: 2px; }
     .kpi-sub { font-size: 11px; font-weight: bold; margin-top: 2px; }
 
-    /* Section Bars */
     .sec-bar {
       background: linear-gradient(90deg, #0b2447 0%, #19376d 100%);
       color: #fff;
@@ -77,7 +74,6 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
 
-    /* Site Progress Cards Grid */
     .site-cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .site-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; }
     .site-card:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.16); transform: translateY(-2px); }
@@ -96,7 +92,6 @@
     .prog-fill-amber { height: 100%; background: #d97706; border-radius: 999px; }
     .site-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 13px; font-weight: 900; }
 
-    /* Quick Access 6 Tiles */
     .qa-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
     .qa-tile { border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; border: 1px solid #cbd5e1; transition: transform 0.12s ease; }
     .qa-tile:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
@@ -109,7 +104,6 @@
     .qa-emoji { font-size: 24px; display: block; margin-bottom: 5px; }
     .qa-label { font-size: 12px; font-weight: 900; line-height: 1.2; }
 
-    /* Bottom Split */
     .bottom-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-bottom: 12px; }
     .mini-photos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .mini-photo-box { border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; cursor: pointer; background: #f8fafc; }
@@ -118,7 +112,6 @@
     .alert-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 7px; font-size: 12px; cursor: pointer; }
     .alert-row:hover { background: #eef2ff; border-color: #93c5fd; }
 
-    .completed-archive-card { background: #f0fdf4; border: 1px solid #86efac; border-left: 5px solid #16a34a; border-radius: 10px; padding: 11px; margin-top: 8px; }
     .stock-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
     .stock-table th, .stock-table td { border: 1px solid #cbd5e1; padding: 8px 9px; text-align: left; }
     .stock-table th { background: #f1f5f9; font-weight: 900; color: #0f2544; }
@@ -142,26 +135,15 @@
     .folder-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .ftab { padding: 8px 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 12px; font-weight: bold; cursor: pointer; }
     .ftab.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-    .ftab.weekly-ftab { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
-    .ftab.weekly-ftab.active { background: #d97706; color: #fff; }
-    .ftab.elev-ftab { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
-    .ftab.elev-ftab.active { background: #0284c7; color: #fff; }
-
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 8px; }
-    .folder-card { background: #fffbeb; border: 1px solid #fcd34d; border-left: 5px solid #d97706; border-radius: 8px; padding: 11px; margin-top: 8px; }
-    .elev-card { background: #f0f9ff; border: 1px solid #7dd3fc; border-left: 5px solid #0284c7; border-radius: 8px; padding: 11px; margin-top: 8px; }
-    .contractor-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 5px solid #1d4ed8; border-radius: 10px; padding: 12px; margin-top: 10px; }
-    .calc-strip { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: bold; color: #1e3a8a; margin-bottom: 10px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .btn { padding: 7px 12px; border: none; border-radius: 7px; font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-blue { background: #1d4ed8; color: #fff; }
     .btn-green { background: #15803d; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
-    .btn-sky { background: #0284c7; color: #fff; }
     .btn-purple { background: #7e22ce; color: #fff; }
     .btn-red { background: #dc2626; color: #fff; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
@@ -169,25 +151,19 @@
     .pill-ok { background: #dcfce7; color: #166534; }
     .pill-warn { background: #fef3c7; color: #92400e; }
     .pill-red { background: #fee2e2; color: #991b1b; }
-    .pill-sky { background: #e0f2fe; color: #075985; }
     .banner-ok { background: #dcfce7; color: #166534; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 10px; border: 1px solid #86efac; }
     .banner-info { background: #eff6ff; color: #1e3a8a; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 10px; border: 1px solid #93c5fd; }
     .thumb-img { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 6px; display: block; border: 1px solid #cbd5e1; object-fit: cover; }
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.78); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 14px; }
     .modal-box { background: #fff; border-radius: 12px; max-width: 720px; width: 100%; padding: 16px; max-height: 90vh; overflow-y: auto; }
-    .chk-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #1e293b; cursor: pointer; background: #f1f5f9; padding: 5px 9px; border-radius: 7px; border: 1px solid #cbd5e1; }
-    .chk-inline input { width: auto; margin: 0; }
-    .install-bar { background: linear-gradient(90deg, #0f2544, #1e3a8a); color: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border: 1px solid #60a5fa; }
-    .power-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
-    .power-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #1d4ed8; border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
 
     @media (max-width: 900px) {
-      .kpi-grid4, .site-cards-grid, .grid5 { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid4, .site-cards-grid, .grid4 { grid-template-columns: repeat(2, 1fr); }
       .qa-grid { grid-template-columns: repeat(3, 1fr); }
       .bottom-split { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
-      .kpi-grid4, .site-cards-grid, .grid2, .grid3, .grid4, .grid5 { grid-template-columns: 1fr; }
+      .kpi-grid4, .site-cards-grid, .grid2, .grid3, .grid4 { grid-template-columns: 1fr; }
       .qa-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
@@ -198,25 +174,9 @@
   <script>
     (function () {
       var STORAGE_KEY = "yathum_live_data_v1";
-      var CODE_VERSION = "V64.5-Fixed";
-      var CLOUD_CFG_KEY = "yathum_cloud_sync_config_v1";
+      var CODE_VERSION = "V64.5-Full";
       var IDB_DB_NAME = "YathumOfflineMediaDB_v1";
       var IDB_STORE = "app_state_store";
-      var DEVICE_BIND_KEY = "yathum_device_binding_v1";
-      var LOCK_SESSION_KEY = "yathum_locked_user_v1";
-      var VERIFIED_LINK_KEY = "yathum_verified_link_v1";
-
-      var DEFAULT_CLOUD_CONFIG = {
-        enabled: true,
-        mode: "both",
-        firebaseUrl: "",
-        sheetsUrl: "",
-        endpointUrl: "",
-        projectKey: "yathum_engineering_live",
-        hideCloudFromTeam: true,
-        lastSyncedAt: "",
-        lastSyncStatus: "Cloud Sync Pipeline Ready"
-      };
 
       function todayStr() {
         var d = new Date();
@@ -229,16 +189,6 @@
 
       function money(n) {
         return "₹ " + (Number(n) || 0).toLocaleString("en-IN");
-      }
-
-      function digits(s) {
-        return String(s || "").replace(/[^0-9]/g, "");
-      }
-
-      function intlPhone(s) {
-        var d = digits(s);
-        if (!d) return "";
-        return d.length === 10 ? "91" + d : d;
       }
 
       function svgBuilding(color1, color2, label) {
@@ -277,53 +227,25 @@
         if (!Array.isArray(s.labours)) s.labours = [];
         if (!Array.isArray(s.dpr)) s.dpr = [];
         if (!Array.isArray(s.weeklyReports)) s.weeklyReports = [];
-        if (!Array.isArray(s.permanentVault)) s.permanentVault = [];
-        if (!Array.isArray(s.continuousLedger)) s.continuousLedger = [];
-        if (!Array.isArray(s.ownerNotifications)) s.ownerNotifications = [];
-        if (!Array.isArray(s.postCompletionWorks)) s.postCompletionWorks = [];
-        if (typeof s.clientAdditionalWork !== "number") s.clientAdditionalWork = Number(s.clientAdditionalWork) || 0;
-        if (typeof s.clientAdditionalDesc !== "string") s.clientAdditionalDesc = s.clientAdditionalDesc || "";
         if (typeof s.completed !== "boolean") s.completed = false;
-        if (typeof s.completedDate !== "string") s.completedDate = "";
         if (!s.structural || typeof s.structural !== "object") {
           s.structural = {
             steelRatePerKg: 68,
             cementRatePerBag: 390,
             sandRatePerCft: 65,
             jellyRatePerCft: 48,
-            concreteGrade: "M20 (1:1.5:3)",
             footingCount: 12,
             footingLengthFt: 4,
             footingWidthFt: 4,
             footingDepthFt: 1.5,
             footingBarDia: 12,
             footingSpacingIn: 6,
-            plinthLengthFt: 185,
-            plinthWidthIn: 9,
-            plinthDepthIn: 12,
-            plinthMainBars: 4,
-            plinthMainDia: 12,
-            plinthRingDia: 8,
-            plinthRingSpacingIn: 6,
-            roofBeamLengthFt: 195,
-            roofBeamWidthIn: 9,
-            roofBeamDepthIn: 15,
-            roofBeamMainBars: 5,
-            roofBeamMainDia: 12,
-            roofBeamRingDia: 8,
-            roofBeamRingSpacingIn: 6,
             slabAreaSqft: 1277,
             slabThicknessIn: 5,
             slabBarDia: 10,
-            slabSpacingIn: 6,
-            pillars: [
-              { id: "p_a", code: "Pillar A", nos: 4, widthIn: 9, depthIn: 15, heightFt: 14, mainBars1: 4, mainDia1: 16, mainBars2: 2, mainDia2: 12, ringDia: 8, ringSpacingIn: 6, note: "Corner & Main Load Pillars" },
-              { id: "p_b", code: "Pillar B", nos: 4, widthIn: 9, depthIn: 12, heightFt: 14, mainBars1: 6, mainDia1: 12, mainBars2: 0, mainDia2: 12, ringDia: 8, ringSpacingIn: 6, note: "Intermediate Hall / Wall Pillars" },
-              { id: "p_c", code: "Pillar C", nos: 4, widthIn: 9, depthIn: 9, heightFt: 12, mainBars1: 4, mainDia1: 12, mainBars2: 0, mainDia2: 10, ringDia: 8, ringSpacingIn: 7, note: "Portico & Parapet Support Pillars" }
-            ]
+            slabSpacingIn: 6
           };
         }
-        if (!Array.isArray(s.structural.pillars)) s.structural.pillars = [];
         return s;
       }
 
@@ -335,63 +257,27 @@
         var finalTotal = baseAmt + addWorkAmt;
         var paidAmt = Number(lb.paidAmt) || 0;
         var pendingAmt = Math.max(0, finalTotal - paidAmt);
-        return {
-          baseAmt: baseAmt,
-          addWorkAmt: addWorkAmt,
-          finalTotal: finalTotal,
-          paidAmt: paidAmt,
-          pendingAmt: pendingAmt
-        };
+        return { baseAmt: baseAmt, addWorkAmt: addWorkAmt, finalTotal: finalTotal, paidAmt: paidAmt, pendingAmt: pendingAmt };
       }
 
       var state = {
         role: "owner",
         view: "dashboard",
-        restrictedTab: "photo_upload",
         activeSiteId: "s1",
         siteFolder: "overview",
         previewPhoto: null,
-        msg: "Fixed Syntax & Initialization Error — App Ready!",
+        msg: "V64.5 Full Version Loaded — Ready!",
         company: "YATHUM ENGINEERING AND CONSTRUCTIONS",
         ownerName: "Sathish Kumar",
         tagline: "Build Dreams... Together...",
         place: "Devakottai, Tamil Nadu",
         logo: svgLogo(),
-        excessExpenseThreshold: 150000,
-        ownerMobileLookup: "",
-        projectSearchQuery: "",
-        customAlertDraft: "",
         accessUsers: [
-          {
-            id: "u_owner",
-            name: "Sathish Kumar (Owner)",
-            phone: "9842100001",
-            role: "owner",
-            powers: { fullOwner: true, photoUpload: true, attendance: true, siteWork: true, materialStock: true, paymentView: true }
-          },
-          {
-            id: "u_eng1",
-            name: "Sivalingam (Site Engineer)",
-            phone: "9842200101",
-            role: "engineer",
-            powers: { fullOwner: false, photoUpload: true, attendance: true, siteWork: true, materialStock: true, paymentView: false }
-          },
-          {
-            id: "u_eng2",
-            name: "Yadhav (Site Engineer)",
-            phone: "9842200102",
-            role: "engineer",
-            powers: { fullOwner: false, photoUpload: true, attendance: true, siteWork: true, materialStock: true, paymentView: false }
-          },
-          {
-            id: "u_lab1",
-            name: "Mason & Plastering Team",
-            phone: "9842200103",
-            role: "labour",
-            powers: { fullOwner: false, photoUpload: true, attendance: true, siteWork: true, materialStock: false, paymentView: true }
-          }
+          { id: "u_owner", name: "Sathish Kumar (Owner)", phone: "9842100001", role: "owner", powers: { fullOwner: true } },
+          { id: "u_eng1", name: "Sivalingam (Site Engineer)", phone: "9842200101", role: "engineer", powers: { photoUpload: true, attendance: true, siteWork: true, materialStock: true, paymentView: false } },
+          { id: "u_eng2", name: "Yadhav (Site Engineer)", phone: "9842200102", role: "engineer", powers: { photoUpload: true, attendance: true, siteWork: true, materialStock: true, paymentView: false } },
+          { id: "u_lab1", name: "Mason & Plastering Team", phone: "9842200103", role: "labour", powers: { photoUpload: true, attendance: true, siteWork: true, materialStock: false, paymentView: true } }
         ],
-        activePhone: "",
         sites: [
           normalizeSiteData({
             id: "s1",
@@ -402,30 +288,14 @@
             clientPhone: "9842111222",
             status: "Profit",
             completed: false,
-            completedDate: "",
             progress: 90,
             contract: 3300000,
             coverPhoto: svgBuilding("#1e3a8a", "#60a5fa", "Devakottai Site — 90% Ongoing"),
-            elevations: [
-              { id: "e1", name: "Front Elevation — Dual-Tone & Portico", style: "Modern + Chettinad Portico", colorTone: "Warm Cream & Terracotta Accent", notes: "Right-side portico & passage; left-side staircase; wooden windows.", photo: svgBuilding("#1e3a8a", "#38bdf8", "Devakottai Front Elevation v2") }
-            ],
-            receipts: [
-              { date: "2026-11-15", amt: 650000, note: "Advance & Foundation" },
-              { date: "2026-12-08", amt: 450000, note: "Roof & Finishing Stage" }
-            ],
-            materials: [
-              { date: "2026-12-09", item: "Cement", qty: "50 Bags", supplier: "Royal Traders", amt: 19500, lowStock: true, stockStatus: "Low Stock (50 Bags left)" },
-              { date: "2026-12-05", item: "Steel 12mm", qty: "1.5 Tons", supplier: "Sri Steel Agency", amt: 88500, lowStock: false, stockStatus: "Available (1.5 Tons)" }
-            ],
-            labours: [
-              { id: "lb_s1_1", date: "2026-12-10", team: "Mason & Plastering Team", phone: "9842200101", mason: 3, helper: 2, sithalu: 2, sqft: 1277, ratePerSqft: 210, totalAmt: 268170, addWorkDesc: "Parapet wall coping & concrete planter slab", addWorkAmt: 11830, paidAmt: 230000, allowSelfView: true, work: "Plastering, Parapet Wall & Planter" }
-            ],
-            dpr: [
-              { date: "2026-12-10", category: "Painting & Exterior", team: "Painter & Exterior Dual-Tone Team", work: "Exterior Dual-Tone Painting & Portico Finishing", by: "Sivalingam", mason: 2, helper: 2, sithalu: 1, cost: 3950, photo: svgBuilding("#1e3a8a", "#38bdf8", "Devakottai — Front Elevation Progress") }
-            ],
-            weeklyReports: [
-              { week: "Week 1 (Dec 01 - Dec 07, 2026)", summary: "Plastering & Tiling completed.", labourSpent: 68500, materialSpent: 94000, clientReceived: 250000, status: "Verified" }
-            ]
+            receipts: [{ date: "2026-12-08", amt: 1100000, note: "Client Receipts" }],
+            materials: [{ date: "2026-12-09", item: "Cement", qty: "50 Bags", supplier: "Royal Traders", amt: 19500, lowStock: true }],
+            labours: [{ id: "lb1", date: "2026-12-10", team: "Mason & Plastering Team", phone: "9842200103", mason: 3, helper: 2, sithalu: 2, sqft: 1277, ratePerSqft: 210, totalAmt: 268170, addWorkAmt: 11830, paidAmt: 230000, work: "Plastering & Finishing" }],
+            dpr: [{ date: "2026-12-10", category: "Painting & Exterior", team: "Painter Team", work: "Exterior Dual-Tone Painting", by: "Sivalingam", mason: 2, helper: 2, sithalu: 1, cost: 3950, photo: svgBuilding("#1e3a8a", "#38bdf8", "Devakottai Progress") }],
+            weeklyReports: [{ week: "Week 1 (Dec 01 - Dec 07, 2026)", summary: "Plastering & Tiling completed.", labourSpent: 68500, materialSpent: 94000, clientReceived: 250000, status: "Verified" }]
           })
         ]
       };
@@ -437,6 +307,7 @@
           var p = JSON.parse(raw);
           if (p && Array.isArray(p.sites) && p.sites.length) {
             state.sites = p.sites.map(normalizeSiteData);
+            state.activeSiteId = state.sites[0].id;
             if (p.company) state.company = p.company;
             if (p.ownerName) state.ownerName = p.ownerName;
             if (p.tagline) state.tagline = p.tagline;
@@ -446,121 +317,6 @@
           }
         } catch (e) {}
       })();
-
-      function getCloudConfig() {
-        try {
-          var raw = localStorage.getItem(CLOUD_CFG_KEY);
-          var parsed = raw ? JSON.parse(raw) : {};
-          return Object.assign({}, DEFAULT_CLOUD_CONFIG, parsed);
-        } catch (e) {
-          return Object.assign({}, DEFAULT_CLOUD_CONFIG);
-        }
-      }
-
-      function saveCloudConfig(cfg) {
-        try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
-      }
-
-      function saveToIndexedDbBackup(payloadObj) {
-        try {
-          if (typeof indexedDB === "undefined") return;
-          var req = indexedDB.open(IDB_DB_NAME, 1);
-          req.onupgradeneeded = function (ev) {
-            var db = ev.target.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-          };
-          req.onsuccess = function (ev) {
-            try {
-              var tx = ev.target.result.transaction(IDB_STORE, "readwrite");
-              tx.objectStore(IDB_STORE).put(payloadObj, "latest_state");
-            } catch (e2) {}
-          };
-        } catch (e) {}
-      }
-
-      function restoreFromIndexedDbIfNeeded() {
-        try {
-          if (typeof indexedDB === "undefined") return;
-          var req = indexedDB.open(IDB_DB_NAME, 1);
-          req.onupgradeneeded = function (ev) {
-            var db = ev.target.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-          };
-          req.onsuccess = function (ev) {
-            try {
-              var tx = ev.target.result.transaction(IDB_STORE, "readonly");
-              var getReq = tx.objectStore(IDB_STORE).get("latest_state");
-              getReq.onsuccess = function () {
-                var p = getReq.result;
-                if (p && Array.isArray(p.sites) && p.sites.length && !localStorage.getItem(STORAGE_KEY)) {
-                  state.sites = p.sites.map(normalizeSiteData);
-                  saveState();
-                  render();
-                }
-              };
-            } catch (e2) {}
-          };
-        } catch (e) {}
-      }
-
-      function resolveFirebaseUrl(cfg) {
-        var rawFb = String(cfg.firebaseUrl || "").trim().replace(/\/+$/, "");
-        if (!rawFb) return "";
-        var keySafe = encodeURIComponent(cfg.projectKey || "yathum_engineering_live");
-        return rawFb.indexOf(".json") !== -1 ? rawFb : (rawFb + "/" + keySafe + ".json");
-      }
-
-      function resolveSheetsUrl(cfg) {
-        return String(cfg.sheetsUrl || "").trim();
-      }
-
-      function pushStateToCloud(payloadObj) {
-        var cfg = getCloudConfig();
-        if (!cfg.enabled) return;
-        var fbUrl = resolveFirebaseUrl(cfg);
-        var shUrl = resolveSheetsUrl(cfg);
-        if (fbUrl) {
-          fetch(fbUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payloadObj) }).catch(function () {});
-        }
-        if (shUrl) {
-          fetch(shUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectKey: cfg.projectKey, syncedAt: new Date().toISOString(), data: payloadObj }) }).catch(function () {});
-        }
-      }
-
-      function pullStateFromCloud(forceRender) {
-        var fbUrl = resolveFirebaseUrl(getCloudConfig());
-        if (!fbUrl) return;
-        fetch(fbUrl).then(function (r) { return r.json(); }).then(function (p) {
-          if (p && Array.isArray(p.sites) && p.sites.length) {
-            state.sites = p.sites.map(normalizeSiteData);
-            if (forceRender) render();
-          }
-        }).catch(function () {});
-      }
-
-      function isVideoMedia(srcStr, flag) {
-        if (flag) return true;
-        return /^data:video\//i.test(String(srcStr || "")) || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(String(srcStr || ""));
-      }
-
-      function recordPermanentMedia(siteObj, mediaSrc, labelTxt, byTxt, isVideo) {
-        if (!siteObj || !mediaSrc) return;
-        normalizeSiteData(siteObj);
-        var exists = siteObj.permanentVault.some(function (item) {
-          return item && item.src === mediaSrc && item.label === labelTxt && item.date === todayStr();
-        });
-        if (!exists) {
-          siteObj.permanentVault.unshift({
-            id: "vault_" + Date.now(),
-            date: todayStr(),
-            time: nowTimeStr(),
-            label: labelTxt || "Site Media",
-            by: byTxt || state.ownerName,
-            src: mediaSrc,
-            isVideo: !!isVideo
-          });
-        }
-      }
 
       function saveState() {
         try {
@@ -573,9 +329,20 @@
             logo: state.logo,
             sites: state.sites
           };
-          saveToIndexedDbBackup(payload);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
-          pushStateToCloud(payload);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          if (typeof indexedDB !== "undefined") {
+            var req = indexedDB.open(IDB_DB_NAME, 1);
+            req.onupgradeneeded = function (ev) {
+              var db = ev.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+            };
+            req.onsuccess = function (ev) {
+              try {
+                var tx = ev.target.result.transaction(IDB_STORE, "readwrite");
+                tx.objectStore(IDB_STORE).put(payload, "latest_state");
+              } catch (e2) {}
+            };
+          }
         } catch (e) {}
       }
 
@@ -591,14 +358,7 @@
         });
         var totalSpent = matSpent + labPaid;
         var net = received - totalSpent;
-        var clientExtra = Number(s.clientAdditionalWork) || 0;
-        var clientPayableTotal = (Number(s.contract) || 0) + clientExtra;
-        var clientDue = Math.max(0, clientPayableTotal - received);
-        return {
-          received: received, matSpent: matSpent, labTotal: labTotal, labPaid: labPaid,
-          labPending: labPending, totalSpent: totalSpent, net: net,
-          clientExtra: clientExtra, clientPayableTotal: clientPayableTotal, clientDue: clientDue
-        };
+        return { received: received, matSpent: matSpent, labTotal: labTotal, labPaid: labPaid, labPending: labPending, totalSpent: totalSpent, net: net };
       }
 
       function getOngoingSites() { return state.sites.filter(function (s) { return !s.completed; }); }
@@ -618,21 +378,26 @@
           else totalLoss += Math.abs(f.net);
         });
         return {
-          activeCount: ongoing.length, completedCount: getCompletedSites().length,
-          totalProfit: totalProfit, totalLoss: totalLoss, netProfit: totalProfit - totalLoss,
-          totalReceived: totalReceived, totalSpent: totalSpent,
-          totalLabTotal: totalLabTotal, totalLabPaid: totalLabPaid, totalLabPending: totalLabPending
+          activeCount: ongoing.length,
+          completedCount: getCompletedSites().length,
+          totalProfit: totalProfit,
+          totalLoss: totalLoss,
+          netProfit: totalProfit - totalLoss,
+          totalReceived: totalReceived,
+          totalSpent: totalSpent,
+          totalLabTotal: totalLabTotal,
+          totalLabPaid: totalLabPaid,
+          totalLabPending: totalLabPending
         };
       }
 
-      function collectPhotosByCompleted(isCompletedFilter) {
+      function collectPhotos() {
         var list = [];
         state.sites.forEach(function (s) {
-          if (!!s.completed !== !!isCompletedFilter) return;
           (s.dpr || []).forEach(function (d) {
-            if (d.photo) list.push({ siteId: s.id, siteTitle: s.title, date: d.date, work: d.work, by: d.by, photo: d.photo, isVideo: d.isVideo });
+            if (d.photo) list.push({ siteId: s.id, siteTitle: s.title, date: d.date, work: d.work, by: d.by, photo: d.photo });
           });
-          if (s.coverPhoto) list.push({ siteId: s.id, siteTitle: s.title, date: s.completedDate || todayStr(), work: s.fullName, by: s.title, photo: s.coverPhoto, isVideo: false });
+          if (s.coverPhoto) list.push({ siteId: s.id, siteTitle: s.title, date: todayStr(), work: s.fullName, by: s.title, photo: s.coverPhoto });
         });
         return list;
       }
@@ -641,10 +406,10 @@
         var alerts = [];
         getOngoingSites().forEach(function (s) {
           if (s.receipts && s.receipts.length) {
-            alerts.push({ icon: "✅", text: "Payment Received – " + money(s.receipts[0].amt) + " (" + s.title + ")", time: s.receipts[0].date });
+            alerts.push({ icon: "✅", text: "Payment Received – " + money(s.receipts[0].amt) + " (" + s.title + ")", time: s.receipts[0].date, siteId: s.id, folder: "receipts" });
           }
           (s.materials || []).forEach(function (m) {
-            if (m.lowStock) alerts.push({ icon: "⚠️", text: "Low Stock – " + m.item + " (" + m.qty + ")", time: m.date });
+            if (m.lowStock) alerts.push({ icon: "⚠️", text: "Low Stock – " + m.item + " (" + m.qty + ")", time: m.date, siteId: s.id, folder: "materials" });
           });
         });
         return alerts;
@@ -690,6 +455,10 @@
               el("div", { className: "live-pill" }, [
                 el("span", { className: "live-dot" }),
                 el("span", { text: "Live " + nowTimeStr() })
+              ]),
+              el("div", { className: "actions" }, [
+                el("button", { className: "btn btn-green", text: "+ New Site", onClick: function () { state.view = "new_site"; render(); } }),
+                el("button", { className: "btn btn-amber", text: "⚙ Settings", onClick: function () { state.view = "settings"; render(); } })
               ])
             ])
           ])
@@ -699,11 +468,11 @@
       function renderDashboard(root) {
         var t = calcAllTotals();
         var ongoing = getOngoingSites();
-        var photos = collectPhotosByCompleted(false);
+        var photos = collectPhotos();
         var alerts = collectAlerts();
 
         root.appendChild(el("div", { className: "kpi-grid4" }, [
-          el("div", { className: "kpi-card kpi-blue" }, [
+          el("div", { className: "kpi-card kpi-blue", onClick: function () { state.view = "completed_sites"; render(); } }, [
             el("div", { className: "kpi-ico ico-blue", text: "🏗️" }),
             el("div", null, [
               el("div", { className: "kpi-title", text: "Ongoing Sites" }),
@@ -738,19 +507,22 @@
         ]));
 
         root.appendChild(el("div", { className: "sec-bar" }, [
-          el("span", { text: "📍 Ongoing Sites (" + ongoing.length + ")" })
+          el("span", { text: "📍 Ongoing Sites (" + ongoing.length + ")" }),
+          el("span", { style: { fontSize: "12px" }, text: "Click any site to open folders & BBS" })
         ]));
 
         var grid = el("div", { className: "site-cards-grid" });
         ongoing.forEach(function (s) {
           var f = calcSiteFinance(s);
+          var badgeClass = f.net >= 0 ? "status-badge st-profit" : "status-badge st-loss";
+          var badgeText = f.net >= 0 ? "Profit" : "Loss";
           grid.appendChild(el("div", {
             className: "site-card",
-            onClick: function () { state.activeSiteId = s.id; state.view = "site_detail"; render(); }
+            onClick: function () { state.activeSiteId = s.id; state.siteFolder = "overview"; state.view = "site_detail"; render(); }
           }, [
             el("div", { className: "site-thumb-wrap" }, [
               el("img", { src: s.coverPhoto, alt: s.title }),
-              el("span", { className: "status-badge st-profit", text: s.status })
+              el("span", { className: badgeClass, text: badgeText })
             ]),
             el("div", { className: "site-card-body" }, [
               el("div", null, [
@@ -769,8 +541,38 @@
         });
         root.appendChild(el("div", { className: "sec-body" }, [grid]));
 
+        root.appendChild(el("div", { className: "sec-bar" }, [el("span", { text: "⚡ Quick Access" })]));
+        root.appendChild(el("div", { className: "sec-body" }, [
+          el("div", { className: "qa-grid" }, [
+            el("div", { className: "qa-tile qa-1", onClick: function () { state.view = "new_site"; render(); } }, [
+              el("span", { className: "qa-emoji", text: "➕" }),
+              el("span", { className: "qa-label", text: "New Site" })
+            ]),
+            el("div", { className: "qa-tile qa-2", onClick: function () { state.view = "site_detail"; state.siteFolder = "dpr"; render(); } }, [
+              el("span", { className: "qa-emoji", text: "📝" }),
+              el("span", { className: "qa-label", text: "Daily DPR" })
+            ]),
+            el("div", { className: "qa-tile qa-3", onClick: function () { state.view = "site_detail"; state.siteFolder = "materials"; render(); } }, [
+              el("span", { className: "qa-emoji", text: "🧱" }),
+              el("span", { className: "qa-label", text: "Materials & Stock" })
+            ]),
+            el("div", { className: "qa-tile qa-4", onClick: function () { state.view = "site_detail"; state.siteFolder = "labours"; render(); } }, [
+              el("span", { className: "qa-emoji", text: "👷" }),
+              el("span", { className: "qa-label", text: "Contractor / Labour" })
+            ]),
+            el("div", { className: "qa-tile qa-5", onClick: function () { state.view = "site_detail"; state.siteFolder = "structural"; render(); } }, [
+              el("span", { className: "qa-emoji", text: "📐" }),
+              el("span", { className: "qa-label", text: "Structural BBS" })
+            ]),
+            el("div", { className: "qa-tile qa-6", onClick: function () { state.view = "mobile_access"; render(); } }, [
+              el("span", { className: "qa-emoji", text: "📱" }),
+              el("span", { className: "qa-label", text: "Mobile Access" })
+            ])
+          ])
+        ]));
+
         var pBox = el("div", { className: "mini-photos-grid" });
-        photos.slice(0, 3).forEach(function (ph) {
+        photos.slice(0, 6).forEach(function (ph) {
           pBox.appendChild(el("div", {
             className: "mini-photo-box",
             onClick: function () { state.previewPhoto = ph; render(); }
@@ -781,7 +583,10 @@
         });
 
         var aBox = el("div", null, alerts.map(function (al) {
-          return el("div", { className: "alert-row" }, [
+          return el("div", {
+            className: "alert-row",
+            onClick: function () { state.activeSiteId = al.siteId; state.siteFolder = al.folder; state.view = "site_detail"; render(); }
+          }, [
             el("span", { text: al.icon + " " + al.text }),
             el("span", { className: "pill", text: al.time })
           ]);
@@ -790,36 +595,390 @@
         root.appendChild(el("div", { className: "bottom-split" }, [
           el("div", null, [
             el("div", { className: "sec-bar" }, [el("span", { text: "📷 Site Photos (" + photos.length + ")" })]),
-            el("div", { className: "sec-body" }, [pBox])
+            el("div", { className: "sec-body" }, [pBox.childNodes.length ? pBox : el("div", { className: "box", text: "No photos" })])
           ]),
           el("div", null, [
             el("div", { className: "sec-bar" }, [el("span", { text: "🔔 Alerts (" + alerts.length + ")" })]),
             el("div", { className: "sec-body" }, [aBox.childNodes.length ? aBox : el("div", { className: "box", text: "No alerts" })])
           ])
         ]));
+
+        var matRows = [];
+        ongoing.forEach(function (s) {
+          (s.materials || []).forEach(function (m) {
+            matRows.push(el("tr", null, [
+              el("td", { text: s.title }),
+              el("td", { text: m.item }),
+              el("td", { text: m.qty }),
+              el("td", { text: money(m.amt) }),
+              el("td", null, [el("span", { className: m.lowStock ? "pill pill-red" : "pill pill-ok", text: m.lowStock ? "Low Stock" : "Available" })])
+            ]));
+          });
+        });
+        root.appendChild(el("div", { className: "sec-bar" }, [el("span", { text: "📦 Material Stock Summary" })]));
+        root.appendChild(el("div", { className: "sec-body" }, [
+          el("table", { className: "stock-table" }, [
+            el("thead", null, [el("tr", null, [
+              el("th", { text: "Site" }),
+              el("th", { text: "Item" }),
+              el("th", { text: "Qty" }),
+              el("th", { text: "Amount" }),
+              el("th", { text: "Status" })
+            ])]),
+            el("tbody", null, matRows.length ? matRows : [el("tr", null, [el("td", { colspan: "5", text: "No material entries" })])])
+          ])
+        ]));
       }
 
       function renderSiteDetail(root) {
         var s = state.sites.find(function (x) { return x.id === state.activeSiteId; }) || state.sites[0];
+        normalizeSiteData(s);
         var f = calcSiteFinance(s);
+
         root.appendChild(el("div", { className: "sub-nav-bar" }, [
-          el("strong", { text: "📂 " + s.title + " — " + s.fullName }),
+          el("div", null, [
+            el("strong", { text: "📂 " + s.title + " — " + s.fullName }),
+            el("div", { style: { fontSize: "11px", opacity: 0.9 }, text: "Client: " + (s.client || "-") + " • Progress: " + s.progress + "%" })
+          ]),
           el("button", { className: "btn btn-amber", text: "← Dashboard", onClick: function () { state.view = "dashboard"; render(); } })
         ]));
+
+        var folders = [
+          ["overview", "📊 Overview"],
+          ["receipts", "💵 Client Receipts"],
+          ["materials", "🧱 Materials & Stock"],
+          ["labours", "👷 Contractor / Labour"],
+          ["dpr", "📝 Daily DPR & Photos"],
+          ["structural", "📐 Structural BBS"]
+        ];
+        var tabs = el("div", { className: "folder-tabs" });
+        folders.forEach(function (pair) {
+          tabs.appendChild(el("button", {
+            className: state.siteFolder === pair[0] ? "ftab active" : "ftab",
+            text: pair[1],
+            onClick: function () { state.siteFolder = pair[0]; render(); }
+          }));
+        });
+        root.appendChild(tabs);
+
+        var card = el("div", { className: "card" });
+        card.appendChild(el("div", {
+          className: "banner-info",
+          text: "Contract: " + money(s.contract) + " | Received: " + money(f.received) + " | Spent: " + money(f.totalSpent) + " | Net: " + money(f.net)
+        }));
+
+        if (state.siteFolder === "overview") {
+          var progInp = el("input", { type: "number", min: "0", max: "100", value: String(s.progress) });
+          var updBtn = el("button", {
+            className: "btn btn-blue",
+            text: "Update Progress",
+            onClick: function () {
+              s.progress = Math.max(0, Math.min(100, Number(progInp.value) || 0));
+              saveState();
+              state.msg = "Progress updated to " + s.progress + "%";
+              render();
+            }
+          });
+          card.appendChild(el("div", { className: "grid2" }, [field("Completion % (0 - 100)", progInp)]));
+          card.appendChild(el("div", { className: "actions" }, [updBtn]));
+        }
+
+        if (state.siteFolder === "receipts") {
+          var amtInp = el("input", { type: "number", placeholder: "Amount in ₹" });
+          var noteInp = el("input", { type: "text", placeholder: "Stage / Note" });
+          card.appendChild(el("div", { className: "grid2" }, [field("Receipt Amount (₹)", amtInp), field("Note", noteInp)]));
+          card.appendChild(el("button", {
+            className: "btn btn-green",
+            text: "+ Add Receipt",
+            onClick: function () {
+              var a = Number(amtInp.value) || 0;
+              if (a <= 0) return;
+              s.receipts.unshift({ date: todayStr(), amt: a, note: noteInp.value.trim() || "Client Receipt" });
+              saveState();
+              state.msg = "Receipt added!";
+              render();
+            }
+          }));
+          (s.receipts || []).forEach(function (r) {
+            card.appendChild(el("div", { className: "box", text: r.date + " — " + money(r.amt) + " (" + r.note + ")" }));
+          });
+        }
+
+        if (state.siteFolder === "materials") {
+          var itemInp = el("input", { type: "text", placeholder: "Cement / Steel / Sand" });
+          var qtyInp = el("input", { type: "text", placeholder: "e.g. 50 Bags" });
+          var costInp = el("input", { type: "number", placeholder: "Cost ₹" });
+          var lowChk = el("input", { type: "checkbox", style: { width: "auto" } });
+          card.appendChild(el("div", { className: "grid3" }, [field("Material", itemInp), field("Quantity", qtyInp), field("Amount (₹)", costInp)]));
+          card.appendChild(el("label", null, [lowChk, " Mark as Low Stock Alert"]));
+          card.appendChild(el("button", {
+            className: "btn btn-blue",
+            text: "+ Add Material",
+            onClick: function () {
+              if (!itemInp.value.trim()) return;
+              s.materials.unshift({
+                date: todayStr(),
+                item: itemInp.value.trim(),
+                qty: qtyInp.value.trim() || "-",
+                amt: Number(costInp.value) || 0,
+                lowStock: !!lowChk.checked
+              });
+              saveState();
+              state.msg = "Material saved!";
+              render();
+            }
+          }));
+          (s.materials || []).forEach(function (m) {
+            card.appendChild(el("div", { className: "box", text: m.date + " — " + m.item + " (" + m.qty + ") — " + money(m.amt) + (m.lowStock ? " [LOW STOCK]" : "") }));
+          });
+        }
+
+        if (state.siteFolder === "labours") {
+          var teamInp = el("input", { type: "text", placeholder: "Contractor / Mason Team Name" });
+          var sqftInp = el("input", { type: "number", placeholder: "Sq.Ft" });
+          var rateInp = el("input", { type: "number", placeholder: "Rate / Sq.Ft" });
+          var paidInp = el("input", { type: "number", placeholder: "Paid Amount ₹" });
+          card.appendChild(el("div", { className: "grid4" }, [field("Team", teamInp), field("Sq.Ft", sqftInp), field("Rate / Sq.Ft", rateInp), field("Paid (₹)", paidInp)]));
+          card.appendChild(el("button", {
+            className: "btn btn-purple",
+            text: "+ Add Labour / Contractor Entry",
+            onClick: function () {
+              var sq = Number(sqftInp.value) || 0;
+              var rt = Number(rateInp.value) || 0;
+              var tot = sq * rt;
+              s.labours.unshift({
+                id: "lb_" + Date.now(),
+                date: todayStr(),
+                team: teamInp.value.trim() || "Mason Team",
+                sqft: sq,
+                ratePerSqft: rt,
+                totalAmt: tot,
+                addWorkAmt: 0,
+                paidAmt: Number(paidInp.value) || 0,
+                work: "Contract / Labour Work"
+              });
+              saveState();
+              state.msg = "Labour entry added!";
+              render();
+            }
+          }));
+          (s.labours || []).forEach(function (l) {
+            var lt = calcLabourRowTotals(l);
+            card.appendChild(el("div", { className: "box", text: l.date + " — " + l.team + " | Total: " + money(lt.finalTotal) + " | Paid: " + money(lt.paidAmt) + " | Balance: " + money(lt.pendingAmt) }));
+          });
+        }
+
+        if (state.siteFolder === "dpr") {
+          var workInp = el("input", { type: "text", placeholder: "Work done today" });
+          var fileInp = el("input", { type: "file", accept: "image/*" });
+          var uploadedSrc = "";
+          fileInp.addEventListener("change", function (e) {
+            var fObj = e.target.files && e.target.files[0];
+            if (!fObj) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) { uploadedSrc = ev.target.result; };
+            reader.readAsDataURL(fObj);
+          });
+          card.appendChild(el("div", { className: "grid2" }, [field("Work Description", workInp), field("Upload Site Photo", fileInp)]));
+          card.appendChild(el("button", {
+            className: "btn btn-green",
+            text: "+ Save DPR & Photo",
+            onClick: function () {
+              s.dpr.unshift({
+                date: todayStr(),
+                category: "Site Progress",
+                team: "Site Team",
+                work: workInp.value.trim() || "Daily Site Progress",
+                by: state.ownerName,
+                cost: 0,
+                photo: uploadedSrc || s.coverPhoto
+              });
+              saveState();
+              state.msg = "DPR & Photo saved!";
+              render();
+            }
+          }));
+          (s.dpr || []).forEach(function (d) {
+            card.appendChild(el("div", { className: "box" }, [
+              el("div", { text: d.date + " — " + d.work + " (By " + d.by + ")" }),
+              d.photo ? el("img", { className: "thumb-img", src: d.photo, alt: d.work }) : null
+            ]));
+          });
+        }
+
+        if (state.siteFolder === "structural") {
+          var st = s.structural;
+          var ftCountInp = el("input", { type: "number", value: String(st.footingCount) });
+          var ftLenInp = el("input", { type: "number", step: "0.5", value: String(st.footingLengthFt) });
+          var ftWidInp = el("input", { type: "number", step: "0.5", value: String(st.footingWidthFt) });
+          var steelRateInp = el("input", { type: "number", value: String(st.steelRatePerKg) });
+
+          card.appendChild(el("div", { className: "grid4" }, [
+            field("Footing Nos", ftCountInp),
+            field("Length (ft)", ftLenInp),
+            field("Width (ft)", ftWidInp),
+            field("Steel Rate / Kg (₹)", steelRateInp)
+          ]));
+          card.appendChild(el("button", {
+            className: "btn btn-blue",
+            text: "Calculate & Save BBS",
+            onClick: function () {
+              st.footingCount = Number(ftCountInp.value) || 0;
+              st.footingLengthFt = Number(ftLenInp.value) || 0;
+              st.footingWidthFt = Number(ftWidInp.value) || 0;
+              st.steelRatePerKg = Number(steelRateInp.value) || 68;
+              saveState();
+              state.msg = "Structural BBS updated!";
+              render();
+            }
+          }));
+          var approxSteelKg = Math.round(st.footingCount * st.footingLengthFt * st.footingWidthFt * 9.5);
+          card.appendChild(el("div", { className: "box", text: "Estimated Footing Steel: ~" + approxSteelKg + " Kg | Est. Steel Cost: " + money(approxSteelKg * st.steelRatePerKg) }));
+        }
+
+        root.appendChild(card);
+      }
+
+      function renderNewSite(root) {
+        root.appendChild(el("div", { className: "sub-nav-bar" }, [
+          el("strong", { text: "➕ Add New Construction Site" }),
+          el("button", { className: "btn btn-amber", text: "← Dashboard", onClick: function () { state.view = "dashboard"; render(); } })
+        ]));
+        var titleInp = el("input", { type: "text", placeholder: "e.g. Karaikudi" });
+        var fullInp = el("input", { type: "text", placeholder: "e.g. 1,400 Sq.Ft House - Karaikudi" });
+        var clientInp = el("input", { type: "text", placeholder: "Client Name" });
+        var contractInp = el("input", { type: "number", placeholder: "Contract Value ₹" });
+
         root.appendChild(el("div", { className: "card" }, [
-          el("div", { className: "banner-info", text: "Contract: " + money(s.contract) + " | Received: " + money(f.received) + " | Spent: " + money(f.totalSpent) + " | Net: " + money(f.net) }),
+          el("div", { className: "grid2" }, [
+            field("Short Site Title", titleInp),
+            field("Full Project Name", fullInp),
+            field("Client Name", clientInp),
+            field("Contract Amount (₹)", contractInp)
+          ]),
+          el("button", {
+            className: "btn btn-green",
+            text: "Save New Site",
+            onClick: function () {
+              var tVal = titleInp.value.trim();
+              if (!tVal) return;
+              var newId = "s_" + Date.now();
+              state.sites.push(normalizeSiteData({
+                id: newId,
+                code: "Site " + (state.sites.length + 1),
+                title: tVal,
+                fullName: fullInp.value.trim() || tVal,
+                client: clientInp.value.trim() || "Client",
+                status: "Profit",
+                completed: false,
+                progress: 10,
+                contract: Number(contractInp.value) || 2000000,
+                coverPhoto: svgBuilding("#0f766e", "#2dd4bf", tVal + " — New Site"),
+                receipts: [], materials: [], labours: [], dpr: [], weeklyReports: []
+              }));
+              state.activeSiteId = newId;
+              state.view = "site_detail";
+              saveState();
+              state.msg = "New site '" + tVal + "' added!";
+              render();
+            }
+          })
+        ]));
+      }
+
+      function renderMobileAccess(root) {
+        root.appendChild(el("div", { className: "sub-nav-bar" }, [
+          el("strong", { text: "📱 Mobile Access & Team Permissions" }),
+          el("button", { className: "btn btn-amber", text: "← Dashboard", onClick: function () { state.view = "dashboard"; render(); } })
+        ]));
+        var c = el("div", { className: "card" });
+        (state.accessUsers || []).forEach(function (u) {
+          c.appendChild(el("div", { className: "box", text: u.name + " • Phone: " + u.phone + " • Role: " + u.role }));
+        });
+        root.appendChild(c);
+      }
+
+      function renderSettings(root) {
+        root.appendChild(el("div", { className: "sub-nav-bar" }, [
+          el("strong", { text: "⚙ Company Settings & Backup" }),
+          el("button", { className: "btn btn-amber", text: "← Dashboard", onClick: function () { state.view = "dashboard"; render(); } })
+        ]));
+        var compInp = el("input", { type: "text", value: state.company });
+        var ownerInp = el("input", { type: "text", value: state.ownerName });
+        var placeInp = el("input", { type: "text", value: state.place });
+
+        root.appendChild(el("div", { className: "card" }, [
+          el("div", { className: "grid3" }, [field("Company Name", compInp), field("Owner Name", ownerInp), field("Location", placeInp)]),
           el("div", { className: "actions" }, [
             el("button", {
               className: "btn btn-green",
-              text: "+ Add ₹50,000 Client Receipt",
+              text: "Save Settings",
               onClick: function () {
-                s.receipts.unshift({ date: todayStr(), amt: 50000, note: "Quick Receipt" });
+                state.company = compInp.value.trim() || state.company;
+                state.ownerName = ownerInp.value.trim() || state.ownerName;
+                state.place = placeInp.value.trim() || state.place;
                 saveState();
-                state.msg = "Receipt added & saved!";
+                state.msg = "Settings saved!";
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-blue",
+              text: "Export JSON Backup",
+              onClick: function () {
+                var blob = new Blob([JSON.stringify({ company: state.company, ownerName: state.ownerName, sites: state.sites }, null, 2)], { type: "application/json" });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = "yathum_backup_" + todayStr() + ".json";
+                a.click();
+                URL.revokeObjectURL(url);
+                state.msg = "JSON Backup downloaded!";
                 render();
               }
             })
           ])
+        ]));
+      }
+
+      function renderRoleFooter(root) {
+        var rBtns = el("div", { className: "role-btns" }, [
+          el("button", {
+            className: state.role === "owner" ? "rbtn rbtn-owner active" : "rbtn rbtn-owner",
+            text: "👑 Owner",
+            onClick: function () { state.role = "owner"; render(); }
+          }),
+          el("button", {
+            className: state.role === "engineer" ? "rbtn rbtn-eng active" : "rbtn rbtn-eng",
+            text: "👷 Site Engineer",
+            onClick: function () { state.role = "engineer"; render(); }
+          }),
+          el("button", {
+            className: state.role === "labour" ? "rbtn rbtn-lab active" : "rbtn rbtn-lab",
+            text: "🛠️ Labour / Mason",
+            onClick: function () { state.role = "labour"; render(); }
+          })
+        ]);
+
+        var otherBar = el("div", { className: "other-options-bar" }, [
+          el("div", { className: "other-options-title" }, [
+            el("span", { text: "More Modules & Actions:" }),
+            el("span", { className: "pill", text: "Role: " + state.role.toUpperCase() })
+          ]),
+          el("div", { className: "other-opt-grid" }, [
+            el("button", { className: "opt-chip-btn", text: "🏠 Dashboard", onClick: function () { state.view = "dashboard"; render(); } }),
+            el("button", { className: "opt-chip-btn", text: "➕ Add Site", onClick: function () { state.view = "new_site"; render(); } }),
+            el("button", { className: "opt-chip-btn", text: "📱 Mobile Access", onClick: function () { state.view = "mobile_access"; render(); } }),
+            el("button", { className: "opt-chip-btn", text: "⚙ Settings & Backup", onClick: function () { state.view = "settings"; render(); } })
+          ])
+        ]);
+
+        root.appendChild(el("div", { className: "role-footer" }, [
+          el("div", { className: "role-top" }, [
+            el("strong", { text: "Active Role Switcher" }),
+            rBtns
+          ]),
+          otherBar
         ]));
       }
 
@@ -830,8 +989,14 @@
         var wrap = el("div", { className: "container" });
         renderHeader().forEach(function (n) { wrap.appendChild(n); });
         if (state.msg) wrap.appendChild(el("div", { className: "banner-ok", text: state.msg }));
+
         if (state.view === "site_detail") renderSiteDetail(wrap);
+        else if (state.view === "new_site") renderNewSite(wrap);
+        else if (state.view === "mobile_access") renderMobileAccess(wrap);
+        else if (state.view === "settings") renderSettings(wrap);
         else renderDashboard(wrap);
+
+        renderRoleFooter(wrap);
 
         if (state.previewPhoto) {
           var ph = state.previewPhoto;
@@ -852,7 +1017,6 @@
         app.appendChild(wrap);
       }
 
-      restoreFromIndexedDbIfNeeded();
       render();
     })();
   </script>
