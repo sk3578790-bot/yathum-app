@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V57.0";
+      var CODE_VERSION = "V55.0";
       function getCodeMeta() {
         try {
           var raw = localStorage.getItem(CODE_META_KEY);
@@ -705,36 +705,19 @@
       var IDB_DB_NAME = "YathumOfflineMediaDB_v1";
       var IDB_STORE = "app_state_store";
 
-      // Default Ownership / Team Cloud Configuration (Owner can update Firebase & Google Sheets URLs anytime)
-      var DEFAULT_CLOUD_CONFIG = {
-        enabled: true,
-        mode: "both", // "both" | "firebase" | "sheets_webhook"
-        firebaseUrl: "",
-        sheetsUrl: "",
-        endpointUrl: "",
-        projectKey: "yathum_engineering_live",
-        hideCloudFromTeam: true,
-        lastSyncedAt: "",
-        lastSyncStatus: "Ready (Set Firebase / Google Sheets URL in Owner Settings)"
-      };
-
       function getCloudConfig() {
         try {
           var raw = localStorage.getItem(CLOUD_CFG_KEY);
-          var parsed = raw ? JSON.parse(raw) : {};
-          return {
-            enabled: parsed.enabled !== undefined ? !!parsed.enabled : DEFAULT_CLOUD_CONFIG.enabled,
-            mode: parsed.mode || DEFAULT_CLOUD_CONFIG.mode,
-            firebaseUrl: parsed.firebaseUrl !== undefined ? parsed.firebaseUrl : (parsed.mode === "firebase" ? (parsed.endpointUrl || "") : ""),
-            sheetsUrl: parsed.sheetsUrl !== undefined ? parsed.sheetsUrl : (parsed.mode === "sheets_webhook" ? (parsed.endpointUrl || "") : ""),
-            endpointUrl: parsed.endpointUrl || parsed.firebaseUrl || parsed.sheetsUrl || "",
-            projectKey: parsed.projectKey || DEFAULT_CLOUD_CONFIG.projectKey,
-            hideCloudFromTeam: parsed.hideCloudFromTeam !== undefined ? !!parsed.hideCloudFromTeam : true,
-            lastSyncedAt: parsed.lastSyncedAt || "",
-            lastSyncStatus: parsed.lastSyncStatus || DEFAULT_CLOUD_CONFIG.lastSyncStatus
+          return raw ? JSON.parse(raw) : {
+            enabled: false,
+            mode: "firebase", // "firebase" | "sheets_webhook"
+            endpointUrl: "",
+            projectKey: "yathum_engineering_live",
+            lastSyncedAt: "",
+            lastSyncStatus: "Not connected yet"
           };
         } catch (e) {
-          return Object.assign({}, DEFAULT_CLOUD_CONFIG);
+          return { enabled: false, mode: "firebase", endpointUrl: "", projectKey: "yathum_engineering_live", lastSyncedAt: "", lastSyncStatus: "Idle" };
         }
       }
 
@@ -801,25 +784,16 @@
         } catch (e) {}
       }
 
-      function resolveFirebaseUrl(cfg) {
-        var rawFb = String(cfg.firebaseUrl || (cfg.mode === "firebase" ? cfg.endpointUrl : "") || "").trim().replace(/\/+$/, "");
-        if (!rawFb) return "";
-        var keySafe = encodeURIComponent(cfg.projectKey || "yathum_engineering_live");
-        return rawFb.indexOf(".json") !== -1 ? rawFb : (rawFb + "/" + keySafe + ".json");
-      }
-
-      function resolveSheetsUrl(cfg) {
-        return String(cfg.sheetsUrl || (cfg.mode === "sheets_webhook" ? cfg.endpointUrl : "") || "").trim();
-      }
-
       function pushStateToCloud(payloadObj) {
         var cfg = getCloudConfig();
-        if (!cfg.enabled) return;
-        var fbUrl = resolveFirebaseUrl(cfg);
-        var shUrl = resolveSheetsUrl(cfg);
-        if (!fbUrl && !shUrl) return;
+        if (!cfg.enabled || !cfg.endpointUrl) return;
         try {
-          if (fbUrl) {
+          var baseUrl = String(cfg.endpointUrl).trim().replace(/\/+$/, "");
+          var keySafe = encodeURIComponent(cfg.projectKey || "yathum_engineering_live");
+          if (cfg.mode === "firebase") {
+            var fbUrl = baseUrl.indexOf(".json") !== -1
+              ? baseUrl
+              : (baseUrl + "/" + keySafe + ".json");
             fetch(fbUrl, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
@@ -827,16 +801,15 @@
             }).then(function (resp) {
               var c2 = getCloudConfig();
               c2.lastSyncedAt = todayStr() + " " + nowTimeStr();
-              c2.lastSyncStatus = resp.ok ? ("Synced to Firebase ✓" + (shUrl ? " + Sheets" : "")) : ("Firebase HTTP " + resp.status);
+              c2.lastSyncStatus = resp.ok ? "Synced to Firebase ✓" : ("HTTP " + resp.status);
               saveCloudConfig(c2);
             }).catch(function () {
               var c2 = getCloudConfig();
               c2.lastSyncStatus = "Offline / Retry queued";
               saveCloudConfig(c2);
             });
-          }
-          if (shUrl) {
-            fetch(shUrl, {
+          } else {
+            fetch(baseUrl, {
               method: "POST",
               mode: "no-cors",
               headers: { "Content-Type": "application/json" },
@@ -848,7 +821,7 @@
             }).then(function () {
               var c2 = getCloudConfig();
               c2.lastSyncedAt = todayStr() + " " + nowTimeStr();
-              c2.lastSyncStatus = fbUrl ? "Synced to Firebase + Google Sheets ✓" : "Sent to Google Sheets ✓";
+              c2.lastSyncStatus = "Sent to Google Sheets / Webhook ✓";
               saveCloudConfig(c2);
             }).catch(function () {});
           }
@@ -857,28 +830,33 @@
 
       function pullStateFromCloud(forceRender) {
         var cfg = getCloudConfig();
-        if (!cfg.enabled) return;
-        var fbUrl = resolveFirebaseUrl(cfg);
-        if (!fbUrl) return;
+        if (!cfg.enabled || !cfg.endpointUrl) return;
         try {
-          fetch(fbUrl).then(function (r) { return r.json(); }).then(function (p) {
-            if (p && Array.isArray(p.sites) && p.sites.length) {
-              state.sites = p.sites.map(normalizeSiteData);
-              if (p.company) state.company = p.company;
-              if (p.ownerName) state.ownerName = p.ownerName;
-              if (p.tagline) state.tagline = p.tagline;
-              if (p.place) state.place = p.place;
-              if (p.logo) state.logo = p.logo;
-              if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (e0) {}
-              saveToIndexedDbBackup(p);
-              var c2 = getCloudConfig();
-              c2.lastSyncedAt = todayStr() + " " + nowTimeStr();
-              c2.lastSyncStatus = "Pulled Live from Firebase ✓";
-              saveCloudConfig(c2);
-              if (forceRender) render();
-            }
-          }).catch(function () {});
+          var baseUrl = String(cfg.endpointUrl).trim().replace(/\/+$/, "");
+          var keySafe = encodeURIComponent(cfg.projectKey || "yathum_engineering_live");
+          if (cfg.mode === "firebase") {
+            var fbUrl = baseUrl.indexOf(".json") !== -1
+              ? baseUrl
+              : (baseUrl + "/" + keySafe + ".json");
+            fetch(fbUrl).then(function (r) { return r.json(); }).then(function (p) {
+              if (p && Array.isArray(p.sites) && p.sites.length) {
+                state.sites = p.sites.map(normalizeSiteData);
+                if (p.company) state.company = p.company;
+                if (p.ownerName) state.ownerName = p.ownerName;
+                if (p.tagline) state.tagline = p.tagline;
+                if (p.place) state.place = p.place;
+                if (p.logo) state.logo = p.logo;
+                if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+                saveToIndexedDbBackup(p);
+                var c2 = getCloudConfig();
+                c2.lastSyncedAt = todayStr() + " " + nowTimeStr();
+                c2.lastSyncStatus = "Pulled Live from Firebase ✓";
+                saveCloudConfig(c2);
+                if (forceRender) render();
+              }
+            }).catch(function () {});
+          }
         } catch (e) {}
       }
 
@@ -969,203 +947,8 @@
         return s;
       }
 
-
-      // =========================================================================
-      // V57.0: LIFELONG CONTINUOUS MASTER PROJECT REPORT LEDGER & COMPLETED ARCHIVE
-      // =========================================================================
-      function ensureContinuousMasterReport(s) {
-        normalizeSiteData(s);
-        if (!Array.isArray(s.continuousLedger)) s.continuousLedger = [];
-        if (!s.projectArchiveMeta || typeof s.projectArchiveMeta !== "object") {
-          s.projectArchiveMeta = {
-            createdDate: s.createdDate || todayStr(),
-            projectCode: (s.code || s.id || "PRJ").toUpperCase(),
-            archivedAt: s.completedDate || "",
-            sealedForLife: !!s.completed
-          };
-        }
-        return s.continuousLedger;
-      }
-
-      function appendContinuousDayLog(s, entryType, titleTxt, detailTxt, amtIn, amtOut, byWho, photoSrc, isVid) {
-        if (!s) return;
-        var ledger = ensureContinuousMasterReport(s);
-        var dStr = todayStr();
-        var tStr = nowTimeStr();
-        var sig = [entryType, dStr, titleTxt, detailTxt, Number(amtIn) || 0, Number(amtOut) || 0].join("|");
-        var exists = ledger.some(function (it) {
-          return it && it._sig === sig && it.date === dStr;
-        });
-        if (exists) return;
-        ledger.unshift({
-          id: "clp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          _sig: sig,
-          date: dStr,
-          time: tStr,
-          type: entryType || "Daily Update",
-          title: titleTxt || "Project Activity",
-          detail: detailTxt || "",
-          inflow: Number(amtIn) || 0,
-          outflow: Number(amtOut) || 0,
-          by: byWho || state.ownerName || "System",
-          photo: photoSrc || "",
-          isVideo: !!isVid
-        });
-      }
-
-      function syncAllSitesContinuousLedger() {
-        (state.sites || []).forEach(function (s) {
-          normalizeSiteData(s);
-          var ledger = ensureContinuousMasterReport(s);
-          (s.dpr || []).forEach(function (d) {
-            appendContinuousDayLog(
-              s,
-              "Daily Progress (" + (d.category || "Work") + ")",
-              d.work || "Daily Work Log",
-              "Team: " + (d.team || "-") + " | Mason: " + (d.mason || 0) + ", Helper: " + (d.helper || 0) + ", Sithalu: " + (d.sithalu || 0),
-              0,
-              Number(d.cost) || 0,
-              d.by || state.ownerName,
-              d.photo || "",
-              isVideoMedia(d.photo, d.isVideo)
-            );
-          });
-          (s.labours || []).forEach(function (lb) {
-            var lt = calcLabourRowTotals(lb);
-            appendContinuousDayLog(
-              s,
-              "Labour / Contract / Salary",
-              (lb.team || "Contractor") + " — " + (lb.work || "Contract Work"),
-              "Sq.Ft: " + (lb.sqft || 0) + " @ " + money(lb.ratePerSqft || 0) + " | Add Work: " + money(lt.addWorkAmt) + " | Final Total: " + money(lt.finalTotal) + " | Pending: " + money(lt.pendingAmt),
-              0,
-              lt.paidAmt,
-              lb.team || state.ownerName,
-              "",
-              false
-            );
-          });
-          (s.materials || []).forEach(function (m) {
-            appendContinuousDayLog(
-              s,
-              "Material & Stock",
-              m.item || "Material Entry",
-              "Qty: " + (m.qty || "-") + " | Supplier: " + (m.supplier || "-") + " | Status: " + (m.stockStatus || (m.lowStock ? "Low Stock" : "Available")),
-              0,
-              Number(m.amt) || 0,
-              m.supplier || state.ownerName,
-              "",
-              false
-            );
-          });
-          (s.receipts || []).forEach(function (r) {
-            appendContinuousDayLog(
-              s,
-              "Client Receipt",
-              r.note || "Payment Received from Client",
-              "Client: " + (s.client || "-") + " | Receipt Date: " + (r.date || todayStr()),
-              Number(r.amt) || 0,
-              0,
-              s.client || state.ownerName,
-              "",
-              false
-            );
-          });
-          if (s.completed) {
-            s.projectArchiveMeta = s.projectArchiveMeta || {};
-            s.projectArchiveMeta.sealedForLife = true;
-            s.projectArchiveMeta.archivedAt = s.completedDate || todayStr();
-            appendContinuousDayLog(
-              s,
-              "PROJECT COMPLETED & ARCHIVED",
-              s.title + " — Completed & Closed Safely",
-              "Project completed and filed in Completed Archive with full day-by-day history intact.",
-              0,
-              0,
-              state.ownerName,
-              s.coverPhoto || "",
-              false
-            );
-          }
-          // Sort chronologically ascending (Day 1 -> Latest Day) so day-by-day report reads continuously from start to completion
-          ledger.sort(function (a, b) {
-            var da = String(a.date || "");
-            var db = String(b.date || "");
-            if (da !== db) return da < db ? -1 : 1;
-            return String(a.id || "") < String(b.id || "") ? -1 : 1;
-          });
-        });
-      }
-
-      function exportSingleProjectArchiveJson(s) {
-        syncAllSitesContinuousLedger();
-        var f = calcSiteFinance(s);
-        var payload = {
-          exportedAt: new Date().toISOString(),
-          archiveType: "LIFELONG_COMPLETE_PROJECT_REPORT",
-          company: state.company,
-          ownerName: state.ownerName,
-          project: s,
-          financialSummary: f,
-          continuousDayByDayReport: s.continuousLedger || []
-        };
-        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        var safeName = String(s.title || s.id || "Project").replace(/[^a-zA-Z0-9_-]/g, "_");
-        a.download = "Complete_Project_Report_" + safeName + "_" + todayStr() + ".json";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        state.msg = "Complete Project Report & Archive JSON downloaded for " + s.title + "!";
-        render();
-      }
-
-      function printCompleteProjectReportPdf(s) {
-        syncAllSitesContinuousLedger();
-        var f = calcSiteFinance(s);
-        var rowsHtml = (s.continuousLedger || []).map(function (item, i) {
-          return "<tr>" +
-            "<td>" + (i + 1) + "</td>" +
-            "<td>" + (item.date || "") + " " + (item.time || "") + "</td>" +
-            "<td><b>" + (item.type || "") + "</b></td>" +
-            "<td><b>" + (item.title || "") + "</b><br><span style='color:#475569'>" + (item.detail || "") + "</span></td>" +
-            "<td style='color:#15803d;font-weight:bold'>" + ((item.inflow || 0) > 0 ? money(item.inflow) : "-") + "</td>" +
-            "<td style='color:#dc2626;font-weight:bold'>" + ((item.outflow || 0) > 0 ? money(item.outflow) : "-") + "</td>" +
-            "<td>" + (item.by || "") + "</td>" +
-            "</tr>";
-        }).join("");
-
-        var html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Complete Project Report - " + s.title + "</title>" +
-          "<style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{margin:0 0 6px;color:#0b2447}" +
-          ".meta{background:#f1f5f9;padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px}" +
-          "table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #cbd5e1;padding:7px;font-size:12px;text-align:left;vertical-align:top}th{background:#0b2447;color:#fff}</style></head><body>" +
-          "<h1>" + state.company + " — Complete Continuous Project Report</h1>" +
-          "<div class='meta'>" +
-          "<b>Project:</b> " + s.title + " (" + s.fullName + ") | <b>Status:</b> " + (s.completed ? ("COMPLETED & ARCHIVED (" + (s.completedDate || todayStr()) + ")") : ("ONGOING (" + s.progress + "%)")) + "<br>" +
-          "<b>Client:</b> " + s.client + " (" + s.clientPhone + ") | <b>Contract:</b> " + money(s.contract) + " + Extra Work: " + money(f.clientExtra) + "<br>" +
-          "<b>Received:</b> " + money(f.received) + " | <b>Balance Due:</b> " + money(f.clientDue) + " | <b>Labour Paid:</b> " + money(f.labPaid) + " (Pending: " + money(f.labPending) + ") | <b>Material Spent:</b> " + money(f.matSpent) + " | <b>Net:</b> " + money(f.net) +
-          "</div>" +
-          "<h3>Day-by-Day Continuous Project Log (Start to Current / Completion)</h3>" +
-          "<table><thead><tr><th>#</th><th>Date & Time</th><th>Category</th><th>Work / Activity & Details</th><th>Client In (+)</th><th>Expense Out (-)</th><th>By / Party</th></tr></thead>" +
-          "<tbody>" + (rowsHtml || "<tr><td colspan='7'>No log entries yet</td></tr>") + "</tbody></table>" +
-          "<script>window.onload=function(){window.print();};<\/script></body></html>";
-
-        var w = window.open("", "_blank");
-        if (w) {
-          w.document.open();
-          w.document.write(html);
-          w.document.close();
-        } else {
-          state.msg = "Complete Project Report prepared! Allow pop-ups to print/save as PDF.";
-          render();
-        }
-      }
-
       function saveState() {
         try {
-          syncAllSitesContinuousLedger();
           (state.sites || []).forEach(function (s) {
             normalizeSiteData(s);
             (s.dpr || []).forEach(function (d) {
@@ -2360,34 +2143,6 @@
               text: "📲 Share Payment (WhatsApp)"
             }),
             el("button", {
-              className: "btn btn-sky",
-              text: "🔗 Copy Labour Link",
-              onClick: function () {
-                var pDig = digits(lb.phone || "9842200103");
-                var matched = state.accessUsers.find(function (u) { return digits(u.phone) === pDig; });
-                if (!matched) {
-                  matched = {
-                    id: "u_lab_" + Date.now(),
-                    name: lb.team || "Contract Labour",
-                    phone: pDig,
-                    role: "labour",
-                    powers: { fullOwner: false, photoUpload: true, attendance: true, siteWork: true, materialStock: false, paymentView: !!lb.allowSelfView }
-                  };
-                  state.accessUsers.push(matched);
-                  saveState();
-                } else if (matched.powers) {
-                  matched.powers.paymentView = !!lb.allowSelfView;
-                  saveState();
-                }
-                var labLink = buildUserSpecificLink(matched);
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                  navigator.clipboard.writeText(labLink).catch(function () {});
-                }
-                state.msg = "Labour-only link copied for " + lb.team + " (" + pDig + "): " + labLink;
-                render();
-              }
-            }),
-            el("button", {
               className: "btn btn-red",
               text: "🗑️ Erase",
               onClick: function () {
@@ -2715,11 +2470,8 @@
           ])
         ]));
 
-        syncAllSitesContinuousLedger();
-        var cLedgerCount = (s.continuousLedger || []).length;
         var folders = [
           ["overview", "📊 Site Profile & Receipts", false, false],
-          ["continuous_report", "📒 Complete Project Report (Day-by-Day • " + cLedgerCount + ")", true, false],
           ["elevation_folder", "🏛️ Site Elevation Folder (" + s.elevations.length + ")", false, true],
           ["dpr", "📝 Daily Progress & Work Types (" + s.dpr.length + ")", false, false],
           ["labour_sheet", "👷 Labour Sheet, Sq.Ft Targets & Add Work (" + s.labours.length + ")", false, false],
@@ -2947,59 +2699,6 @@
             ])
           ]);
           root.appendChild(cliPayCard);
-        } else if (state.siteFolder === "continuous_report") {
-          var clCard = el("div", { className: "card", style: { borderLeft: "5px solid #0f2544" } }, [
-            el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", alignItems: "center" } }, [
-              el("div", null, [
-                el("h4", { style: { margin: "0", color: "#0b2447" }, text: "📒 Complete Day-by-Day Continuous Project Report — " + s.title }),
-                el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "3px" }, text: (s.completed
-                  ? ("✅ COMPLETED & ARCHIVED on " + (s.completedDate || todayStr()) + " — Closed & preserved safely for years.")
-                  : ("🔄 ONGOING (" + s.progress + "%) — Every day's progress, work, material & payment is added continuously until completion."))
-                })
-              ]),
-              el("div", { className: "actions", style: { marginTop: "0" } }, [
-                el("button", { className: "btn btn-amber", text: "🖨️ Print / Save Full Project PDF", onClick: function () { printCompleteProjectReportPdf(s); } }),
-                el("button", { className: "btn btn-blue", text: "💾 Export Complete Project File (.json)", onClick: function () { exportSingleProjectArchiveJson(s); } }),
-                !s.completed
-                  ? el("button", { className: "btn btn-green", text: "✅ Complete & Archive Project", onClick: function () { markSiteCompleted(s, true); } })
-                  : el("button", { className: "btn btn-sky", text: "↩️ Re-Open Project", onClick: function () { markSiteCompleted(s, false); } })
-              ])
-            ]),
-            el("div", { className: "banner-info", style: { marginTop: "10px" }, text: "Contract: " + money(s.contract) + " + Extra Work: " + money(f.clientExtra) + " | Client Received: " + money(f.received) + " | Client Due: " + money(f.clientDue) + " | Labour Paid: " + money(f.labPaid) + " (Pending: " + money(f.labPending) + ") | Material Spent: " + money(f.matSpent) + " | Net: " + money(f.net) })
-          ]);
-
-          var cRows = (s.continuousLedger || []).map(function (item, idx) {
-            return el("tr", null, [
-              el("td", { text: String(idx + 1) }),
-              el("td", { text: (item.date || "") + (item.time ? (" • " + item.time) : "") }),
-              el("td", null, [el("span", { className: "pill pill-sky", text: item.type || "Log" })]),
-              el("td", null, [
-                el("strong", { text: item.title || "" }),
-                item.detail ? el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: item.detail }) : null
-              ]),
-              el("td", { style: { color: "#15803d", fontWeight: "bold" }, text: (item.inflow || 0) > 0 ? money(item.inflow) : "-" }),
-              el("td", { style: { color: "#dc2626", fontWeight: "bold" }, text: (item.outflow || 0) > 0 ? money(item.outflow) : "-" }),
-              el("td", { text: item.by || "" })
-            ]);
-          });
-
-          clCard.appendChild(el("table", { className: "stock-table" }, [
-            el("thead", null, [
-              el("tr", null, [
-                el("th", { text: "#" }),
-                el("th", { text: "Date & Time" }),
-                el("th", { text: "Type" }),
-                el("th", { text: "Day-by-Day Work / Details" }),
-                el("th", { text: "Client In (+)" }),
-                el("th", { text: "Expense Out (-)" }),
-                el("th", { text: "By" })
-              ])
-            ]),
-            el("tbody", null, cRows.length ? cRows : [
-              el("tr", null, [el("td", { colspan: "7", text: "No continuous entries recorded yet." })])
-            ])
-          ]));
-          root.appendChild(clCard);
         } else if (state.siteFolder === "elevation_folder") {
           var elName = el("input", { placeholder: "Elevation Name (e.g. Front Elevation Option B)..." });
           var elStyle = el("input", { placeholder: "Style (e.g. Chettinad + Modern)..." });
@@ -3413,46 +3112,6 @@
           var nClient = el("input", { placeholder: "Client Name..." });
           var nContract = el("input", { type: "number", value: "2500000" });
 
-          syncAllSitesContinuousLedger();
-          var searchProjIn = el("input", {
-            value: state.projectSearchQuery || "",
-            placeholder: "Search any project by name, client, location or status (even years later)...",
-            onInput: function (e) {
-              state.projectSearchQuery = e.target.value;
-              render();
-            }
-          });
-          var qTrim = String(state.projectSearchQuery || "").trim().toLowerCase();
-          var matchedProjects = qTrim
-            ? (state.sites || []).filter(function (ps) {
-                var hay = [ps.title, ps.fullName, ps.client, ps.clientPhone, ps.code, ps.status].join(" ").toLowerCase();
-                return hay.indexOf(qTrim) !== -1;
-              })
-            : [];
-
-          var lookupCard = el("div", { className: "card", style: { borderLeft: "5px solid #1e3a8a" } }, [
-            el("h4", { style: { marginTop: "0", color: "#0b2447" }, text: "🔎 Lifelong Project Finder & Complete Report Lookup (Ongoing & Completed)" }),
-            field("Search Project Name / Client / Phone", searchProjIn),
-            qTrim ? el("div", null, [
-              el("div", { className: "banner-info", text: "Found " + matchedProjects.length + " matching project(s) for '" + state.projectSearchQuery + "'" }),
-              matchedProjects.map(function (mp) {
-                var mFin = calcSiteFinance(mp);
-                return el("div", { className: "box", style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" } }, [
-                  el("div", null, [
-                    el("strong", { text: (mp.completed ? "[COMPLETED ARCHIVE] " : "[ONGOING] ") + mp.title + " — " + mp.fullName }),
-                    el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "2px" }, text: "Client: " + mp.client + " | Received: " + money(mFin.received) + " | Spent: " + money(mFin.totalSpent) + " | Net: " + money(mFin.net) + " | Day Logs: " + ((mp.continuousLedger || []).length) })
-                  ]),
-                  el("div", { className: "actions", style: { marginTop: "0" } }, [
-                    el("button", { className: "btn btn-blue", text: "📒 Open Complete Report", onClick: function () { state.activeSiteId = mp.id; state.siteFolder = "continuous_report"; state.view = "site_detail"; render(); } }),
-                    el("button", { className: "btn btn-amber", text: "🖨️ PDF", onClick: function () { printCompleteProjectReportPdf(mp); } }),
-                    el("button", { className: "btn btn-green", text: "💾 JSON", onClick: function () { exportSingleProjectArchiveJson(mp); } })
-                  ])
-                ]);
-              })
-            ]) : null
-          ]);
-          root.appendChild(lookupCard);
-
           root.appendChild(el("div", { className: "card" }, [
             el("h4", { style: { marginTop: "0" }, text: "+ Add New Construction Site" }),
             el("div", { className: "grid4" }, [
@@ -3539,10 +3198,8 @@
                 ]),
                 el("div", { style: { fontSize: "12px", color: "#14532d", marginTop: "4px" }, text: "Client: " + cs.client + " • Photos saved in Completed Site Folder" }),
                 el("div", { className: "actions" }, [
-                  el("button", { className: "btn btn-blue", text: "📒 Complete Project Report", onClick: function () { state.activeSiteId = cs.id; state.siteFolder = "continuous_report"; state.view = "site_detail"; render(); } }),
-                  el("button", { className: "btn btn-amber", text: "🖨️ Print / PDF", onClick: function () { printCompleteProjectReportPdf(cs); } }),
-                  el("button", { className: "btn btn-green", text: "💾 Export Project Archive (.json)", onClick: function () { exportSingleProjectArchiveJson(cs); } }),
-                  el("button", { className: "btn btn-sky", text: "↩️ Re-Open Project", onClick: function () { markSiteCompleted(cs, false); } })
+                  el("button", { className: "btn btn-green", text: "📷 View Completed Photos", onClick: function () { state.view = "photos_all"; render(); } }),
+                  el("button", { className: "btn btn-sky", text: "↩️ Restore to Ongoing", onClick: function () { markSiteCompleted(cs, false); } })
                 ])
               ]));
             });
@@ -3668,49 +3325,41 @@
           (function () {
             var cCfg = getCloudConfig();
             var cEnable = el("input", { type: "checkbox", checked: cCfg.enabled ? "checked" : null, style: { width: "auto", margin: "0" } });
-            var cHideTeam = el("input", { type: "checkbox", checked: cCfg.hideCloudFromTeam ? "checked" : null, style: { width: "auto", margin: "0" } });
-            var cFbIn = el("input", { value: cCfg.firebaseUrl || "", placeholder: "https://your-project-default-rtdb.firebaseio.com" });
-            var cShIn = el("input", { value: cCfg.sheetsUrl || "", placeholder: "https://script.google.com/macros/s/.../exec" });
-            var cKeyIn = el("input", { value: cCfg.projectKey || "yathum_engineering_live", placeholder: "Shared Ownership Key (e.g. yathum_engineering_live)" });
+            var cModeSel = el("select", null, [
+              el("option", { value: "firebase", text: "Firebase Realtime Database REST URL (Cross-Device Live Sync)" }),
+              el("option", { value: "sheets_webhook", text: "Google Sheets Apps Script Web App URL" })
+            ]);
+            cModeSel.value = cCfg.mode || "firebase";
+            var cUrlIn = el("input", { value: cCfg.endpointUrl || "", placeholder: "https://your-project-default-rtdb.firebaseio.com  OR  https://script.google.com/macros/s/.../exec" });
+            var cKeyIn = el("input", { value: cCfg.projectKey || "yathum_engineering_live", placeholder: "Shared Workspace Key (e.g. yathum_engineering_live)" });
 
             root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #0284c7" } }, [
-              el("h4", { style: { marginTop: "0", color: "#0c4a6e" }, text: "☁️ Ownership Cloud Sync (Firebase + Google Sheets) & Large Media Storage (IndexedDB)" }),
-              el("div", { className: "banner-info", text: "Status: " + (cCfg.lastSyncStatus || "Not connected") + (cCfg.lastSyncedAt ? (" • Last Sync: " + cCfg.lastSyncedAt) : "") + " • Large photos/videos are safely stored in browser IndexedDB." }),
-              el("div", { className: "actions", style: { marginBottom: "10px" } }, [
-                el("label", { className: "chk-inline" }, [
-                  cEnable,
-                  el("span", { text: "Enable Auto Cloud Sync on Every Save / Photo / Attendance / Work Update" })
-                ]),
-                el("label", { className: "chk-inline" }, [
-                  cHideTeam,
-                  el("span", { text: "🔒 Hide Cloud URL & Shared Key from Contract Labour / Team Links" })
-                ])
+              el("h4", { style: { marginTop: "0", color: "#0c4a6e" }, text: "☁️ Cloud Sync (Firebase / Google Sheets) & Large Media Storage (IndexedDB)" }),
+              el("div", { className: "banner-info", text: "Status: " + (cCfg.lastSyncStatus || "Not connected") + (cCfg.lastSyncedAt ? (" • Last Sync: " + cCfg.lastSyncedAt) : "") + " • Large photos/videos are also safely stored in browser IndexedDB." }),
+              el("label", { className: "chk-inline", style: { marginBottom: "10px" } }, [
+                cEnable,
+                el("span", { text: "Enable Automatic Cloud Sync on Every Save / Photo / Attendance / Work Update" })
               ]),
               el("div", { className: "grid3" }, [
-                field("Firebase Realtime DB URL (Cross-Device Live)", cFbIn),
-                field("Google Sheets Apps Script Web App URL", cShIn),
-                field("Shared Ownership Workspace Key", cKeyIn)
+                field("Cloud / Sheets Mode", cModeSel),
+                field("Firebase DB URL or Google Sheets Web App URL", cUrlIn),
+                field("Shared Company Sync Key", cKeyIn)
               ]),
               el("div", { className: "actions" }, [
                 el("button", {
                   className: "btn btn-blue",
-                  text: "☁️ Save & Sync Both Now",
+                  text: "☁️ Save & Sync Now",
                   onClick: function () {
-                    var fbV = cFbIn.value.trim();
-                    var shV = cShIn.value.trim();
                     saveCloudConfig({
                       enabled: !!cEnable.checked,
-                      mode: "both",
-                      firebaseUrl: fbV,
-                      sheetsUrl: shV,
-                      endpointUrl: fbV || shV,
+                      mode: cModeSel.value,
+                      endpointUrl: cUrlIn.value.trim(),
                       projectKey: cKeyIn.value.trim() || "yathum_engineering_live",
-                      hideCloudFromTeam: !!cHideTeam.checked,
                       lastSyncedAt: todayStr() + " " + nowTimeStr(),
-                      lastSyncStatus: (cEnable.checked && (fbV || shV)) ? "Active & Syncing ✓" : "Saved Locally"
+                      lastSyncStatus: cEnable.checked && cUrlIn.value.trim() ? "Active & Syncing ✓" : "Saved Locally"
                     });
                     saveState();
-                    state.msg = "Ownership Cloud Sync (Firebase / Google Sheets) & Shared Key saved!";
+                    state.msg = "Cloud Sync settings saved & current data pushed!";
                     render();
                   }
                 }),
@@ -4294,13 +3943,10 @@
       }
 
       restoreFromIndexedDbIfNeeded();
-      (function () {
-        var cc = getCloudConfig();
-        if (cc.enabled && (resolveFirebaseUrl(cc) || resolveSheetsUrl(cc))) {
-          pullStateFromCloud(true);
-          setInterval(function () { pullStateFromCloud(true); }, 15000);
-        }
-      })();
+      if (getCloudConfig().enabled && getCloudConfig().endpointUrl) {
+        pullStateFromCloud(true);
+        setInterval(function () { pullStateFromCloud(true); }, 15000);
+      }
       render();
     })();
   </script>
