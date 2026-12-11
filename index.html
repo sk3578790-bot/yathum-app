@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V63.0 (Structural Estimate, Bar Bending Schedule & A–Z Pillar/Column Calculator)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V64.0 (Structural Estimate, Bar Bending Schedule & A–Z Pillar/Column Calculator)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V63.0";
+      var CODE_VERSION = "V64.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
       function getCodeMeta() {
         try {
@@ -997,18 +997,7 @@
         }
       });
 
-      
-        if (!s || typeof s !== "object") return s;
-        if (!Array.isArray(s.elevations)) s.elevations = [];
-        if (!Array.isArray(s.receipts)) s.receipts = [];
-        if (!Array.isArray(s.materials)) s.materials = [];
-        if (!Array.isArray(s.labours)) s.labours = [];
-        if (!Array.isArray(s.dpr)) s.dpr = [];
-        if (!Array.isArray(s.weeklyReports)) s.weeklyReports = [];
-        if (typeof s.completed !== "boolean") s.completed = false;
-        if (typeof s.completedDate !== "string") s.completedDate = "";
-        return s;
-      }
+
 
 
       // =========================================================================
@@ -1882,32 +1871,7 @@
         return Object.keys(map).map(function (k) { return map[k]; });
       }
 
-      
-        var received = (s.receipts || []).reduce(function (sum, r) { return sum + (Number(r.amt) || 0); }, 0);
-        var matSpent = (s.materials || []).reduce(function (sum, m) { return sum + (Number(m.amt) || 0); }, 0);
-        var labTotal = 0;
-        var labPaid = 0;
-        var labPending = 0;
-        (s.labours || []).forEach(function (l) {
-          var lt = calcLabourRowTotals(l);
-          labTotal += lt.finalTotal;
-          labPaid += lt.paidAmt;
-          labPending += lt.pendingAmt;
-        });
-        var totalSpent = matSpent + labPaid;
-        var net = received - totalSpent;
-        var clientDue = Math.max(0, (Number(s.contract) || 0) - received);
-        return {
-          received: received,
-          matSpent: matSpent,
-          labTotal: labTotal,
-          labPaid: labPaid,
-          labPending: labPending,
-          totalSpent: totalSpent,
-          net: net,
-          clientDue: clientDue
-        };
-      }
+
 
       function calcAllTotals() {
         var ongoing = getOngoingSites();
