@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V54.0";
+      var CODE_VERSION = "V53.0";
       function getCodeMeta() {
         try {
           var raw = localStorage.getItem(CODE_META_KEY);
@@ -708,71 +708,12 @@
         if (!Array.isArray(s.labours)) s.labours = [];
         if (!Array.isArray(s.dpr)) s.dpr = [];
         if (!Array.isArray(s.weeklyReports)) s.weeklyReports = [];
-        if (!Array.isArray(s.permanentVault)) s.permanentVault = [];
         if (typeof s.clientAdditionalWork !== "number") s.clientAdditionalWork = Number(s.clientAdditionalWork) || 0;
         if (typeof s.clientAdditionalDesc !== "string") s.clientAdditionalDesc = s.clientAdditionalDesc || "";
         if (typeof s.completed !== "boolean") s.completed = false;
         if (typeof s.completedDate !== "string") s.completedDate = "";
         return s;
       }
-
-      function recordPermanentMedia(siteObj, mediaSrc, labelTxt, byTxt, isVideo) {
-        if (!siteObj || !mediaSrc) return;
-        normalizeSiteData(siteObj);
-        var exists = siteObj.permanentVault.some(function (item) {
-          return item && item.src === mediaSrc && item.label === labelTxt && item.date === todayStr();
-        });
-        if (!exists) {
-          siteObj.permanentVault.unshift({
-            id: "vault_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            date: todayStr(),
-            time: nowTimeStr(),
-            label: labelTxt || "Site Media",
-            by: byTxt || state.ownerName,
-            src: mediaSrc,
-            isVideo: !!isVideo
-          });
-        }
-      }
-
-      function isVideoMedia(srcStr, flag) {
-        if (flag) return true;
-        if (!srcStr) return false;
-        return /^data:video\//i.test(String(srcStr)) || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(String(srcStr));
-      }
-
-      var yathumChannel = null;
-      try {
-        if (typeof BroadcastChannel !== "undefined") {
-          yathumChannel = new BroadcastChannel("yathum_live_sync_channel");
-          yathumChannel.onmessage = function () {
-            try {
-              var raw = localStorage.getItem(STORAGE_KEY);
-              if (raw) {
-                var p = JSON.parse(raw);
-                if (p && Array.isArray(p.sites) && p.sites.length) {
-                  state.sites = p.sites.map(normalizeSiteData);
-                  if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
-                  render();
-                }
-              }
-            } catch (e) {}
-          };
-        }
-      } catch (e) {}
-
-      window.addEventListener("storage", function (ev) {
-        if (ev && ev.key === STORAGE_KEY && ev.newValue) {
-          try {
-            var p = JSON.parse(ev.newValue);
-            if (p && Array.isArray(p.sites) && p.sites.length) {
-              state.sites = p.sites.map(normalizeSiteData);
-              if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
-              render();
-            }
-          } catch (e) {}
-        }
-      });
 
       
         if (!s || typeof s !== "object") return s;
@@ -789,14 +730,6 @@
 
       function saveState() {
         try {
-          (state.sites || []).forEach(function (s) {
-            normalizeSiteData(s);
-            (s.dpr || []).forEach(function (d) {
-              if (d && d.photo) {
-                recordPermanentMedia(s, d.photo, d.work, d.by, isVideoMedia(d.photo, d.isVideo));
-              }
-            });
-          });
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             company: state.company,
             ownerName: state.ownerName,
@@ -806,9 +739,6 @@
             logo: state.logo,
             sites: state.sites
           }));
-          if (yathumChannel) {
-            try { yathumChannel.postMessage({ type: "SYNC_UPDATED", at: Date.now() }); } catch (e2) {}
-          }
         } catch (e) {}
       }
 
@@ -1615,52 +1545,44 @@
         ]));
 
         if (state.restrictedTab === "photo_upload") {
-          var capIn = el("input", { placeholder: "Photo / Short Video caption & site stage..." });
+          var capIn = el("input", { placeholder: "Photo caption / site stage (e.g. Front Portico / Slab Work)..." });
           var phData = "";
-          var phIsVideo = false;
-          var phFile = el("input", { type: "file", accept: "image/*,video/*" });
+          var phFile = el("input", { type: "file", accept: "image/*" });
           phFile.addEventListener("change", function () {
             var fObj = phFile.files && phFile.files[0];
             if (!fObj) return;
-            phIsVideo = !!(fObj.type && fObj.type.indexOf("video/") === 0) || /\.(mp4|webm|ogg|mov)$/i.test(fObj.name || "");
-            if (phIsVideo && fObj.size > 15 * 1024 * 1024) {
-              state.msg = "⚠️ சிறிய வீடியோ (15MB வரை) சிறந்த வேகத்திற்காக பரிந்துரைக்கப்படுகிறது.";
-            }
             var fr = new FileReader();
             fr.onload = function () { phData = String(fr.result || ""); };
             fr.readAsDataURL(fObj);
           });
 
           root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "📷🎬 Site Photo & Short Video Update (Permanent Protected • Sent to Owner)" }),
+            el("h4", { style: { marginTop: "0" }, text: "📷 Site Photo Update (Sent to Ongoing Site & Owner Notification)" }),
             el("div", { className: "grid3" }, [
               field("Select Ongoing Site", siteSel),
-              field("Photo / Video Note", capIn),
-              field("Choose Photo or Small Video", phFile)
+              field("Photo Note", capIn),
+              field("Choose Photo", phFile)
             ]),
             el("button", {
               className: "btn btn-green",
-              text: "⬆️ Submit Photo / Video (Protected)",
+              text: "⬆️ Submit Site Photo",
               onClick: function () {
                 var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
                 var imgUse = phData || targetSite.coverPhoto;
-                var byWho = (matchedUser && matchedUser.name) || roleLabel;
-                var noteUse = capIn.value.trim() || ((phIsVideo ? "Short Site Video" : "Site Photo") + " Updated by " + byWho);
+                var noteUse = capIn.value.trim() || ("Site Photo Updated by " + ((matchedUser && matchedUser.name) || roleLabel));
                 targetSite.dpr.unshift({
                   date: todayStr(),
-                  category: phIsVideo ? "Short Video" : "Site Photo",
+                  category: "Site Photo",
                   team: roleLabel,
                   work: noteUse,
-                  by: byWho,
+                  by: (matchedUser && matchedUser.name) || roleLabel,
                   mason: 0,
                   helper: 0,
                   sithalu: 0,
                   cost: 0,
-                  photo: imgUse,
-                  isVideo: phIsVideo
+                  photo: imgUse
                 });
-                recordPermanentMedia(targetSite, imgUse, noteUse, byWho, phIsVideo);
-                state.msg = (phIsVideo ? "Short video" : "Photo") + " saved permanently for " + targetSite.title + " & visible in Owner alerts!";
+                state.msg = "Photo added to " + targetSite.title + " & sent to Owner notification!";
                 saveState();
                 render();
               }
@@ -1721,12 +1643,10 @@
           ].map(function (c) { return el("option", { value: c, text: c }); }));
           var wkIn = el("input", { placeholder: "Today site work done (e.g. Wall tiling / Exterior paint)..." });
           var wkPhotoData = "";
-          var wkIsVideo = false;
-          var wkPhotoFile = el("input", { type: "file", accept: "image/*,video/*" });
+          var wkPhotoFile = el("input", { type: "file", accept: "image/*" });
           wkPhotoFile.addEventListener("change", function () {
             var fObj = wkPhotoFile.files && wkPhotoFile.files[0];
             if (!fObj) return;
-            wkIsVideo = !!(fObj.type && fObj.type.indexOf("video/") === 0) || /\.(mp4|webm|ogg|mov)$/i.test(fObj.name || "");
             var fr = new FileReader();
             fr.onload = function () { wkPhotoData = String(fr.result || ""); };
             fr.readAsDataURL(fObj);
@@ -1745,23 +1665,18 @@
               text: "📌 Save Site Work & Photo",
               onClick: function () {
                 var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
-                var wkMediaUse = wkPhotoData || targetSite.coverPhoto;
-                var wkByUse = (matchedUser && matchedUser.name) || roleLabel;
-                var wkNoteUse = wkIn.value.trim() || (catSel.value + (wkIsVideo ? " work video" : " work photo"));
                 targetSite.dpr.unshift({
                   date: todayStr(),
                   category: catSel.value,
                   team: roleLabel,
-                  work: wkNoteUse,
-                  by: wkByUse,
+                  work: wkIn.value.trim() || (catSel.value + " work photo"),
+                  by: (matchedUser && matchedUser.name) || roleLabel,
                   mason: 1,
                   helper: 1,
                   sithalu: 1,
                   cost: 0,
-                  photo: wkMediaUse,
-                  isVideo: wkIsVideo
+                  photo: wkPhotoData || targetSite.coverPhoto
                 });
-                recordPermanentMedia(targetSite, wkMediaUse, wkNoteUse, wkByUse, wkIsVideo);
                 state.msg = "Today site work & photo saved for " + targetSite.title + "!";
                 saveState();
                 render();
@@ -3416,9 +3331,7 @@
                 el("button", { className: "btn btn-red", text: "Close ✕", onClick: function () { state.previewPhoto = null; render(); } })
               ]),
               el("div", { style: { fontSize: "13px", marginBottom: "8px" }, text: ph.work + " (Uploaded by: " + ph.by + ")" }),
-              isVideoMedia(ph.photo, ph.isVideo)
-                ? el("video", { src: ph.photo, controls: "controls", autoplay: "autoplay", style: { width: "100%", maxHeight: "420px", borderRadius: "8px", background: "#000" } })
-                : el("img", { src: ph.photo, style: { width: "100%", borderRadius: "8px" }, alt: ph.work }),
+              el("img", { src: ph.photo, style: { width: "100%", borderRadius: "8px" }, alt: ph.work }),
               el("div", { className: "actions" }, [
                 el("button", { className: "btn btn-blue", text: "Open " + ph.siteTitle + " Folder", onClick: function () { state.previewPhoto = null; state.activeSiteId = ph.siteId; state.siteFolder = "overview"; state.view = "site_detail"; render(); } })
               ])
