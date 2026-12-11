@@ -143,8 +143,7 @@
 </head>
 <body>
   <div id="app"></div>
-  <script>
-    (function () {
+  <script>(function () {
       var STORAGE_KEY = "yathum_live_data_v1";
       var CLOUD_CFG_KEY = "yathum_cloud_sync_config_v1";
       var IDB_DB_NAME = "YathumOfflineMediaDB_v1";
@@ -500,9 +499,7 @@
             el("div", { style: { marginTop: "3px", fontWeight: "900", color: "#0e7490" }, text: "Steel: " + ss.totalSteelKg + " kg • " + money(ss.estSteelCost) })
           ]));
         });
-        root.appendChild(el("div", { className: "sec-body" }, [stGrid]));
-
-        var phoneFilterInp = el("input", { type: "text", placeholder: "Filter by Phone (e.g. 9842200103)", value: state.contractorFilterPhone, style: { width: "240px", margin: 0, padding: "5px 9px", fontSize: "12px" } });
+        root.appendChild(el("div", { className: "sec-body" }, [stGrid]));var phoneFilterInp = el("input", { type: "text", placeholder: "Filter by Phone (e.g. 9842200103)", value: state.contractorFilterPhone, style: { width: "240px", margin: 0, padding: "5px 9px", fontSize: "12px" } });
         phoneFilterInp.addEventListener("input", function (e) { state.contractorFilterPhone = e.target.value; render(); });
         root.appendChild(el("div", { className: "sec-bar" }, [el("span", { text: "👷 Merged Contractor / Labour Summary" }), phoneFilterInp]));
         var cBody = el("div", { className: "sec-body" });
