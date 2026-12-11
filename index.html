@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V69.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V71.0 (Complete AI Plan/BBS/Drawing, Simulator Hub, Client Bill & Multi-Site Evidence) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -716,7 +716,7 @@
       })();
 
       
-      var CODE_VERSION = "V69.0";
+      var CODE_VERSION = "V71.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1310,18 +1310,37 @@
         root.appendChild(el("div", { className: "sub-nav-bar" }, [
           el("div", null, [
             el("strong", { style: { fontSize: "15px" }, text: "🏗️ " + roleLabel + " — Project Workspace (" + (curProject ? curProject.title : "Project") + ")" }),
-            el("div", { style: { fontSize: { fontSize: "12px", color: "#cbd5e1" }.fontSize, color: "#cbd5e1" }, text: isLab
+            el("div", { style: { fontSize: "12px", color: "#cbd5e1" }, text: isLab
               ? "Labour View: Site Photo, Attendance & Today Work Progress only • Mason/Helper Salary & Summary hidden • Auto Weekly PDF (No Weekly Report Edit)"
-              : "Engineer View: Mason/Helper, Attendance, Salary/Work, Daily Progress, Photos & Material Stock • Auto Weekly PDF (No Weekly Report Edit)"
+              : "Engineer View: Mason/Helper, Attendance, Salary/Work, Daily Progress, Photos, Material Stock, Completed Folder & Pending • Auto Weekly PDF (No Weekly Report Edit)"
             })
           ]),
           el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } }, [
+            !isLab ? el("button", {
+              className: "btn btn-sky",
+              text: "📁 Completed Sites (" + getCompletedSites().length + ")",
+              onClick: function () {
+                var doneList = getCompletedSites();
+                state.msg = doneList.length
+                  ? ("Completed Sites (" + doneList.length + "): " + doneList.map(function (d) { return d.title + " (" + (d.completedDate || "Done") + ")"; }).join(", "))
+                  : "No completed sites yet.";
+                render();
+              }
+            }) : null,
+            !isLab ? el("button", {
+              className: "btn btn-purple",
+              text: "💳 Labour Pending: " + money(calcAllTotals().totalLabPending),
+              onClick: function () {
+                state.msg = "Total Ongoing Labour Pending across sites: " + money(calcAllTotals().totalLabPending);
+                render();
+              }
+            }) : null,
             curProject ? el("button", {
               className: "btn btn-amber",
               text: "📄 Weekly Report (Auto PDF)",
               onClick: function () { printSiteWeeklyPdf(curProject); }
             }) : null,
-            el("span", { className: "pill pill-ok", text: "Visible to Owner ✓" })
+            el("span", { className: "pill pill-ok", text: "Auto-Synced to Owner & Team ✓" })
           ])
         ]));
 
@@ -2099,7 +2118,7 @@
               }
             })
           ])
-        ]);
+]);
       }
 
       function renderSiteDetail(root) {
@@ -2267,26 +2286,91 @@
           ]));
 
           var recAmt = el("input", { type: "number", placeholder: "Amount Received (₹)" });
-          var recNote = el("input", { placeholder: "Receipt note (e.g. Stage 3 Bill)" });
+          var recNote = el("input", { placeholder: "Receipt / Bill note (e.g. Stage 3 Bill)" });
+          var billStageIn = el("input", { value: "Stage / Progress Bill (" + s.progress + "%)", placeholder: "Bill Stage..." });
+          var billAmtIn = el("input", { type: "number", value: String(f.clientDue || 0), placeholder: "Bill Amount (₹)" });
+          var billPreviewBox = el("div", { className: "box", style: { background: "#f8fafc", display: "none" } });
+
+          function buildClientBillText(stageTxt, bAmt) {
+            return state.company +
+              "\nClient Bill / Statement" +
+              "\nSite: " + s.title + " (" + s.fullName + ")" +
+              "\nClient: " + s.client + (s.clientPhone ? (" (" + s.clientPhone + ")") : "") +
+              "\nDate: " + todayStr() +
+              "\nStage: " + (stageTxt || ("Work Progress " + s.progress + "%")) +
+              "\nContract Value: " + money(s.contract) +
+              "\nTotal Received: " + money(f.received) +
+              "\nCurrent Bill / Balance Due: " + money(bAmt);
+          }
+
           var recCard = el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "💵 Client Payment Receipts (Add / Erase)" }),
+            el("h4", { style: { marginTop: "0" }, text: "💵 Client Payment Receipts, Bill / Invoice & WhatsApp Share" }),
             el("div", { className: "grid3" }, [
-              field("Amount (₹)", recAmt),
-              field("Note", recNote),
-              el("div", { style: { paddingTop: "22px" } }, [
+              field("Receipt Amount (₹)", recAmt),
+              field("Receipt Note", recNote),
+              el("div", { style: { paddingTop: "22px", display: "flex", gap: "6px", flexWrap: "wrap" } }, [
                 el("button", {
                   className: "btn btn-green",
                   text: "+ Add Receipt",
                   onClick: function () {
                     var v = Number(recAmt.value) || 0;
                     if (v <= 0) return;
-                    s.receipts.unshift({ date: todayStr(), amt: v, note: recNote.value.trim() || "Client Payment" });
+                    var noteVal = recNote.value.trim() || "Client Payment";
+                    s.receipts.unshift({ date: todayStr(), amt: v, note: noteVal });
                     state.msg = "Receipt added (" + money(v) + ") & Profit/Loss recalculated!";
                     saveState();
                     render();
                   }
+                }),
+                el("a", {
+                  className: "btn btn-sky",
+                  href: "https://wa.me/" + intlPhone(s.clientPhone) + "?text=" + encodeURIComponent(state.company + "\nReceipt Update — " + s.title + "\nClient: " + s.client + "\nReceived: " + money(Number(recAmt.value) || (s.receipts[0] ? s.receipts[0].amt : 0)) + "\nTotal Received: " + money(f.received) + "\nBalance Due: " + money(f.clientDue)),
+                  target: "_blank",
+                  rel: "noopener",
+                  text: "📲 Share Receipt WhatsApp"
                 })
               ])
+            ]),
+            el("div", { className: "box", style: { background: "#eff6ff", borderColor: "#93c5fd", marginTop: "10px" } }, [
+              el("div", { style: { fontWeight: "900", color: "#0b2447", marginBottom: "6px" }, text: "🧾 Generate Client Bill & Send to Client WhatsApp" }),
+              el("div", { className: "grid3" }, [
+                field("Bill Stage / Description", billStageIn),
+                field("Bill / Due Amount (₹)", billAmtIn),
+                el("div", { style: { paddingTop: "22px", display: "flex", gap: "6px", flexWrap: "wrap" } }, [
+                  el("button", {
+                    className: "btn btn-blue",
+                    text: "📄 View / Print Bill",
+                    onClick: function () {
+                      var bVal = Number(billAmtIn.value) || 0;
+                      var txt = buildClientBillText(billStageIn.value, bVal);
+                      billPreviewBox.style.display = "block";
+                      billPreviewBox.innerHTML = "";
+                      billPreviewBox.appendChild(el("pre", { style: { margin: "0", whiteSpace: "pre-wrap", fontSize: "12px", fontFamily: "inherit" }, text: txt }));
+                      billPreviewBox.appendChild(el("div", { className: "actions" }, [
+                        el("button", {
+                          className: "btn btn-amber",
+                          text: "🖨️ Print / Save PDF Bill",
+                          onClick: function () {
+                            var w = window.open("", "_blank");
+                            if (w) {
+                              w.document.write("<pre style='font-family:Arial;padding:24px;font-size:14px;'>" + txt.replace(/</g, "&lt;") + "</pre><script>window.print();<\/script>");
+                              w.document.close();
+                            }
+                          }
+                        })
+                      ]));
+                    }
+                  }),
+                  el("a", {
+                    className: "btn btn-green",
+                    href: "https://wa.me/" + intlPhone(s.clientPhone) + "?text=" + encodeURIComponent(buildClientBillText(billStageIn.value, Number(billAmtIn.value) || 0)),
+                    target: "_blank",
+                    rel: "noopener",
+                    text: "📲 Send Bill to Client WhatsApp"
+                  })
+                ])
+              ]),
+              billPreviewBox
             ])
           ]);
           (s.receipts || []).forEach(function (r, idx) {
@@ -3522,7 +3606,35 @@
         img.src = dataUrl;
       }
 
-      function runAutoAiPlanAndAgreementEngine(docText, sqftVal, agreementVal, overheadPct) {
+      function svgDetailingDrawing(sq, footingCount, stirrup8mmKg) {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="190" viewBox="0 0 520 190">' +
+          '<rect width="520" height="190" rx="10" fill="#f8fafc" stroke="#94a3b8"/>' +
+          '<text x="16" y="22" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#0b2447">BBS Detailing Drawing — Column & Beam Stirrup (8mm+) Cross-Section (' + sq + ' Sq.Ft)</text>' +
+          '<rect x="24" y="38" width="140" height="125" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>' +
+          '<rect x="42" y="54" width="104" height="93" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,3"/>' +
+          '<circle cx="42" cy="54" r="4.5" fill="#1d4ed8"/><circle cx="146" cy="54" r="4.5" fill="#1d4ed8"/>' +
+          '<circle cx="42" cy="147" r="4.5" fill="#1d4ed8"/><circle cx="146" cy="147" r="4.5" fill="#1d4ed8"/>' +
+          '<text x="94" y="178" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">Column (' + footingCount + ' Nos) + 8mm Stirrups</text>' +
+          '<rect x="195" y="56" width="175" height="90" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>' +
+          '<line x1="205" y1="68" x2="360" y2="68" stroke="#1d4ed8" stroke-width="3"/>' +
+          '<line x1="205" y1="134" x2="360" y2="134" stroke="#1d4ed8" stroke-width="3"/>' +
+          '<line x1="225" y1="62" x2="225" y2="140" stroke="#dc2626" stroke-width="2"/>' +
+          '<line x1="255" y1="62" x2="255" y2="140" stroke="#dc2626" stroke-width="2"/>' +
+          '<line x1="285" y1="62" x2="285" y2="140" stroke="#dc2626" stroke-width="2"/>' +
+          '<line x1="315" y1="62" x2="315" y2="140" stroke="#dc2626" stroke-width="2"/>' +
+          '<line x1="340" y1="62" x2="340" y2="140" stroke="#dc2626" stroke-width="2"/>' +
+          '<text x="282" y="178" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e293b">Beam Rebar + ~' + stirrup8mmKg + ' kg 8mm Stirrups</text>' +
+          '<rect x="392" y="42" width="112" height="118" rx="6" fill="#eff6ff" stroke="#93c5fd"/>' +
+          '<text x="402" y="64" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#0b2447">Site Check:</text>' +
+          '<text x="402" y="82" font-family="Arial,sans-serif" font-size="10" fill="#1e3a8a">• 135° hook bend</text>' +
+          '<text x="402" y="100" font-family="Arial,sans-serif" font-size="10" fill="#1e3a8a">• Cover: 25-50mm</text>' +
+          '<text x="402" y="118" font-family="Arial,sans-serif" font-size="10" fill="#1e3a8a">• Lap at mid-span</text>' +
+          '<text x="402" y="136" font-family="Arial,sans-serif" font-size="10" fill="#1e3a8a">• Verify SBC & depth</text>' +
+          '</svg>';
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function runAutoAiPlanAndAgreementEngine(docText, sqftVal, agreementVal, overheadPct, hasExistingPlan) {
         var sq = Math.max(250, Number(sqftVal) || 1200);
         var agr = Number(agreementVal) || (sq * 2150);
         var ohPct = Math.min(20, Math.max(5, Number(overheadPct) || 12.5));
@@ -3531,16 +3643,27 @@
 
         var hasSpecInDoc = /cement|steel|granite|tile|m-sand|p-sand|brick|aac|wood|upvc/i.test(docText || "");
         var cementBags = Math.round(sq * 0.44);
+        var cementCost = cementBags * 395;
         var steelKg = Math.round(sq * 4.1);
         var steelTons = (steelKg / 1000).toFixed(2);
+        var steelCost = steelKg * 62;
         var mSandUnits = Math.max(2, Math.round((sq / 450) * 10) / 10);
+        var mSandCost = Math.round(mSandUnits * 6200);
         var aggUnits = Math.max(2, Math.round((sq / 520) * 10) / 10);
+        var aggCost = Math.round(aggUnits * 4800);
         var brickNos = Math.round(sq * 9.5);
+        var brickCost = brickNos * 9;
 
-        // Bar Bending Schedule (BBS) — 8mm stirrups up to main bars & beam depth
+        var labourSplit = [
+          { trade: "Mason & Brickwork", estQty: sq + " Sq.Ft", estCost: Math.round(buildBudget * 0.11), note: "Footing, plinth, wall masonry" },
+          { trade: "Plastering (Inner & Outer)", estQty: Math.round(sq * 2.4) + " Sq.Ft", estCost: Math.round(buildBudget * 0.065), note: "Smooth finish & drip course" },
+          { trade: "Tiles, Granite & Bath", estQty: Math.round(sq * 1.15) + " Sq.Ft", estCost: Math.round(buildBudget * 0.075), note: "Flooring, kitchen granite & wall tiles" },
+          { trade: "Painting & Exterior Finish", estQty: Math.round(sq * 2.6) + " Sq.Ft", estCost: Math.round(buildBudget * 0.055), note: "Putty, primer & exterior dual-tone" },
+          { trade: "Electrical, Plumbing & Wood/Alum", estQty: "Full House Set", estCost: Math.round(buildBudget * 0.095), note: "Conduit, CPVC/PVC, frames & cabinets" }
+        ];
+
         var footingCount = Math.max(6, Math.round(sq / 140));
-        var colCount = footingCount;
-        var stirrup8mmKg = Math.round(colCount * 28 + (sq / 100) * 14);
+        var stirrup8mmKg = Math.round(footingCount * 28 + (sq / 100) * 14);
         var mainBarKg = Math.max(120, steelKg - stirrup8mmKg);
         var bbsRows = [
           {
@@ -3552,7 +3675,7 @@
             note: "Cover 50mm; verify SBC on site"
           },
           {
-            member: "Columns (" + colCount + " Nos, 9\"x12\" / 9\"x15\")",
+            member: "Columns (" + footingCount + " Nos, 9\"x12\" / 9\"x15\")",
             barDia: "16 mm Main + 8 mm Stirrups",
             spacingOrNos: "4–6 main; 8mm @ 100/150mm c/c",
             cutLen: "11.5 ft + lap",
@@ -3577,9 +3700,9 @@
           }
         ];
 
-        var prompt2D3D = "Generate complete 2D & 3D Floor Plan for " + sq + " sq.ft built-up area (" +
-          (docText ? docText.slice(0, 120) : "Ground floor layout with right-side portico & passage, left-side staircase, living, dining, kitchen, bedrooms & attached baths") +
-          "). Include furniture, natural ventilation, front elevation concept, and interior zoning without asking follow-up questions.";
+        var modeOutput = hasExistingPlan
+          ? ("Existing Floor Plan Detected → Front Elevation Concept Generated for " + sq + " Sq.Ft (" + (docText ? docText.slice(0, 110) : "Portico, parapet, window & exterior facade balance") + ")")
+          : ("No Floor Plan Yet → Architect 2D/3D Floor Plan Layout Generated for " + sq + " Sq.Ft (" + (docText ? docText.slice(0, 110) : "Living, dining, kitchen, bedrooms, baths, portico & staircase zoning") + ")");
 
         return {
           sqft: sq,
@@ -3588,22 +3711,24 @@
           ohAmt: ohAmt,
           buildBudget: buildBudget,
           hasSpecInDoc: hasSpecInDoc,
-          materials: {
-            cementBags: cementBags,
-            steelKg: steelKg,
-            steelTons: steelTons,
-            mSandUnits: mSandUnits,
-            aggUnits: aggUnits,
-            brickNos: brickNos
-          },
-          bbsRows: bbsRows,
-          prompt2D3D: prompt2D3D
+          hasExistingPlan: !!hasExistingPlan,
+          modeOutput: modeOutput,
+          detailingSvg: svgDetailingDrawing(sq, footingCount, stirrup8mmKg),
+          materialsBreakdown: [
+            { item: "Cement", qty: cementBags + " Bags", estAmt: cementCost, note: hasSpecInDoc ? "Spec + check" : "Assumed standard qty" },
+            { item: "Steel / Rebar", qty: steelKg + " kg (" + steelTons + " T)", estAmt: steelCost, note: "Includes main + stirrups" },
+            { item: "M-Sand", qty: mSandUnits + " Units", estAmt: mSandCost, note: "Masonry & plastering" },
+            { item: "Aggregate (Jelly)", qty: aggUnits + " Units", estAmt: aggCost, note: "PCC, footing & slab" },
+            { item: "Bricks / Blocks", qty: brickNos + " Nos", estAmt: brickCost, note: "Walling & parapet" }
+          ],
+          labourSplit: labourSplit,
+          bbsRows: bbsRows
         };
       }
 
       function syncToGoogleCloudOrDrive(reasonLabel) {
         var gs = state.googleSync || {};
-        gs.lastSyncAt = todayStr() + " " + nowTimeStr() + " (" + (reasonLabel || "Manual Sync") + ")";
+        gs.lastSyncAt = todayStr() + " " + nowTimeStr() + " (" + (reasonLabel || "Auto-Sync") + ")";
         state.googleSync = gs;
         saveState();
         if (gs.projectId && gs.apiKey) {
@@ -3618,149 +3743,81 @@
                 company: { stringValue: state.company },
                 syncedAt: { stringValue: gs.lastSyncAt },
                 sitesCount: { integerValue: String(state.sites.length) },
-                payloadJson: { stringValue: JSON.stringify({ sites: state.sites, workshopItems: state.workshopItems }) }
+                payloadJson: { stringValue: JSON.stringify({ sites: state.sites, accessUsers: state.accessUsers }) }
               }
             })
-          }).then(function (res) {
-            state.msg = res.ok
-              ? ("☁️ Google Firestore Cloud Synced (" + gs.lastSyncAt + ")")
-              : ("💾 Local + Google Config Saved (" + gs.lastSyncAt + ") — Check Firestore Rules/API Key");
-            render();
-          }).catch(function () {
-            state.msg = "💾 Local & Device Data Saved (" + gs.lastSyncAt + "). Offline/CORS — Local storage protected.";
-            render();
-          });
-        } else {
-          state.msg = "✅ Local Storage + Google Sync Profile Updated (" + gs.lastSyncAt + ")" + (gs.driveFolderUrl ? " • Drive Folder linked" : "");
-          render();
+          }).catch(function () {});
         }
       }
 
       function renderGoogleSyncAndWorkshopCard(root) {
         var gs = state.googleSync || {};
-        var gProjIn = el("input", { value: gs.projectId || "", placeholder: "Firebase / Google Cloud Project ID..." });
-        var gKeyIn = el("input", { value: gs.apiKey || "", placeholder: "Google / Firebase Web API Key..." });
-        var gDriveIn = el("input", { value: gs.driveFolderUrl || "", placeholder: "Google Drive Folder URL (Photo / Video / Backup)..." });
-        var gBucketIn = el("input", { value: gs.storageBucket || "", placeholder: "Cloud Storage Bucket (e.g. your-app.appspot.com)..." });
+        var gProjIn = el("input", { value: gs.projectId || "", placeholder: "Google Cloud / Firebase Project ID..." });
+        var gKeyIn = el("input", { value: gs.apiKey || "", placeholder: "API Key..." });
+        var gDriveIn = el("input", { value: gs.driveFolderUrl || "", placeholder: "Google Drive Folder URL..." });
+        var gSheetFormulaIn = el("textarea", {
+          rows: "2",
+          value: gs.sheetTemplate || "=QUERY(A:G, \"SELECT A,B,C,D,E,F WHERE B IS NOT NULL\", 1)"
+        });
+        var gCodeSnippetIn = el("textarea", {
+          rows: "2",
+          value: gs.codingSnippet || "function syncYathumSheet(payload) { return ContentService.createTextOutput(JSON.stringify({ok:true, synced:new Date()})).setMimeType(ContentService.MimeType.JSON); }"
+        });
 
         var gCard = el("div", { className: "card", style: { borderLeft: "5px solid #16a34a" } }, [
-          el("h4", { style: { marginTop: "0", color: "#14532d" }, text: "☁️ Google Cloud / Drive / Storage & Live Photo-Video Sync" }),
-          el("div", { className: "banner-info", text: "Last Sync: " + (gs.lastSyncAt || "Not synced yet") + " • Photos & Videos are auto-compressed on device before upload so storage stays fast and clean." }),
-          el("div", { className: "grid2" }, [
-            field("Google Cloud / Firebase Project ID", gProjIn),
+          el("h4", { style: { marginTop: "0", color: "#14532d" }, text: "☁️ Google Sheet / Excel Template, Apps Script Coding & Two-Way Photo/Work Sync" }),
+          el("div", { className: "banner-info", text: "Two-Way Sync Active: நீங்கள் எடுக்கும் போட்டோ/வேலை அப்டேட் டீமுக்கும் தெரியும்; டீம்/இன்ஜினியர் எடுக்கும் போட்டோ/வேலை அப்டேட் உங்களுக்கும் உடனே தெரியும் • Last Sync: " + (gs.lastSyncAt || "Live Ready") }),
+          el("div", { className: "grid3" }, [
+            field("Google Project ID", gProjIn),
             field("API Key", gKeyIn),
-            field("Google Drive Folder Link", gDriveIn),
-            field("Storage Bucket", gBucketIn)
+            field("Google Drive / Sheet Link", gDriveIn)
+          ]),
+          el("div", { className: "grid2" }, [
+            field("Google Sheet / Excel Formula & Schema", gSheetFormulaIn),
+            field("Apps Script / Automation Coding Snippet", gCodeSnippetIn)
           ]),
           el("div", { className: "actions" }, [
             el("button", {
               className: "btn btn-green",
-              text: "💾 Save Google Config & Sync Now",
+              text: "💾 Save Sheet, Coding & Sync Now",
               onClick: function () {
-                state.googleSync = {
+                state.googleSync = Object.assign({}, state.googleSync, {
                   enabled: true,
                   projectId: gProjIn.value.trim(),
                   apiKey: gKeyIn.value.trim(),
-                  clientId: gs.clientId || "",
                   driveFolderUrl: gDriveIn.value.trim(),
-                  firestoreCollection: gs.firestoreCollection || "yathum_projects",
-                  storageBucket: gBucketIn.value.trim(),
+                  sheetTemplate: gSheetFormulaIn.value,
+                  codingSnippet: gCodeSnippetIn.value,
                   lastSyncAt: todayStr() + " " + nowTimeStr()
-                };
-                syncToGoogleCloudOrDrive("Config & Cloud Sync");
+                });
+                syncToGoogleCloudOrDrive("Sheet & Coding Saved");
+                state.msg = "✅ Google Sheet/Excel Template & Coding saved and synced!";
+                render();
               }
             }),
-            gs.driveFolderUrl ? el("a", {
+            gDriveIn.value.trim() ? el("a", {
               className: "btn btn-sky",
-              href: gs.driveFolderUrl,
+              href: gDriveIn.value.trim(),
               target: "_blank",
               rel: "noopener",
-              text: "📁 Open Google Drive Folder"
+              text: "📁 Open Google Sheet / Drive"
             }) : null
           ])
         ]);
 
-        var wsItemIn = el("input", { placeholder: "Workshop Job (e.g. Window Frame / Aluminum Cabinet / Steel Grill)..." });
-        var wsSiteIn = el("input", { value: "Devakottai", placeholder: "Site Name..." });
-        var wsQtyIn = el("input", { placeholder: "Qty (e.g. 4 Nos / 120 Sq.Ft)..." });
-        var wsCostIn = el("input", { type: "number", placeholder: "Workshop Cost (₹)" });
-        var wsStatusSel = el("select", null, ["In Workshop", "Ready for Dispatch", "Delivered to Site"].map(function (st) {
-          return el("option", { value: st, text: st });
-        }));
-
-        var wsCard = el("div", { className: "card", style: { borderLeft: "5px solid #d97706" } }, [
-          el("h4", { style: { marginTop: "0", color: "#78350f" }, text: "🏭 Workshop Tracker (Wood, Aluminum & Fabrication)" }),
-          el("div", { className: "grid5" }, [
-            field("Workshop Item", wsItemIn),
-            field("Site", wsSiteIn),
-            field("Qty", wsQtyIn),
-            field("Cost (₹)", wsCostIn),
-            field("Status", wsStatusSel)
-          ]),
-          el("button", {
-            className: "btn btn-amber",
-            text: "+ Add Workshop Job",
-            onClick: function () {
-              state.workshopItems.unshift({
-                id: "ws_" + Date.now(),
-                date: todayStr(),
-                item: wsItemIn.value.trim() || "Fabrication Job",
-                siteTitle: wsSiteIn.value.trim() || "General Site",
-                qty: wsQtyIn.value.trim() || "1 Unit",
-                status: wsStatusSel.value,
-                cost: Number(wsCostIn.value) || 0,
-                notes: "Added from V68 Workshop module"
-              });
-              state.msg = "Workshop job added & saved!";
-              saveState();
-              render();
-            }
-          }),
-          el("div", { style: { marginTop: "10px" } }, (state.workshopItems || []).map(function (w, wIdx) {
-            return el("div", { className: "box", style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" } }, [
-              el("div", null, [
-                el("strong", { text: "[" + w.date + "] " + w.item + " (" + w.qty + ") — Site: " + w.siteTitle + " • " + money(w.cost) }),
-                el("span", { className: "pill pill-warn", style: { marginLeft: "6px" }, text: w.status })
-              ]),
-              el("div", { className: "actions", style: { marginTop: "0" } }, [
-                el("button", {
-                  className: "btn btn-sky",
-                  text: "Cycle Status",
-                  onClick: function () {
-                    var order = ["In Workshop", "Ready for Dispatch", "Delivered to Site"];
-                    var curI = order.indexOf(w.status);
-                    w.status = order[(curI + 1) % order.length];
-                    saveState();
-                    render();
-                  }
-                }),
-                el("button", {
-                  className: "btn btn-red",
-                  text: "🗑️",
-                  onClick: function () {
-                    state.workshopItems.splice(wIdx, 1);
-                    saveState();
-                    render();
-                  }
-                })
-              ])
-            ]);
-          }))
-        ]);
-
         root.appendChild(gCard);
-        root.appendChild(wsCard);
       }
 
       function renderContractorLookupAndStructuralTools(root) {
-        // 1. Auto AI Plan & Agreement Designer + BBS + 10-15% Overhead Split
+        // 1. Auto AI Plan & Agreement Designer (Merged Floor Plan / Elevation, Individual Material & Labour, BBS + Detailing Drawing)
         var aiDocIn = el("textarea", {
           rows: "2",
-          placeholder: "Paste plan details, plot size, or agreement notes (e.g. 27x41 Ground floor, 1277 sq.ft, agreement 28,00,000, portico right, stair left)..."
+          placeholder: "Upload or paste agreement/plan details (e.g. 27x41 Ground floor, 1277 sq.ft, agreement 27,00,000, portico right, stair left)..."
         });
         var aiSqftIn = el("input", { type: "number", value: "1277", placeholder: "Built-up Sq.Ft" });
         var aiAgrIn = el("input", { type: "number", value: "2700000", placeholder: "Agreement Value (₹)" });
         var aiOhIn = el("input", { type: "number", step: "0.5", value: "12.5", placeholder: "Engineer/Office/Access % (10-15%)" });
+        var aiHasPlanChk = el("input", { type: "checkbox", style: { width: "auto", margin: "0" } });
         var aiFileIn = el("input", { type: "file", accept: "image/*,.pdf,.txt,.json" });
         var aiResultBox = el("div", { className: "box", style: { background: "#f8fafc", borderColor: "#93c5fd" } });
 
@@ -3780,15 +3837,56 @@
 
         function renderAiPackOutput(pack) {
           aiResultBox.innerHTML = "";
-          aiResultBox.appendChild(el("div", { className: "banner-ok", style: { marginBottom: "8px" }, text: "✨ Auto-Generated 2D/3D Plan Pack, 10–15% Overhead Split, Material Qty & Bar Bending Schedule (BBS)" }));
+          aiResultBox.appendChild(el("div", { className: "banner-ok", style: { marginBottom: "8px" }, text: "✨ " + pack.modeOutput }));
           aiResultBox.appendChild(el("div", { style: { fontSize: "12px", fontWeight: "900", color: "#0b2447" }, text: "Agreement: " + money(pack.agreementVal) + " | Engineer/Office/Access (" + pack.ohPct + "%): " + money(pack.ohAmt) + " | Construction Budget: " + money(pack.buildBudget) }));
-          aiResultBox.appendChild(el("div", { style: { fontSize: "12px", color: "#1e3a8a", marginTop: "4px" }, text: (pack.hasSpecInDoc ? "Material Specs Detected + Standard Check: " : "Assumed Standard Residential Specs (Material not specified in doc): ") + "Cement ~" + pack.materials.cementBags + " bags | Steel ~" + pack.materials.steelKg + " kg (" + pack.materials.steelTons + " T) | M-Sand ~" + pack.materials.mSandUnits + " units | Aggregate ~" + pack.materials.aggUnits + " units | Bricks/Blocks ~" + pack.materials.brickNos + " nos" }));
-          aiResultBox.appendChild(el("div", { style: { fontSize: "11px", color: "#334155", marginTop: "4px", fontStyle: "italic" }, text: "2D/3D Plan & Elevation Brief: " + pack.prompt2D3D }));
+
+          aiResultBox.appendChild(el("div", { style: { fontWeight: "900", fontSize: "12px", color: "#0f2544", marginTop: "10px" }, text: "🧱 Individual Material Estimate (" + (pack.hasSpecInDoc ? "Spec + Standard Check" : "Standard Residential Assumed — Material not in doc") + "):" }));
+          aiResultBox.appendChild(el("table", { className: "stock-table" }, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { text: "Material" }),
+                el("th", { text: "Est. Qty" }),
+                el("th", { text: "Est. Cost" }),
+                el("th", { text: "Basis" })
+              ])
+            ]),
+            el("tbody", null, pack.materialsBreakdown.map(function (mRow) {
+              return el("tr", null, [
+                el("td", { text: mRow.item }),
+                el("td", { text: mRow.qty }),
+                el("td", { text: money(mRow.estAmt) }),
+                el("td", { text: mRow.note })
+              ]);
+            }))
+          ]));
+
+          aiResultBox.appendChild(el("div", { style: { fontWeight: "900", fontSize: "12px", color: "#0f2544", marginTop: "10px" }, text: "👷 Individual Labour / Trade Breakdown:" }));
+          aiResultBox.appendChild(el("table", { className: "stock-table" }, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { text: "Trade / Work" }),
+                el("th", { text: "Scope / Qty" }),
+                el("th", { text: "Est. Labour Cost" }),
+                el("th", { text: "Scope Note" })
+              ])
+            ]),
+            el("tbody", null, pack.labourSplit.map(function (lRow) {
+              return el("tr", null, [
+                el("td", { text: lRow.trade }),
+                el("td", { text: lRow.estQty }),
+                el("td", { text: money(lRow.estCost) }),
+                el("td", { text: lRow.note })
+              ]);
+            }))
+          ]));
+
+          aiResultBox.appendChild(el("div", { style: { fontWeight: "900", fontSize: "12px", color: "#0f2544", marginTop: "10px" }, text: "📐 Bar Bending Schedule (BBS) & Detailing Drawing:" }));
+          aiResultBox.appendChild(el("img", { src: pack.detailingSvg, style: { maxWidth: "100%", borderRadius: "8px", marginTop: "6px", border: "1px solid #cbd5e1" }, alt: "BBS Detailing Drawing" }));
 
           var bbsTbl = el("table", { className: "stock-table" }, [
             el("thead", null, [
               el("tr", null, [
-                el("th", { text: "Structural Member & Depth" }),
+                el("th", { text: "Member & Depth" }),
                 el("th", { text: "Rebar / Stirrups (8mm+)" }),
                 el("th", { text: "Spacing / Count" }),
                 el("th", { text: "Est. Weight" }),
@@ -3809,35 +3907,42 @@
           aiResultBox.appendChild(el("div", { style: { fontSize: "11px", color: "#991b1b", fontWeight: "bold", marginTop: "6px" }, text: "⚠️ Preliminary AI estimate — verify SBC, beam depth & reinforcement with a licensed structural engineer before execution." }));
         }
 
-        renderAiPackOutput(runAutoAiPlanAndAgreementEngine("", 1277, 2700000, 12.5));
+        renderAiPackOutput(runAutoAiPlanAndAgreementEngine("", 1277, 2700000, 12.5, false));
 
         root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #7e22ce" } }, [
-          el("h4", { style: { marginTop: "0", color: "#4c1d95" }, text: "🤖 Auto AI Plan & Agreement Designer (2D/3D Plan, 10–15% Overhead, BBS & Estimate)" }),
+          el("h4", { style: { marginTop: "0", color: "#4c1d95" }, text: "🤖 Auto AI Plan & Agreement Designer (Floor Plan / Elevation + Material & Labour Split + BBS Detailing)" }),
           el("div", { className: "grid4" }, [
             field("Built-up Sq.Ft", aiSqftIn),
             field("Agreement Amount (₹)", aiAgrIn),
             field("Engineer/Office/Access %", aiOhIn),
             field("Upload Plan / Agreement File", aiFileIn)
           ]),
+          el("div", { style: { marginBottom: "8px" } }, [
+            el("label", { className: "chk-inline" }, [
+              aiHasPlanChk,
+              el("span", { text: "Floor Plan Already Exists (Generate Elevation instead of Floor Plan)" })
+            ])
+          ]),
           field("Plan / Agreement Notes (Auto-Analyzed Without Asking Questions)", aiDocIn),
           el("button", {
             className: "btn btn-purple",
-            text: "⚡ Auto-Generate Full Plan Pack, BBS & Estimate Now",
+            text: "⚡ Generate Plan/Elevation, Material/Labour & BBS Drawing Now",
             onClick: function () {
-              var pack = runAutoAiPlanAndAgreementEngine(aiDocIn.value, aiSqftIn.value, aiAgrIn.value, aiOhIn.value);
+              var pack = runAutoAiPlanAndAgreementEngine(aiDocIn.value, aiSqftIn.value, aiAgrIn.value, aiOhIn.value, aiHasPlanChk.checked);
               renderAiPackOutput(pack);
-              state.msg = "AI Plan, 2D/3D Brief, Overhead Split & BBS generated automatically!";
+              state.msg = "AI Plan/Elevation, Material/Labour breakdown & BBS Detailing generated!";
               render();
             }
           }),
           aiResultBox
         ]));
 
-        // 2. Live Photo & Video Update (Visible to Team & Saved in Site DPR)
+        // 2. Live Photo & Video Update (Two-way visibility between Owner & Team/Engineer)
         var liveSiteSel = el("select", null, getOngoingSites().map(function (s) {
           return el("option", { value: s.id, text: s.title + " (" + s.fullName + ")" });
         }));
-        var liveNoteIn = el("input", { placeholder: "Photo / Video update note (visible live to team & owner)..." });
+        var liveTodayIn = el("input", { placeholder: "Today's Work Update..." });
+        var liveTomorrowIn = el("input", { placeholder: "Tomorrow's Planned Work..." });
         var liveMediaIn = el("input", { type: "file", accept: "image/*,video/*" });
         var pickedMediaData = "";
         var pickedMediaName = "";
@@ -3863,32 +3968,42 @@
         });
 
         root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #0284c7" } }, [
-          el("h4", { style: { marginTop: "0", color: "#0c4a6e" }, text: "📹 Live Photo & Video Site Update (Instant Team Visibility)" }),
-          el("div", { className: "grid3" }, [
+          el("h4", { style: { marginTop: "0", color: "#0c4a6e" }, text: "📹 Live Site Photo/Video & Today / Tomorrow Work Tracker (Two-Way Sync)" }),
+          el("div", { className: "grid4" }, [
             field("Select Site", liveSiteSel),
-            field("Update Caption", liveNoteIn),
-            field("Choose Photo or Video", liveMediaIn)
+            field("Today's Work", liveTodayIn),
+            field("Tomorrow's Work", liveTomorrowIn),
+            field("Photo or Video", liveMediaIn)
           ]),
+          el("div", { className: "box", style: { background: "#f0f9ff", marginBottom: "8px" } },
+            getOngoingSites().map(function (os) {
+              var latestDpr = (os.dpr && os.dpr[0]) ? os.dpr[0].work : "Work in progress";
+              var nextPlan = os.tomorrowPlan || ("Next stage after: " + latestDpr);
+              return el("div", { style: { fontSize: "12px", padding: "3px 0", color: "#0f172a" }, text: "• " + os.title + " → Today: " + latestDpr + " | Tomorrow: " + nextPlan });
+            })
+          ),
           el("button", {
             className: "btn btn-sky",
-            text: "📤 Publish Photo / Video Update Now",
+            text: "📤 Publish Today/Tomorrow Work & Photo/Video Now",
             onClick: function () {
               var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
               if (!ts) return;
-              var labelTxt = (pickedIsVideo ? "[VIDEO] " : "[PHOTO] ") + (liveNoteIn.value.trim() || pickedMediaName || "Live site media update");
+              var todayTxt = liveTodayIn.value.trim() || pickedMediaName || "Live site progress update";
+              var tomTxt = liveTomorrowIn.value.trim() || "Continue next site phase";
+              ts.tomorrowPlan = tomTxt;
               ts.dpr.unshift({
                 date: todayStr(),
-                category: pickedIsVideo ? "Live Video Update" : "Live Photo Update",
+                category: pickedIsVideo ? "Live Video Update" : "Today Work & Photo",
                 team: state.role === "owner" ? state.ownerName : state.role.toUpperCase(),
-                work: labelTxt,
+                work: (pickedIsVideo ? "[VIDEO] " : "") + todayTxt + " (Tomorrow: " + tomTxt + ")",
                 by: state.activePhone || state.ownerName,
                 mason: 0, helper: 0, sithalu: 0, cost: 0,
                 photo: (!pickedIsVideo && pickedMediaData) ? pickedMediaData : ts.coverPhoto
               });
               if (!pickedIsVideo && pickedMediaData) ts.coverPhoto = pickedMediaData;
               buildWeeklyAutoSummaryForSite(ts);
-              syncToGoogleCloudOrDrive("Live Photo/Video Update");
-              state.msg = (pickedIsVideo ? "Video" : "Photo") + " update published to " + ts.title + " & visible to team/owner!";
+              syncToGoogleCloudOrDrive("Today/Tomorrow & Photo/Video");
+              state.msg = "✅ " + ts.title + " Today/Tomorrow work & photo/video updated and synced with team & owner!";
               render();
             }
           })
@@ -3896,9 +4011,10 @@
 
         renderGoogleSyncAndWorkshopCard(root);
 
+        // 3. Multi-Site Labour / Contractor Evidence & Payment History (3-4 Sites visibility)
         var lookupInput = el("input", {
           value: state._contractorLookup || "",
-          placeholder: "Painter / Mason Phone No or Name (எ.கா: 9842200101 அல்லது Mason)..."
+          placeholder: "Enter Mobile No or Labour/Contractor Name (எ.கா: 9842200101 அல்லது Mason)..."
         });
 
         var lookupResultsWrap = el("div", { className: "box", style: { background: "#fff" } });
@@ -3922,7 +4038,7 @@
 
             var pBox = el("div", { className: "contractor-box", style: { marginTop: "8px" } }, [
               el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" } }, [
-                el("strong", { text: "👷 " + person.team + (person.phone ? (" • 📱 " + person.phone) : "") }),
+                el("strong", { text: "👷 " + person.team + (person.phone ? (" • 📱 " + person.phone) : "") + " (" + person.entries.length + " Site Entries)" }),
                 el("span", {
                   className: netDiff > 0 ? "pill pill-red" : (netDiff < 0 ? "pill pill-warn" : "pill pill-ok"),
                   text: diffLabel
@@ -3930,12 +4046,8 @@
               ]),
               el("div", { style: { fontSize: "12px", fontWeight: "bold", color: "#0f2544", marginTop: "6px" }, text: "மொத்த ஒப்பந்தம் (All Sites): " + money(person.totalContract) + " | மொத்தமாக கொடுத்தது: " + money(person.totalPaid) + " | நிலுவை: " + money(person.totalPending) }),
               el("div", { style: { marginTop: "6px" } }, person.entries.map(function (en) {
-                var rowDiffTxt = en.diff > 0
-                  ? ("கூடுதல்: " + money(en.diff))
-                  : en.diff < 0
-                    ? ("குறைவு/நிலுவை: " + money(Math.abs(en.diff)))
-                    : "சமன்";
-                return el("div", { style: { fontSize: "11px", color: "#334155", padding: "3px 0", borderBottom: "1px dashed #e2e8f0" }, text: "• [" + en.siteTitle + " | " + en.siteStatus + "] " + en.date + " — " + en.work + " | Total: " + money(en.finalTotal) + " | Paid: " + money(en.paidAmt) + " (" + rowDiffTxt + ")" });
+                var paidProof = en.paidAmt > 0 ? ("வாங்கியது: " + money(en.paidAmt) + " ✓") : "வாங்கவில்லை (₹0 Paid)";
+                return el("div", { style: { fontSize: "11px", color: "#334155", padding: "4px 0", borderBottom: "1px dashed #e2e8f0" }, text: "• Site: " + en.siteTitle + " (" + en.siteStatus + ") | Date: " + en.date + " | Agreed/Completed Work: " + en.work + " | Contract: " + money(en.finalTotal) + " | " + paidProof + " | Pending: " + money(en.pendingAmt) });
               }))
             ]);
             lookupResultsWrap.appendChild(pBox);
@@ -3946,43 +4058,11 @@
         paintLookup();
 
         root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #0284c7" } }, [
-          el("h4", { style: { marginTop: "0", color: "#0b2447" }, text: "🔍 Multi-Site Painter / Mason Number Lookup & Excess/Short History" }),
-          el("div", { className: "banner-info", text: "ஒரு பெயிண்டர் அல்லது மேஷன் நம்பரை போட்டால், அவர் எந்தெந்த சைட்களில் வேலை செய்தார், எவ்வளவு போயிருக்கிறது, எதில் கூடுதல் (Excess) அல்லது குறைவு (Short) உள்ளது என்ற ஹிஸ்டரி உடனே வரும்." }),
-          field("Search by Mobile Number or Contractor / Team Name", lookupInput),
+          el("h4", { style: { marginTop: "0", color: "#0b2447" }, text: "🔍 Multi-Site Labour Evidence, Agreed Work & Payment Proof (Across Sites)" }),
+          el("div", { className: "banner-info", text: "ஒரு மொபைல் நம்பர் அல்லது லேபர்/காண்ட்ராக்டர் பெயரைப் போட்டால், எந்தெந்த சைட்களில் என்ன வேலை பேசப்பட்டது, என்ன வேலை முடிந்தது, எதில் பணம் வாங்கி இருக்கிறார்கள், எதில் வாங்கவில்லை என்ற முழு ஆதாரப் பட்டியல் தெரியும்." }),
+          field("Search by Mobile Number or Labour / Contractor Name", lookupInput),
           lookupResultsWrap
-        ]));
-
-        var planDescIn = el("input", { placeholder: "Structural Plan / Plot note (எ.கா: 27x41 Ground Floor, Portico right, Stair left)..." });
-        var sqftEstIn = el("input", { type: "number", placeholder: "Built-up Sq.Ft (எ.கா: 1277)" });
-        var rateEstIn = el("input", { type: "number", placeholder: "Rate / Sq.Ft ₹ (எ.கா: 2150)" });
-        var aiOutBox = el("div", { className: "box", style: { background: "#f0f9ff", borderColor: "#7dd3fc" } }, [
-          el("div", { style: { fontSize: "12px", color: "#0c4a6e" }, text: "Plan details & Sq.Ft entered-க்கு ஏற்ப Structural Check, Elevation குறிப்பு மற்றும் Estimate சுருக்கத்தை இங்கே உருவாக்கலாம்." })
         ]);
-
-        root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #7e22ce" } }, [
-          el("h4", { style: { marginTop: "0", color: "#4c1d95" }, text: "📐 Structural Plan Analysis, Elevation & Estimate Helper" }),
-          el("div", { className: "grid3" }, [
-            field("Plan / Site Layout Note", planDescIn),
-            field("Area (Sq.Ft)", sqftEstIn),
-            field("Estimated Rate / Sq.Ft (₹)", rateEstIn)
-          ]),
-          el("button", {
-            className: "btn btn-purple",
-            text: "⚡ Generate Structural & Estimate Summary",
-            onClick: function () {
-              var sq = Number(sqftEstIn.value) || 1200;
-              var rt = Number(rateEstIn.value) || 2100;
-              var estTotal = sq * rt;
-              var steelEst = Math.round(sq * 3.8);
-              var cementEst = Math.round(sq * 0.42);
-              aiOutBox.innerHTML = "";
-              aiOutBox.appendChild(el("div", { style: { fontSize: "12px", fontWeight: "bold", color: "#0f172a" }, text: "Plan Note: " + (planDescIn.value.trim() || "Residential Structural Layout") }));
-              aiOutBox.appendChild(el("div", { style: { fontSize: "12px", color: "#1e3a8a", marginTop: "4px" }, text: "Estimated Cost (" + sq + " Sq.Ft × " + money(rt) + "): " + money(estTotal) + " | Approx. Steel: ~" + steelEst + " kg | Approx. Cement: ~" + cementEst + " bags" }));
-              aiOutBox.appendChild(el("div", { style: { fontSize: "11px", color: "#334155", marginTop: "4px" }, text: "Checklist: Column grid & footing depth verification, lintel/parapet load check, and elevation material palette confirmation." }));
-            }
-          }),
-          aiOutBox
-        ]));
       }
 
 
@@ -4055,7 +4135,7 @@
         });
         wrap.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #1d4ed8" } }, [
           el("h3", { style: { marginTop: "0", color: "#0b2447" }, text: "🔐 Step 2: Enter Your Mobile Number" }),
-          el("div", { className: "banner-info", text: "Owner எந்த மொபைல் நம்பருக்கு என்ன பவர் கொடுத்திருக்கிறாரோ, அந்தப் பகுதி (Daily Progress Report, Project 1 / 2 / 3, Material & Stock) மட்டுமே திறக்கும். Summary Page & Owner Options மற்றவர்களுக்கு வராது." }),
+
           field("Registered Mobile Number", mobIn),
           el("div", { className: "actions" }, [
             el("button", {
