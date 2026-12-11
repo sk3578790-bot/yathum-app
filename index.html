@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V52.0 (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V62.0 (Structural Estimate, Bar Bending Schedule & A–Z Pillar/Column Calculator)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -680,9 +680,8 @@
       })();
 
       
-      var CODE_VERSION = "V52.0";
+      var CODE_VERSION = "V62.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
-
       function getCodeMeta() {
         try {
           var raw = localStorage.getItem(CODE_META_KEY);
@@ -702,7 +701,303 @@
       }
 
       // Ensure every site has all required data arrays/fields without wiping existing data
+      
+      var CLOUD_CFG_KEY = "yathum_cloud_sync_config_v1";
+      var IDB_DB_NAME = "YathumOfflineMediaDB_v1";
+      var IDB_STORE = "app_state_store";
+
+      // Default Ownership / Team Cloud Configuration (Owner can update Firebase & Google Sheets URLs anytime)
+      var DEFAULT_CLOUD_CONFIG = {
+        enabled: true,
+        mode: "both", // "both" | "firebase" | "sheets_webhook"
+        firebaseUrl: "",
+        sheetsUrl: "",
+        endpointUrl: "",
+        projectKey: "yathum_engineering_live",
+        autoOpenCloudReady: true,
+        hideCloudFromTeam: true,
+        lastSyncedAt: "",
+        lastSyncStatus: "Cloud Sync Pipeline Ready in File (Paste URL & Save)"
+      };
+
+      function getCloudConfig() {
+        try {
+          var raw = localStorage.getItem(CLOUD_CFG_KEY);
+          var parsed = raw ? JSON.parse(raw) : {};
+          return {
+            enabled: parsed.enabled !== undefined ? !!parsed.enabled : DEFAULT_CLOUD_CONFIG.enabled,
+            mode: parsed.mode || DEFAULT_CLOUD_CONFIG.mode,
+            firebaseUrl: parsed.firebaseUrl !== undefined ? parsed.firebaseUrl : (parsed.mode === "firebase" ? (parsed.endpointUrl || "") : ""),
+            sheetsUrl: parsed.sheetsUrl !== undefined ? parsed.sheetsUrl : (parsed.mode === "sheets_webhook" ? (parsed.endpointUrl || "") : ""),
+            endpointUrl: parsed.endpointUrl || parsed.firebaseUrl || parsed.sheetsUrl || "",
+            projectKey: parsed.projectKey || DEFAULT_CLOUD_CONFIG.projectKey,
+            hideCloudFromTeam: parsed.hideCloudFromTeam !== undefined ? !!parsed.hideCloudFromTeam : true,
+            lastSyncedAt: parsed.lastSyncedAt || "",
+            lastSyncStatus: parsed.lastSyncStatus || DEFAULT_CLOUD_CONFIG.lastSyncStatus
+          };
+        } catch (e) {
+          return Object.assign({}, DEFAULT_CLOUD_CONFIG);
+        }
+      }
+
+      function saveCloudConfig(cfg) {
+        try {
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      function saveToIndexedDbBackup(payloadObj) {
+        try {
+          if (typeof indexedDB === "undefined") return;
+          var req = indexedDB.open(IDB_DB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            var db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = function (ev) {
+            try {
+              var db = ev.target.result;
+              var tx = db.transaction(IDB_STORE, "readwrite");
+              tx.objectStore(IDB_STORE).put(payloadObj, "latest_state");
+            } catch (e2) {}
+          };
+        } catch (e) {}
+      }
+
+      function restoreFromIndexedDbIfNeeded() {
+        try {
+          if (typeof indexedDB === "undefined") return;
+          var req = indexedDB.open(IDB_DB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            var db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = function (ev) {
+            try {
+              var db = ev.target.result;
+              var tx = db.transaction(IDB_STORE, "readonly");
+              var getReq = tx.objectStore(IDB_STORE).get("latest_state");
+              getReq.onsuccess = function () {
+                var p = getReq.result;
+                if (p && Array.isArray(p.sites) && p.sites.length) {
+                  var curRaw = localStorage.getItem(STORAGE_KEY);
+                  if (!curRaw) {
+                    state.sites = p.sites.map(normalizeSiteData);
+                    if (p.company) state.company = p.company;
+                    if (p.ownerName) state.ownerName = p.ownerName;
+                    if (p.tagline) state.tagline = p.tagline;
+                    if (p.place) state.place = p.place;
+                    if (p.logo) state.logo = p.logo;
+                    if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
+                    saveState();
+                    render();
+                  }
+                }
+              };
+            } catch (e2) {}
+          };
+        } catch (e) {}
+      }
+
+      function resolveFirebaseUrl(cfg) {
+        var rawFb = String(cfg.firebaseUrl || (cfg.mode === "firebase" ? cfg.endpointUrl : "") || "").trim().replace(/\/+$/, "");
+        if (!rawFb) return "";
+        var keySafe = encodeURIComponent(cfg.projectKey || "yathum_engineering_live");
+        return rawFb.indexOf(".json") !== -1 ? rawFb : (rawFb + "/" + keySafe + ".json");
+      }
+
+      function resolveSheetsUrl(cfg) {
+        return String(cfg.sheetsUrl || (cfg.mode === "sheets_webhook" ? cfg.endpointUrl : "") || "").trim();
+      }
+
+      function pushStateToCloud(payloadObj) {
+        var cfg = getCloudConfig();
+        if (!cfg.enabled) return;
+        var fbUrl = resolveFirebaseUrl(cfg);
+        var shUrl = resolveSheetsUrl(cfg);
+        if (!fbUrl && !shUrl) return;
+        try {
+          if (fbUrl) {
+            fetch(fbUrl, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payloadObj)
+            }).then(function (resp) {
+              var c2 = getCloudConfig();
+              c2.lastSyncedAt = todayStr() + " " + nowTimeStr();
+              c2.lastSyncStatus = resp.ok ? ("Synced to Firebase ✓" + (shUrl ? " + Sheets" : "")) : ("Firebase HTTP " + resp.status);
+              saveCloudConfig(c2);
+            }).catch(function () {
+              var c2 = getCloudConfig();
+              c2.lastSyncStatus = "Offline / Retry queued";
+              saveCloudConfig(c2);
+            });
+          }
+          if (shUrl) {
+            fetch(shUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                projectKey: cfg.projectKey || "yathum_engineering_live",
+                syncedAt: new Date().toISOString(),
+                data: payloadObj
+              })
+            }).then(function () {
+              var c2 = getCloudConfig();
+              c2.lastSyncedAt = todayStr() + " " + nowTimeStr();
+              c2.lastSyncStatus = fbUrl ? "Synced to Firebase + Google Sheets ✓" : "Sent to Google Sheets ✓";
+              saveCloudConfig(c2);
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+
+      function pullStateFromCloud(forceRender) {
+        var cfg = getCloudConfig();
+        if (!cfg.enabled) return;
+        var fbUrl = resolveFirebaseUrl(cfg);
+        if (!fbUrl) return;
+        try {
+          fetch(fbUrl).then(function (r) { return r.json(); }).then(function (p) {
+            if (p && Array.isArray(p.sites) && p.sites.length) {
+              state.sites = p.sites.map(normalizeSiteData);
+              if (p.company) state.company = p.company;
+              if (p.ownerName) state.ownerName = p.ownerName;
+              if (p.tagline) state.tagline = p.tagline;
+              if (p.place) state.place = p.place;
+              if (p.logo) state.logo = p.logo;
+              if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); } catch (e0) {}
+              saveToIndexedDbBackup(p);
+              var c2 = getCloudConfig();
+              c2.lastSyncedAt = todayStr() + " " + nowTimeStr();
+              c2.lastSyncStatus = "Pulled Live from Firebase ✓";
+              saveCloudConfig(c2);
+              if (forceRender) render();
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
       function normalizeSiteData(s) {
+        if (!s || typeof s !== "object") return s;
+        if (!Array.isArray(s.elevations)) s.elevations = [];
+        if (!Array.isArray(s.receipts)) s.receipts = [];
+        if (!Array.isArray(s.materials)) s.materials = [];
+        if (!Array.isArray(s.labours)) s.labours = [];
+        if (!Array.isArray(s.dpr)) s.dpr = [];
+        if (!Array.isArray(s.weeklyReports)) s.weeklyReports = [];
+        if (!Array.isArray(s.permanentVault)) s.permanentVault = [];
+        if (typeof s.clientAdditionalWork !== "number") s.clientAdditionalWork = Number(s.clientAdditionalWork) || 0;
+        if (typeof s.clientAdditionalDesc !== "string") s.clientAdditionalDesc = s.clientAdditionalDesc || "";
+        if (typeof s.completed !== "boolean") s.completed = false;
+        if (typeof s.completedDate !== "string") s.completedDate = "";
+        if (!s.structural || typeof s.structural !== "object") {
+          s.structural = {
+            steelRatePerKg: 68,
+            cementRatePerBag: 390,
+            sandRatePerCft: 65,
+            jellyRatePerCft: 48,
+            concreteGrade: "M20 (1:1.5:3)",
+            footingCount: 12,
+            footingLengthFt: 4,
+            footingWidthFt: 4,
+            footingDepthFt: 1.5,
+            footingBarDia: 12,
+            footingSpacingIn: 6,
+            plinthLengthFt: 185,
+            plinthWidthIn: 9,
+            plinthDepthIn: 12,
+            plinthMainBars: 4,
+            plinthMainDia: 12,
+            plinthRingDia: 8,
+            plinthRingSpacingIn: 6,
+            roofBeamLengthFt: 195,
+            roofBeamWidthIn: 9,
+            roofBeamDepthIn: 15,
+            roofBeamMainBars: 5,
+            roofBeamMainDia: 12,
+            roofBeamRingDia: 8,
+            roofBeamRingSpacingIn: 6,
+            slabAreaSqft: 1277,
+            slabThicknessIn: 5,
+            slabBarDia: 10,
+            slabSpacingIn: 6,
+            pillars: [
+              { id: "p_a", code: "Pillar A", nos: 4, widthIn: 9, depthIn: 15, heightFt: 14, mainBars1: 4, mainDia1: 16, mainBars2: 2, mainDia2: 12, ringDia: 8, ringSpacingIn: 6, note: "Corner & Main Load Pillars" },
+              { id: "p_b", code: "Pillar B", nos: 4, widthIn: 9, depthIn: 12, heightFt: 14, mainBars1: 6, mainDia1: 12, mainBars2: 0, mainDia2: 12, ringDia: 8, ringSpacingIn: 6, note: "Intermediate Hall / Wall Pillars" },
+              { id: "p_c", code: "Pillar C", nos: 4, widthIn: 9, depthIn: 9, heightFt: 12, mainBars1: 4, mainDia1: 12, mainBars2: 0, mainDia2: 10, ringDia: 8, ringSpacingIn: 7, note: "Portico & Parapet Support Pillars" }
+            ]
+          };
+        }
+        if (!Array.isArray(s.structural.pillars)) s.structural.pillars = [];
+        return s;
+      }
+
+      function recordPermanentMedia(siteObj, mediaSrc, labelTxt, byTxt, isVideo) {
+        if (!siteObj || !mediaSrc) return;
+        normalizeSiteData(siteObj);
+        var exists = siteObj.permanentVault.some(function (item) {
+          return item && item.src === mediaSrc && item.label === labelTxt && item.date === todayStr();
+        });
+        if (!exists) {
+          siteObj.permanentVault.unshift({
+            id: "vault_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            date: todayStr(),
+            time: nowTimeStr(),
+            label: labelTxt || "Site Media",
+            by: byTxt || state.ownerName,
+            src: mediaSrc,
+            isVideo: !!isVideo
+          });
+        }
+      }
+
+      function isVideoMedia(srcStr, flag) {
+        if (flag) return true;
+        if (!srcStr) return false;
+        return /^data:video\//i.test(String(srcStr)) || /\.(mp4|webm|ogg|mov)(\?|$)/i.test(String(srcStr));
+      }
+
+      var yathumChannel = null;
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          yathumChannel = new BroadcastChannel("yathum_live_sync_channel");
+          yathumChannel.onmessage = function () {
+            try {
+              var raw = localStorage.getItem(STORAGE_KEY);
+              if (raw) {
+                var p = JSON.parse(raw);
+                if (p && Array.isArray(p.sites) && p.sites.length) {
+                  state.sites = p.sites.map(normalizeSiteData);
+                  if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
+                  render();
+                }
+              }
+            } catch (e) {}
+          };
+        }
+      } catch (e) {}
+
+      window.addEventListener("storage", function (ev) {
+        if (ev && ev.key === STORAGE_KEY && ev.newValue) {
+          try {
+            var p = JSON.parse(ev.newValue);
+            if (p && Array.isArray(p.sites) && p.sites.length) {
+              state.sites = p.sites.map(normalizeSiteData);
+              if (Array.isArray(p.accessUsers) && p.accessUsers.length) state.accessUsers = p.accessUsers;
+              render();
+            }
+          } catch (e) {}
+        }
+      });
+
+      
         if (!s || typeof s !== "object") return s;
         if (!Array.isArray(s.elevations)) s.elevations = [];
         if (!Array.isArray(s.receipts)) s.receipts = [];
@@ -715,9 +1010,437 @@
         return s;
       }
 
+
+      // =========================================================================
+      // V57.0: LIFELONG CONTINUOUS MASTER PROJECT REPORT LEDGER & COMPLETED ARCHIVE
+      // =========================================================================
+      function ensureContinuousMasterReport(s) {
+        normalizeSiteData(s);
+        if (!Array.isArray(s.continuousLedger)) s.continuousLedger = [];
+        if (!s.projectArchiveMeta || typeof s.projectArchiveMeta !== "object") {
+          s.projectArchiveMeta = {
+            createdDate: s.createdDate || todayStr(),
+            projectCode: (s.code || s.id || "PRJ").toUpperCase(),
+            archivedAt: s.completedDate || "",
+            sealedForLife: !!s.completed
+          };
+        }
+        return s.continuousLedger;
+      }
+
+      function appendContinuousDayLog(s, entryType, titleTxt, detailTxt, amtIn, amtOut, byWho, photoSrc, isVid) {
+        if (!s) return;
+        var ledger = ensureContinuousMasterReport(s);
+        var dStr = todayStr();
+        var tStr = nowTimeStr();
+        var sig = [entryType, dStr, titleTxt, detailTxt, Number(amtIn) || 0, Number(amtOut) || 0].join("|");
+        var exists = ledger.some(function (it) {
+          return it && it._sig === sig && it.date === dStr;
+        });
+        if (exists) return;
+        ledger.unshift({
+          id: "clp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          _sig: sig,
+          date: dStr,
+          time: tStr,
+          type: entryType || "Daily Update",
+          title: titleTxt || "Project Activity",
+          detail: detailTxt || "",
+          inflow: Number(amtIn) || 0,
+          outflow: Number(amtOut) || 0,
+          by: byWho || state.ownerName || "System",
+          photo: photoSrc || "",
+          isVideo: !!isVid
+        });
+      }
+
+      function syncAllSitesContinuousLedger() {
+        (state.sites || []).forEach(function (s) {
+          normalizeSiteData(s);
+          var ledger = ensureContinuousMasterReport(s);
+          (s.dpr || []).forEach(function (d) {
+            appendContinuousDayLog(
+              s,
+              "Daily Progress (" + (d.category || "Work") + ")",
+              d.work || "Daily Work Log",
+              "Team: " + (d.team || "-") + " | Mason: " + (d.mason || 0) + ", Helper: " + (d.helper || 0) + ", Sithalu: " + (d.sithalu || 0),
+              0,
+              Number(d.cost) || 0,
+              d.by || state.ownerName,
+              d.photo || "",
+              isVideoMedia(d.photo, d.isVideo)
+            );
+          });
+          (s.labours || []).forEach(function (lb) {
+            var lt = calcLabourRowTotals(lb);
+            appendContinuousDayLog(
+              s,
+              "Labour / Contract / Salary",
+              (lb.team || "Contractor") + " — " + (lb.work || "Contract Work"),
+              "Sq.Ft: " + (lb.sqft || 0) + " @ " + money(lb.ratePerSqft || 0) + " | Add Work: " + money(lt.addWorkAmt) + " | Final Total: " + money(lt.finalTotal) + " | Pending: " + money(lt.pendingAmt),
+              0,
+              lt.paidAmt,
+              lb.team || state.ownerName,
+              "",
+              false
+            );
+          });
+          (s.materials || []).forEach(function (m) {
+            appendContinuousDayLog(
+              s,
+              "Material & Stock",
+              m.item || "Material Entry",
+              "Qty: " + (m.qty || "-") + " | Supplier: " + (m.supplier || "-") + " | Status: " + (m.stockStatus || (m.lowStock ? "Low Stock" : "Available")),
+              0,
+              Number(m.amt) || 0,
+              m.supplier || state.ownerName,
+              "",
+              false
+            );
+          });
+          (s.receipts || []).forEach(function (r) {
+            appendContinuousDayLog(
+              s,
+              "Client Receipt",
+              r.note || "Payment Received from Client",
+              "Client: " + (s.client || "-") + " | Receipt Date: " + (r.date || todayStr()),
+              Number(r.amt) || 0,
+              0,
+              s.client || state.ownerName,
+              "",
+              false
+            );
+          });
+          if (s.completed) {
+            s.projectArchiveMeta = s.projectArchiveMeta || {};
+            s.projectArchiveMeta.sealedForLife = true;
+            s.projectArchiveMeta.archivedAt = s.completedDate || todayStr();
+            appendContinuousDayLog(
+              s,
+              "PROJECT COMPLETED & ARCHIVED",
+              s.title + " — Completed & Closed Safely",
+              "Project completed and filed in Completed Archive with full day-by-day history intact.",
+              0,
+              0,
+              state.ownerName,
+              s.coverPhoto || "",
+              false
+            );
+          }
+          // Sort chronologically ascending (Day 1 -> Latest Day) so day-by-day report reads continuously from start to completion
+          ledger.sort(function (a, b) {
+            var da = String(a.date || "");
+            var db = String(b.date || "");
+            if (da !== db) return da < db ? -1 : 1;
+            return String(a.id || "") < String(b.id || "") ? -1 : 1;
+          });
+        });
+      }
+
+      function exportSingleProjectArchiveJson(s) {
+        syncAllSitesContinuousLedger();
+        var f = calcSiteFinance(s);
+        var payload = {
+          exportedAt: new Date().toISOString(),
+          archiveType: "LIFELONG_COMPLETE_PROJECT_REPORT",
+          company: state.company,
+          ownerName: state.ownerName,
+          project: s,
+          financialSummary: f,
+          continuousDayByDayReport: s.continuousLedger || []
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        var safeName = String(s.title || s.id || "Project").replace(/[^a-zA-Z0-9_-]/g, "_");
+        a.download = "Complete_Project_Report_" + safeName + "_" + todayStr() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        state.msg = "Complete Project Report & Archive JSON downloaded for " + s.title + "!";
+        render();
+      }
+
+      function printCompleteProjectReportPdf(s) {
+        syncAllSitesContinuousLedger();
+        var f = calcSiteFinance(s);
+        var rowsHtml = (s.continuousLedger || []).map(function (item, i) {
+          return "<tr>" +
+            "<td>" + (i + 1) + "</td>" +
+            "<td>" + (item.date || "") + " " + (item.time || "") + "</td>" +
+            "<td><b>" + (item.type || "") + "</b></td>" +
+            "<td><b>" + (item.title || "") + "</b><br><span style='color:#475569'>" + (item.detail || "") + "</span></td>" +
+            "<td style='color:#15803d;font-weight:bold'>" + ((item.inflow || 0) > 0 ? money(item.inflow) : "-") + "</td>" +
+            "<td style='color:#dc2626;font-weight:bold'>" + ((item.outflow || 0) > 0 ? money(item.outflow) : "-") + "</td>" +
+            "<td>" + (item.by || "") + "</td>" +
+            "</tr>";
+        }).join("");
+
+        var html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Complete Project Report - " + s.title + "</title>" +
+          "<style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{margin:0 0 6px;color:#0b2447}" +
+          ".meta{background:#f1f5f9;padding:12px;border-radius:8px;margin-bottom:14px;font-size:13px}" +
+          "table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #cbd5e1;padding:7px;font-size:12px;text-align:left;vertical-align:top}th{background:#0b2447;color:#fff}</style></head><body>" +
+          "<h1>" + state.company + " — Complete Continuous Project Report</h1>" +
+          "<div class='meta'>" +
+          "<b>Project:</b> " + s.title + " (" + s.fullName + ") | <b>Status:</b> " + (s.completed ? ("COMPLETED & ARCHIVED (" + (s.completedDate || todayStr()) + ")") : ("ONGOING (" + s.progress + "%)")) + "<br>" +
+          "<b>Client:</b> " + s.client + " (" + s.clientPhone + ") | <b>Contract:</b> " + money(s.contract) + " + Extra Work: " + money(f.clientExtra) + "<br>" +
+          "<b>Received:</b> " + money(f.received) + " | <b>Balance Due:</b> " + money(f.clientDue) + " | <b>Labour Paid:</b> " + money(f.labPaid) + " (Pending: " + money(f.labPending) + ") | <b>Material Spent:</b> " + money(f.matSpent) + " | <b>Net:</b> " + money(f.net) +
+          "</div>" +
+          "<h3>Day-by-Day Continuous Project Log (Start to Current / Completion)</h3>" +
+          "<table><thead><tr><th>#</th><th>Date & Time</th><th>Category</th><th>Work / Activity & Details</th><th>Client In (+)</th><th>Expense Out (-)</th><th>By / Party</th></tr></thead>" +
+          "<tbody>" + (rowsHtml || "<tr><td colspan='7'>No log entries yet</td></tr>") + "</tbody></table>" +
+          "<script>window.onload=function(){window.print();};<\/script></body></html>";
+
+        var w = window.open("", "_blank");
+        if (w) {
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+        } else {
+          state.msg = "Complete Project Report prepared! Allow pop-ups to print/save as PDF.";
+          render();
+        }
+      }
+
+
+      // =========================================================================
+      // V58.0: OWNER MASTER INTELLIGENCE, POST-COMPLETION WORK, MOBILE LOOKUP & ALERTS
+      // =========================================================================
+      function logOwnerAlertMsg(s, alertKind, msgTxt, byWho) {
+        if (!s) return;
+        normalizeSiteData(s);
+        if (!Array.isArray(s.ownerNotifications)) s.ownerNotifications = [];
+        var dStr = todayStr();
+        var tStr = nowTimeStr();
+        var sig = [alertKind, dStr, msgTxt].join("|");
+        if (s.ownerNotifications.some(function (n) { return n && n._sig === sig; })) return;
+        s.ownerNotifications.unshift({
+          id: "al_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          _sig: sig,
+          date: dStr,
+          time: tStr,
+          kind: alertKind || "Alert",
+          text: msgTxt || "",
+          by: byWho || state.ownerName
+        });
+      }
+
+      function syncPostCompletionAndExpenseAlerts() {
+        (state.sites || []).forEach(function (s) {
+          normalizeSiteData(s);
+          if (!Array.isArray(s.ownerNotifications)) s.ownerNotifications = [];
+          if (!Array.isArray(s.postCompletionWorks)) s.postCompletionWorks = [];
+
+          // Detect any work/expense added AFTER a site was marked completed
+          if (s.completed) {
+            (s.dpr || []).forEach(function (d) {
+              if (d && (!s.completedDate || String(d.date || "") >= String(s.completedDate))) {
+                logOwnerAlertMsg(
+                  s,
+                  "Post-Completion Work",
+                  "Completed Site [" + s.title + "]: New post-completion work '" + (d.work || "Work") + "' (" + money(d.cost || 0) + ") logged for Owner.",
+                  d.by || state.ownerName
+                );
+              }
+            });
+          }
+
+          // Detect high / excess expense automatically
+          var f = calcSiteFinance(s);
+          var threshold = Number(state.excessExpenseThreshold) || 150000;
+          if (f.totalSpent > threshold) {
+            logOwnerAlertMsg(
+              s,
+              "High / Excess Expense",
+              "Excess Expense Alert [" + s.title + "]: Total spent reached " + money(f.totalSpent) + " (Threshold: " + money(threshold) + "). Please review!",
+              "System Watch"
+            );
+          }
+          if (f.net < 0) {
+            logOwnerAlertMsg(
+              s,
+              "Expense Exceeds Inflow",
+              "Expense Check [" + s.title + "]: Spent (" + money(f.totalSpent) + ") exceeds received (" + money(f.received) + ") by " + money(Math.abs(f.net)) + ".",
+              "System Watch"
+            );
+          }
+
+          // Detect photo updates
+          (s.dpr || []).slice(0, 3).forEach(function (d) {
+            if (d && d.photo) {
+              logOwnerAlertMsg(
+                s,
+                "Photo Updated",
+                "Photo Updated [" + s.title + "]: '" + (d.work || "Site Photo") + "' uploaded on " + (d.date || todayStr()) + ".",
+                d.by || state.ownerName
+              );
+            }
+          });
+        });
+      }
+
+      function getAllOwnerNotifications() {
+        syncPostCompletionAndExpenseAlerts();
+        var list = [];
+        (state.sites || []).forEach(function (s) {
+          (s.ownerNotifications || []).forEach(function (n) {
+            list.push({
+              siteId: s.id,
+              siteTitle: s.title,
+              completed: !!s.completed,
+              kind: n.kind || "Alert",
+              text: n.text || "",
+              date: n.date || todayStr(),
+              time: n.time || "",
+              by: n.by || ""
+            });
+          });
+        });
+        return list;
+      }
+
+      function buildMobileCrossSiteProfile(phoneQuery) {
+        var qDig = digits(phoneQuery);
+        var qTxt = String(phoneQuery || "").trim().toLowerCase();
+        var matches = [];
+        var totals = {
+          sitesCount: 0,
+          contractTotal: 0,
+          extraWorkTotal: 0,
+          finalTotal: 0,
+          paidTotal: 0,
+          pendingTotal: 0,
+          excessPaidTotal: 0,
+          masonTotal: 0,
+          helperTotal: 0,
+          sithaluTotal: 0
+        };
+
+        (state.sites || []).forEach(function (s) {
+          var siteMatchedRows = [];
+          (s.labours || []).forEach(function (lb) {
+            var pDig = digits(lb.phone || "");
+            var nameMatch = qTxt && (
+              String(lb.team || "").toLowerCase().indexOf(qTxt) !== -1 ||
+              String(lb.work || "").toLowerCase().indexOf(qTxt) !== -1 ||
+              (qDig && pDig && (pDig === qDig || pDig.indexOf(qDig) !== -1 || qDig.indexOf(pDig) !== -1))
+            );
+            if (nameMatch) {
+              var lt = calcLabourRowTotals(lb);
+              var diff = lt.finalTotal - lt.paidAmt;
+              var pending = diff > 0 ? diff : 0;
+              var excessPaid = diff < 0 ? Math.abs(diff) : 0;
+              siteMatchedRows.push({
+                siteId: s.id,
+                siteTitle: s.title,
+                completed: !!s.completed,
+                team: lb.team || "Contractor",
+                phone: lb.phone || "-",
+                work: lb.work || "-",
+                date: lb.date || "",
+                mason: Number(lb.mason) || 0,
+                helper: Number(lb.helper) || 0,
+                sithalu: Number(lb.sithalu) || 0,
+                baseAmt: lt.baseAmt,
+                addWorkAmt: lt.addWorkAmt,
+                finalTotal: lt.finalTotal,
+                paidAmt: lt.paidAmt,
+                pendingAmt: pending,
+                excessPaidAmt: excessPaid
+              });
+              totals.contractTotal += lt.baseAmt;
+              totals.extraWorkTotal += lt.addWorkAmt;
+              totals.finalTotal += lt.finalTotal;
+              totals.paidTotal += lt.paidAmt;
+              totals.pendingTotal += pending;
+              totals.excessPaidTotal += excessPaid;
+              totals.masonTotal += (Number(lb.mason) || 0);
+              totals.helperTotal += (Number(lb.helper) || 0);
+              totals.sithaluTotal += (Number(lb.sithalu) || 0);
+            }
+          });
+          if (siteMatchedRows.length) {
+            totals.sitesCount += 1;
+            matches.push({
+              siteId: s.id,
+              siteTitle: s.title,
+              fullName: s.fullName,
+              completed: !!s.completed,
+              rows: siteMatchedRows
+            });
+          }
+        });
+
+        return { matches: matches, totals: totals };
+      }
+
+      function addPostCompletionWorkToSite(s, workTitle, amtVal, noteTxt) {
+        if (!s) return;
+        normalizeSiteData(s);
+        var wTxt = workTitle || "Post-Completion Additional Work";
+        var costNum = Number(amtVal) || 0;
+        s.postCompletionWorks.unshift({
+          id: "pcw_" + Date.now(),
+          date: todayStr(),
+          time: nowTimeStr(),
+          work: wTxt,
+          note: noteTxt || "Post-completion work added after project completion",
+          amount: costNum,
+          by: state.ownerName
+        });
+        s.dpr.unshift({
+          date: todayStr(),
+          category: "Post-Completion Work",
+          team: "Post-Completion Service",
+          work: "[Post-Completion] " + wTxt + (noteTxt ? (" — " + noteTxt) : ""),
+          by: state.ownerName,
+          mason: 1,
+          helper: 1,
+          sithalu: 0,
+          cost: costNum,
+          photo: s.coverPhoto || ""
+        });
+        if (costNum > 0) {
+          s.labours.unshift({
+            id: "lb_pcw_" + Date.now(),
+            date: todayStr(),
+            team: "Post-Completion Work Team",
+            phone: "",
+            mason: 1,
+            helper: 1,
+            sithalu: 0,
+            sqft: 0,
+            ratePerSqft: 0,
+            totalAmt: costNum,
+            addWorkDesc: noteTxt || "Post-completion work",
+            addWorkAmt: 0,
+            paidAmt: costNum,
+            allowSelfView: false,
+            work: wTxt
+          });
+        }
+        logOwnerAlertMsg(
+          s,
+          "Post-Completion Work",
+          "Completed Site [" + s.title + "]: Post-completion work '" + wTxt + "' (" + money(costNum) + ") added & sent to Owner.",
+          state.ownerName
+        );
+      }
+
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          syncAllSitesContinuousLedger();
+          (state.sites || []).forEach(function (s) {
+            normalizeSiteData(s);
+            (s.dpr || []).forEach(function (d) {
+              if (d && d.photo) {
+                recordPermanentMedia(s, d.photo, d.work, d.by, isVideoMedia(d.photo, d.isVideo));
+              }
+            });
+          });
+          var payload = {
             company: state.company,
             ownerName: state.ownerName,
             tagline: state.tagline,
@@ -725,7 +1448,18 @@
             accessUsers: state.accessUsers,
             logo: state.logo,
             sites: state.sites
-          }));
+          };
+          saveToIndexedDbBackup(payload);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (quotaErr) {
+            // If localStorage is full due to large media, keep IndexedDB intact and state in memory + cloud
+            state.msg = (state.msg ? state.msg + " • " : "") + "Saved in Large IndexedDB Vault (LocalStorage full).";
+          }
+          pushStateToCloud(payload);
+          if (yathumChannel) {
+            try { yathumChannel.postMessage({ type: "SYNC_UPDATED", at: Date.now() }); } catch (e2) {}
+          }
         } catch (e) {}
       }
 
@@ -788,7 +1522,9 @@
           return "<li><b>[" + (d.date || "") + "]</b> " + (d.category || "Work") + " — " + (d.work || "") + " <i>(By: " + (d.by || "Field") + ")</i></li>";
         }).join("");
         var html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Weekly Report PDF - " + s.title + "</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}h1{margin:0 0 6px;color:#0b2447}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:7px;font-size:12px;text-align:left}th{background:#f1f5f9}</style></head><body>" +
-          "<h1>" + state.company + " — Weekly Report</h1>" +
+          "<div style='display:flex;align-items:center;gap:12px;margin-bottom:10px'>" +
+          (state.logo ? ("<img src='" + state.logo + "' style='width:54px;height:54px;border-radius:10px;border:1px solid #cbd5e1;object-fit:cover' alt='Logo'/>") : "") +
+          "<div><h1 style='margin:0'>" + state.company + " — Weekly Report</h1><div style='font-size:12px;color:#475569'>" + state.ownerName + " • " + state.place + "</div></div></div>" +
           "<div><b>Project / Site:</b> " + s.title + " (" + s.fullName + ") | <b>Date:</b> " + todayStr() + "</div>" +
           "<p><b>Summary:</b> " + rep.summary + "</p>" +
           "<div><b>Financials:</b> Client Received: " + money(f.received) + " | Labour Paid: " + money(f.labPaid) + " | Material Spent: " + money(f.matSpent) + " | Net: " + money(f.net) + "</div>" +
@@ -806,7 +1542,347 @@
         }
       }
 
+      
+      // =========================================================================
+      // V62.0: STRUCTURAL ESTIMATE, BAR BENDING SCHEDULE (BBS) & A-Z PILLAR ENGINE
+      // =========================================================================
+      function unitWeightKgPerM(diaMm) {
+        var d = Number(diaMm) || 0;
+        return (d * d) / 162.2;
+      }
+
+      function ftToM(ft) {
+        return (Number(ft) || 0) * 0.3048;
+      }
+
+      function inToM(inch) {
+        return (Number(inch) || 0) * 0.0254;
+      }
+
+      function calcPillarRowBBS(p) {
+        var nos = Math.max(1, Number(p.nos) || 1);
+        var wIn = Number(p.widthIn) || 9;
+        var dIn = Number(p.depthIn) || 12;
+        var hFt = Number(p.heightFt) || 12;
+
+        // Concrete volume per pillar (m3) & total
+        var volOneM3 = inToM(wIn) * inToM(dIn) * ftToM(hFt);
+        var volTotalM3 = volOneM3 * nos;
+
+        // Main vertical bars cutting length = Height + Development/Lap allowance (50*dia approx 0.75m)
+        var b1Count = Number(p.mainBars1) || 0;
+        var b1Dia = Number(p.mainDia1) || 12;
+        var b1CutM = ftToM(hFt) + (50 * (b1Dia / 1000));
+        var b1LenOneM = b1Count * b1CutM;
+        var b1WtOneKg = b1LenOneM * unitWeightKgPerM(b1Dia);
+
+        var b2Count = Number(p.mainBars2) || 0;
+        var b2Dia = Number(p.mainDia2) || 12;
+        var b2CutM = b2Count > 0 ? (ftToM(hFt) + (50 * (b2Dia / 1000))) : 0;
+        var b2LenOneM = b2Count * b2CutM;
+        var b2WtOneKg = b2LenOneM * unitWeightKgPerM(b2Dia);
+
+        // Stirrups / Rings: cover 40mm each side -> core = (w - 80mm), (d - 80mm), hook = 20*ringDia
+        var rDia = Number(p.ringDia) || 8;
+        var rSpIn = Math.max(2, Number(p.ringSpacingIn) || 6);
+        var coreW_m = Math.max(0.08, inToM(wIn) - 0.08);
+        var coreD_m = Math.max(0.08, inToM(dIn) - 0.08);
+        var ringCutM = 2 * (coreW_m + coreD_m) + (20 * (rDia / 1000));
+        var ringCountOne = Math.ceil((hFt * 12) / rSpIn) + 1;
+        var ringLenOneM = ringCountOne * ringCutM;
+        var ringWtOneKg = ringLenOneM * unitWeightKgPerM(rDia);
+
+        var onePillarSteelKg = b1WtOneKg + b2WtOneKg + ringWtOneKg;
+        var totalSteelKg = onePillarSteelKg * nos;
+
+        return {
+          nos: nos,
+          volOneM3: volOneM3,
+          volTotalM3: volTotalM3,
+          b1CutM: b1CutM,
+          b1WtOneKg: b1WtOneKg,
+          b2CutM: b2CutM,
+          b2WtOneKg: b2WtOneKg,
+          ringCountOne: ringCountOne,
+          ringCutM: ringCutM,
+          ringWtOneKg: ringWtOneKg,
+          onePillarSteelKg: onePillarSteelKg,
+          totalSteelKg: totalSteelKg,
+          totalMainBarsAll: (b1Count + b2Count) * nos,
+          totalRingsAll: ringCountOne * nos
+        };
+      }
+
+      function calcFullStructuralBBS(s) {
+        normalizeSiteData(s);
+        var st = s.structural;
+
+        // 1. Pillars A-Z summary
+        var totalPillarNos = 0;
+        var pillarSteelKg = 0;
+        var pillarConcM3 = 0;
+        var diaBreakdown = { 8: 0, 10: 0, 12: 0, 16: 0, 20: 0 };
+
+        function addDiaWt(dia, wt) {
+          var k = Number(dia) || 12;
+          if (!diaBreakdown[k]) diaBreakdown[k] = 0;
+          diaBreakdown[k] += wt;
+        }
+
+        var pillarRows = (st.pillars || []).map(function (p) {
+          var r = calcPillarRowBBS(p);
+          totalPillarNos += r.nos;
+          pillarSteelKg += r.totalSteelKg;
+          pillarConcM3 += r.volTotalM3;
+          addDiaWt(p.mainDia1, r.b1WtOneKg * r.nos);
+          addDiaWt(p.mainDia2, r.b2WtOneKg * r.nos);
+          addDiaWt(p.ringDia, r.ringWtOneKg * r.nos);
+          return { raw: p, calc: r };
+        });
+
+        // 2. Footings BBS
+        var fCnt = Number(st.footingCount) || 0;
+        var fL_m = ftToM(st.footingLengthFt || 4);
+        var fW_m = ftToM(st.footingWidthFt || 4);
+        var fD_m = ftToM(st.footingDepthFt || 1.5);
+        var fDia = Number(st.footingBarDia) || 12;
+        var fSpM = Math.max(0.075, inToM(st.footingSpacingIn || 6));
+        var fConcM3 = fCnt * fL_m * fW_m * fD_m;
+        var barsX = fCnt > 0 ? (Math.floor((fW_m - 0.1) / fSpM) + 1) : 0;
+        var barsY = fCnt > 0 ? (Math.floor((fL_m - 0.1) / fSpM) + 1) : 0;
+        var cutX = (fL_m - 0.1) + 0.15;
+        var cutY = (fW_m - 0.1) + 0.15;
+        var footingSteelKg = fCnt * ((barsX * cutX) + (barsY * cutY)) * unitWeightKgPerM(fDia);
+        addDiaWt(fDia, footingSteelKg);
+
+        // 3. Plinth Beam BBS
+        var pbLenM = ftToM(st.plinthLengthFt || 0);
+        var pbWm = inToM(st.plinthWidthIn || 9);
+        var pbDm = inToM(st.plinthDepthIn || 12);
+        var pbConcM3 = pbLenM * pbWm * pbDm;
+        var pbMainBars = Number(st.plinthMainBars) || 4;
+        var pbMainDia = Number(st.plinthMainDia) || 12;
+        var pbRingDia = Number(st.plinthRingDia) || 8;
+        var pbRingSpM = Math.max(0.075, inToM(st.plinthRingSpacingIn || 6));
+        var pbMainKg = pbMainBars * (pbLenM * 1.08) * unitWeightKgPerM(pbMainDia);
+        var pbRingCnt = pbLenM > 0 ? (Math.ceil(pbLenM / pbRingSpM) + 1) : 0;
+        var pbRingCutM = 2 * (Math.max(0.08, pbWm - 0.06) + Math.max(0.08, pbDm - 0.06)) + (20 * (pbRingDia / 1000));
+        var pbRingKg = pbRingCnt * pbRingCutM * unitWeightKgPerM(pbRingDia);
+        var plinthSteelKg = pbMainKg + pbRingKg;
+        addDiaWt(pbMainDia, pbMainKg);
+        addDiaWt(pbRingDia, pbRingKg);
+
+        // 4. Roof Beam BBS
+        var rbLenM = ftToM(st.roofBeamLengthFt || 0);
+        var rbWm = inToM(st.roofBeamWidthIn || 9);
+        var rbDm = inToM(st.roofBeamDepthIn || 15);
+        var rbConcM3 = rbLenM * rbWm * rbDm;
+        var rbMainBars = Number(st.roofBeamMainBars) || 5;
+        var rbMainDia = Number(st.roofBeamMainDia) || 12;
+        var rbRingDia = Number(st.roofBeamRingDia) || 8;
+        var rbRingSpM = Math.max(0.075, inToM(st.roofBeamRingSpacingIn || 6));
+        var rbMainKg = rbMainBars * (rbLenM * 1.08) * unitWeightKgPerM(rbMainDia);
+        var rbRingCnt = rbLenM > 0 ? (Math.ceil(rbLenM / rbRingSpM) + 1) : 0;
+        var rbRingCutM = 2 * (Math.max(0.08, rbWm - 0.06) + Math.max(0.08, rbDm - 0.06)) + (20 * (rbRingDia / 1000));
+        var rbRingKg = rbRingCnt * rbRingCutM * unitWeightKgPerM(rbRingDia);
+        var roofBeamSteelKg = rbMainKg + rbRingKg;
+        addDiaWt(rbMainDia, rbMainKg);
+        addDiaWt(rbRingDia, rbRingKg);
+
+        // 5. Roof Slab BBS (Two-way mesh approx with crank allowance 1.12)
+        var slabSqft = Number(st.slabAreaSqft) || 0;
+        var slabAreaM2 = slabSqft * 0.092903;
+        var slabThkM = inToM(st.slabThicknessIn || 5);
+        var slabConcM3 = slabAreaM2 * slabThkM;
+        var slabDia = Number(st.slabBarDia) || 10;
+        var slabSpM = Math.max(0.075, inToM(st.slabSpacingIn || 6));
+        var slabTotalLenM = slabAreaM2 > 0 ? ((slabAreaM2 / slabSpM) * 2 * 1.12) : 0;
+        var slabSteelKg = slabTotalLenM * unitWeightKgPerM(slabDia);
+        addDiaWt(slabDia, slabSteelKg);
+
+        // Totals + 5% wastage/binding allowance
+        var netSteelKg = footingSteelKg + plinthSteelKg + pillarSteelKg + roofBeamSteelKg + slabSteelKg;
+        var totalSteelWithWastageKg = netSteelKg * 1.05;
+        var totalConcM3 = fConcM3 + pbConcM3 + pillarConcM3 + rbConcM3 + slabConcM3;
+        var totalConcCft = totalConcM3 * 35.3147;
+
+        // M20 (1 : 1.5 : 3) Dry volume = 1.54 * wet volume
+        var dryVolM3 = totalConcM3 * 1.54;
+        var cementM3 = dryVolM3 * (1 / 5.5);
+        var cementBags = Math.ceil(cementM3 / 0.0347);
+        var sandCft = Math.ceil(dryVolM3 * (1.5 / 5.5) * 35.3147);
+        var jellyCft = Math.ceil(dryVolM3 * (3 / 5.5) * 35.3147);
+        var bindingWireKg = Math.ceil((totalSteelWithWastageKg / 1000) * 10);
+
+        var steelCost = totalSteelWithWastageKg * (Number(st.steelRatePerKg) || 68);
+        var cementCost = cementBags * (Number(st.cementRatePerBag) || 390);
+        var sandCost = sandCft * (Number(st.sandRatePerCft) || 65);
+        var jellyCost = jellyCft * (Number(st.jellyRatePerCft) || 48);
+        var totalMaterialEstimate = steelCost + cementCost + sandCost + jellyCost;
+
+        return {
+          totalPillarNos: totalPillarNos,
+          pillarRows: pillarRows,
+          pillarSteelKg: pillarSteelKg,
+          pillarConcM3: pillarConcM3,
+          footingSteelKg: footingSteelKg,
+          fConcM3: fConcM3,
+          plinthSteelKg: plinthSteelKg,
+          pbConcM3: pbConcM3,
+          roofBeamSteelKg: roofBeamSteelKg,
+          rbConcM3: rbConcM3,
+          slabSteelKg: slabSteelKg,
+          slabConcM3: slabConcM3,
+          netSteelKg: netSteelKg,
+          totalSteelWithWastageKg: totalSteelWithWastageKg,
+          totalConcM3: totalConcM3,
+          totalConcCft: totalConcCft,
+          cementBags: cementBags,
+          sandCft: sandCft,
+          jellyCft: jellyCft,
+          bindingWireKg: bindingWireKg,
+          steelCost: steelCost,
+          cementCost: cementCost,
+          sandCost: sandCost,
+          jellyCost: jellyCost,
+          totalMaterialEstimate: totalMaterialEstimate,
+          diaBreakdown: diaBreakdown
+        };
+      }
+
+      function printStructuralBBSPdf(s) {
+        var bbs = calcFullStructuralBBS(s);
+        var st = s.structural;
+        var pRowsHtml = bbs.pillarRows.map(function (item, idx) {
+          var p = item.raw;
+          var c = item.calc;
+          var barsTxt = p.mainBars1 + " nos × " + p.mainDia1 + "mm" + ((p.mainBars2 > 0) ? (" + " + p.mainBars2 + " nos × " + p.mainDia2 + "mm") : "");
+          return "<tr>" +
+            "<td>" + (idx + 1) + "</td>" +
+            "<td><b>" + p.code + "</b></td>" +
+            "<td>" + c.nos + " Nos</td>" +
+            "<td>" + p.widthIn + '" × ' + p.depthIn + '" (H: ' + p.heightFt + " ft)</td>" +
+            "<td>" + barsTxt + " (Cut: " + c.b1CutM.toFixed(2) + "m)</td>" +
+            "<td>" + p.ringDia + 'mm @ ' + p.ringSpacingIn + '" c/c (' + c.ringCountOne + " rings/pillar, Cut: " + c.ringCutM.toFixed(2) + "m)</td>" +
+            "<td>" + c.onePillarSteelKg.toFixed(1) + " kg</td>" +
+            "<td><b>" + c.totalSteelKg.toFixed(1) + " kg</b></td>" +
+            "</tr>";
+        }).join("");
+
+        var html = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Structural Estimate & BBS - " + s.title + "</title>" +
+          "<style>body{font-family:Arial,sans-serif;padding:22px;color:#0f172a}h1{margin:0 0 6px;color:#0b2447}" +
+          ".box{background:#f1f5f9;padding:12px;border-radius:8px;margin-bottom:12px;font-size:13px}" +
+          "table{width:100%;border-collapse:collapse;margin-top:8px;margin-bottom:14px}th,td{border:1px solid #cbd5e1;padding:7px;font-size:12px;text-align:left}th{background:#0b2447;color:#fff}</style></head><body>" +
+          "<h1>" + state.company + " — Structural Estimate & Bar Bending Schedule (BBS)</h1>" +
+          "<div class='box'><b>Site:</b> " + s.title + " (" + s.fullName + ") | <b>Client:</b> " + s.client + " | <b>Date:</b> " + todayStr() + "<br>" +
+          "<b>Total Pillars (A–Z):</b> " + bbs.totalPillarNos + " Nos | <b>Total Concrete:</b> " + bbs.totalConcM3.toFixed(2) + " m³ (" + Math.round(bbs.totalConcCft) + " Cft) | <b>Total Steel (+5%):</b> " + Math.round(bbs.totalSteelWithWastageKg) + " kg (" + (bbs.totalSteelWithWastageKg / 1000).toFixed(2) + " Tons)</div>" +
+          "<h3>1. A–Z Pillar / Column Bar Bending Schedule</h3>" +
+          "<table><thead><tr><th>#</th><th>Pillar ID</th><th>Nos</th><th>Size & Height</th><th>Main Vertical Bars</th><th>Stirrups / Rings</th><th>1 Pillar Steel</th><th>Total Steel</th></tr></thead>" +
+          "<tbody>" + (pRowsHtml || "<tr><td colspan='8'>No pillars added</td></tr>") + "</tbody></table>" +
+          "<h3>2. Complete Structural Member-Wise BBS Summary</h3>" +
+          "<table><thead><tr><th>Structural Member</th><th>Concrete (m³)</th><th>Net Steel (kg)</th></tr></thead><tbody>" +
+          "<tr><td>Footings (" + st.footingCount + " Nos)</td><td>" + bbs.fConcM3.toFixed(2) + "</td><td>" + bbs.footingSteelKg.toFixed(1) + " kg</td></tr>" +
+          "<tr><td>Plinth Beam (" + st.plinthLengthFt + " ft)</td><td>" + bbs.pbConcM3.toFixed(2) + "</td><td>" + bbs.plinthSteelKg.toFixed(1) + " kg</td></tr>" +
+          "<tr><td>Columns / Pillars A–Z (" + bbs.totalPillarNos + " Nos)</td><td>" + bbs.pillarConcM3.toFixed(2) + "</td><td>" + bbs.pillarSteelKg.toFixed(1) + " kg</td></tr>" +
+          "<tr><td>Roof Beam (" + st.roofBeamLengthFt + " ft)</td><td>" + bbs.rbConcM3.toFixed(2) + "</td><td>" + bbs.roofBeamSteelKg.toFixed(1) + " kg</td></tr>" +
+          "<tr><td>Roof Slab (" + st.slabAreaSqft + " Sq.Ft)</td><td>" + bbs.slabConcM3.toFixed(2) + "</td><td>" + bbs.slabSteelKg.toFixed(1) + " kg</td></tr>" +
+          "<tr><th>TOTAL (+5% Wastage on Steel)</th><th>" + bbs.totalConcM3.toFixed(2) + " m³</th><th>" + Math.round(bbs.totalSteelWithWastageKg) + " kg</th></tr>" +
+          "</tbody></table>" +
+          "<h3>3. Structural Material & Cost Estimate (" + st.concreteGrade + ")</h3>" +
+          "<table><thead><tr><th>Material</th><th>Required Quantity</th><th>Rate</th><th>Estimated Amount</th></tr></thead><tbody>" +
+          "<tr><td>TMT Steel Bars (Incl. 5% wastage)</td><td>" + Math.round(bbs.totalSteelWithWastageKg) + " kg (" + (bbs.totalSteelWithWastageKg / 1000).toFixed(2) + " Tons)</td><td>" + money(st.steelRatePerKg) + "/kg</td><td>" + money(Math.round(bbs.steelCost)) + "</td></tr>" +
+          "<tr><td>Cement (50kg Bags)</td><td>" + bbs.cementBags + " Bags</td><td>" + money(st.cementRatePerBag) + "/bag</td><td>" + money(Math.round(bbs.cementCost)) + "</td></tr>" +
+          "<tr><td>M-Sand / River Sand</td><td>" + bbs.sandCft + " Cft (" + (bbs.sandCft / 100).toFixed(2) + " Units)</td><td>" + money(st.sandRatePerCft) + "/cft</td><td>" + money(Math.round(bbs.sandCost)) + "</td></tr>" +
+          "<tr><td>20mm Blue Metal / Jelly</td><td>" + bbs.jellyCft + " Cft (" + (bbs.jellyCft / 100).toFixed(2) + " Units)</td><td>" + money(st.jellyRatePerCft) + "/cft</td><td>" + money(Math.round(bbs.jellyCost)) + "</td></tr>" +
+          "<tr><td>Binding Wire (18G)</td><td>" + bbs.bindingWireKg + " kg</td><td>Included</td><td>-</td></tr>" +
+          "<tr><th colspan='3'>TOTAL STRUCTURAL MATERIAL ESTIMATE</th><th>" + money(Math.round(bbs.totalMaterialEstimate)) + "</th></tr>" +
+          "</tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>";
+
+        var w = window.open("", "_blank");
+        if (w) {
+          w.document.open();
+          w.document.write(html);
+          w.document.close();
+        } else {
+          state.msg = "Structural BBS PDF ready! Allow pop-ups to print/save PDF.";
+          render();
+        }
+      }
+
       function calcSiteFinance(s) {
+        var received = (s.receipts || []).reduce(function (sum, r) { return sum + (Number(r.amt) || 0); }, 0);
+        var matSpent = (s.materials || []).reduce(function (sum, m) { return sum + (Number(m.amt) || 0); }, 0);
+        var labTotal = 0;
+        var labPaid = 0;
+        var labPending = 0;
+        (s.labours || []).forEach(function (l) {
+          var lt = calcLabourRowTotals(l);
+          labTotal += lt.finalTotal;
+          labPaid += lt.paidAmt;
+          labPending += lt.pendingAmt;
+        });
+        var totalSpent = matSpent + labPaid;
+        var net = received - totalSpent;
+        var clientExtra = Number(s.clientAdditionalWork) || 0;
+        var clientPayableTotal = (Number(s.contract) || 0) + clientExtra;
+        var clientDue = Math.max(0, clientPayableTotal - received);
+        return {
+          received: received,
+          matSpent: matSpent,
+          labTotal: labTotal,
+          labPaid: labPaid,
+          labPending: labPending,
+          totalSpent: totalSpent,
+          net: net,
+          clientExtra: clientExtra,
+          clientPayableTotal: clientPayableTotal,
+          clientDue: clientDue
+        };
+      }
+
+      function buildMergedTradeFolders(ongoingSites) {
+        var map = {};
+        (ongoingSites || []).forEach(function (s) {
+          (s.labours || []).forEach(function (lb) {
+            var lt = calcLabourRowTotals(lb);
+            var rawKey = (lb.team || lb.work || "General Team").trim();
+            var normKey = rawKey.toLowerCase();
+            if (!map[normKey]) {
+              map[normKey] = {
+                name: rawKey,
+                phone: lb.phone || "",
+                totalWorkAmt: 0,
+                totalPaidAmt: 0,
+                totalPendingAmt: 0,
+                totalOverpaidAmt: 0,
+                netBalance: 0,
+                entries: []
+              };
+            }
+            if (!map[normKey].phone && lb.phone) map[normKey].phone = lb.phone;
+            var diff = lt.finalTotal - lt.paidAmt;
+            var pendingPart = diff > 0 ? diff : 0;
+            var overpaidPart = diff < 0 ? Math.abs(diff) : 0;
+            map[normKey].totalWorkAmt += lt.finalTotal;
+            map[normKey].totalPaidAmt += lt.paidAmt;
+            map[normKey].totalPendingAmt += pendingPart;
+            map[normKey].totalOverpaidAmt += overpaidPart;
+            map[normKey].netBalance += diff;
+            map[normKey].entries.push({
+              siteId: s.id,
+              siteTitle: s.title,
+              work: lb.work || rawKey,
+              date: lb.date || "",
+              finalTotal: lt.finalTotal,
+              paidAmt: lt.paidAmt,
+              diff: diff
+            });
+          });
+        });
+        return Object.keys(map).map(function (k) { return map[k]; });
+      }
+
+      
         var received = (s.receipts || []).reduce(function (sum, r) { return sum + (Number(r.amt) || 0); }, 0);
         var matSpent = (s.materials || []).reduce(function (sum, m) { return sum + (Number(m.amt) || 0); }, 0);
         var labTotal = 0;
@@ -1161,7 +2237,7 @@
           });
           root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #1d4ed8" } }, [
             el("h3", { style: { marginTop: "0", color: "#0f2544" }, text: "📱 Mobile Number Verification Required — லிங்க் திறப்பதற்கு முன் உறுதி செய்யவும்" }),
-            el("div", { className: "banner-info", text: "லிங்க் திறந்தவுடன் நேரடியாக எந்த டேட்டாவும் காட்டப்படாது. இந்த எண்ணிற்கு ஒதுக்கப்பட்ட மொபைல் நம்பரை உள்ளிட்டு உறுதி செய்தால் மட்டுமே (நீங்கள் உங்கள் சொந்த நம்பரைப் பார்த்தாலும்) உள்ளே அனுமதிக்கப்படும். வேறு நம்பர் கொடுத்தால் அனுமதி கிடைக்காது." }),
+            el("div", { className: "banner-info", text: "லிங்க் திறந்தவுடன் நேரடியாக எந்த டேட்டாவும் காட்டப்படாது. இந்த எண்ணிற்கு ஒதுக்கப்பட்ட மொபைல் நம்பரை உள்ளிட்டு உறுதி செய்தால் மட்டுமே உள்ளே அனுமதிக்கப்படும். வேறு நம்பர் கொடுத்தால் அனுமதி கிடைக்காது." }),
             field("Authorized Mobile Number (10 Digits)", verifyPhoneIn),
             el("button", {
               className: "btn btn-blue",
@@ -1206,9 +2282,9 @@
         root.appendChild(el("div", { className: "sub-nav-bar" }, [
           el("div", null, [
             el("strong", { style: { fontSize: "15px" }, text: "🏗️ " + roleLabel + " — Project Workspace (" + (curProject ? curProject.title : "Project") + ")" }),
-            el("div", { style: { fontSize: { fontSize: "12px", color: "#cbd5e1" }.fontSize, color: "#cbd5e1" }, text: isLab
-              ? "Labour View: Site Photo, Attendance & Today Work Progress only • Mason/Helper Salary & Summary hidden • Auto Weekly PDF (No Weekly Report Edit)"
-              : "Engineer View: Mason/Helper, Attendance, Salary/Work, Daily Progress, Photos & Material Stock • Auto Weekly PDF (No Weekly Report Edit)"
+            el("div", { style: { fontSize: "12px", color: "#cbd5e1" }, text: isLab
+              ? "Labour View: Inside selected project — Site Photo, Attendance & Today Work only • Visible to Owner"
+              : "Engineer View: Inside selected project — Photo, Attendance, Mason/Helper & Salary, Today Work & Material Stock • Visible to Owner"
             })
           ]),
           el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } }, [
@@ -1217,11 +2293,24 @@
               text: "📄 Weekly Report (Auto PDF)",
               onClick: function () { printSiteWeeklyPdf(curProject); }
             }) : null,
+            curProject ? el("button", {
+              className: "btn btn-green",
+              text: "📋 Copy Weekly & Salary Report",
+              onClick: function () {
+                var repObj = buildWeeklyAutoSummaryForSite(curProject);
+                var fObj = calcSiteFinance(curProject);
+                var txtOut = "🏗️ " + state.company + "\n📍 Site: " + curProject.title + " (" + curProject.fullName + ")\n📅 Date: " + todayStr() + "\n" + repObj.summary + "\n💰 Labour Paid: " + money(fObj.labPaid) + " | Pending: " + money(fObj.labPending) + " | Material: " + money(fObj.matSpent);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(txtOut).catch(function () {});
+                }
+                state.msg = "Weekly Report & Salary summary copied with company details!";
+                render();
+              }
+            }) : null,
             el("span", { className: "pill pill-ok", text: "Visible to Owner ✓" })
           ])
         ]));
 
-        // Project selector cards (Project 1, Project 2, Project 3...) so field staff open inside the project and do their work
         var projPickCard = el("div", { className: "card", style: { padding: "10px 12px" } }, [
           el("div", { style: { fontSize: "12px", fontWeight: "900", color: "#0b2447", marginBottom: "8px" }, text: "📂 Select Project (Open Inside Project to View & Edit Work):" }),
           el("div", { className: "grid3" }, ongoingSites.map(function (ps, pIdx) {
@@ -1230,6 +2319,7 @@
               className: "box",
               style: {
                 marginTop: "0",
+                padding: "8px 10px",
                 cursor: "pointer",
                 borderColor: isSel ? "#1d4ed8" : "#cbd5e1",
                 background: isSel ? "#eff6ff" : "#f8fafc"
@@ -1241,16 +2331,16 @@
               }
             }, [
               el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" } }, [
-                el("strong", { style: { fontSize: "13px" }, text: "Project " + (pIdx + 1) + ": " + ps.title }),
+                el("strong", { style: { fontSize: "12px" }, text: "Project " + (pIdx + 1) + ": " + ps.title }),
                 el("span", { className: isSel ? "pill pill-ok" : "pill", text: isSel ? "Inside ✓" : "Open →" })
               ]),
-              el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "3px" }, text: ps.fullName + " • DPR: " + (ps.dpr || []).length + " • Mason/Team Logs: " + (ps.labours || []).length })
+              el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "DPR: " + (ps.dpr || []).length + " • Attendance/Team: " + (ps.labours || []).length })
             ]);
           }))
         ]);
         root.appendChild(projPickCard);
 
-        var matchedUser = getMatchedPhoneUser();
+        var matchedUser = getMatchedPhoneUser() || getLockedUser();
         var pw = matchedUser && matchedUser.powers ? matchedUser.powers : {
           photoUpload: true,
           attendance: true,
@@ -1297,6 +2387,14 @@
           }));
         }
 
+        if (!tabButtons.length) {
+          tabButtons.push(el("button", {
+            className: "ftab active",
+            text: "📷 1. Site Photo Update",
+            onClick: function () { state.restrictedTab = "photo_upload"; render(); }
+          }));
+        }
+
         root.appendChild(el("div", { className: "folder-tabs" }, tabButtons));
 
         var siteSel = el("select", null, ongoingSites.map(function (s) {
@@ -1306,12 +2404,11 @@
         }));
         siteSel.addEventListener("change", function () { state.activeSiteId = siteSel.value; render(); });
 
-        // Quick inside-project update bar: Labour does simple Today Work Progress; Engineer handles Mason/Helper & Salary
         var quickDprCat = el("select", null, [
           "Today Work Progress", "Masonry & Mason Work", "Tiles & Granite", "Painting & Exterior", "Steel & RCC Work", "Other Site Work"
         ].map(function (c) { return el("option", { value: c, text: c }); }));
         var quickDprWork = el("input", { placeholder: isLab
-          ? ("Today Work Progress update inside " + (curProject ? curProject.title : "project") + " (when engineer is away)...")
+          ? ("Today Work Progress update inside " + (curProject ? curProject.title : "project") + "...")
           : ("Daily Progress / Mason Work update inside " + (curProject ? curProject.title : "project") + "...")
         });
         var quickDprMason = el("input", { type: "number", value: "2" });
@@ -1348,7 +2445,7 @@
                   category: quickDprCat.value,
                   team: roleLabel,
                   work: noteTxt,
-                  by: roleLabel,
+                  by: (matchedUser && matchedUser.name) || roleLabel,
                   mason: mCnt,
                   helper: hCnt,
                   sithalu: isLab ? 0 : 1,
@@ -1359,7 +2456,7 @@
                   curProject.labours.unshift({
                     id: "lb_field_" + Date.now(),
                     date: todayStr(),
-                    team: roleLabel + " (" + quickDprCat.value + ")",
+                    team: (matchedUser && matchedUser.name) || (roleLabel + " (" + quickDprCat.value + ")"),
                     phone: digits(state.activePhone) || "",
                     mason: mCnt,
                     helper: hCnt,
@@ -1375,7 +2472,7 @@
                   });
                 }
                 buildWeeklyAutoSummaryForSite(curProject);
-                state.msg = "Saved to " + curProject.title + "! Visible to Owner in Overall Summary & Project Folder. Weekly PDF updated.";
+                state.msg = "Saved to " + curProject.title + "! Visible to Owner in Overall Summary & Project Folder.";
                 saveState();
                 render();
               }
@@ -1452,51 +2549,59 @@
         ]));
 
         if (state.restrictedTab === "photo_upload") {
-          var capIn = el("input", { placeholder: "Photo caption / site stage (e.g. Front Portico / Slab Work)..." });
+          var capIn = el("input", { placeholder: "Photo / Short Video caption & site stage..." });
           var phData = "";
-          var phFile = el("input", { type: "file", accept: "image/*" });
+          var phIsVideo = false;
+          var phFile = el("input", { type: "file", accept: "image/*,video/*" });
           phFile.addEventListener("change", function () {
             var fObj = phFile.files && phFile.files[0];
             if (!fObj) return;
+            phIsVideo = !!(fObj.type && fObj.type.indexOf("video/") === 0) || /\.(mp4|webm|ogg|mov)$/i.test(fObj.name || "");
+            if (phIsVideo && fObj.size > 15 * 1024 * 1024) {
+              state.msg = "⚠️ சிறிய வீடியோ (15MB வரை) சிறந்த வேகத்திற்காக பரிந்துரைக்கப்படுகிறது.";
+            }
             var fr = new FileReader();
             fr.onload = function () { phData = String(fr.result || ""); };
             fr.readAsDataURL(fObj);
           });
 
           root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "📷 Site Photo Update (Sent to Ongoing Site & Owner)" }),
+            el("h4", { style: { marginTop: "0" }, text: "📷🎬 Site Photo & Short Video Update (Permanent Protected • Sent to Owner)" }),
             el("div", { className: "grid3" }, [
               field("Select Ongoing Site", siteSel),
-              field("Photo Note", capIn),
-              field("Choose Photo", phFile)
+              field("Photo / Video Note", capIn),
+              field("Choose Photo or Small Video", phFile)
             ]),
             el("button", {
               className: "btn btn-green",
-              text: "⬆️ Submit Site Photo",
+              text: "⬆️ Submit Photo / Video (Protected)",
               onClick: function () {
                 var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
                 var imgUse = phData || targetSite.coverPhoto;
+                var byWho = (matchedUser && matchedUser.name) || roleLabel;
+                var noteUse = capIn.value.trim() || ((phIsVideo ? "Short Site Video" : "Site Photo") + " Updated by " + byWho);
                 targetSite.dpr.unshift({
                   date: todayStr(),
-                  category: "Site Photo",
+                  category: phIsVideo ? "Short Video" : "Site Photo",
                   team: roleLabel,
-                  work: capIn.value.trim() || ("Site Photo Updated by " + roleLabel),
-                  by: roleLabel,
+                  work: noteUse,
+                  by: byWho,
                   mason: 0,
                   helper: 0,
                   sithalu: 0,
                   cost: 0,
-                  photo: imgUse
+                  photo: imgUse,
+                  isVideo: phIsVideo
                 });
-                if (phData) targetSite.coverPhoto = phData;
-                state.msg = "Photo updated for " + targetSite.title + "!";
+                recordPermanentMedia(targetSite, imgUse, noteUse, byWho, phIsVideo);
+                state.msg = (phIsVideo ? "Short video" : "Photo") + " saved permanently for " + targetSite.title + " & visible in Owner alerts!";
                 saveState();
                 render();
               }
             })
           ]));
         } else if (state.restrictedTab === "attendance") {
-          var teamIn = el("input", { placeholder: "Worker / Team Name..." });
+          var teamIn = el("input", { placeholder: "Worker / Team Name (e.g. Mason / Helper / Painter)..." });
           var mIn = el("input", { type: "number", value: "2" });
           var hIn = el("input", { type: "number", value: "2" });
           var sIn = el("input", { type: "number", value: "1" });
@@ -1523,8 +2628,8 @@
                 targetSite.labours.unshift({
                   id: "lb_" + Date.now(),
                   date: todayStr(),
-                  team: teamIn.value.trim() || (roleLabel + " Attendance"),
-                  phone: "",
+                  team: teamIn.value.trim() || ((matchedUser && matchedUser.name) || (roleLabel + " Attendance")),
+                  phone: digits(state.activePhone) || "",
                   mason: mc,
                   helper: hc,
                   sithalu: sc,
@@ -1550,10 +2655,12 @@
           ].map(function (c) { return el("option", { value: c, text: c }); }));
           var wkIn = el("input", { placeholder: "Today site work done (e.g. Wall tiling / Exterior paint)..." });
           var wkPhotoData = "";
-          var wkPhotoFile = el("input", { type: "file", accept: "image/*" });
+          var wkIsVideo = false;
+          var wkPhotoFile = el("input", { type: "file", accept: "image/*,video/*" });
           wkPhotoFile.addEventListener("change", function () {
             var fObj = wkPhotoFile.files && wkPhotoFile.files[0];
             if (!fObj) return;
+            wkIsVideo = !!(fObj.type && fObj.type.indexOf("video/") === 0) || /\.(mp4|webm|ogg|mov)$/i.test(fObj.name || "");
             var fr = new FileReader();
             fr.onload = function () { wkPhotoData = String(fr.result || ""); };
             fr.readAsDataURL(fObj);
@@ -1572,18 +2679,23 @@
               text: "📌 Save Site Work & Photo",
               onClick: function () {
                 var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
+                var wkMediaUse = wkPhotoData || targetSite.coverPhoto;
+                var wkByUse = (matchedUser && matchedUser.name) || roleLabel;
+                var wkNoteUse = wkIn.value.trim() || (catSel.value + (wkIsVideo ? " work video" : " work photo"));
                 targetSite.dpr.unshift({
                   date: todayStr(),
                   category: catSel.value,
                   team: roleLabel,
-                  work: wkIn.value.trim() || (catSel.value + " work photo"),
-                  by: roleLabel,
+                  work: wkNoteUse,
+                  by: wkByUse,
                   mason: 1,
                   helper: 1,
                   sithalu: 1,
                   cost: 0,
-                  photo: wkPhotoData || targetSite.coverPhoto
+                  photo: wkMediaUse,
+                  isVideo: wkIsVideo
                 });
+                recordPermanentMedia(targetSite, wkMediaUse, wkNoteUse, wkByUse, wkIsVideo);
                 state.msg = "Today site work & photo saved for " + targetSite.title + "!";
                 saveState();
                 render();
@@ -1697,6 +2809,146 @@
           }
           root.appendChild(payCard);
         }
+      }
+
+      function renderContractorEditor(s, lb, idx) {
+        var lt = calcLabourRowTotals(lb);
+        var shareTxt = "🏗️ " + state.company + " (" + state.ownerName + ")\n" +
+          "📍 Site: " + s.title + " (" + s.fullName + ")\n" +
+          "👷 Team / Contractor: " + lb.team + "\n" +
+          "🛠️ Work: " + lb.work + "\n" +
+          "🧱 Mason: " + (lb.mason || 0) + " | Helper: " + (lb.helper || 0) + " | Sithalu: " + (lb.sithalu || 0) +
+          (lb.sqft ? ("\n📐 Area: " + lb.sqft + " Sq.Ft @ " + money(lb.ratePerSqft) + "/sq.ft (Base: " + money(lt.baseAmt) + ")") : "") +
+          (lt.addWorkAmt > 0 ? ("\n➕ Additional Work (" + (lb.addWorkDesc || "Extra") + "): " + money(lt.addWorkAmt)) : "") +
+          "\n💰 Salary / Final Total: " + money(lt.finalTotal) +
+          "\n✅ Paid Amount: " + money(lt.paidAmt) +
+          "\n⏳ Pending Balance: " + money(lt.pendingAmt);
+
+        var tickBox = el("label", { className: "chk-inline" }, [
+          el("input", {
+            type: "checkbox",
+            checked: lb.allowSelfView ? "checked" : null,
+            onChange: function (e) {
+              lb.allowSelfView = !!e.target.checked;
+              state.msg = lb.team + " payment self-view " + (lb.allowSelfView ? "ENABLED ✓" : "DISABLED ✕");
+              saveState();
+              render();
+            }
+          }),
+          el("span", { text: "Allow Contractor View (Payment Only)" })
+        ]);
+
+        return el("div", { className: "contractor-box" }, [
+          el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", alignItems: "center" } }, [
+            el("div", null, [
+              el("strong", { style: { fontSize: "14px" }, text: lb.team + " (" + lb.work + ")" }),
+              el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "Date: " + lb.date + " • Phone: " + (lb.phone || "N/A") + " • Mason: " + lb.mason + " | Helper: " + lb.helper + " | Sithalu: " + lb.sithalu })
+            ]),
+            el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } }, [
+              tickBox,
+              el("span", { className: lt.pendingAmt > 0 ? "pill pill-warn" : "pill pill-ok", text: lt.pendingAmt > 0 ? ("Pending: " + money(lt.pendingAmt)) : "Settled" })
+            ])
+          ]),
+
+          el("div", { className: "box", style: { background: "#fff", marginTop: "8px" } }, [
+            el("div", { style: { fontSize: "12px", color: "#1e3a8a", fontWeight: "bold" }, text: "Sq.Ft: " + (lb.sqft || 0) + " × Rate: " + money(lb.ratePerSqft || 0) + " = Base " + money(lt.baseAmt) + "  |  Additional Work (" + (lb.addWorkDesc || "None") + "): " + money(lt.addWorkAmt) }),
+            el("div", { style: { fontSize: "13px", fontWeight: "900", marginTop: "4px", color: "#0f172a" }, text: "Final Total: " + money(lt.finalTotal) + "  |  Paid So Far: " + money(lt.paidAmt) + "  |  Pending to Pay: " + money(lt.pendingAmt) })
+          ]),
+
+          el("div", { className: "actions" }, [
+            el("button", {
+              className: "btn btn-blue",
+              text: "📐 Edit Sq.Ft & Rate",
+              onClick: function () {
+                var ns = prompt("Enter Sq.Ft for " + lb.team + ":", lb.sqft || 0);
+                if (ns === null) return;
+                var nr = prompt("Enter Rate per Sq.Ft (₹):", lb.ratePerSqft || 0);
+                if (nr === null) return;
+                lb.sqft = Number(ns) || 0;
+                lb.ratePerSqft = Number(nr) || 0;
+                if (lb.sqft > 0 && lb.ratePerSqft > 0) {
+                  lb.totalAmt = lb.sqft * lb.ratePerSqft;
+                }
+                state.msg = lb.team + " Sq.Ft & Rate updated!";
+                saveState();
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-purple",
+              text: "+ Add / Edit Additional Work",
+              onClick: function () {
+                var desc = prompt("Enter Additional Work description:", lb.addWorkDesc || "");
+                if (desc === null) return;
+                var amt = prompt("Enter Additional Work Payment (₹):", lb.addWorkAmt || 0);
+                if (amt === null) return;
+                lb.addWorkDesc = desc.trim();
+                lb.addWorkAmt = Number(amt) || 0;
+                state.msg = "Additional work (" + money(lb.addWorkAmt) + ") added to " + lb.team + "!";
+                saveState();
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-amber",
+              text: "💵 Update Paid Amount",
+              onClick: function () {
+                var np = prompt("Enter Paid Amount for " + lb.team + " (₹):", lb.paidAmt || 0);
+                if (np !== null && !isNaN(Number(np))) {
+                  lb.paidAmt = Number(np);
+                  state.msg = lb.team + " Paid Amount updated & Pending recalculated!";
+                  saveState();
+                  render();
+                }
+              }
+            }),
+            el("a", {
+              className: "btn btn-green",
+              href: "https://wa.me/" + intlPhone(lb.phone) + "?text=" + encodeURIComponent(shareTxt),
+              target: "_blank",
+              rel: "noopener",
+              text: "📲 Share Payment (WhatsApp)"
+            }),
+            el("button", {
+              className: "btn btn-sky",
+              text: "🔗 Copy Labour Link",
+              onClick: function () {
+                var pDig = digits(lb.phone || "9842200103");
+                var matched = state.accessUsers.find(function (u) { return digits(u.phone) === pDig; });
+                if (!matched) {
+                  matched = {
+                    id: "u_lab_" + Date.now(),
+                    name: lb.team || "Contract Labour",
+                    phone: pDig,
+                    role: "labour",
+                    powers: { fullOwner: false, photoUpload: true, attendance: true, siteWork: true, materialStock: false, paymentView: !!lb.allowSelfView }
+                  };
+                  state.accessUsers.push(matched);
+                  saveState();
+                } else if (matched.powers) {
+                  matched.powers.paymentView = !!lb.allowSelfView;
+                  saveState();
+                }
+                var labLink = buildUserSpecificLink(matched);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(labLink).catch(function () {});
+                }
+                state.msg = "Labour-only link copied for " + lb.team + " (" + pDig + "): " + labLink;
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-red",
+              text: "🗑️ Erase",
+              onClick: function () {
+                s.labours.splice(idx, 1);
+                state.msg = "Contractor entry erased & Profit/Loss recalculated!";
+                saveState();
+                render();
+              }
+            })
+          ])
+        ]);
       }
 
       function renderDashboard(root) {
@@ -1826,9 +3078,9 @@
             el("span", { className: "qa-emoji", text: "📊" }),
             el("span", { className: "qa-label", text: "Finance & Weekly Reports" })
           ]),
-          el("div", { className: "qa-tile qa-6", onClick: function () { state.view = "settings"; render(); } }, [
-            el("span", { className: "qa-emoji", text: "⚙️" }),
-            el("span", { className: "qa-label", text: "Profile & Settings" })
+          el("div", { className: "qa-tile qa-6", onClick: function () { state.siteFolder = "structural_bbs"; state.view = "site_detail"; render(); } }, [
+            el("span", { className: "qa-emoji", text: "📐" }),
+            el("span", { className: "qa-label", text: "Structural & BBS (A–Z Pillars)" })
           ])
         ]);
         root.appendChild(el("div", { className: "sec-body" }, [qaGrid]));
@@ -1873,117 +3125,163 @@
         ]);
 
         root.appendChild(el("div", { className: "bottom-split" }, [leftCol, rightCol]));
-      }
 
-      function renderContractorEditor(s, lb, idx) {
-        var lt = calcLabourRowTotals(lb);
-        var shareTxt = state.company +
-          "\nSite: " + s.title +
-          "\nTeam: " + lb.team +
-          "\nWork: " + lb.work +
-          (lb.sqft ? ("\nArea: " + lb.sqft + " Sq.Ft @ " + money(lb.ratePerSqft) + "/sq.ft (Base: " + money(lt.baseAmt) + ")") : "") +
-          (lt.addWorkAmt > 0 ? ("\nAdditional Work (" + (lb.addWorkDesc || "Extra") + "): " + money(lt.addWorkAmt)) : "") +
-          "\nFinal Total: " + money(lt.finalTotal) +
-          "\nPaid Amount: " + money(lt.paidAmt) +
-          "\nPending Balance: " + money(lt.pendingAmt);
-
-        var tickBox = el("label", { className: "chk-inline" }, [
-          el("input", {
-            type: "checkbox",
-            checked: lb.allowSelfView ? "checked" : null,
-            onChange: function (e) {
-              lb.allowSelfView = !!e.target.checked;
-              state.msg = lb.team + " payment self-view " + (lb.allowSelfView ? "ENABLED ✓" : "DISABLED ✕");
-              saveState();
-              render();
-            }
-          }),
-          el("span", { text: "Allow Contractor View (Payment Only)" })
+        // V58.0 Owner Master Control Panel:
+        // (A) Mobile Number Cross-Site Subcontractor, Mason/Helper & Payment Lookup
+        var mobLookupInput = el("input", {
+          value: state.ownerMobileLookup || "",
+          placeholder: "Enter Mobile No (e.g. 9842200101) or Contractor/Mason Team Name to see all sites, paid, pending, excess/less & mason/helper...",
+          onInput: function (e) {
+            state.ownerMobileLookup = e.target.value;
+            render();
+          }
+        });
+        var mobProfile = buildMobileCrossSiteProfile(state.ownerMobileLookup || "");
+        var mobCard = el("div", { className: "card", style: { borderLeft: "5px solid #1d4ed8", marginTop: "12px" } }, [
+          el("h4", { style: { margin: "0 0 6px", color: "#0b2447" }, text: "📱 Owner Cross-Site Mobile & Subcontractor Lookup (All Sites • Paid / Pending / Excess-Less • Mason & Helper)" }),
+          field("Search by Mobile Number or Subcontractor / Mason Team", mobLookupInput),
+          mobProfile.matches.length ? el("div", null, [
+            el("div", { className: "banner-info", text: "Across " + mobProfile.totals.sitesCount + " Site(s) → Mason: " + mobProfile.totals.masonTotal + " | Helper: " + mobProfile.totals.helperTotal + " | Final Total: " + money(mobProfile.totals.finalTotal) + " | Paid: " + money(mobProfile.totals.paidTotal) + " | Pending to Pay: " + money(mobProfile.totals.pendingTotal) + " | Excess Paid: " + money(mobProfile.totals.excessPaidTotal) }),
+            mobProfile.matches.map(function (mg) {
+              return el("div", { className: "box" }, [
+                el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "6px" } }, [
+                  el("strong", { text: (mg.completed ? "[COMPLETED] " : "[ONGOING] ") + mg.siteTitle + " — " + mg.fullName }),
+                  el("button", {
+                    className: "btn btn-blue",
+                    style: { padding: "3px 9px" },
+                    text: "Open Site Folder →",
+                    onClick: function () { state.activeSiteId = mg.siteId; state.siteFolder = "labour_sheet"; state.view = "site_detail"; render(); }
+                  })
+                ]),
+                mg.rows.map(function (rw) {
+                  return el("div", { style: { fontSize: "12px", marginTop: "5px", color: "#1e293b" } }, [
+                    el("strong", { text: "• Subcontractor: " + rw.team + " (📱 " + rw.phone + ") — Work: " + rw.work }),
+                    el("div", { style: { color: "#334155", marginTop: "2px" }, text: "Mason: " + rw.mason + " | Helper: " + rw.helper + " | Sithalu: " + rw.sithalu + " | Final: " + money(rw.finalTotal) + " | Paid: " + money(rw.paidAmt) + " | Pending: " + money(rw.pendingAmt) + (rw.excessPaidAmt > 0 ? (" | Excess Paid: " + money(rw.excessPaidAmt)) : "") })
+                  ]);
+                })
+              ]);
+            })
+          ]) : el("div", { className: "box", style: { fontSize: "12px", color: "#475569" }, text: "Type a mobile number (like 9842200101) or team name above to view cross-site subcontractor, Mason/Helper count, Paid, Pending & Excess/Less details." })
         ]);
+        root.appendChild(mobCard);
 
-        return el("div", { className: "contractor-box" }, [
-          el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", alignItems: "center" } }, [
-            el("div", null, [
-              el("strong", { style: { fontSize: "14px" }, text: lb.team + " (" + lb.work + ")" }),
-              el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "Date: " + lb.date + " • Phone: " + (lb.phone || "N/A") + " • Mason: " + lb.mason + " | Helper: " + lb.helper + " | Sithalu: " + lb.sithalu })
-            ]),
-            el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } }, [
-              tickBox,
-              el("span", { className: lt.pendingAmt > 0 ? "pill pill-warn" : "pill pill-ok", text: lt.pendingAmt > 0 ? ("Pending: " + money(lt.pendingAmt)) : "Settled" })
-            ])
+        // (B) Company Master File (All Sites Salary, Contractors & Completed Sites + Post-Completion Work)
+        var compSiteSel = el("select", null, (state.sites || []).map(function (ps) {
+          var o = el("option", { value: ps.id, text: (ps.completed ? "[COMPLETED] " : "[ONGOING] ") + ps.title + " — " + ps.fullName });
+          if (ps.id === state.activeSiteId) o.setAttribute("selected", "selected");
+          return o;
+        }));
+        var pcWorkIn = el("input", { placeholder: "Post-completion work (e.g. Touch-up painting / fitting repair)..." });
+        var pcAmtIn = el("input", { type: "number", placeholder: "Amount (₹)" });
+        var pcNoteIn = el("input", { placeholder: "Details / reason..." });
+
+        var compFileCard = el("div", { className: "card", style: { borderLeft: "5px solid #15803d" } }, [
+          el("h4", { style: { margin: "0 0 6px", color: "#14532d" }, text: "🏢 Company Master File — All Sites Salary, Contractors, Completed Projects & Post-Completion Work" }),
+          el("div", { className: "banner-ok", text: "Completed Sites (" + completedSites.length + ") remain saved forever. Any new work added after completion automatically notifies Owner & updates the project report." }),
+          el("div", { className: "grid4" }, [
+            field("Select Project (Ongoing or Completed)", compSiteSel),
+            field("Post-Completion / Extra Work", pcWorkIn),
+            field("Work Amount / Salary (₹)", pcAmtIn),
+            field("Work Note", pcNoteIn)
           ]),
-
-          el("div", { className: "box", style: { background: "#fff", marginTop: "8px" } }, [
-            el("div", { style: { fontSize: "12px", color: "#1e3a8a", fontWeight: "bold" }, text: "Sq.Ft: " + (lb.sqft || 0) + " × Rate: " + money(lb.ratePerSqft || 0) + " = Base " + money(lt.baseAmt) + "  |  Additional Work (" + (lb.addWorkDesc || "None") + "): " + money(lt.addWorkAmt) }),
-            el("div", { style: { fontSize: "13px", fontWeight: "900", marginTop: "4px", color: "#0f172a" }, text: "Final Total: " + money(lt.finalTotal) + "  |  Paid So Far: " + money(lt.paidAmt) + "  |  Pending to Pay: " + money(lt.pendingAmt) })
-          ]),
-
           el("div", { className: "actions" }, [
             el("button", {
-              className: "btn btn-blue",
-              text: "📐 Edit Sq.Ft & Rate",
-              onClick: function () {
-                var ns = prompt("Enter Sq.Ft for " + lb.team + ":", lb.sqft || 0);
-                if (ns === null) return;
-                var nr = prompt("Enter Rate per Sq.Ft (₹):", lb.ratePerSqft || 0);
-                if (nr === null) return;
-                lb.sqft = Number(ns) || 0;
-                lb.ratePerSqft = Number(nr) || 0;
-                if (lb.sqft > 0 && lb.ratePerSqft > 0) {
-                  lb.totalAmt = lb.sqft * lb.ratePerSqft;
-                }
-                state.msg = lb.team + " Sq.Ft & Rate updated!";
-                saveState();
-                render();
-              }
-            }),
-            el("button", {
-              className: "btn btn-purple",
-              text: "+ Add / Edit Additional Work",
-              onClick: function () {
-                var desc = prompt("Enter Additional Work description:", lb.addWorkDesc || "");
-                if (desc === null) return;
-                var amt = prompt("Enter Additional Work Payment (₹):", lb.addWorkAmt || 0);
-                if (amt === null) return;
-                lb.addWorkDesc = desc.trim();
-                lb.addWorkAmt = Number(amt) || 0;
-                state.msg = "Additional work (" + money(lb.addWorkAmt) + ") added to " + lb.team + "!";
-                saveState();
-                render();
-              }
-            }),
-            el("button", {
-              className: "btn btn-amber",
-              text: "💵 Update Paid Amount",
-              onClick: function () {
-                var np = prompt("Enter Paid Amount for " + lb.team + " (₹):", lb.paidAmt || 0);
-                if (np !== null && !isNaN(Number(np))) {
-                  lb.paidAmt = Number(np);
-                  state.msg = lb.team + " Paid Amount updated & Pending recalculated!";
-                  saveState();
-                  render();
-                }
-              }
-            }),
-            el("a", {
               className: "btn btn-green",
-              href: "https://wa.me/" + intlPhone(lb.phone) + "?text=" + encodeURIComponent(shareTxt),
-              target: "_blank",
-              rel: "noopener",
-              text: "📲 Share Payment (WhatsApp)"
+              text: "+ Add Work & Notify Owner",
+              onClick: function () {
+                var targetS = (state.sites || []).find(function (x) { return x.id === compSiteSel.value; }) || state.sites[0];
+                addPostCompletionWorkToSite(targetS, pcWorkIn.value.trim(), Number(pcAmtIn.value) || 0, pcNoteIn.value.trim());
+                state.msg = "Work logged for " + targetS.title + " & Owner alert generated!";
+                saveState();
+                render();
+              }
             }),
+            el("button", {
+              className: "btn btn-blue",
+              text: "📒 Open Selected Project Complete Report",
+              onClick: function () {
+                var targetS = (state.sites || []).find(function (x) { return x.id === compSiteSel.value; }) || state.sites[0];
+                state.activeSiteId = targetS.id;
+                state.siteFolder = "continuous_report";
+                state.view = "site_detail";
+                render();
+              }
+            })
+          ]),
+          el("table", { className: "stock-table" }, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { text: "Project" }),
+                el("th", { text: "Stage" }),
+                el("th", { text: "Labour / Salary Total" }),
+                el("th", { text: "Paid" }),
+                el("th", { text: "Pending / Excess" }),
+                el("th", { text: "Actions" })
+              ])
+            ]),
+            el("tbody", null, (state.sites || []).map(function (ps) {
+              var pf = calcSiteFinance(ps);
+              return el("tr", null, [
+                el("td", null, [el("strong", { text: ps.title + " (" + ps.fullName + ")" })]),
+                el("td", null, [el("span", { className: ps.completed ? "pill pill-ok" : "pill pill-sky", text: ps.completed ? ("Completed (" + (ps.completedDate || "Done") + ")") : ("Ongoing " + ps.progress + "%") })]),
+                el("td", { text: money(pf.labTotal) }),
+                el("td", { style: { color: "#15803d", fontWeight: "bold" }, text: money(pf.labPaid) }),
+                el("td", { style: { color: pf.labPending > 0 ? "#dc2626" : "#0f172a", fontWeight: "bold" }, text: "Pending: " + money(pf.labPending) }),
+                el("td", null, [
+                  el("button", { className: "btn btn-blue", style: { padding: "3px 8px" }, text: "📒 Report", onClick: function () { state.activeSiteId = ps.id; state.siteFolder = "continuous_report"; state.view = "site_detail"; render(); } }),
+                  el("button", { className: "btn btn-amber", style: { padding: "3px 8px", marginLeft: "4px" }, text: "🖨️ PDF", onClick: function () { printCompleteProjectReportPdf(ps); } })
+                ])
+              ]);
+            }))
+          ])
+        ]);
+        root.appendChild(compFileCard);
+
+        // (C) Live Alerts & Custom Expense / Check Message Alert Box
+        var allNotifs = getAllOwnerNotifications();
+        var alertSiteSel = el("select", null, (state.sites || []).map(function (ps) {
+          return el("option", { value: ps.id, text: ps.title });
+        }));
+        var customAlertIn = el("input", {
+          value: state.customAlertDraft || "",
+          placeholder: "Type alert message (e.g. Expense went high on site — please check & control)..."
+        });
+        var expThreshIn = el("input", {
+          type: "number",
+          value: String(state.excessExpenseThreshold || 150000)
+        });
+
+        var alertCenterCard = el("div", { className: "card", style: { borderLeft: "5px solid #dc2626" } }, [
+          el("h4", { style: { margin: "0 0 6px", color: "#991b1b" }, text: "🔔 Photo Update & Excess Expense Alert Center (" + allNotifs.length + " Alerts)" }),
+          el("div", { className: "grid3" }, [
+            field("Target Project for Alert", alertSiteSel),
+            field("Send Alert Message (Expense / Check)", customAlertIn),
+            field("High Expense Alert Limit (₹)", expThreshIn)
+          ]),
+          el("div", { className: "actions" }, [
             el("button", {
               className: "btn btn-red",
-              text: "🗑️ Erase",
+              text: "🚨 Send Alert Message Now",
               onClick: function () {
-                s.labours.splice(idx, 1);
-                state.msg = "Contractor entry erased & Profit/Loss recalculated!";
+                var targetS = (state.sites || []).find(function (x) { return x.id === alertSiteSel.value; }) || state.sites[0];
+                state.excessExpenseThreshold = Number(expThreshIn.value) || 150000;
+                state.customAlertDraft = "";
+                var mTxt = customAlertIn.value.trim() || ("Expense alert [" + targetS.title + "]: Expense is high, please check details!");
+                logOwnerAlertMsg(targetS, "Owner Expense Alert", mTxt, state.ownerName);
+                state.msg = "Alert sent: " + mTxt;
                 saveState();
                 render();
               }
             })
-          ])
+          ]),
+          allNotifs.slice(0, 8).map(function (nf) {
+            return el("div", { className: "alert-row", onClick: function () { state.activeSiteId = nf.siteId; state.siteFolder = "continuous_report"; state.view = "site_detail"; render(); } }, [
+              el("span", { text: "🔔 [" + nf.kind + "] " + nf.text }),
+              el("span", { className: "pill", text: nf.date + (nf.time ? (" • " + nf.time) : "") })
+            ]);
+          })
         ]);
+        root.appendChild(alertCenterCard);
       }
 
       function renderSiteDetail(root) {
@@ -2011,8 +3309,13 @@
           ])
         ]));
 
+        syncAllSitesContinuousLedger();
+        var cLedgerCount = (s.continuousLedger || []).length;
+        var pCount = (s.structural && Array.isArray(s.structural.pillars)) ? s.structural.pillars.reduce(function (acc, x) { return acc + (Number(x.nos) || 0); }, 0) : 0;
         var folders = [
           ["overview", "📊 Site Profile & Receipts", false, false],
+          ["structural_bbs", "📐 Structural Estimate & BBS (" + pCount + " Pillars A–Z)", false, true],
+          ["continuous_report", "📒 Complete Project Report (Day-by-Day • " + cLedgerCount + ")", true, false],
           ["elevation_folder", "🏛️ Site Elevation Folder (" + s.elevations.length + ")", false, true],
           ["dpr", "📝 Daily Progress & Work Types (" + s.dpr.length + ")", false, false],
           ["labour_sheet", "👷 Labour Sheet, Sq.Ft Targets & Add Work (" + s.labours.length + ")", false, false],
@@ -2189,6 +3492,473 @@
             ]));
           });
           root.appendChild(recCard);
+          var cliExtraAmtIn = el("input", { type: "number", value: String(s.clientAdditionalWork || 0) });
+          var cliExtraDescIn = el("input", { value: s.clientAdditionalDesc || "", placeholder: "Additional work note (e.g. Extra elevation / portico work)..." });
+          var clientShareMsg = state.company +
+            "\nClient: " + s.client +
+            "\nSite: " + s.title + " (" + s.fullName + ")" +
+            "\nContract Amount: " + money(s.contract) +
+            "\nClient Additional Work" + (s.clientAdditionalDesc ? (" (" + s.clientAdditionalDesc + ")") : "") + ": " + money(f.clientExtra) +
+            "\nTotal Client Payable: " + money(f.clientPayableTotal) +
+            "\nPayment Received: " + money(f.received) +
+            "\nBalance Due: " + money(f.clientDue);
+
+          var cliPayCard = el("div", { className: "card", style: { borderLeft: "4px solid #1d4ed8" } }, [
+            el("h4", { style: { marginTop: "0" }, text: "📋 Client Payment, Additional Work, Balance & Share" }),
+            el("div", { className: "banner-info", text: "Contract: " + money(s.contract) + " + Additional Work: " + money(f.clientExtra) + " = Total Payable: " + money(f.clientPayableTotal) + " | Received: " + money(f.received) + " | Balance Due: " + money(f.clientDue) }),
+            el("div", { className: "grid2" }, [
+              field("Client Additional Work Amount (₹)", cliExtraAmtIn),
+              field("Client Additional Work Details", cliExtraDescIn)
+            ]),
+            el("div", { className: "actions" }, [
+              el("button", {
+                className: "btn btn-blue",
+                text: "💾 Save Client Additional Work & Recalculate Balance",
+                onClick: function () {
+                  s.clientAdditionalWork = Number(cliExtraAmtIn.value) || 0;
+                  s.clientAdditionalDesc = cliExtraDescIn.value.trim();
+                  state.msg = "Client additional work (" + money(s.clientAdditionalWork) + ") saved & balance updated!";
+                  saveState();
+                  render();
+                }
+              }),
+              el("a", {
+                className: "btn btn-green",
+                href: "https://wa.me/" + intlPhone(s.clientPhone) + "?text=" + encodeURIComponent(clientShareMsg),
+                target: "_blank",
+                rel: "noopener",
+                text: "📲 Share Client Statement (WhatsApp)"
+              }),
+              el("button", {
+                className: "btn btn-sky",
+                text: "📋 Copy Client Statement",
+                onClick: function () {
+                  if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(clientShareMsg).catch(function () {});
+                  }
+                  state.msg = "Client payment & balance statement copied!";
+                  render();
+                }
+              })
+            ])
+          ]);
+          root.appendChild(cliPayCard);
+        } else if (state.siteFolder === "structural_bbs") {
+          var bbs = calcFullStructuralBBS(s);
+          var st = s.structural;
+
+          // Top Summary KPIs for Structural & BBS
+          root.appendChild(el("div", { className: "kpi-grid4" }, [
+            el("div", { className: "kpi-card kpi-blue" }, [
+              el("div", { className: "kpi-ico ico-blue", text: "🏛️" }),
+              el("div", null, [
+                el("div", { className: "kpi-title", text: "Total Pillars (A to Z)" }),
+                el("div", { className: "kpi-num", style: { color: "#1d4ed8" }, text: bbs.totalPillarNos + " Nos" }),
+                el("div", { className: "kpi-sub", text: (st.pillars || []).length + " Pillar Types • " + bbs.pillarSteelKg.toFixed(1) + " kg Steel" })
+              ])
+            ]),
+            el("div", { className: "kpi-card kpi-green" }, [
+              el("div", { className: "kpi-ico ico-green", text: "🔩" }),
+              el("div", null, [
+                el("div", { className: "kpi-title", text: "Total BBS Steel (+5%)" }),
+                el("div", { className: "kpi-num", style: { color: "#15803d" }, text: Math.round(bbs.totalSteelWithWastageKg) + " kg" }),
+                el("div", { className: "kpi-sub", text: (bbs.totalSteelWithWastageKg / 1000).toFixed(2) + " Tons • Bind Wire: " + bbs.bindingWireKg + " kg" })
+              ])
+            ]),
+            el("div", { className: "kpi-card kpi-purple" }, [
+              el("div", { className: "kpi-ico ico-purple", text: "🧱" }),
+              el("div", null, [
+                el("div", { className: "kpi-title", text: "Concrete & Cement (M20)" }),
+                el("div", { className: "kpi-num", style: { fontSize: "15px", color: "#6d28d9" }, text: bbs.totalConcM3.toFixed(2) + " m³ (" + bbs.cementBags + " Bags)" }),
+                el("div", { className: "kpi-sub", text: "Sand: " + bbs.sandCft + " Cft • Jelly: " + bbs.jellyCft + " Cft" })
+              ])
+            ]),
+            el("div", { className: "kpi-card kpi-red" }, [
+              el("div", { className: "kpi-ico ico-red", text: "💰" }),
+              el("div", null, [
+                el("div", { className: "kpi-title", text: "Structural Material Cost" }),
+                el("div", { className: "kpi-num", style: { fontSize: "16px", color: "#dc2626" }, text: money(Math.round(bbs.totalMaterialEstimate)) }),
+                el("div", { className: "kpi-sub", text: "Steel + Cement + Sand + Jelly" })
+              ])
+            ])
+          ]));
+
+          // Action Bar + Site Switcher
+          var stSiteSel = el("select", { style: { width: "220px", margin: "0" } }, state.sites.map(function (x) {
+            var o = el("option", { value: x.id, text: x.title + " (" + x.fullName + ")" });
+            if (x.id === s.id) o.setAttribute("selected", "selected");
+            return o;
+          }));
+          stSiteSel.addEventListener("change", function () { state.activeSiteId = stSiteSel.value; render(); });
+
+          root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #0284c7" } }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" } }, [
+              el("strong", { style: { fontSize: "14px", color: "#0b2447" }, text: "📐 Structural Estimate & Bar Bending Schedule (BBS) — " + s.title }),
+              el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" } }, [
+                stSiteSel,
+                el("button", { className: "btn btn-amber", text: "🖨️ Print / Save BBS PDF", onClick: function () { printStructuralBBSPdf(s); } }),
+                el("button", {
+                  className: "btn btn-green",
+                  text: "📋 Copy BBS Summary",
+                  onClick: function () {
+                    var txt = "📐 " + state.company + " — Structural BBS (" + s.title + ")
+" +
+                      "🏛️ Total Pillars (A–Z): " + bbs.totalPillarNos + " Nos (" + bbs.pillarSteelKg.toFixed(1) + " kg)
+" +
+                      "🔩 Total Steel (+5%): " + Math.round(bbs.totalSteelWithWastageKg) + " kg (" + (bbs.totalSteelWithWastageKg / 1000).toFixed(2) + " Tons)
+" +
+                      "🧱 Concrete: " + bbs.totalConcM3.toFixed(2) + " m³ | Cement: " + bbs.cementBags + " Bags | Sand: " + bbs.sandCft + " Cft | Jelly: " + bbs.jellyCft + " Cft
+" +
+                      "💰 Est. Structural Material Cost: " + money(Math.round(bbs.totalMaterialEstimate));
+                    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
+                    state.msg = "Structural BBS summary copied!";
+                    render();
+                  }
+                })
+              ])
+            ])
+          ]));
+
+          // Section 1: Add Pillar A to Z
+          var pCodeIn = el("input", { placeholder: "Pillar ID (e.g. Pillar A, Pillar B ... Pillar Z / C1)" });
+          var pNosIn = el("input", { type: "number", value: "4", min: "1" });
+          var pWIn = el("input", { type: "number", value: "9" });
+          var pDIn = el("input", { type: "number", value: "15" });
+          var pHIn = el("input", { type: "number", value: "14", step: "0.5" });
+          var pB1CntIn = el("input", { type: "number", value: "4" });
+          var pB1DiaSel = el("select", null, [10, 12, 16, 20, 25].map(function (d) {
+            var o = el("option", { value: String(d), text: d + " mm" });
+            if (d === 16) o.setAttribute("selected", "selected");
+            return o;
+          }));
+          var pB2CntIn = el("input", { type: "number", value: "2" });
+          var pB2DiaSel = el("select", null, [10, 12, 16, 20].map(function (d) {
+            var o = el("option", { value: String(d), text: d + " mm" });
+            if (d === 12) o.setAttribute("selected", "selected");
+            return o;
+          }));
+          var pRingDiaSel = el("select", null, [6, 8, 10].map(function (d) {
+            var o = el("option", { value: String(d), text: d + " mm" });
+            if (d === 8) o.setAttribute("selected", "selected");
+            return o;
+          }));
+          var pRingSpIn = el("input", { type: "number", value: "6" });
+          var pNoteIn = el("input", { placeholder: "Location / Note (e.g. North-East Corner / Portico)" });
+
+          var addPillarCard = el("div", { className: "card" }, [
+            el("h4", { style: { marginTop: "0" }, text: "🏛️ 1. Pillar / Column Schedule (A to Z — ஒவ்வொரு பில்லருக்கும் எத்தனை நம்பர் & ராடு கணக்கு)" }),
+            el("div", { className: "calc-strip", text: "IS 456 Steel Formula: Weight (kg) = (D² / 162.2) × Cutting Length (m) + 50d Development/Lap + Stirrup Hooks" }),
+            el("div", { className: "grid5" }, [
+              field("Pillar ID (A–Z / C1)", pCodeIn),
+              field("No. of Pillars (Nos)", pNosIn),
+              field("Width (Inch)", pWIn),
+              field("Depth (Inch)", pDIn),
+              field("Total Height (Ft)", pHIn)
+            ]),
+            el("div", { className: "grid4" }, [
+              field("Corner Bars (Nos)", pB1CntIn),
+              field("Corner Bar Dia", pB1DiaSel),
+              field("Middle/Side Bars (Nos)", pB2CntIn),
+              field("Middle Bar Dia", pB2DiaSel)
+            ]),
+            el("div", { className: "grid3" }, [
+              field("Stirrup / Ring Dia", pRingDiaSel),
+              field("Ring Spacing (Inch c/c)", pRingSpIn),
+              field("Pillar Location / Note", pNoteIn)
+            ]),
+            el("div", { className: "actions" }, [
+              el("button", {
+                className: "btn btn-blue",
+                text: "+ Add Pillar Row (A–Z)",
+                onClick: function () {
+                  var nextLetter = String.fromCharCode(65 + ((st.pillars || []).length % 26));
+                  st.pillars.push({
+                    id: "p_" + Date.now(),
+                    code: pCodeIn.value.trim() || ("Pillar " + nextLetter),
+                    nos: Math.max(1, Number(pNosIn.value) || 1),
+                    widthIn: Number(pWIn.value) || 9,
+                    depthIn: Number(pDIn.value) || 12,
+                    heightFt: Number(pHIn.value) || 12,
+                    mainBars1: Number(pB1CntIn.value) || 4,
+                    mainDia1: Number(pB1DiaSel.value) || 16,
+                    mainBars2: Number(pB2CntIn.value) || 0,
+                    mainDia2: Number(pB2DiaSel.value) || 12,
+                    ringDia: Number(pRingDiaSel.value) || 8,
+                    ringSpacingIn: Number(pRingSpIn.value) || 6,
+                    note: pNoteIn.value.trim() || "Column Reinforcement"
+                  });
+                  state.msg = "Pillar added & Bar Bending Schedule recalculated!";
+                  saveState();
+                  render();
+                }
+              }),
+              el("button", {
+                className: "btn btn-sky",
+                text: "⚡ Quick Generate A to Z (26 Pillars)",
+                onClick: function () {
+                  var arr = [];
+                  for (var i = 0; i < 26; i++) {
+                    var ltr = String.fromCharCode(65 + i);
+                    arr.push({
+                      id: "p_az_" + i + "_" + Date.now(),
+                      code: "Pillar " + ltr,
+                      nos: 1,
+                      widthIn: 9,
+                      depthIn: i < 12 ? 15 : 12,
+                      heightFt: 14,
+                      mainBars1: 4,
+                      mainDia1: i < 12 ? 16 : 12,
+                      mainBars2: i < 12 ? 2 : 0,
+                      mainDia2: 12,
+                      ringDia: 8,
+                      ringSpacingIn: 6,
+                      note: "Grid Pillar " + ltr
+                    });
+                  }
+                  st.pillars = arr;
+                  state.msg = "All 26 Pillars (Pillar A to Pillar Z) generated with BBS weights!";
+                  saveState();
+                  render();
+                }
+              })
+            ])
+          ]);
+
+          // Pillar Table
+          var pTbl = el("table", { className: "stock-table" }, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { text: "Pillar ID" }),
+                el("th", { text: "Nos" }),
+                el("th", { text: "Size & Height" }),
+                el("th", { text: "Vertical Bars (BBS)" }),
+                el("th", { text: "Stirrups / Rings" }),
+                el("th", { text: "1 Pillar Steel" }),
+                el("th", { text: "Total Steel" }),
+                el("th", { text: "Actions" })
+              ])
+            ]),
+            el("tbody", null, bbs.pillarRows.map(function (item, idx) {
+              var p = item.raw;
+              var c = item.calc;
+              var barsDesc = p.mainBars1 + "×" + p.mainDia1 + "mm" + (p.mainBars2 > 0 ? (" + " + p.mainBars2 + "×" + p.mainDia2 + "mm") : "");
+              return el("tr", null, [
+                el("td", null, [
+                  el("strong", { text: p.code }),
+                  p.note ? el("div", { style: { fontSize: "10px", color: "#475569" }, text: p.note }) : null
+                ]),
+                el("td", null, [el("span", { className: "pill pill-sky", text: c.nos + " Nos" })]),
+                el("td", { text: p.widthIn + '"×' + p.depthIn + '" (' + p.heightFt + " ft)" }),
+                el("td", { text: barsDesc + " (Total " + c.totalMainBarsAll + " bars)" }),
+                el("td", { text: p.ringDia + 'mm @ ' + p.ringSpacingIn + '" (' + c.ringCountOne + "/col • Total " + c.totalRingsAll + ")" }),
+                el("td", { text: c.onePillarSteelKg.toFixed(1) + " kg" }),
+                el("td", { style: { fontWeight: "900", color: "#15803d" }, text: c.totalSteelKg.toFixed(1) + " kg" }),
+                el("td", null, [
+                  el("button", {
+                    className: "btn btn-blue",
+                    style: { padding: "3px 7px" },
+                    text: "✏️",
+                    onClick: function () {
+                      var nn = prompt("Edit Number of Pillars for " + p.code + ":", p.nos);
+                      if (nn === null) return;
+                      var nh = prompt("Edit Height (ft):", p.heightFt);
+                      if (nh === null) return;
+                      var nb1 = prompt("Edit Corner Bars Count (" + p.mainDia1 + "mm):", p.mainBars1);
+                      if (nb1 === null) return;
+                      p.nos = Math.max(1, Number(nn) || 1);
+                      p.heightFt = Number(nh) || p.heightFt;
+                      p.mainBars1 = Number(nb1) || p.mainBars1;
+                      state.msg = p.code + " updated & BBS recalculated!";
+                      saveState();
+                      render();
+                    }
+                  }),
+                  el("button", {
+                    className: "btn btn-red",
+                    style: { padding: "3px 7px", marginLeft: "4px" },
+                    text: "🗑️",
+                    onClick: function () {
+                      st.pillars.splice(idx, 1);
+                      saveState();
+                      render();
+                    }
+                  })
+                ])
+              ]);
+            }))
+          ]);
+          addPillarCard.appendChild(pTbl);
+          root.appendChild(addPillarCard);
+
+          // Section 2: Footing, Plinth Beam, Roof Beam, Slab & Market Rates
+          var fCntIn = el("input", { type: "number", value: String(st.footingCount) });
+          var fLIn = el("input", { type: "number", step: "0.5", value: String(st.footingLengthFt) });
+          var fWIn = el("input", { type: "number", step: "0.5", value: String(st.footingWidthFt) });
+          var fDIn = el("input", { type: "number", step: "0.25", value: String(st.footingDepthFt) });
+          var fDiaIn = el("input", { type: "number", value: String(st.footingBarDia) });
+
+          var pbLenIn = el("input", { type: "number", value: String(st.plinthLengthFt) });
+          var pbBarsIn = el("input", { type: "number", value: String(st.plinthMainBars) });
+          var pbDiaIn = el("input", { type: "number", value: String(st.plinthMainDia) });
+
+          var rbLenIn = el("input", { type: "number", value: String(st.roofBeamLengthFt) });
+          var rbBarsIn = el("input", { type: "number", value: String(st.roofBeamMainBars) });
+          var rbDiaIn = el("input", { type: "number", value: String(st.roofBeamMainDia) });
+
+          var slAreaIn = el("input", { type: "number", value: String(st.slabAreaSqft) });
+          var slThkIn = el("input", { type: "number", step: "0.5", value: String(st.slabThicknessIn) });
+          var slDiaIn = el("input", { type: "number", value: String(st.slabBarDia) });
+
+          var rSteelIn = el("input", { type: "number", value: String(st.steelRatePerKg) });
+          var rCemIn = el("input", { type: "number", value: String(st.cementRatePerBag) });
+          var rSandIn = el("input", { type: "number", value: String(st.sandRatePerCft) });
+          var rJelIn = el("input", { type: "number", value: String(st.jellyRatePerCft) });
+
+          var structMembersCard = el("div", { className: "card" }, [
+            el("h4", { style: { marginTop: "0" }, text: "🏗️ 2. Footing, Plinth Beam, Roof Beam, Slab & Material Rates" }),
+            el("div", { className: "grid5" }, [
+              field("Footings (Nos)", fCntIn),
+              field("Footing L (ft)", fLIn),
+              field("Footing W (ft)", fWIn),
+              field("Footing Depth (ft)", fDIn),
+              field("Footing Bar (mm)", fDiaIn)
+            ]),
+            el("div", { className: "grid3" }, [
+              field("Plinth Beam Length (ft)", pbLenIn),
+              field("Plinth Main Bars (Nos)", pbBarsIn),
+              field("Plinth Bar Dia (mm)", pbDiaIn)
+            ]),
+            el("div", { className: "grid3" }, [
+              field("Roof Beam Length (ft)", rbLenIn),
+              field("Roof Beam Bars (Nos)", rbBarsIn),
+              field("Roof Beam Bar Dia (mm)", rbDiaIn)
+            ]),
+            el("div", { className: "grid3" }, [
+              field("Roof Slab Area (Sq.Ft)", slAreaIn),
+              field("Slab Thickness (Inch)", slThkIn),
+              field("Slab Bar Dia (mm)", slDiaIn)
+            ]),
+            el("div", { className: "grid4" }, [
+              field("Steel Rate (₹ / kg)", rSteelIn),
+              field("Cement Rate (₹ / Bag)", rCemIn),
+              field("M-Sand Rate (₹ / Cft)", rSandIn),
+              field("20mm Jelly Rate (₹ / Cft)", rJelIn)
+            ]),
+            el("button", {
+              className: "btn btn-green",
+              text: "🧮 Calculate Full Structural Estimate & BBS",
+              onClick: function () {
+                st.footingCount = Number(fCntIn.value) || 0;
+                st.footingLengthFt = Number(fLIn.value) || 4;
+                st.footingWidthFt = Number(fWIn.value) || 4;
+                st.footingDepthFt = Number(fDIn.value) || 1.5;
+                st.footingBarDia = Number(fDiaIn.value) || 12;
+                st.plinthLengthFt = Number(pbLenIn.value) || 0;
+                st.plinthMainBars = Number(pbBarsIn.value) || 4;
+                st.plinthMainDia = Number(pbDiaIn.value) || 12;
+                st.roofBeamLengthFt = Number(rbLenIn.value) || 0;
+                st.roofBeamMainBars = Number(rbBarsIn.value) || 5;
+                st.roofBeamMainDia = Number(rbDiaIn.value) || 12;
+                st.slabAreaSqft = Number(slAreaIn.value) || 0;
+                st.slabThicknessIn = Number(slThkIn.value) || 5;
+                st.slabBarDia = Number(slDiaIn.value) || 10;
+                st.steelRatePerKg = Number(rSteelIn.value) || 68;
+                st.cementRatePerBag = Number(rCemIn.value) || 390;
+                st.sandRatePerCft = Number(rSandIn.value) || 65;
+                st.jellyRatePerCft = Number(rJelIn.value) || 48;
+                state.msg = "Structural Estimate & Bar Bending Schedule recalculated!";
+                saveState();
+                render();
+              }
+            })
+          ]);
+
+          // Diameter-wise Steel Purchase Order & Member Breakdown Table
+          var diaList = [8, 10, 12, 16, 20, 25].filter(function (d) { return (bbs.diaBreakdown[d] || 0) > 0; });
+          var diaStr = diaList.map(function (d) {
+            var kgW = bbs.diaBreakdown[d] * 1.05;
+            return d + "mm: " + Math.round(kgW) + " kg";
+          }).join("  |  ");
+
+          structMembersCard.appendChild(el("div", { className: "banner-info", style: { marginTop: "10px" }, text: "🔩 Dia-Wise Steel Purchase Breakdown (+5% wastage): " + (diaStr || "0 kg") }));
+          structMembersCard.appendChild(el("table", { className: "stock-table" }, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { text: "Structural Member" }),
+                el("th", { text: "Concrete Volume (m³)" }),
+                el("th", { text: "Net Steel Weight (kg)" }),
+                el("th", { text: "With 5% Wastage (kg)" })
+              ])
+            ]),
+            el("tbody", null, [
+              el("tr", null, [el("td", { text: "1. Footings (" + st.footingCount + " Nos)" }), el("td", { text: bbs.fConcM3.toFixed(2) + " m³" }), el("td", { text: bbs.footingSteelKg.toFixed(1) + " kg" }), el("td", { text: (bbs.footingSteelKg * 1.05).toFixed(1) + " kg" })]),
+              el("tr", null, [el("td", { text: "2. Plinth Beam (" + st.plinthLengthFt + " ft)" }), el("td", { text: bbs.pbConcM3.toFixed(2) + " m³" }), el("td", { text: bbs.plinthSteelKg.toFixed(1) + " kg" }), el("td", { text: (bbs.plinthSteelKg * 1.05).toFixed(1) + " kg" })]),
+              el("tr", null, [el("td", { text: "3. Pillars / Columns A–Z (" + bbs.totalPillarNos + " Nos)" }), el("td", { text: bbs.pillarConcM3.toFixed(2) + " m³" }), el("td", { text: bbs.pillarSteelKg.toFixed(1) + " kg" }), el("td", { text: (bbs.pillarSteelKg * 1.05).toFixed(1) + " kg" })]),
+              el("tr", null, [el("td", { text: "4. Roof Beam (" + st.roofBeamLengthFt + " ft)" }), el("td", { text: bbs.rbConcM3.toFixed(2) + " m³" }), el("td", { text: bbs.roofBeamSteelKg.toFixed(1) + " kg" }), el("td", { text: (bbs.roofBeamSteelKg * 1.05).toFixed(1) + " kg" })]),
+              el("tr", null, [el("td", { text: "5. Roof Slab (" + st.slabAreaSqft + " Sq.Ft)" }), el("td", { text: bbs.slabConcM3.toFixed(2) + " m³" }), el("td", { text: bbs.slabSteelKg.toFixed(1) + " kg" }), el("td", { text: (bbs.slabSteelKg * 1.05).toFixed(1) + " kg" })]),
+              el("tr", null, [
+                el("td", null, [el("strong", { text: "GRAND TOTAL" })]),
+                el("td", null, [el("strong", { text: bbs.totalConcM3.toFixed(2) + " m³ (" + Math.round(bbs.totalConcCft) + " Cft)" })]),
+                el("td", null, [el("strong", { text: bbs.netSteelKg.toFixed(1) + " kg" })]),
+                el("td", null, [el("strong", { style: { color: "#15803d" }, text: Math.round(bbs.totalSteelWithWastageKg) + " kg (" + (bbs.totalSteelWithWastageKg / 1000).toFixed(2) + " Tons)" })])
+              ])
+            ])
+          ]));
+          root.appendChild(structMembersCard);
+
+        } else if (state.siteFolder === "continuous_report") {
+          var clCard = el("div", { className: "card", style: { borderLeft: "5px solid #0f2544" } }, [
+            el("div", { style: { display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", alignItems: "center" } }, [
+              el("div", null, [
+                el("h4", { style: { margin: "0", color: "#0b2447" }, text: "📒 Complete Day-by-Day Continuous Project Report — " + s.title }),
+                el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "3px" }, text: (s.completed
+                  ? ("✅ COMPLETED & ARCHIVED on " + (s.completedDate || todayStr()) + " — Closed & preserved safely for years.")
+                  : ("🔄 ONGOING (" + s.progress + "%) — Every day's progress, work, material & payment is added continuously until completion."))
+                })
+              ]),
+              el("div", { className: "actions", style: { marginTop: "0" } }, [
+                el("button", { className: "btn btn-amber", text: "🖨️ Print / Save Full Project PDF", onClick: function () { printCompleteProjectReportPdf(s); } }),
+                el("button", { className: "btn btn-blue", text: "💾 Export Complete Project File (.json)", onClick: function () { exportSingleProjectArchiveJson(s); } }),
+                !s.completed
+                  ? el("button", { className: "btn btn-green", text: "✅ Complete & Archive Project", onClick: function () { markSiteCompleted(s, true); } })
+                  : el("button", { className: "btn btn-sky", text: "↩️ Re-Open Project", onClick: function () { markSiteCompleted(s, false); } })
+              ])
+            ]),
+            el("div", { className: "banner-info", style: { marginTop: "10px" }, text: "Contract: " + money(s.contract) + " + Extra Work: " + money(f.clientExtra) + " | Client Received: " + money(f.received) + " | Client Due: " + money(f.clientDue) + " | Labour Paid: " + money(f.labPaid) + " (Pending: " + money(f.labPending) + ") | Material Spent: " + money(f.matSpent) + " | Net: " + money(f.net) })
+          ]);
+
+          var cRows = (s.continuousLedger || []).map(function (item, idx) {
+            return el("tr", null, [
+              el("td", { text: String(idx + 1) }),
+              el("td", { text: (item.date || "") + (item.time ? (" • " + item.time) : "") }),
+              el("td", null, [el("span", { className: "pill pill-sky", text: item.type || "Log" })]),
+              el("td", null, [
+                el("strong", { text: item.title || "" }),
+                item.detail ? el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: item.detail }) : null
+              ]),
+              el("td", { style: { color: "#15803d", fontWeight: "bold" }, text: (item.inflow || 0) > 0 ? money(item.inflow) : "-" }),
+              el("td", { style: { color: "#dc2626", fontWeight: "bold" }, text: (item.outflow || 0) > 0 ? money(item.outflow) : "-" }),
+              el("td", { text: item.by || "" })
+            ]);
+          });
+
+          clCard.appendChild(el("table", { className: "stock-table" }, [
+            el("thead", null, [
+              el("tr", null, [
+                el("th", { text: "#" }),
+                el("th", { text: "Date & Time" }),
+                el("th", { text: "Type" }),
+                el("th", { text: "Day-by-Day Work / Details" }),
+                el("th", { text: "Client In (+)" }),
+                el("th", { text: "Expense Out (-)" }),
+                el("th", { text: "By" })
+              ])
+            ]),
+            el("tbody", null, cRows.length ? cRows : [
+              el("tr", null, [el("td", { colspan: "7", text: "No continuous entries recorded yet." })])
+            ])
+          ]));
+          root.appendChild(clCard);
         } else if (state.siteFolder === "elevation_folder") {
           var elName = el("input", { placeholder: "Elevation Name (e.g. Front Elevation Option B)..." });
           var elStyle = el("input", { placeholder: "Style (e.g. Chettinad + Modern)..." });
@@ -2602,6 +4372,46 @@
           var nClient = el("input", { placeholder: "Client Name..." });
           var nContract = el("input", { type: "number", value: "2500000" });
 
+          syncAllSitesContinuousLedger();
+          var searchProjIn = el("input", {
+            value: state.projectSearchQuery || "",
+            placeholder: "Search any project by name, client, location or status (even years later)...",
+            onInput: function (e) {
+              state.projectSearchQuery = e.target.value;
+              render();
+            }
+          });
+          var qTrim = String(state.projectSearchQuery || "").trim().toLowerCase();
+          var matchedProjects = qTrim
+            ? (state.sites || []).filter(function (ps) {
+                var hay = [ps.title, ps.fullName, ps.client, ps.clientPhone, ps.code, ps.status].join(" ").toLowerCase();
+                return hay.indexOf(qTrim) !== -1;
+              })
+            : [];
+
+          var lookupCard = el("div", { className: "card", style: { borderLeft: "5px solid #1e3a8a" } }, [
+            el("h4", { style: { marginTop: "0", color: "#0b2447" }, text: "🔎 Lifelong Project Finder & Complete Report Lookup (Ongoing & Completed)" }),
+            field("Search Project Name / Client / Phone", searchProjIn),
+            qTrim ? el("div", null, [
+              el("div", { className: "banner-info", text: "Found " + matchedProjects.length + " matching project(s) for '" + state.projectSearchQuery + "'" }),
+              matchedProjects.map(function (mp) {
+                var mFin = calcSiteFinance(mp);
+                return el("div", { className: "box", style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" } }, [
+                  el("div", null, [
+                    el("strong", { text: (mp.completed ? "[COMPLETED ARCHIVE] " : "[ONGOING] ") + mp.title + " — " + mp.fullName }),
+                    el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "2px" }, text: "Client: " + mp.client + " | Received: " + money(mFin.received) + " | Spent: " + money(mFin.totalSpent) + " | Net: " + money(mFin.net) + " | Day Logs: " + ((mp.continuousLedger || []).length) })
+                  ]),
+                  el("div", { className: "actions", style: { marginTop: "0" } }, [
+                    el("button", { className: "btn btn-blue", text: "📒 Open Complete Report", onClick: function () { state.activeSiteId = mp.id; state.siteFolder = "continuous_report"; state.view = "site_detail"; render(); } }),
+                    el("button", { className: "btn btn-amber", text: "🖨️ PDF", onClick: function () { printCompleteProjectReportPdf(mp); } }),
+                    el("button", { className: "btn btn-green", text: "💾 JSON", onClick: function () { exportSingleProjectArchiveJson(mp); } })
+                  ])
+                ]);
+              })
+            ]) : null
+          ]);
+          root.appendChild(lookupCard);
+
           root.appendChild(el("div", { className: "card" }, [
             el("h4", { style: { marginTop: "0" }, text: "+ Add New Construction Site" }),
             el("div", { className: "grid4" }, [
@@ -2688,8 +4498,10 @@
                 ]),
                 el("div", { style: { fontSize: "12px", color: "#14532d", marginTop: "4px" }, text: "Client: " + cs.client + " • Photos saved in Completed Site Folder" }),
                 el("div", { className: "actions" }, [
-                  el("button", { className: "btn btn-green", text: "📷 View Completed Photos", onClick: function () { state.view = "photos_all"; render(); } }),
-                  el("button", { className: "btn btn-sky", text: "↩️ Restore to Ongoing", onClick: function () { markSiteCompleted(cs, false); } })
+                  el("button", { className: "btn btn-blue", text: "📒 Complete Project Report", onClick: function () { state.activeSiteId = cs.id; state.siteFolder = "continuous_report"; state.view = "site_detail"; render(); } }),
+                  el("button", { className: "btn btn-amber", text: "🖨️ Print / PDF", onClick: function () { printCompleteProjectReportPdf(cs); } }),
+                  el("button", { className: "btn btn-green", text: "💾 Export Project Archive (.json)", onClick: function () { exportSingleProjectArchiveJson(cs); } }),
+                  el("button", { className: "btn btn-sky", text: "↩️ Re-Open Project", onClick: function () { markSiteCompleted(cs, false); } })
                 ])
               ]));
             });
@@ -2809,6 +4621,82 @@
                 }
               }),
               el("button", { className: "btn btn-green", text: "💾 Download Full Backup (.json)", onClick: exportBackup })
+            ])
+          ]));
+
+          (function () {
+            var cCfg = getCloudConfig();
+            var cEnable = el("input", { type: "checkbox", checked: cCfg.enabled ? "checked" : null, style: { width: "auto", margin: "0" } });
+            var cHideTeam = el("input", { type: "checkbox", checked: cCfg.hideCloudFromTeam ? "checked" : null, style: { width: "auto", margin: "0" } });
+            var cFbIn = el("input", { value: cCfg.firebaseUrl || "", placeholder: "https://your-project-default-rtdb.firebaseio.com" });
+            var cShIn = el("input", { value: cCfg.sheetsUrl || "", placeholder: "https://script.google.com/macros/s/.../exec" });
+            var cKeyIn = el("input", { value: cCfg.projectKey || "yathum_engineering_live", placeholder: "Shared Ownership Key (e.g. yathum_engineering_live)" });
+
+            root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #0284c7" } }, [
+              el("h4", { style: { marginTop: "0", color: "#0c4a6e" }, text: "☁️ Ownership Cloud Sync (Firebase + Google Sheets) & Large Media Storage (IndexedDB)" }),
+              el("div", { className: "banner-info", text: "Status: " + (cCfg.lastSyncStatus || "Not connected") + (cCfg.lastSyncedAt ? (" • Last Sync: " + cCfg.lastSyncedAt) : "") + " • Large photos/videos are safely stored in browser IndexedDB." }),
+              el("div", { className: "actions", style: { marginBottom: "10px" } }, [
+                el("label", { className: "chk-inline" }, [
+                  cEnable,
+                  el("span", { text: "Enable Auto Cloud Sync on Every Save / Photo / Attendance / Work Update" })
+                ]),
+                el("label", { className: "chk-inline" }, [
+                  cHideTeam,
+                  el("span", { text: "🔒 Hide Cloud URL & Shared Key from Contract Labour / Team Links" })
+                ])
+              ]),
+              el("div", { className: "grid3" }, [
+                field("Firebase Realtime DB URL (Cross-Device Live)", cFbIn),
+                field("Google Sheets Apps Script Web App URL", cShIn),
+                field("Shared Ownership Workspace Key", cKeyIn)
+              ]),
+              el("div", { className: "actions" }, [
+                el("button", {
+                  className: "btn btn-blue",
+                  text: "☁️ Save & Sync Both Now",
+                  onClick: function () {
+                    var fbV = cFbIn.value.trim();
+                    var shV = cShIn.value.trim();
+                    saveCloudConfig({
+                      enabled: !!cEnable.checked,
+                      mode: "both",
+                      firebaseUrl: fbV,
+                      sheetsUrl: shV,
+                      endpointUrl: fbV || shV,
+                      projectKey: cKeyIn.value.trim() || "yathum_engineering_live",
+                      hideCloudFromTeam: !!cHideTeam.checked,
+                      lastSyncedAt: todayStr() + " " + nowTimeStr(),
+                      lastSyncStatus: (cEnable.checked && (fbV || shV)) ? "Active & Syncing ✓" : "Saved Locally"
+                    });
+                    saveState();
+                    state.msg = "Ownership Cloud Sync (Firebase / Google Sheets) & Shared Key saved!";
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-green",
+                  text: "⬇️ Pull Latest Cloud Data",
+                  onClick: function () {
+                    pullStateFromCloud(true);
+                    state.msg = "Checking latest cloud data...";
+                    render();
+                  }
+                }),
+                el("button", {
+                  className: "btn btn-amber",
+                  text: "📋 Copy Google Sheets Script",
+                  onClick: function () {
+                    var gasCode = "function doPost(e) {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName(\"YathumSync\") || ss.insertSheet(\"YathumSync\");\n  var raw = e && e.postData && e.postData.contents ? e.postData.contents : \"{}\";\n  sh.appendRow([new Date(), raw]);\n  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);\n}\nfunction doGet(e) {\n  return ContentService.createTextOutput(\"Yathum Google Sheet Webhook Active\");\n}";
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard.writeText(gasCode).catch(function () {});
+                    }
+                    state.msg = "Google Sheets Apps Script code copied! Paste in Extensions -> Apps Script -> Deploy -> Web app.";
+                    render();
+                  }
+                })
+              ])
+            ]));
+          })();
             ])
           ]));
         }
@@ -3363,7 +5251,9 @@
                 el("button", { className: "btn btn-red", text: "Close ✕", onClick: function () { state.previewPhoto = null; render(); } })
               ]),
               el("div", { style: { fontSize: "13px", marginBottom: "8px" }, text: ph.work + " (Uploaded by: " + ph.by + ")" }),
-              el("img", { src: ph.photo, style: { width: "100%", borderRadius: "8px" }, alt: ph.work }),
+              isVideoMedia(ph.photo, ph.isVideo)
+                ? el("video", { src: ph.photo, controls: "controls", autoplay: "autoplay", style: { width: "100%", maxHeight: "420px", borderRadius: "8px", background: "#000" } })
+                : el("img", { src: ph.photo, style: { width: "100%", borderRadius: "8px" }, alt: ph.work }),
               el("div", { className: "actions" }, [
                 el("button", { className: "btn btn-blue", text: "Open " + ph.siteTitle + " Folder", onClick: function () { state.previewPhoto = null; state.activeSiteId = ph.siteId; state.siteFolder = "overview"; state.view = "site_detail"; render(); } })
               ])
@@ -3374,6 +5264,14 @@
         app.appendChild(wrap);
       }
 
+      restoreFromIndexedDbIfNeeded();
+      (function () {
+        var cc = getCloudConfig();
+        if (cc.enabled && (resolveFirebaseUrl(cc) || resolveSheetsUrl(cc))) {
+          pullStateFromCloud(true);
+          setInterval(function () { pullStateFromCloud(true); }, 15000);
+        }
+      })();
       render();
     })();
   </script>
