@@ -86,14 +86,11 @@
     .status-badge { position: absolute; top: 5px; right: 5px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; color: #fff; }
     .st-profit { background: #16a34a; }
     .st-loss { background: #dc2626; }
-    .st-hold { background: #d97706; }
     .site-card-body { padding: 8px 9px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .site-card-title { font-size: 13px; font-weight: 900; color: #0f172a; }
     .site-card-sub { font-size: 10px; color: #475569; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .prog-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 5px 0; }
     .prog-fill-green { height: 100%; background: #16a34a; border-radius: 999px; }
-    .prog-fill-blue { height: 100%; background: #2563eb; border-radius: 999px; }
-    .prog-fill-amber { height: 100%; background: #d97706; border-radius: 999px; }
     .site-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; font-size: 12px; font-weight: 900; }
 
     /* Quick Access 6 Tiles */
@@ -108,6 +105,12 @@
     .qa-6 { background: #f1f5f9; border-color: #94a3b8; color: #334155; }
     .qa-emoji { font-size: 20px; display: block; margin-bottom: 4px; }
     .qa-label { font-size: 11px; font-weight: 900; line-height: 1.2; }
+
+    /* AI Box & Summary */
+    .ai-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .ai-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; border-radius: 8px; padding: 9px 11px; font-size: 12px; }
+    .ai-card-warn { border-left-color: #dc2626; background: #fef2f2; }
+    .ai-card-ok { border-left-color: #16a34a; background: #f0fdf4; }
 
     /* Split Panels */
     .bottom-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; margin-bottom: 12px; }
@@ -133,11 +136,6 @@
     /* Structural Summary on Similar Page */
     .struct-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .struct-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-size: 12px; }
-
-    /* Tables & Cards */
-    .stock-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
-    .stock-table th, .stock-table td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; }
-    .stock-table th { background: #f1f5f9; font-weight: 900; color: #0f2544; }
 
     .role-footer { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
     .role-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -183,12 +181,12 @@
     .chk-inline input { width: auto; margin: 0; }
 
     @media (max-width: 900px) {
-      .kpi-grid4, .site-cards-grid, .grid4, .struct-summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid4, .site-cards-grid, .grid4, .struct-summary-grid, .ai-grid { grid-template-columns: repeat(2, 1fr); }
       .qa-grid { grid-template-columns: repeat(3, 1fr); }
       .bottom-split { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
-      .kpi-grid4, .site-cards-grid, .grid2, .grid3, .grid4, .struct-summary-grid { grid-template-columns: 1fr; }
+      .kpi-grid4, .site-cards-grid, .grid2, .grid3, .grid4, .struct-summary-grid, .ai-grid { grid-template-columns: 1fr; }
       .qa-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
@@ -348,9 +346,10 @@
         role: "owner",
         view: "dashboard",
         activeSiteId: "s1",
+        editingCompletedId: null,
         siteFolder: "overview",
         previewPhoto: null,
-        msg: "V64.5 Master Ready — Compact Cards, Contractor Summary, Structural Auto-Sync & Continuous Report Active!",
+        msg: "V64.5 Master Ready — Completed Full Edit, Ongoing Summary, Quick Process & AI Profit/Past Active!",
         company: "YATHUM ENGINEERING AND CONSTRUCTIONS",
         ownerName: "Sathish Kumar",
         tagline: "Build Dreams... Together...",
@@ -659,6 +658,40 @@
         };
       }
 
+      function buildAiInsights() {
+        var ongoing = getOngoingSites();
+        var completed = getCompletedSites();
+        var t = calcAllTotals();
+        var bestSite = null, highSpendSite = null, totalPastEvents = 0;
+
+        ongoing.forEach(function (s) {
+          var f = calcSiteFinance(s);
+          totalPastEvents += (s.continuousLedger || []).length;
+          if (!bestSite || f.net > bestSite.net) bestSite = { title: s.title, net: f.net, received: f.received, spent: f.totalSpent };
+          if (!highSpendSite || f.totalSpent > highSpendSite.spent) highSpendSite = { title: s.title, spent: f.totalSpent, received: f.received };
+        });
+
+        completed.forEach(function (s) {
+          totalPastEvents += (s.continuousLedger || []).length;
+        });
+
+        var profitInsight = bestSite
+          ? ("Top cash-flow site: " + bestSite.title + " (" + money(bestSite.net) + " net). Overall active net: " + money(t.netProfit) + ".")
+          : "No active sites yet. Add an ongoing site to track AI Profit.";
+
+        var spendInsight = highSpendSite
+          ? ("Highest spent active site: " + highSpendSite.title + " (" + money(highSpendSite.spent) + " spent vs " + money(highSpendSite.received) + " received). Total Loss: " + money(t.totalLoss) + ".")
+          : "Expense tracking ready.";
+
+        var pastInsight = "AI Past / History: " + totalPastEvents + " continuous ledger records across " + state.sites.length + " total site(s) (" + ongoing.length + " ongoing, " + completed.length + " completed).";
+
+        return {
+          profitInsight: profitInsight,
+          spendInsight: spendInsight,
+          pastInsight: pastInsight
+        };
+      }
+
       function collectContractorSummaries() {
         var map = {};
         state.sites.forEach(function (s) {
@@ -839,6 +872,7 @@
         var mediaList = collectMediaItems();
         var alerts = collectOwnerAlerts();
         var contractors = collectContractorSummaries();
+        var ai = buildAiInsights();
         var filterDigits = digits(state.contractorFilterPhone);
 
         root.appendChild(el("div", { className: "kpi-grid4" }, [
@@ -855,15 +889,15 @@
             el("div", null, [
               el("div", { className: "kpi-title", text: "Total Profit" }),
               el("div", { className: "kpi-num", style: { color: "#15803d" }, text: money(t.totalProfit) }),
-              el("div", { className: "kpi-sub", text: "Active Sites" })
+              el("div", { className: "kpi-sub", text: "Received: " + money(t.totalReceived) })
             ])
           ]),
           el("div", { className: "kpi-card kpi-red" }, [
             el("div", { className: "kpi-ico ico-red", text: "📉" }),
             el("div", null, [
-              el("div", { className: "kpi-title", text: "Total Loss" }),
+              el("div", { className: "kpi-title", text: "Total Loss / Expenses" }),
               el("div", { className: "kpi-num", style: { color: "#dc2626" }, text: money(t.totalLoss) }),
-              el("div", { className: "kpi-sub", text: "Expense Tracked" })
+              el("div", { className: "kpi-sub", text: "Active Spent: " + money(t.totalSpent) })
             ])
           ]),
           el("div", { className: "kpi-card kpi-purple" }, [
@@ -871,7 +905,29 @@
             el("div", null, [
               el("div", { className: "kpi-title", text: "Net Profit" }),
               el("div", { className: "kpi-num", style: { color: "#6d28d9" }, text: money(t.netProfit) }),
-              el("div", { className: "kpi-sub", text: "Owner Full View" })
+              el("div", { className: "kpi-sub", text: "Owner Full Control" })
+            ])
+          ])
+        ]));
+
+        /* AI Profit & AI Past Summary Panel */
+        root.appendChild(el("div", { className: "sec-bar" }, [
+          el("span", { text: "🤖 AI Profit & AI Past (History) Smart Summary" }),
+          el("span", { className: "pill pill-ok", text: "Active Sites: " + ongoing.length + " | Completed: " + completed.length })
+        ]));
+        root.appendChild(el("div", { className: "sec-body" }, [
+          el("div", { className: "ai-grid" }, [
+            el("div", { className: "ai-card ai-card-ok" }, [
+              el("strong", { text: "📈 AI Profit Analysis" }),
+              el("div", { style: { marginTop: "4px" }, text: ai.profitInsight })
+            ]),
+            el("div", { className: "ai-card ai-card-warn" }, [
+              el("strong", { text: "📉 AI Expense & Loss Watch" }),
+              el("div", { style: { marginTop: "4px" }, text: ai.spendInsight })
+            ]),
+            el("div", { className: "ai-card" }, [
+              el("strong", { text: "🕒 AI Past History" }),
+              el("div", { style: { marginTop: "4px" }, text: ai.pastInsight })
             ])
           ])
         ]));
@@ -882,7 +938,7 @@
           el("button", {
             className: "btn btn-amber",
             style: { padding: "4px 10px", fontSize: "11px" },
-            text: "📁 Completed Sites (" + completed.length + ")",
+            text: "📁 Completed Sites Full Edit (" + completed.length + ")",
             onClick: function () { state.view = "completed_sites"; render(); }
           })
         ]));
@@ -907,7 +963,7 @@
                 ])
               ]),
               el("div", { className: "site-card-foot" }, [
-                el("span", { text: s.progress + "% • " + money(Math.abs(f.net)) }),
+                el("span", { text: s.progress + "% • Net " + money(f.net) }),
                 el("span", { className: "pill", text: "Open →" })
               ])
             ])
@@ -1016,7 +1072,7 @@
 
         var alertDraftInp = el("input", {
           type: "text",
-          placeholder: "Custom excess expense check alert message for team/record...",
+          placeholder: "Custom excess expense check alert message...",
           value: state.customAlertDraft,
           style: { margin: 0, padding: "6px 9px", fontSize: "12px" }
         });
@@ -1060,8 +1116,8 @@
           ])
         ]));
 
-        /* Quick Access */
-        root.appendChild(el("div", { className: "sec-bar" }, [el("span", { text: "⚡ Quick Access Modules" })]));
+        /* Quick Process Access */
+        root.appendChild(el("div", { className: "sec-bar" }, [el("span", { text: "⚡ Quick Process Access" })]));
         root.appendChild(el("div", { className: "sec-body" }, [
           el("div", { className: "qa-grid" }, [
             el("div", { className: "qa-tile qa-1", onClick: function () { state.view = "new_site"; render(); } }, [
@@ -1244,59 +1300,7 @@
         }));
 
         if (state.siteFolder === "overview") {
-          var progInp = el("input", { type: "number", min: "0", max: "100", value: String(s.progress) });
-          var extraInp = el("input", { type: "number", value: String(s.clientAdditionalWork || 0) });
-          var postDescInp = el("input", { type: "text", placeholder: "Post-completion touch-up / extra work detail" });
-          var postAmtInp = el("input", { type: "number", placeholder: "Amount ₹" });
-
-          card.appendChild(el("div", { className: "grid2" }, [
-            field("Completion % (0 - 100)", progInp),
-            field("Additional Client Work Value (₹)", extraInp)
-          ]));
-          card.appendChild(el("button", {
-            className: "btn btn-blue",
-            text: "Save Project Status",
-            onClick: function () {
-              s.progress = Math.max(0, Math.min(100, Number(progInp.value) || 0));
-              s.clientAdditionalWork = Number(extraInp.value) || 0;
-              appendLedgerEntry(s, "Update", "Updated progress to " + s.progress + "% & extra work " + money(s.clientAdditionalWork), 0, state.ownerName);
-              saveState();
-              state.msg = "Overview updated & saved!";
-              render();
-            }
-          }));
-
-          card.appendChild(el("hr", { style: { margin: "14px 0" } }));
-          card.appendChild(el("strong", { text: "🔧 Post-Completion / Additional Owner Work Log" }));
-          card.appendChild(el("div", { className: "grid2" }, [field("Work Description", postDescInp), field("Cost (₹)", postAmtInp)]));
-          card.appendChild(el("button", {
-            className: "btn btn-purple",
-            text: "+ Add Post-Completion Work",
-            onClick: function () {
-              var amt = Number(postAmtInp.value) || 0;
-              var desc = postDescInp.value.trim() || "Post-completion work";
-              s.postCompletionWorks.unshift({ date: todayStr(), desc: desc, amt: amt });
-              appendLedgerEntry(s, "Post-Work", desc, -amt, state.ownerName);
-              saveState();
-              state.msg = "Post-completion work saved!";
-              render();
-            }
-          }));
-          (s.postCompletionWorks || []).forEach(function (pw) {
-            card.appendChild(el("div", { className: "box", text: pw.date + " — " + pw.desc + " (" + money(pw.amt) + ")" }));
-          });
-        }
-
-        if (state.siteFolder === "receipts") {
-          var amtInp = el("input", { type: "number", placeholder: "Amount in ₹" });
-          var noteInp = el("input", { type: "text", placeholder: "Stage / Receipt Note" });
-          card.appendChild(el("div", { className: "grid2" }, [field("Receipt Amount (₹)", amtInp), field("Note", noteInp)]));
-          card.appendChild(el("button", {
-            className: "btn btn-green",
-            text: "+ Save Receipt",
-            onClick: function () {
-              var a = Number(amtInp.value) || 0;
-              if (a <= 0) return;
-              var nTxt = noteInp.value.trim() || "Client Receipt";
-              s.receipts.unshift({ date: todayStr(), amt: a, note: nTxt });
-              appendLedgerEntry(s
+          var titleInp = el("input", { type: "text", value: s.title || "" });
+          var fullInp = el("input", { type: "text", value: s.fullName || "" });
+          var clientInp = el("input", { type: "text", value: s.client || "" });
+        
