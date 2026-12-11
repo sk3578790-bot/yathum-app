@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V69.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V70.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -254,6 +254,43 @@
 
       function digits(s) {
         return String(s || "").replace(/[^0-9]/g, "");
+      }
+
+      
+      function buildClientAmountMessage(s) {
+        var f = calcSiteFinance(s);
+        var lastRec = (s.receipts && s.receipts.length) ? s.receipts[0] : null;
+        var lines = [
+          "*" + state.company + "*",
+          "Site: " + s.title + " (" + s.fullName + ")",
+          "Client: " + (s.client || "Client"),
+          "---------------------------",
+          "Contract Value: " + money(s.contract),
+          "Amount Received (போனது): " + money(f.received),
+          "Balance Due (போக வேண்டியது / நிலுவை): " + money(f.clientDue)
+        ];
+        if (lastRec) {
+          lines.push("Last Receipt: " + money(lastRec.amt) + " on " + lastRec.date + (lastRec.note ? (" (" + lastRec.note + ")") : ""));
+        } else {
+          lines.push("Last Receipt: No payment received yet (அமௌன்ட் இன்னும் வரவில்லை / பதிவு செய்யப்படவில்லை).");
+        }
+        lines.push("---------------------------");
+        lines.push(state.ownerName + " • " + state.place);
+        return lines.join("\n");
+      }
+
+      function shareClientAmountOnWhatsApp(s) {
+        var msg = buildClientAmountMessage(s);
+        var phoneClean = intlPhone(s.clientPhone || "");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).catch(function () {});
+        }
+        var url = phoneClean
+          ? ("https://wa.me/" + phoneClean + "?text=" + encodeURIComponent(msg))
+          : ("https://wa.me/?text=" + encodeURIComponent(msg));
+        window.open(url, "_blank", "noopener");
+        state.msg = "Client payment details (" + s.title + ") copied & WhatsApp share opened!";
+        render();
       }
 
       function intlPhone(s) {
@@ -716,7 +753,7 @@
       })();
 
       
-      var CODE_VERSION = "V69.0";
+      var CODE_VERSION = "V70.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1597,30 +1634,56 @@
               field("Photo Note", capIn),
               field("Choose Photo", phFile)
             ]),
-            el("button", {
-              className: "btn btn-green",
-              text: "⬆️ Submit Site Photo",
-              onClick: function () {
-                var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
-                var imgUse = phData || targetSite.coverPhoto;
-                targetSite.dpr.unshift({
-                  date: todayStr(),
-                  category: "Site Photo",
-                  team: roleLabel,
-                  work: capIn.value.trim() || ("Site Photo Updated by " + roleLabel),
-                  by: roleLabel,
-                  mason: 0,
-                  helper: 0,
-                  sithalu: 0,
-                  cost: 0,
-                  photo: imgUse
-                });
-                if (phData) targetSite.coverPhoto = phData;
-                state.msg = "Photo updated for " + targetSite.title + "!";
-                saveState();
-                render();
-              }
-            })
+            el("div", { className: "actions" }, [
+              el("button", {
+                className: "btn btn-sky",
+                text: "⬆️ Upload Site Photo",
+                onClick: function () {
+                  var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
+                  var imgUse = phData || targetSite.coverPhoto;
+                  targetSite.dpr.unshift({
+                    date: todayStr(),
+                    category: "Site Photo",
+                    team: roleLabel,
+                    work: "[PHOTO] " + (capIn.value.trim() || ("Site Photo Uploaded by " + roleLabel)),
+                    by: roleLabel,
+                    mason: 0,
+                    helper: 0,
+                    sithalu: 0,
+                    cost: 0,
+                    photo: imgUse
+                  });
+                  if (phData) targetSite.coverPhoto = phData;
+                  state.msg = "Photo uploaded & saved for " + targetSite.title + "!";
+                  saveState();
+                  render();
+                }
+              }),
+              el("button", {
+                className: "btn btn-green",
+                text: "💾 Save Photo Update",
+                onClick: function () {
+                  var targetSite = ongoingSites.find(function (x) { return x.id === siteSel.value; }) || ongoingSites[0];
+                  var imgUse = phData || targetSite.coverPhoto;
+                  targetSite.dpr.unshift({
+                    date: todayStr(),
+                    category: "Site Photo",
+                    team: roleLabel,
+                    work: capIn.value.trim() || ("Site Photo Saved by " + roleLabel),
+                    by: roleLabel,
+                    mason: 0,
+                    helper: 0,
+                    sithalu: 0,
+                    cost: 0,
+                    photo: imgUse
+                  });
+                  if (phData) targetSite.coverPhoto = phData;
+                  state.msg = "Photo update saved for " + targetSite.title + "!";
+                  saveState();
+                  render();
+                }
+              })
+            ])
           ]));
         } else if (state.restrictedTab === "attendance") {
           var teamIn = el("input", { placeholder: "Worker / Team Name..." });
@@ -2269,7 +2332,15 @@
           var recAmt = el("input", { type: "number", placeholder: "Amount Received (₹)" });
           var recNote = el("input", { placeholder: "Receipt note (e.g. Stage 3 Bill)" });
           var recCard = el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "💵 Client Payment Receipts (Add / Erase)" }),
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "6px" } }, [
+              el("h4", { style: { margin: "0" }, text: "💵 Client Payment Receipts (Add / Edit / Erase)" }),
+              el("button", {
+                className: "btn btn-green",
+                text: "💬 Send Client Amount Status (Received / Due)",
+                onClick: function () { shareClientAmountOnWhatsApp(s); }
+              })
+            ]),
+            el("div", { className: "banner-info", style: { marginBottom: "8px" }, text: "Client Amount Status: Received " + money(f.received) + " | Balance Due " + money(f.clientDue) + " • Click 'Send Client Amount Status' to share whether amount went or not." }),
             el("div", { className: "grid3" }, [
               field("Amount (₹)", recAmt),
               field("Note", recNote),
@@ -2402,17 +2473,63 @@
           var hIn = el("input", { type: "number", value: "2" });
           var sIn = el("input", { type: "number", value: "1" });
           var uploadedDataUrl = "";
-          var flIn = el("input", { type: "file", accept: "image/*" });
+          var uploadedMediaName = "";
+          var uploadedIsVideo = false;
+          var dprMediaStatus = el("div", { style: { fontSize: "11px", color: "#1e3a8a", fontWeight: "bold", marginBottom: "8px" }, text: "No Photo/Video selected yet — choose image or video and click Upload & Save." });
+          var flIn = el("input", { type: "file", accept: "image/*,video/*" });
           flIn.addEventListener("change", function () {
             var fObj = flIn.files && flIn.files[0];
             if (!fObj) return;
+            uploadedMediaName = fObj.name || "Media";
+            uploadedIsVideo = /^video\//i.test(fObj.type) || /\.(mp4|mov|webm|mkv)$/i.test(fObj.name);
             var fr = new FileReader();
-            fr.onload = function () { uploadedDataUrl = String(fr.result || ""); };
+            fr.onload = function () {
+              var raw = String(fr.result || "");
+              if (uploadedIsVideo) {
+                uploadedDataUrl = raw;
+                dprMediaStatus.textContent = "🎬 Video ready to upload & save: " + uploadedMediaName;
+              } else {
+                compressDataUrlImage(raw, 1000, 0.72, function (cUrl) {
+                  uploadedDataUrl = cUrl;
+                  dprMediaStatus.textContent = "📷 Photo ready to upload & save: " + uploadedMediaName;
+                });
+              }
+            };
             fr.readAsDataURL(fObj);
           });
 
+          function saveDprEntry(isUploadAction) {
+            var mc = Number(mIn.value) || 0;
+            var hc = Number(hIn.value) || 0;
+            var sc = Number(sIn.value) || 0;
+            var cost = (mc * 950) + (hc * 700) + (sc * 650);
+            var prefix = uploadedIsVideo ? "[VIDEO] " : (uploadedDataUrl ? "[PHOTO] " : "");
+            var photoUse = (!uploadedIsVideo && uploadedDataUrl) ? uploadedDataUrl : s.coverPhoto;
+            s.dpr.unshift({
+              date: todayStr(),
+              category: workCatSel.value,
+              team: teamPick.value.trim() || workCatSel.value,
+              work: prefix + (wkIn.value.trim() || (workCatSel.value + " progress updated")),
+              by: state.ownerName,
+              mason: mc,
+              helper: hc,
+              sithalu: sc,
+              cost: cost,
+              photo: photoUse,
+              mediaName: uploadedMediaName,
+              isVideo: uploadedIsVideo
+            });
+            if (!uploadedIsVideo && uploadedDataUrl) s.coverPhoto = uploadedDataUrl;
+            uploadedDataUrl = "";
+            uploadedMediaName = "";
+            uploadedIsVideo = false;
+            state.msg = (isUploadAction ? "Photo/Video uploaded & saved to " : "Daily Work Entry saved to ") + s.title + "!";
+            saveState();
+            render();
+          }
+
           root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "+ Add Daily Work Entry (Tiles, Painter, Steel, Interior & All Site Works)" }),
+            el("h4", { style: { marginTop: "0" }, text: "+ Add Daily Work Entry & Upload Photo/Video (Tiles, Painter, Steel, Interior & All Site Works)" }),
             el("div", { className: "grid3" }, [
               field("Work Category", workCatSel),
               field("Contractor / Team", teamPick),
@@ -2422,35 +2539,21 @@
               field("Mason Count", mIn),
               field("Helper Count", hIn),
               field("Sithalu Count", sIn),
-              field("Site Photo", flIn)
+              field("Site Photo / Video", flIn)
             ]),
-            el("button", {
-              className: "btn btn-green",
-              text: "+ Add Daily Work Entry",
-              onClick: function () {
-                var mc = Number(mIn.value) || 0;
-                var hc = Number(hIn.value) || 0;
-                var sc = Number(sIn.value) || 0;
-                var cost = (mc * 950) + (hc * 700) + (sc * 650);
-                var photoUse = uploadedDataUrl || s.coverPhoto;
-                s.dpr.unshift({
-                  date: todayStr(),
-                  category: workCatSel.value,
-                  team: teamPick.value.trim() || workCatSel.value,
-                  work: wkIn.value.trim() || (workCatSel.value + " progress updated"),
-                  by: state.ownerName,
-                  mason: mc,
-                  helper: hc,
-                  sithalu: sc,
-                  cost: cost,
-                  photo: photoUse
-                });
-                if (uploadedDataUrl) s.coverPhoto = uploadedDataUrl;
-                state.msg = workCatSel.value + " entry added to " + s.title + " Daily Progress!";
-                saveState();
-                render();
-              }
-            })
+            dprMediaStatus,
+            el("div", { className: "actions" }, [
+              el("button", {
+                className: "btn btn-sky",
+                text: "⬆️ Upload Photo / Video",
+                onClick: function () { saveDprEntry(true); }
+              }),
+              el("button", {
+                className: "btn btn-green",
+                text: "💾 Save Daily Work Entry",
+                onClick: function () { saveDprEntry(false); }
+              })
+            ])
           ]));
 
           var dprCard = el("div", { className: "card" }, [el("h4", { style: { marginTop: "0" }, text: "Daily Progress Entries — All Work Trades (" + s.dpr.length + ")" })]);
@@ -2462,15 +2565,36 @@
                   el("strong", { text: "[" + d.date + "] " + d.work + " " }),
                   el("span", { className: "pill", text: d.team || d.by })
                 ]),
-                el("button", {
-                  className: "btn btn-red",
-                  text: "🗑️ Erase",
-                  onClick: function () {
-                    s.dpr.splice(idx, 1);
-                    saveState();
-                    render();
-                  }
-                })
+                el("div", { className: "actions", style: { marginTop: "0" } }, [
+                  el("button", {
+                    className: "btn btn-blue",
+                    text: "✏️ Edit",
+                    onClick: function () {
+                      var nw = prompt("Edit work description:", d.work || "");
+                      if (nw === null) return;
+                      var nm = prompt("Edit Mason count:", d.mason || 0);
+                      if (nm === null) return;
+                      var nh = prompt("Edit Helper count:", d.helper || 0);
+                      if (nh === null) return;
+                      d.work = nw.trim() || d.work;
+                      d.mason = Number(nm) || 0;
+                      d.helper = Number(nh) || 0;
+                      d.cost = (d.mason * 950) + (d.helper * 700) + ((Number(d.sithalu) || 0) * 650);
+                      state.msg = "Daily Progress entry updated & saved!";
+                      saveState();
+                      render();
+                    }
+                  }),
+                  el("button", {
+                    className: "btn btn-red",
+                    text: "🗑️ Erase",
+                    onClick: function () {
+                      s.dpr.splice(idx, 1);
+                      saveState();
+                      render();
+                    }
+                  })
+                ])
               ]),
               el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "4px" }, text: "By: " + d.by + " | Mason: " + d.mason + " | Helper: " + d.helper + " | Sithalu: " + d.sithalu + " | Est. Labour: " + money(d.cost) }),
               d.photo ? el("img", { className: "thumb-img", src: d.photo, alt: d.work }) : null
@@ -2773,14 +2897,16 @@
               el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "4px" }, text: "Client: " + s.client + " | Received: " + money(f.received) + " | Spent: " + money(f.totalSpent) + " | Lab Pending: " + money(f.labPending) + " | Net: " + money(f.net) }),
               el("div", { className: "actions" }, [
                 el("button", { className: "btn btn-blue", text: "✏️ Edit Site & Profile", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "overview"; state.view = "site_detail"; render(); } }),
+                el("button", { className: "btn btn-sky", text: "💬 Client Amount Msg", onClick: function () { shareClientAmountOnWhatsApp(s); } }),
                 el("button", { className: "btn btn-green", text: "✅ Mark Completed (Hide Active & Save Photos)", onClick: function () { markSiteCompleted(s, true); } }),
-                state.sites.length > 1 ? el("button", {
+                (state.role === "owner" && state.sites.length > 1) ? el("button", {
                   className: "btn btn-red",
-                  text: "🗑️ Erase Site",
+                  text: "🗑️ Delete Site (Owner Only)",
                   onClick: function () {
+                    if (state.role !== "owner") return;
                     state.sites.splice(idx, 1);
                     if (state.activeSiteId === s.id) state.activeSiteId = state.sites[0].id;
-                    state.msg = s.title + " site erased!";
+                    state.msg = s.title + " site deleted by Owner!";
                     saveState();
                     render();
                   }
@@ -2804,6 +2930,7 @@
                 ]),
                 el("div", { style: { fontSize: "12px", color: "#14532d", marginTop: "4px" }, text: "Client: " + cs.client + " • Photos saved in Completed Site Folder" }),
                 el("div", { className: "actions" }, [
+                  el("button", { className: "btn btn-blue", text: "✏️ Edit Completed Site", onClick: function () { state.activeSiteId = cs.id; state.siteFolder = "overview"; state.view = "site_detail"; render(); } }),
                   el("button", { className: "btn btn-green", text: "📷 View Completed Photos", onClick: function () { state.view = "photos_all"; render(); } }),
                   el("button", { className: "btn btn-sky", text: "↩️ Restore to Ongoing", onClick: function () { markSiteCompleted(cs, false); } })
                 ])
@@ -2847,6 +2974,7 @@
               el("div", { style: { fontSize: "12px", marginTop: "3px", color: "#1e3a8a", fontWeight: "bold" }, text: "Labour Total (with Add Work): " + money(f.labTotal) + " | Labour Paid: " + money(f.labPaid) + " | Labour Pending: " + money(f.labPending) + " | Material Spent: " + money(f.matSpent) + " | Net: " + money(f.net) }),
               el("div", { className: "actions" }, [
                 el("button", { className: "btn btn-blue", text: "👷 Manage " + s.title + " Contractor Payments", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "labour_sheet"; state.view = "site_detail"; render(); } }),
+                el("button", { className: "btn btn-sky", text: "💬 Client Amount Msg", onClick: function () { shareClientAmountOnWhatsApp(s); } }),
                 el("button", { className: "btn btn-green", text: "✅ Mark Completed", onClick: function () { markSiteCompleted(s, true); } })
               ])
             ]));
@@ -3869,29 +3997,63 @@
             field("Update Caption", liveNoteIn),
             field("Choose Photo or Video", liveMediaIn)
           ]),
-          el("button", {
-            className: "btn btn-sky",
-            text: "📤 Publish Photo / Video Update Now",
-            onClick: function () {
-              var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
-              if (!ts) return;
-              var labelTxt = (pickedIsVideo ? "[VIDEO] " : "[PHOTO] ") + (liveNoteIn.value.trim() || pickedMediaName || "Live site media update");
-              ts.dpr.unshift({
-                date: todayStr(),
-                category: pickedIsVideo ? "Live Video Update" : "Live Photo Update",
-                team: state.role === "owner" ? state.ownerName : state.role.toUpperCase(),
-                work: labelTxt,
-                by: state.activePhone || state.ownerName,
-                mason: 0, helper: 0, sithalu: 0, cost: 0,
-                photo: (!pickedIsVideo && pickedMediaData) ? pickedMediaData : ts.coverPhoto
-              });
-              if (!pickedIsVideo && pickedMediaData) ts.coverPhoto = pickedMediaData;
-              buildWeeklyAutoSummaryForSite(ts);
-              syncToGoogleCloudOrDrive("Live Photo/Video Update");
-              state.msg = (pickedIsVideo ? "Video" : "Photo") + " update published to " + ts.title + " & visible to team/owner!";
-              render();
-            }
-          })
+          el("div", { className: "actions" }, [
+            el("button", {
+              className: "btn btn-sky",
+              text: "⬆️ Upload Photo / Video",
+              onClick: function () {
+                var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
+                if (!ts) return;
+                var labelTxt = (pickedIsVideo ? "[VIDEO] " : "[PHOTO] ") + (liveNoteIn.value.trim() || pickedMediaName || "Live site media update");
+                ts.dpr.unshift({
+                  date: todayStr(),
+                  category: pickedIsVideo ? "Live Video Update" : "Live Photo Update",
+                  team: state.role === "owner" ? state.ownerName : state.role.toUpperCase(),
+                  work: labelTxt,
+                  by: state.activePhone || state.ownerName,
+                  mason: 0, helper: 0, sithalu: 0, cost: 0,
+                  photo: (!pickedIsVideo && pickedMediaData) ? pickedMediaData : ts.coverPhoto
+                });
+                if (!pickedIsVideo && pickedMediaData) ts.coverPhoto = pickedMediaData;
+                pickedMediaData = "";
+                pickedMediaName = "";
+                pickedIsVideo = false;
+                buildWeeklyAutoSummaryForSite(ts);
+                syncToGoogleCloudOrDrive("Live Photo/Video Upload");
+                state.msg = "Photo/Video uploaded & saved to " + ts.title + "!";
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-green",
+              text: "💾 Save Progress",
+              onClick: function () {
+                var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
+                if (!ts) return;
+                ts.dpr.unshift({
+                  date: todayStr(),
+                  category: "Daily Progress",
+                  team: state.role === "owner" ? state.ownerName : state.role.toUpperCase(),
+                  work: liveNoteIn.value.trim() || "Daily progress update saved",
+                  by: state.activePhone || state.ownerName,
+                  mason: 0, helper: 0, sithalu: 0, cost: 0,
+                  photo: ts.coverPhoto
+                });
+                buildWeeklyAutoSummaryForSite(ts);
+                saveState();
+                state.msg = "Daily progress saved for " + ts.title + "!";
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-amber",
+              text: "💬 Share Client Amount Status",
+              onClick: function () {
+                var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
+                if (ts) shareClientAmountOnWhatsApp(ts);
+              }
+            })
+          ])
         ]));
 
         renderGoogleSyncAndWorkshopCard(root);
@@ -4022,45 +4184,34 @@
           wrap.appendChild(el("div", { className: "banner-ok", text: state.msg }));
         }
 
-        // Step 1: Install prompt card
+        // Part 1: Install card
         wrap.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #d97706" } }, [
-          el("h3", { style: { marginTop: "0", color: "#0b2447" }, text: "📲 Step 1: Install " + state.company }),
-          el("div", { style: { fontSize: "12px", color: "#334155", marginBottom: "10px" }, text: "முதலில் ஆப்பை உங்கள் மொபைலில் Install / Add to Home Screen செய்துவிட்டு, கீழே உங்கள் மொபைல் நம்பரை உள்ளிடவும்." }),
+          el("h3", { style: { marginTop: "0", color: "#0b2447" }, text: "Part 1: Install App" }),
           el("div", { className: "actions" }, [
             el("button", {
               className: "btn btn-amber",
-              text: "📲 Install App Now",
+              text: "📲 Install App",
               onClick: function () {
                 markInstallStepDone();
                 triggerInstallApp();
-              }
-            }),
-            el("button", {
-              className: "btn btn-gray",
-              text: "Already Installed → Continue",
-              onClick: function () {
-                markInstallStepDone();
-                state.msg = "இப்போது உங்கள் பதிவு செய்யப்பட்ட மொபைல் நம்பரை உள்ளிட்டு திறக்கவும்.";
-                render();
               }
             })
           ])
         ]));
 
-        // Step 2: Mobile number login (strictly opens only assigned powers; summary & owner options hidden for staff)
+        // Part 2: Mobile number entry only
         var mobIn = el("input", {
           type: "tel",
           value: state.activePhone || "",
-          placeholder: "உங்கள் 10-இலக்க மொபைல் நம்பர் (எ.கா: 9842200101)..."
+          placeholder: "Mobile Number..."
         });
         wrap.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #1d4ed8" } }, [
-          el("h3", { style: { marginTop: "0", color: "#0b2447" }, text: "🔐 Step 2: Enter Your Mobile Number" }),
-          el("div", { className: "banner-info", text: "Owner எந்த மொபைல் நம்பருக்கு என்ன பவர் கொடுத்திருக்கிறாரோ, அந்தப் பகுதி (Daily Progress Report, Project 1 / 2 / 3, Material & Stock) மட்டுமே திறக்கும். Summary Page & Owner Options மற்றவர்களுக்கு வராது." }),
-          field("Registered Mobile Number", mobIn),
+          el("h3", { style: { marginTop: "0", color: "#0b2447" }, text: "Part 2: Mobile Number" }),
+          field("Mobile Number", mobIn),
           el("div", { className: "actions" }, [
             el("button", {
               className: "btn btn-blue",
-              text: "✅ Verify Mobile & Open My Access",
+              text: "Enter",
               onClick: function () {
                 var d = digits(mobIn.value);
                 state.activePhone = d;
