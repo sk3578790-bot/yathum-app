@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V66.0 (Strict Mobile Login, Install-First & JSON Restore) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V67.0 (Compact Name-Only Ongoing Site Cards) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V66.0";
+      var CODE_VERSION = "V67.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1843,24 +1843,12 @@
 
           cardsGrid.appendChild(el("div", {
             className: "site-card",
+            style: { padding: "10px 12px" },
             onClick: function () { state.activeSiteId = s.id; state.siteFolder = "overview"; state.view = "site_detail"; render(); }
           }, [
-            el("div", { className: "site-thumb-wrap" }, [
-              el("img", { src: s.coverPhoto, alt: s.title }),
-              el("span", { className: "status-badge " + badgeCls, text: s.status })
-            ]),
-            el("div", { className: "site-card-body" }, [
-              el("div", null, [
-                el("div", { className: "site-card-title", text: s.title }),
-                el("div", { className: "site-card-sub", text: "Progress : " + s.progress + "% • Elevations: " + elevCount }),
-                el("div", { className: "prog-track" }, [
-                  el("div", { className: fillCls, style: { width: Math.min(100, Math.max(5, s.progress)) + "%" } })
-                ])
-              ]),
-              el("div", { className: "site-card-foot" }, [
-                el("span", { style: { color: amtColor }, text: money(displayAmt) }),
-                el("span", { className: "pill", text: "Open Folder →" })
-              ])
+            el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" } }, [
+              el("div", { className: "site-card-title", style: { fontSize: "14px" }, text: s.title }),
+              el("span", { className: "pill", text: "Open →" })
             ])
           ]));
         });
