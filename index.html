@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V60.0";
+      var CODE_VERSION = "V59.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
       function getCodeMeta() {
         try {
@@ -4007,18 +4007,6 @@
                   onClick: function () {
                     pullStateFromCloud(true);
                     state.msg = "Checking latest cloud data...";
-                    render();
-                  }
-                }),
-                el("button", {
-                  className: "btn btn-amber",
-                  text: "📋 Copy Google Sheets Script",
-                  onClick: function () {
-                    var gasCode = "function doPost(e) {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sh = ss.getSheetByName(\"YathumSync\") || ss.insertSheet(\"YathumSync\");\n  var raw = e && e.postData && e.postData.contents ? e.postData.contents : \"{}\";\n  sh.appendRow([new Date(), raw]);\n  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);\n}\nfunction doGet(e) {\n  return ContentService.createTextOutput(\"Yathum Google Sheet Webhook Active\");\n}";
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                      navigator.clipboard.writeText(gasCode).catch(function () {});
-                    }
-                    state.msg = "Google Sheets Apps Script code copied! Paste in Extensions -> Apps Script -> Deploy -> Web app.";
                     render();
                   }
                 })
