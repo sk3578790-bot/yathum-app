@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V62.0 (Structural Estimate, Bar Bending Schedule & A–Z Pillar/Column Calculator)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V63.0 (Structural Estimate, Bar Bending Schedule & A–Z Pillar/Column Calculator)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -680,7 +680,7 @@
       })();
 
       
-      var CODE_VERSION = "V62.0";
+      var CODE_VERSION = "V63.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
       function getCodeMeta() {
         try {
@@ -3601,14 +3601,10 @@
                   className: "btn btn-green",
                   text: "📋 Copy BBS Summary",
                   onClick: function () {
-                    var txt = "📐 " + state.company + " — Structural BBS (" + s.title + ")
-" +
-                      "🏛️ Total Pillars (A–Z): " + bbs.totalPillarNos + " Nos (" + bbs.pillarSteelKg.toFixed(1) + " kg)
-" +
-                      "🔩 Total Steel (+5%): " + Math.round(bbs.totalSteelWithWastageKg) + " kg (" + (bbs.totalSteelWithWastageKg / 1000).toFixed(2) + " Tons)
-" +
-                      "🧱 Concrete: " + bbs.totalConcM3.toFixed(2) + " m³ | Cement: " + bbs.cementBags + " Bags | Sand: " + bbs.sandCft + " Cft | Jelly: " + bbs.jellyCft + " Cft
-" +
+                    var txt = "📐 " + state.company + " — Structural BBS (" + s.title + ")\n" +
+                      "🏛️ Total Pillars (A–Z): " + bbs.totalPillarNos + " Nos (" + bbs.pillarSteelKg.toFixed(1) + " kg)\n" +
+                      "🔩 Total Steel (+5%): " + Math.round(bbs.totalSteelWithWastageKg) + " kg (" + (bbs.totalSteelWithWastageKg / 1000).toFixed(2) + " Tons)\n" +
+                      "🧱 Concrete: " + bbs.totalConcM3.toFixed(2) + " m³ | Cement: " + bbs.cementBags + " Bags | Sand: " + bbs.sandCft + " Cft | Jelly: " + bbs.jellyCft + " Cft\n" +
                       "💰 Est. Structural Material Cost: " + money(Math.round(bbs.totalMaterialEstimate));
                     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
                     state.msg = "Structural BBS summary copied!";
