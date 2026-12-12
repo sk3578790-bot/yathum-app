@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V73.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V74.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -891,7 +891,7 @@
       })();
 
       
-      var CODE_VERSION = "V73.0";
+      var CODE_VERSION = "V74.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1825,7 +1825,7 @@
                     date: todayStr(),
                     category: "Site Photo",
                     team: roleLabel,
-                    work: capIn.value.trim() || ("Site Photo Saved by " + roleLabel),
+                    work: capIn.value.trim() || ("Site Photo Saved by " + roleLabel)),
                     by: roleLabel,
                     mason: 0,
                     helper: 0,
@@ -2319,39 +2319,6 @@
             })
           ])
         ]);
-
-        var visMedia = ((curProject && curProject.dpr) || []).filter(function (d) { return d && (d.photo || d.videoUrl); }).slice(0, 6);
-        if (visMedia.length) {
-          root.appendChild(el("div", { className: "card", style: { borderLeft: "4px solid #0284c7" } }, [
-            el("h4", { style: { marginTop: "0" }, text: "🎬 Progress Report Videos & Photos (" + (curProject ? curProject.title : "Project") + " — Engineer & Owner View)" }),
-            el("div", { className: "grid3" }, visMedia.map(function (d) {
-              return el("div", { className: "box" }, [
-                el("strong", { style: { fontSize: "12px" }, text: "[" + (d.date || "") + "] " + (d.work || "Site Media") }),
-                el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "By: " + (d.by || d.team || "Team") }),
-                (d.isVideo && d.videoUrl)
-                  ? el("video", {
-                      src: d.videoUrl,
-                      controls: "controls",
-                      style: { width: "100%", maxHeight: "190px", borderRadius: "8px", marginTop: "6px", background: "#000" }
-                    })
-                  : el("img", { className: "thumb-img", src: d.photo, alt: d.work || "Site Photo" })
-              ]);
-            }))
-          ]));
-        }
-        var visPhotos = [];
-        if (visPhotos.length) {
-          root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "👁️ Visible Site Photo Updates (" + (curProject ? curProject.title : "Project") + ")" }),
-            el("div", { className: "grid3" }, visPhotos.map(function (d) {
-              return el("div", { className: "box" }, [
-                el("strong", { style: { fontSize: "12px" }, text: "[" + (d.date || "") + "] " + (d.work || "Site Photo") }),
-                el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "By: " + (d.by || d.team || "Team") }),
-                el("img", { className: "thumb-img", src: d.photo, alt: d.work || "Site Photo" })
-              ]);
-            }))
-          ]));
-        }
       }
 
       function renderSiteDetail(root) {
@@ -4040,7 +4007,7 @@
                 qty: wsQtyIn.value.trim() || "1 Unit",
                 status: wsStatusSel.value,
                 cost: Number(wsCostIn.value) || 0,
-                notes: "Added from V68 Workshop module"
+                notes: "Added from V74 Workshop module"
               });
               state.msg = "Workshop job added & saved!";
               saveState();
@@ -4473,40 +4440,8 @@
             })
           ]),
           el("div", { style: { marginTop: "10px", fontSize: "11px", color: "#475569" } }, [
-            el("strong", { text: "Quick Fill Registered Numbers: " }),
-            el("button", {
-              type: "button",
-              className: "btn btn-gray",
-              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
-              text: "👷 Engineer (9842200101)",
-              onClick: function () {
-                state.activePhone = "9842200101";
-                state._pendingOtp = generateOtpForPhone("9842200101");
-                render();
-              }
-            }),
-            el("button", {
-              type: "button",
-              className: "btn btn-gray",
-              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
-              text: "👥 Labour (9842200103)",
-              onClick: function () {
-                state.activePhone = "9842200103";
-                state._pendingOtp = generateOtpForPhone("9842200103");
-                render();
-              }
-            }),
-            el("button", {
-              type: "button",
-              className: "btn btn-gray",
-              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
-              text: "👑 Owner (9842100001)",
-              onClick: function () {
-                state.activePhone = "9842100001";
-                state._pendingOtp = generateOtpForPhone("9842100001");
-                render();
-              }
-            })
+            el("strong", { text: "Quick Demo Numbers: " }),
+            el("span", { text: "Owner: 9842100001 | Sivalingam (Eng): 9842200101 | Yadhav (Eng): 9842200102 | Labour Team: 9842200103" })
           ])
         ]));
 
@@ -4514,58 +4449,59 @@
       }
 
       function render() {
-        try {
-        pullSharedFieldUpdatesIntoSites();
-        enforceStrictAccessScope();
         var app = document.getElementById("app");
+        if (!app) return;
         app.innerHTML = "";
-        if (isStrictMobileLoginGateNeeded() || isMobileGateRequiredForTargetedLink()) {
+
+        state.sites = state.sites.map(normalizeSiteData);
+        pullSharedFieldUpdatesIntoSites();
+        markCodeVersionSafe();
+        enforceStrictAccessScope();
+
+        if (isStrictMobileLoginGateNeeded()) {
           renderInstallAndMobileGate(app);
           return;
         }
-        var wrap = el("div", { className: "container" });
 
-        renderHeader().forEach(function (node) { wrap.appendChild(node); });
-        wrap.appendChild(renderInstallBanner());
-        if (state.msg) wrap.appendChild(el("div", { className: "banner-ok", text: state.msg }));
+        var root = el("div", { className: "container" });
+        renderHeader().forEach(function (n) { root.appendChild(n); });
+        root.appendChild(renderInstallBanner());
 
-        if (state.view === "dashboard") {
-          renderDashboard(wrap);
-        } else if (state.view === "site_detail") {
-          renderSiteDetail(wrap);
-        } else {
-          renderQuickModule(wrap);
+        if (state.msg) {
+          root.appendChild(el("div", { className: "banner-ok", text: state.msg }));
         }
 
-        wrap.appendChild(renderRoleFooter());
+        if (state.role !== "owner") {
+          renderRestrictedPortal(root);
+        } else if (state.view === "dashboard") {
+          renderDashboard(root);
+        } else if (state.view === "site_detail") {
+          renderSiteDetail(root);
+        } else {
+          renderQuickModule(root);
+        }
+
+        root.appendChild(renderRoleFooter());
 
         if (state.previewPhoto) {
           var ph = state.previewPhoto;
-          wrap.appendChild(el("div", {
+          var modal = el("div", {
             className: "modal-bg",
-            onClick: function (e) { if (e.target.className === "modal-bg") { state.previewPhoto = null; render(); } }
+            onClick: function (e) { if (e.target === modal) { state.previewPhoto = null; render(); } }
           }, [
             el("div", { className: "modal-box" }, [
               el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" } }, [
-                el("strong", { text: "📷 " + ph.siteTitle + " — " + ph.date }),
-                el("button", { className: "btn btn-red", text: "Close ✕", onClick: function () { state.previewPhoto = null; render(); } })
+                el("strong", { text: ph.siteTitle + " • " + ph.date + " (" + ph.by + ")" }),
+                el("button", { className: "btn btn-red", text: "✕ Close", onClick: function () { state.previewPhoto = null; render(); } })
               ]),
-              el("div", { style: { fontSize: "13px", marginBottom: "8px" }, text: ph.work + " (Uploaded by: " + ph.by + ")" }),
-              el("img", { src: ph.photo, style: { width: "100%", borderRadius: "8px" }, alt: ph.work }),
-              el("div", { className: "actions" }, [
-                el("button", { className: "btn btn-blue", text: "Open " + ph.siteTitle + " Folder", onClick: function () { state.previewPhoto = null; state.activeSiteId = ph.siteId; state.siteFolder = "overview"; state.view = "site_detail"; render(); } })
-              ])
+              el("img", { src: ph.photo, style: { width: "100%", maxHeight: "420px", objectFit: "contain", borderRadius: "8px" }, alt: ph.work }),
+              el("p", { style: { margin: "8px 0 0", fontSize: "13px", fontWeight: "bold" }, text: ph.work })
             ])
-          ]));
+          ]);
+          root.appendChild(modal);
         }
 
-        app.appendChild(wrap);
-        } catch (err) {
-          var appEl = document.getElementById("app");
-          if (appEl) {
-            appEl.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;background:#fff;border:2px solid #dc2626;border-radius:10px;margin:16px;"><h3>Display Recovery Mode</h3><p>Render notice: ' + String(err && err.message ? err.message : err) + '</p><button onclick="localStorage.removeItem(\'yathum_device_binding_v1\');sessionStorage.clear();location.reload();">Reset Session & Reload</button></div>';
-          }
-        }
+        app.appendChild(root);
       }
 
       render();
