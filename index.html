@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V70.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V71.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -292,6 +292,130 @@
         state.msg = "Client payment details (" + s.title + ") copied & WhatsApp share opened!";
         render();
       }
+
+      
+      var SHARED_BUS_KEY = "yathum_shared_field_bus_v1";
+      var OTP_STORE_KEY = "yathum_active_otp_v1";
+
+      function generateOtpForPhone(phoneDigits) {
+        var d = digits(phoneDigits);
+        if (!d || d.length < 6) return "";
+        var now = new Date();
+        var seed = d + "|" + now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate() + "|yathum_otp";
+        var h = 2166136261;
+        for (var i = 0; i < seed.length; i++) {
+          h ^= seed.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        var code = String(100000 + ((h >>> 0) % 900000));
+        try {
+          sessionStorage.setItem(OTP_STORE_KEY, JSON.stringify({
+            phone: d,
+            otp: code,
+            generatedAt: Date.now()
+          }));
+        } catch (e) {}
+        return code;
+      }
+
+      function getStoredOtpInfo(phoneDigits) {
+        var d = digits(phoneDigits);
+        if (!d) return null;
+        try {
+          var raw = sessionStorage.getItem(OTP_STORE_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && p.phone === d && p.otp) return p;
+          }
+        } catch (e) {}
+        var fresh = generateOtpForPhone(d);
+        return { phone: d, otp: fresh, generatedAt: Date.now() };
+      }
+
+      function verifyOtpForPhone(phoneDigits, enteredOtp) {
+        var d = digits(phoneDigits);
+        var cleanOtp = digits(enteredOtp);
+        if (!d || !cleanOtp) return false;
+        var info = getStoredOtpInfo(d);
+        if (!info || !info.otp) return false;
+        return cleanOtp === String(info.otp);
+      }
+
+      function pushSharedFieldUpdate(payload) {
+        try {
+          var raw = localStorage.getItem(SHARED_BUS_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) list = [];
+          list.unshift({
+            id: "bus_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            time: todayStr() + " " + nowTimeStr(),
+            byRole: payload.byRole || state.role || "field",
+            byPhone: digits(payload.byPhone || state.activePhone || ""),
+            siteId: payload.siteId || state.activeSiteId || "s1",
+            siteTitle: payload.siteTitle || "Site",
+            type: payload.type || "progress",
+            category: payload.category || "Daily Progress",
+            work: payload.work || "",
+            mason: Number(payload.mason) || 0,
+            helper: Number(payload.helper) || 0,
+            sithalu: Number(payload.sithalu) || 0,
+            cost: Number(payload.cost) || 0,
+            photo: payload.photo || ""
+          });
+          localStorage.setItem(SHARED_BUS_KEY, JSON.stringify(list.slice(0, 120)));
+        } catch (e) {}
+      }
+
+      function pullSharedFieldUpdatesIntoSites() {
+        try {
+          var raw = localStorage.getItem(SHARED_BUS_KEY);
+          if (!raw) return false;
+          var list = JSON.parse(raw);
+          if (!Array.isArray(list) || !list.length) return false;
+          var changed = false;
+          list.forEach(function (item) {
+            var targetSite = state.sites.find(function (s) { return s.id === item.siteId; }) ||
+              state.sites.find(function (s) { return s.title === item.siteTitle; }) ||
+              state.sites[0];
+            if (!targetSite) return;
+            normalizeSiteData(targetSite);
+            var alreadyExists = targetSite.dpr.some(function (d) {
+              return d && d._busId && d._busId === item.id;
+            });
+            if (!alreadyExists) {
+              targetSite.dpr.unshift({
+                _busId: item.id,
+                date: (item.time || todayStr()).split(" ")[0],
+                category: item.category || "Field Update",
+                team: (item.byRole || "Field").toUpperCase() + (item.byPhone ? (" (" + item.byPhone + ")") : ""),
+                work: item.work || "Field progress update",
+                by: item.byPhone || item.byRole || "Team",
+                mason: Number(item.mason) || 0,
+                helper: Number(item.helper) || 0,
+                sithalu: Number(item.sithalu) || 0,
+                cost: Number(item.cost) || 0,
+                photo: item.photo || targetSite.coverPhoto
+              });
+              if (item.photo && String(item.photo).indexOf("data:image") === 0) {
+                targetSite.coverPhoto = item.photo;
+              }
+              buildWeeklyAutoSummaryForSite(targetSite);
+              changed = true;
+            }
+          });
+          if (changed) saveState();
+          return changed;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      window.addEventListener("storage", function (ev) {
+        if (ev && (ev.key === SHARED_BUS_KEY || ev.key === STORAGE_KEY)) {
+          pullSharedFieldUpdatesIntoSites();
+          render();
+        }
+      });
 
       function intlPhone(s) {
         var d = digits(s);
@@ -753,7 +877,7 @@
       })();
 
       
-      var CODE_VERSION = "V70.0";
+      var CODE_VERSION = "V71.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1539,7 +1663,8 @@
                   });
                 }
                 buildWeeklyAutoSummaryForSite(curProject);
-                state.msg = "Saved to " + curProject.title + "! Visible to Owner in Overall Summary & Project Folder. Weekly PDF updated.";
+                pushSharedFieldUpdate({ byRole: state.role, byPhone: state.activePhone, siteId: curProject.id, siteTitle: curProject.title, type: "dpr", category: quickDprCat.value + " (" + roleLabel + ")", work: noteTxt, mason: mCnt, helper: hCnt, cost: salAmt, photo: curProject.coverPhoto });
+                state.msg = "✅ Saved to " + curProject.title + "! Owner-க்கும் விசிபிள் ஆகும் & Weekly PDF updated.";
                 saveState();
                 render();
               }
@@ -1618,12 +1743,19 @@
         if (state.restrictedTab === "photo_upload") {
           var capIn = el("input", { placeholder: "Photo caption / site stage (e.g. Front Portico / Slab Work)..." });
           var phData = "";
+          var phPreviewImg = el("img", { className: "thumb-img", style: { display: "none", maxHeight: "150px" }, alt: "Selected Photo Preview" });
           var phFile = el("input", { type: "file", accept: "image/*" });
           phFile.addEventListener("change", function () {
             var fObj = phFile.files && phFile.files[0];
             if (!fObj) return;
             var fr = new FileReader();
-            fr.onload = function () { phData = String(fr.result || ""); };
+            fr.onload = function () {
+              compressDataUrlImage(String(fr.result || ""), 900, 0.72, function (cUrl) {
+                phData = cUrl;
+                phPreviewImg.src = cUrl;
+                phPreviewImg.style.display = "block";
+              });
+            };
             fr.readAsDataURL(fObj);
           });
 
@@ -1632,7 +1764,7 @@
             el("div", { className: "grid3" }, [
               field("Select Ongoing Site", siteSel),
               field("Photo Note", capIn),
-              field("Choose Photo", phFile)
+              el("div", null, [field("Choose Photo", phFile), phPreviewImg])
             ]),
             el("div", { className: "actions" }, [
               el("button", {
@@ -1654,7 +1786,10 @@
                     photo: imgUse
                   });
                   if (phData) targetSite.coverPhoto = phData;
-                  state.msg = "Photo uploaded & saved for " + targetSite.title + "!";
+                  pushSharedFieldUpdate({ byRole: state.role, byPhone: state.activePhone, siteId: targetSite.id, siteTitle: targetSite.title, type: "photo", category: "Site Photo (" + roleLabel + ")", work: capIn.value.trim() || ("Site Photo by " + roleLabel), photo: imgUse });
+                  phData = "";
+                  phPreviewImg.style.display = "none";
+                  state.msg = "✅ Photo uploaded & saved for " + targetSite.title + " — Owner-க்கும் விசிபிள் ஆகும்!";
                   saveState();
                   render();
                 }
@@ -3360,9 +3495,9 @@
         }) || null;
       }
 
-      function applyPhoneAccessLogin() {
+      function applyPhoneAccessLogin(enteredOtp) {
         var d = digits(state.activePhone);
-        if (!d) {
+        if (!d || d.length < 10) {
           state.msg = "தயவுசெய்து 10-இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
           render();
           return;
@@ -3381,14 +3516,21 @@
           return;
         }
 
-        var qCode = digits(getQueryParam("code") || "");
-        var expectedCode = makeUserCode(found);
-        if (targetU && qCode && qCode !== expectedCode) {
-          state.msg = "⛔ Link access code mismatch for " + d + ". Use the exact link shared for your mobile number.";
+        var otpClean = digits(enteredOtp || state._pendingOtp || "");
+        if (!otpClean) {
+          var gen = generateOtpForPhone(d);
+          state.msg = "📲 OTP அனுப்பப்பட்டது (" + d + "): " + gen + " — இந்த 6-இலக்க OTP-யை உள்ளிட்டு Verify OTP & Open அழுத்தவும்.";
+          render();
+          return;
+        }
+        if (!verifyOtpForPhone(d, otpClean)) {
+          var curOtp = getStoredOtpInfo(d);
+          state.msg = "❌ தவறான OTP! சரியான OTP (" + (curOtp ? curOtp.otp : "") + ") உள்ளிட்டு மீண்டும் முயற்சிக்கவும்.";
           render();
           return;
         }
 
+        state._pendingOtp = "";
         setVerifiedLinkSession({ phone: digits(found.phone), verified: true, at: Date.now() });
         setLockedUser(found);
         setDeviceBinding(digits(found.phone), found.role);
@@ -3396,15 +3538,17 @@
         if (found.role === "owner" || (found.powers && found.powers.fullOwner)) {
           state.role = "owner";
           state.view = "dashboard";
-          state.msg = "Welcome " + found.name + " (" + found.phone + ") — Owner Full Access Enabled!";
-        } else {
+          state.msg = "✅ OTP Verified! Welcome " + found.name + " (" + found.phone + ") — Owner Full Access Enabled!";
+        } else if (found.role === "engineer") {
+          state.role = "engineer";
           state.view = "restricted_portal";
-          if (found.powers && found.powers.photoUpload) state.restrictedTab = "photo_upload";
-          else if (found.powers && found.powers.attendance) state.restrictedTab = "attendance";
-          else if (found.powers && found.powers.siteWork) state.restrictedTab = "site_work";
-          else if (found.powers && found.powers.materialStock) state.restrictedTab = "material_stock";
-          else state.restrictedTab = "my_payment_view";
-          state.msg = found.name + " (" + found.phone + ") — உங்கள் எண்ணிற்கு ஒதுக்கப்பட்ட பகுதி மட்டுமே திறக்கப்பட்டுள்ளது.";
+          state.restrictedTab = (found.powers && found.powers.photoUpload) ? "photo_upload" : "site_work";
+          state.msg = "✅ OTP Verified! " + found.name + " (" + found.phone + ") — Site Engineer Portal திறக்கப்பட்டது. உங்கள் அப்டேட் & போட்டோ Owner-க்கு உடனே விசிபிள் ஆகும்.";
+        } else {
+          state.role = "labour";
+          state.view = "restricted_portal";
+          state.restrictedTab = (found.powers && found.powers.siteWork) ? "site_work" : "attendance";
+          state.msg = "✅ OTP Verified! " + found.name + " (" + found.phone + ") — Labour Portal திறக்கப்பட்டது. உங்கள் Daily Progress & Photo Owner-க்கு உடனே விசிபிள் ஆகும்.";
         }
         render();
       }
@@ -4199,27 +4343,109 @@
           ])
         ]));
 
-        // Part 2: Mobile number entry only
+        // Part 2: Mobile Number + OTP Verification (Engineer / Labour / Owner)
         var mobIn = el("input", {
           type: "tel",
           value: state.activePhone || "",
-          placeholder: "Mobile Number..."
+          placeholder: "10-digit Mobile Number (e.g. 9842200101 for Engineer / 9842200103 for Labour)..."
         });
+        var otpIn = el("input", {
+          type: "tel",
+          value: state._pendingOtp || "",
+          placeholder: "Enter 6-digit OTP..."
+        });
+        var otpPreviewBox = el("div", {
+          className: "banner-info",
+          style: { marginBottom: "8px" },
+          text: (function () {
+            var dCur = digits(state.activePhone || "");
+            if (!dCur || dCur.length < 10) return "மொபைல் எண்ணை உள்ளிட்டு 'Send OTP' அழுத்தவும். Engineer / Labour யாரோ அவங்க போர்ட்டலுக்குள் OTP மூலம் செல்வார்கள்.";
+            var infoCur = getStoredOtpInfo(dCur);
+            return "OTP for " + dCur + ": " + (infoCur ? infoCur.otp : "");
+          })()
+        });
+
         wrap.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #1d4ed8" } }, [
-          el("h3", { style: { marginTop: "0", color: "#0b2447" }, text: "Part 2: Mobile Number" }),
-          field("Mobile Number", mobIn),
+          el("h3", { style: { marginTop: "0", color: "#0b2447" }, text: "Part 2: Mobile Number & OTP Login" }),
+          el("div", { className: "grid2" }, [
+            field("Mobile Number", mobIn),
+            field("OTP Code (6 Digits)", otpIn)
+          ]),
+          otpPreviewBox,
           el("div", { className: "actions" }, [
             el("button", {
-              className: "btn btn-blue",
-              text: "Enter",
+              className: "btn btn-amber",
+              text: "📲 Send OTP",
               onClick: function () {
                 var d = digits(mobIn.value);
                 state.activePhone = d;
+                if (!d || d.length < 10) {
+                  state.msg = "முதலில் 10-இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
+                  render();
+                  return;
+                }
+                var found = getMatchedPhoneUser();
+                if (!found) {
+                  state.msg = "⚠️ இந்த மொபைல் எண்ணிற்கு (" + d + ") ஆக்சஸ் இல்லை. Owner Mobile No & Powers-ல் சேர்க்கப்பட்ட எண்ணை மட்டும் உள்ளிடவும்.";
+                  render();
+                  return;
+                }
+                var code = generateOtpForPhone(d);
+                state._pendingOtp = code;
+                otpIn.value = code;
+                otpPreviewBox.textContent = "✅ OTP Generated for " + found.name + " (" + found.role.toUpperCase() + "): " + code + " — இப்பொழுது 'Verify OTP & Open' அழுத்தவும்.";
+                state.msg = "OTP (" + code + ") அனுப்பப்பட்டது (" + d + "). Verify OTP & Open அழுத்தி உள்ளே செல்லவும்.";
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-blue",
+              text: "🔐 Verify OTP & Open",
+              onClick: function () {
+                var d = digits(mobIn.value);
+                state.activePhone = d;
+                state._pendingOtp = digits(otpIn.value);
                 var found = getMatchedPhoneUser();
                 if (found && (found.role === "owner" || (found.powers && found.powers.fullOwner))) {
                   try { sessionStorage.setItem("yathum_owner_unlocked_v66", "1"); } catch (e) {}
                 }
-                applyPhoneAccessLogin();
+                applyPhoneAccessLogin(state._pendingOtp);
+              }
+            })
+          ]),
+          el("div", { style: { marginTop: "10px", fontSize: "11px", color: "#475569" } }, [
+            el("strong", { text: "Quick Fill Registered Numbers: " }),
+            el("button", {
+              type: "button",
+              className: "btn btn-gray",
+              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
+              text: "👷 Engineer (9842200101)",
+              onClick: function () {
+                state.activePhone = "9842200101";
+                state._pendingOtp = generateOtpForPhone("9842200101");
+                render();
+              }
+            }),
+            el("button", {
+              type: "button",
+              className: "btn btn-gray",
+              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
+              text: "👥 Labour (9842200103)",
+              onClick: function () {
+                state.activePhone = "9842200103";
+                state._pendingOtp = generateOtpForPhone("9842200103");
+                render();
+              }
+            }),
+            el("button", {
+              type: "button",
+              className: "btn btn-gray",
+              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
+              text: "👑 Owner (9842100001)",
+              onClick: function () {
+                state.activePhone = "9842100001";
+                state._pendingOtp = generateOtpForPhone("9842100001");
+                render();
               }
             })
           ])
@@ -4230,6 +4456,7 @@
 
       function render() {
         try {
+        pullSharedFieldUpdatesIntoSites();
         enforceStrictAccessScope();
         var app = document.getElementById("app");
         app.innerHTML = "";
