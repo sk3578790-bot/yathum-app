@@ -3290,6 +3290,13 @@
       
 
 
+      var yathumLiveChannel = null;
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          yathumLiveChannel = new BroadcastChannel("yathum_live_channel_v1");
+        }
+      } catch (e) {}
+
       function broadcastCommonLiveUpdate(reason) {
         try {
           localStorage.setItem("yathum_common_sync_ping_v1", JSON.stringify({
@@ -3454,6 +3461,8 @@
           pw.paymentView ? "1" : "0"
         ].join("");
       }
+
+      var OTP_REQ_KEY = "yathum_otp_requests_v1";
 
       function recordOtpRequestForOwner(phoneDigits, userName, userRole) {
         var d = digits(phoneDigits).slice(-10);
@@ -4689,6 +4698,17 @@
 
         app.appendChild(root);
       }
+
+      window.addEventListener("error", function (ev) {
+        try {
+          var app = document.getElementById("app");
+          if (app && (!app.innerHTML || app.innerHTML.trim() === "")) {
+            app.innerHTML = "<div style='padding:20px;font-family:sans-serif;background:#fef2f2;color:#991b1b;border:2px solid #dc2626;margin:16px;border-radius:10px;'>" +
+              "<h3>Page Render Notice</h3><p>" + (ev && ev.message ? ev.message : "Script error while loading") + "</p>" +
+              "<button onclick='localStorage.removeItem(\"yathum_live_data_v1\");location.reload();' style='padding:8px 14px;background:#dc2626;color:#fff;border:none;border-radius:6px;cursor:pointer;'>Reset Cache & Reload</button></div>";
+          }
+        } catch (e) {}
+      });
 
       render();
     })();
