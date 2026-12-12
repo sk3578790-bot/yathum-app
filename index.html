@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yathum Engineering & Constructions — Pro App V74 Fixed</title>
+  <title>Yathum Engineering & Constructions — Pro App V7.4</title>
   <style>
     :root {
       --bg: #f4f6f8;
@@ -36,7 +36,7 @@
     }
     header h1 { margin: 0; font-size: 17px; }
     header small { opacity: 0.88; display: block; font-size: 12px; }
-    .container { max-width: 1040px; margin: 16px auto; padding: 0 12px 48px; }
+    .container { max-width: 1080px; margin: 16px auto; padding: 0 12px 54px; }
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -140,13 +140,23 @@
       border-radius: 6px;
       border: 1px solid var(--border);
     }
+    .upload-preview {
+      max-width: 180px;
+      max-height: 120px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      object-fit: cover;
+      display: block;
+    }
   </style>
 </head>
 <body>
   <div id="app"></div>
 
   <script>
-    const STORAGE_KEY = "yathum_live_data_v1";
+    const STORAGE_KEY = "yathum_live_data_v7_4";
+    const LEGACY_KEYS = ["yathum_live_data_v1", "yathum_shared_field_bus_v1"];
     const ALL_POWERS = [
       { key: "photoUpload", label: "Site Photo Upload" },
       { key: "attendance", label: "Attendance" },
@@ -177,20 +187,31 @@
             powers: { photoUpload: true, attendance: true, siteWork: true, materialStock: false, paymentView: false }
           }
         ],
-        weeklyLogs: []
+        weeklyLogs: [],
+        siteUploads: []
       };
     }
 
     function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const old = localStorage.getItem(k);
+            if (old) {
+              raw = old;
+              break;
+            }
+          }
+        }
         if (!raw) return defaultData();
         const parsed = JSON.parse(raw);
         return {
           projects: Array.isArray(parsed.projects) ? parsed.projects : [],
           payments: Array.isArray(parsed.payments) ? parsed.payments : [],
           personnel: Array.isArray(parsed.personnel) && parsed.personnel.length ? parsed.personnel : defaultData().personnel,
-          weeklyLogs: Array.isArray(parsed.weeklyLogs) ? parsed.weeklyLogs : []
+          weeklyLogs: Array.isArray(parsed.weeklyLogs) ? parsed.weeklyLogs : [],
+          siteUploads: Array.isArray(parsed.siteUploads) ? parsed.siteUploads : []
         };
       } catch (e) {
         return defaultData();
@@ -201,7 +222,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
       } catch (e) {
-        alert("சேமிப்பதில் பிழை: " + e.message);
+        alert("சேமிப்பதில் பிழை (Storage limit/quota): " + e.message);
       }
     }
 
@@ -226,10 +247,11 @@
       tab: "projects",
       editingProjectId: null,
       editingPersonId: null,
-      generatedLink: ""
+      generatedLink: "",
+      draftUploadDataUrl: "",
+      draftUploadName: ""
     };
 
-    // Run URL access scope check ONCE on initial load (prevents render() override loops & white screens)
     function applyInitialLinkScopeOnce() {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -538,7 +560,7 @@
           }, ["Cancel"]) : null
         ]),
         state.generatedLink ? el("div", { style: "margin-top:12px" }, [
-          el("label", {}, ["உருவாக்கப்பட்ட Share Link (வேறு மொபைலிலும் localStorage இல்லாமலே Role & Powers உடன் திறக்கும்):"]),
+          el("label", {}, ["உருவாக்கப்பட்ட Share Link:"]),
           el("div", { class: "mono" }, [state.generatedLink])
         ]) : null
       ]);
@@ -658,6 +680,134 @@
       return el("div", {}, [formCard, listCard]);
     }
 
+    function renderUploadsTab() {
+      const u = state.activeUser;
+      const canUpload = state.role === "Admin" || !u || !u.powers || u.powers.photoUpload !== false;
+      const prjSel = el("select", {}, [
+        el("option", { value: "General Site" }, ["General Site"]),
+        ...state.data.projects.map(p => el("option", { value: p.name }, [p.name]))
+      ]);
+      const catSel = el("select", {}, [
+        "Site Progress Photo",
+        "2D / 3D Plan or Layout",
+        "Client Agreement / Document",
+        "Material / Bill Proof"
+      ].map(c => el("option", { value: c }, [c])));
+      const noteIn = el("input", { placeholder: "விவரம் / குறிப்பு (எ.கா: Brickwork, Parapet, Plan v2)" });
+      const fileIn = el("input", {
+        type: "file",
+        accept: "image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt",
+        onchange: (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (file.size > 1500000) {
+            alert("ஃபைல் 1.5 MB-க்கு மேல் உள்ளது. சிறிய Photo/File தேர்வு செய்யவும் (அல்லது குறிப்பாக பதிவு செய்யலாம்).");
+          }
+          state.draftUploadName = file.name;
+          if (file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.draftUploadDataUrl = String(reader.result || "");
+              render();
+            };
+            reader.readAsDataURL(file);
+          } else {
+            state.draftUploadDataUrl = "";
+            render();
+          }
+        }
+      });
+
+      const formCard = el("div", { class: "card" }, [
+        el("h2", {}, ["Site Photo & Document Upload (V7.3+ Enhanced)"]),
+        !canUpload
+          ? el("div", { class: "notice" }, ["இந்த பயனருக்கு Photo/File Upload அனுமதி வழங்கப்படவில்லை."])
+          : el("div", {}, [
+              el("div", { class: "grid" }, [
+                el("div", {}, [el("label", {}, ["Project"]), prjSel]),
+                el("div", {}, [el("label", {}, ["வகை (Category)"]), catSel]),
+                el("div", {}, [el("label", {}, ["குறிப்பு"]), noteIn]),
+                el("div", {}, [el("label", {}, ["ஃபைல் / Photo தேர்வு செய்க"]), fileIn])
+              ]),
+              state.draftUploadName
+                ? el("div", { style: "margin-top:8px" }, [
+                    el("small", {}, [`தேர்ந்தெடுக்கப்பட்ட ஃபைல்: ${state.draftUploadName}`]),
+                    state.draftUploadDataUrl
+                      ? el("img", { class: "upload-preview", src: state.draftUploadDataUrl, alt: state.draftUploadName })
+                      : null
+                  ])
+                : null,
+              el("div", { class: "btn-row" }, [
+                el("button", {
+                  class: "btn",
+                  onclick: () => {
+                    const fileName = state.draftUploadName || fileIn.value.split("\\").pop() || "";
+                    const note = noteIn.value.trim();
+                    if (!fileName && !note) {
+                      return alert("ஒரு ஃபைல்/Photo தேர்வு செய்யவும் அல்லது குறிப்பு எழுதவும்.");
+                    }
+                    state.data.siteUploads.unshift({
+                      id: "up_" + Date.now(),
+                      date: new Date().toLocaleString("en-IN"),
+                      project: prjSel.value,
+                      category: catSel.value,
+                      fileName: fileName || "Note Entry",
+                      note,
+                      imageData: state.draftUploadDataUrl || "",
+                      uploadedBy: u ? `${u.name} (${u.role})` : state.role
+                    });
+                    state.draftUploadDataUrl = "";
+                    state.draftUploadName = "";
+                    saveData();
+                    render();
+                  }
+                }, ["Save Upload"])
+              ])
+            ])
+      ]);
+
+      const listCard = el("div", { class: "card" }, [
+        el("h2", {}, [`பதிவேற்றப்பட்ட Site Uploads (${state.data.siteUploads.length})`]),
+        state.data.siteUploads.length
+          ? el("table", {}, [
+              el("thead", {}, [el("tr", {}, [
+                el("th", {}, ["தேதி / Uploaded By"]),
+                el("th", {}, ["Project & வகை"]),
+                el("th", {}, ["ஃபைல் / Preview"]),
+                el("th", {}, ["குறிப்பு / Action"])
+              ])]),
+              el("tbody", {}, state.data.siteUploads.map(item =>
+                el("tr", {}, [
+                  el("td", {}, [el("small", {}, [item.date]), el("br"), el("strong", {}, [item.uploadedBy || "-"])]),
+                  el("td", {}, [item.project, el("br"), el("span", { class: "badge" }, [item.category])]),
+                  el("td", {}, [
+                    item.fileName,
+                    item.imageData
+                      ? el("img", { class: "upload-preview", src: item.imageData, alt: item.fileName })
+                      : null
+                  ]),
+                  el("td", {}, [
+                    item.note || "-",
+                    el("div", { class: "btn-row" }, [
+                      el("button", {
+                        class: "btn danger",
+                        onclick: () => {
+                          state.data.siteUploads = state.data.siteUploads.filter(x => x.id !== item.id);
+                          saveData();
+                          render();
+                        }
+                      }, ["Delete"])
+                    ])
+                  ])
+                ])
+              ))
+            ])
+          : el("p", { style: "color:var(--muted);margin:0" }, ["இன்னும் Site Photo அல்லது Document எதுவும் பதிவேற்றப்படவில்லை."])
+      ]);
+
+      return el("div", {}, [formCard, listCard]);
+    }
+
     function renderPortalTab() {
       const u = state.activeUser || { name: "Guest", role: state.role, powers: {} };
       const allowed = ALL_POWERS.filter(pw => u.powers && u.powers[pw.key]);
@@ -670,7 +820,13 @@
           ? el("div", { class: "btn-row" }, allowed.map(pw =>
               el("span", { class: "badge", style: "padding:6px 12px;font-size:13px" }, [pw.label])
             ))
-          : el("p", {}, ["இந்த லிங்க்கில் எந்த Power-உம் இயக்கப்படவில்லை."])
+          : el("p", {}, ["இந்த லிங்க்கில் எந்த Power-உம் இயக்கப்படவில்லை."]),
+        el("div", { class: "btn-row", style: "margin-top:14px" }, [
+          el("button", {
+            class: "btn",
+            onclick: () => { state.tab = "uploads"; render(); }
+          }, ["Site Photo / File Upload திறக்க"])
+        ])
       ]);
     }
 
@@ -689,15 +845,15 @@
               const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
               const a = document.createElement("a");
               a.href = URL.createObjectURL(blob);
-              a.download = "yathum_v74_backup.json";
+              a.download = "yathum_v7_4_backup.json";
               a.click();
             }
           }, ["Download JSON Backup"]),
           el("button", {
             class: "btn danger",
             onclick: () => {
-              if (confirm("பழைய localStorage டேட்டாவை சுத்தமாக reset செய்யவா?")) {
-                localStorage.removeItem(STORAGE_KEY);
+              if (confirm("பழைய டேட்டாவை சுத்தமாக reset செய்யவா?")) {
+                for (const k of [STORAGE_KEY, ...LEGACY_KEYS]) localStorage.removeItem(k);
                 state.data = defaultData();
                 saveData();
                 render();
@@ -714,7 +870,13 @@
               onclick: () => {
                 try {
                   const parsed = JSON.parse(importArea.value);
-                  state.data = parsed;
+                  state.data = {
+                    projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+                    payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+                    personnel: Array.isArray(parsed.personnel) && parsed.personnel.length ? parsed.personnel : defaultData().personnel,
+                    weeklyLogs: Array.isArray(parsed.weeklyLogs) ? parsed.weeklyLogs : [],
+                    siteUploads: Array.isArray(parsed.siteUploads) ? parsed.siteUploads : []
+                  };
                   saveData();
                   render();
                   alert("டேட்டா வெற்றிகரமாக Restore செய்யப்பட்டது.");
@@ -736,7 +898,7 @@
         const header = el("header", {}, [
           el("div", {}, [
             el("h1", {}, ["YATHUM ENGINEERING & CONSTRUCTIONS"]),
-            el("small", {}, ["யாதும் கன்ஸ்ட்ரக்ஷன் — Pro App V74 (Safe Render & Encoded Link Edition)"])
+            el("small", {}, ["யாதும் கன்ஸ்ட்ரக்ஷன் — Pro App V7.4"])
           ]),
           el("div", {}, [
             el("span", { class: "badge", style: "background:#fff;color:#1b4d3e" }, [`Role: ${state.role}`])
@@ -746,6 +908,7 @@
         const tabs = [
           { id: "projects", label: "Projects" },
           { id: "payments", label: "Client Payments" },
+          { id: "uploads", label: "Site Uploads" },
           { id: "personnel", label: "Mobile No & Powers" },
           { id: "weekly", label: "Weekly Labor Report" },
           { id: "portal", label: "Field Portal" },
@@ -762,6 +925,7 @@
         let bodyNode;
         if (state.tab === "projects") bodyNode = renderProjectsTab();
         else if (state.tab === "payments") bodyNode = renderPaymentsTab();
+        else if (state.tab === "uploads") bodyNode = renderUploadsTab();
         else if (state.tab === "personnel") bodyNode = renderPersonnelTab();
         else if (state.tab === "weekly") bodyNode = renderWeeklyReportTab();
         else if (state.tab === "portal") bodyNode = renderPortalTab();
@@ -773,7 +937,7 @@
         app.innerHTML = "";
         app.appendChild(el("div", { class: "container" }, [
           el("div", { class: "notice" }, [
-            el("strong", {}, ["திரை ஏற்றத்தில் பிழை தவிர்க்கப்பட்டது (White Screen Protection): "]),
+            el("strong", {}, ["திரை ஏற்றத்தில் பிழை தவிர்க்கப்பட்டது: "]),
             esc(err && err.message ? err.message : String(err))
           ]),
           el("button", {
