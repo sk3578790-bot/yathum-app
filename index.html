@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V71.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V72.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -452,14 +452,28 @@
       }
 
       function calcLabourRowTotals(lb) {
+        var masonCnt = Number(lb.mason) || 0;
+        var helperCnt = Number(lb.helper) || 0;
+        var sithaluCnt = Number(lb.sithalu) || 0;
+        var masonRate = Number(lb.masonRate) || 0;
+        var helperRate = Number(lb.helperRate) || 0;
+        var sithaluRate = Number(lb.sithaluRate) || 0;
+        var indivSalaryTotal = (masonCnt * masonRate) + (helperCnt * helperRate) + (sithaluCnt * sithaluRate);
+
         var sqft = Number(lb.sqft) || 0;
         var ratePerSqft = Number(lb.ratePerSqft) || 0;
-        var baseAmt = (sqft > 0 && ratePerSqft > 0) ? (sqft * ratePerSqft) : (Number(lb.totalAmt) || 0);
+        var baseAmt = (sqft > 0 && ratePerSqft > 0)
+          ? (sqft * ratePerSqft)
+          : (indivSalaryTotal > 0 ? indivSalaryTotal : (Number(lb.totalAmt) || 0));
         var addWorkAmt = Number(lb.addWorkAmt) || 0;
         var finalTotal = baseAmt + addWorkAmt;
         var paidAmt = Number(lb.paidAmt) || 0;
         var pendingAmt = Math.max(0, finalTotal - paidAmt);
         return {
+          masonSalary: masonCnt * masonRate,
+          helperSalary: helperCnt * helperRate,
+          sithaluSalary: sithaluCnt * sithaluRate,
+          indivSalaryTotal: indivSalaryTotal,
           baseAmt: baseAmt,
           addWorkAmt: addWorkAmt,
           finalTotal: finalTotal,
@@ -877,7 +891,7 @@
       })();
 
       
-      var CODE_VERSION = "V71.0";
+      var CODE_VERSION = "V72.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -1580,6 +1594,8 @@
           : ("Daily Progress / Mason Work update inside " + (curProject ? curProject.title : "project") + "...")
         });
         var quickDprMason = el("input", { type: "number", value: "2" });
+        var quickDprMasonSal = el("input", { type: "number", value: "950", placeholder: "Each Mason ₹" });
+        var quickDprHelperSal = el("input", { type: "number", value: "700", placeholder: "Each Helper ₹" });
         var quickDprHelper = el("input", { type: "number", value: "2" });
         var quickDprSalary = el("input", { type: "number", placeholder: "Salary / Wages ₹" });
 
@@ -1614,8 +1630,10 @@
             field("Work / Progress Type", quickDprCat),
             field("Daily Progress / Mason Note", quickDprWork),
             field("Mason Count", quickDprMason),
+            field("Each Mason Salary ₹", quickDprMasonSal),
             field("Helper Count", quickDprHelper),
-            field("Salary / Amount (₹)", quickDprSalary)
+            field("Each Helper Salary ₹", quickDprHelperSal),
+            field("Extra / Lump-sum Salary ₹", quickDprSalary)
           ]),
           el("div", { className: "actions" }, [
             el("button", {
@@ -1625,7 +1643,10 @@
                 if (!curProject) return;
                 var mCnt = isLab ? 0 : (Number(quickDprMason.value) || 0);
                 var hCnt = isLab ? 0 : (Number(quickDprHelper.value) || 0);
-                var salAmt = isLab ? 0 : (Number(quickDprSalary.value) || 0);
+                var mSalEach = isLab ? 0 : (Number(quickDprMasonSal.value) || 0);
+                var hSalEach = isLab ? 0 : (Number(quickDprHelperSal.value) || 0);
+                var indivCalc = (mCnt * mSalEach) + (hCnt * hSalEach);
+                var salAmt = isLab ? 0 : ((Number(quickDprSalary.value) || 0) > 0 ? (Number(quickDprSalary.value) || 0) : indivCalc);
                 var noteTxt = quickDprWork.value.trim() || (quickDprCat.value + " updated by " + roleLabel);
                 curProject.dpr.unshift({
                   date: todayStr(),
@@ -2298,6 +2319,20 @@
             })
           ])
         ]);
+
+        var visPhotos = ((curProject && curProject.dpr) || []).filter(function (d) { return d && d.photo; }).slice(0, 6);
+        if (visPhotos.length) {
+          root.appendChild(el("div", { className: "card" }, [
+            el("h4", { style: { marginTop: "0" }, text: "👁️ Visible Site Photo Updates (" + (curProject ? curProject.title : "Project") + ")" }),
+            el("div", { className: "grid3" }, visPhotos.map(function (d) {
+              return el("div", { className: "box" }, [
+                el("strong", { style: { fontSize: "12px" }, text: "[" + (d.date || "") + "] " + (d.work || "Site Photo") }),
+                el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "By: " + (d.by || d.team || "Team") }),
+                el("img", { className: "thumb-img", src: d.photo, alt: d.work || "Site Photo" })
+              ]);
+            }))
+          ]));
+        }
       }
 
       function renderSiteDetail(root) {
@@ -3031,17 +3066,27 @@
               ]),
               el("div", { style: { fontSize: "12px", color: "#334155", marginTop: "4px" }, text: "Client: " + s.client + " | Received: " + money(f.received) + " | Spent: " + money(f.totalSpent) + " | Lab Pending: " + money(f.labPending) + " | Net: " + money(f.net) }),
               el("div", { className: "actions" }, [
-                el("button", { className: "btn btn-blue", text: "✏️ Edit Site & Profile", onClick: function () { state.activeSiteId = s.id; state.siteFolder = "overview"; state.view = "site_detail"; render(); } }),
+                el("button", { className: "btn btn-blue", text: "✏️ Edit Project / Name", onClick: function () {
+                  var nName = prompt("Edit Project / Site Name:", s.title);
+                  if (nName !== null && nName.trim()) s.title = nName.trim();
+                  var nFull = prompt("Edit Full Project Title:", s.fullName);
+                  if (nFull !== null && nFull.trim()) s.fullName = nFull.trim();
+                  state.activeSiteId = s.id;
+                  state.siteFolder = "overview";
+                  state.view = "site_detail";
+                  saveState();
+                  render();
+                } }),
                 el("button", { className: "btn btn-sky", text: "💬 Client Amount Msg", onClick: function () { shareClientAmountOnWhatsApp(s); } }),
-                el("button", { className: "btn btn-green", text: "✅ Mark Completed (Hide Active & Save Photos)", onClick: function () { markSiteCompleted(s, true); } }),
-                (state.role === "owner" && state.sites.length > 1) ? el("button", {
+                el("button", { className: "btn btn-green", text: "✅ Mark Completed (Protected Archive)", onClick: function () { markSiteCompleted(s, true); } }),
+                (state.role === "owner" && !s.completed && state.sites.length > 1) ? el("button", {
                   className: "btn btn-red",
-                  text: "🗑️ Delete Site (Owner Only)",
+                  text: "🗑️ Delete Project / Sample",
                   onClick: function () {
-                    if (state.role !== "owner") return;
+                    if (state.role !== "owner" || s.completed) return;
                     state.sites.splice(idx, 1);
                     if (state.activeSiteId === s.id) state.activeSiteId = state.sites[0].id;
-                    state.msg = s.title + " site deleted by Owner!";
+                    state.msg = s.title + " project deleted (Completed projects stay protected).";
                     saveState();
                     render();
                   }
