@@ -4645,7 +4645,230 @@
           }
         }
       }
+// --- Yathum V73 Sub-Contractor, Multi-Media & Salary Helper ---
+(function () {
+  if (window.__yathumSubContractorSalaryPatchApplied) return;
+  window.__yathumSubContractorSalaryPatchApplied = true;
 
+  var DEFAULT_SUB_CONTRACTORS = [
+    "Mason Team",
+    "Plastering Team",
+    "Tiles & Granite Team",
+    "Painter & Exterior Team",
+    "Steel & Shuttering Team",
+    "Electrical & Plumbing Team"
+  ];
+
+  function ensureSiteSubContractors(site) {
+    if (!site || typeof site !== "object") return [];
+    if (!Array.isArray(site.subContractors)) site.subContractors = [];
+    DEFAULT_SUB_CONTRACTORS.forEach(function (name) {
+      if (site.subContractors.indexOf(name) === -1) {
+        site.subContractors.push(name);
+      }
+    });
+    (site.labours || []).forEach(function (lb) {
+      if (lb && lb.team && site.subContractors.indexOf(lb.team) === -1) {
+        site.subContractors.push(lb.team);
+      }
+    });
+    return site.subContractors;
+  }
+
+  if (typeof normalizeSiteData === "function") {
+    var prevNormalize = normalizeSiteData;
+    normalizeSiteData = function (s) {
+      var out = prevNormalize(s);
+      if (out && typeof out === "object") {
+        ensureSiteSubContractors(out);
+      }
+      return out;
+    };
+  }
+
+  window.yathumAddSubContractor = function (site, name) {
+    var clean = String(name || "").trim();
+    if (!site || !clean) return "";
+    var list = ensureSiteSubContractors(site);
+    if (list.indexOf(clean) === -1) {
+      list.unshift(clean);
+      if (typeof saveState === "function") saveState();
+    }
+    return clean;
+  };
+
+  window.yathumReadMultiMedia = function (fileList, onDone) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) {
+      if (typeof onDone === "function") onDone({ photos: [], videos: [], names: [], skippedLargeVideos: 0 });
+      return;
+    }
+    var photos = [];
+    var videos = [];
+    var names = [];
+    var skippedLargeVideos = 0;
+    var idx = 0;
+
+    function step() {
+      if (idx >= files.length) {
+        if (typeof onDone === "function") {
+          onDone({ photos: photos, videos: videos, names: names, skippedLargeVideos: skippedLargeVideos });
+        }
+        return;
+      }
+      var f = files[idx++];
+      names.push(f.name || "Media");
+      var isVid = /^video\//i.test(f.type || "") || /\.(mp4|mov|webm|mkv|3gp)$/i.test(f.name || "");
+      if (isVid && f.size > 10 * 1024 * 1024) {
+        skippedLargeVideos += 1;
+        step();
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var raw = String(reader.result || "");
+        if (isVid) {
+          videos.push({ name: f.name || "Site Video", dataUrl: raw });
+          step();
+        } else if (typeof compressDataUrlImage === "function") {
+          compressDataUrlImage(raw, 1000, 0.72, function (cUrl) {
+            photos.push({ name: f.name || "Site Photo", dataUrl: cUrl || raw });
+            step();
+          });
+        } else {
+          photos.push({ name: f.name || "Site Photo", dataUrl: raw });
+          step();
+        }
+      };
+      reader.onerror = function () { step(); };
+      reader.readAsDataURL(f);
+    }
+    step();
+  };
+
+  window.yathumRecordWorkWithSalary = function (opts) {
+    opts = opts || {};
+    var site = opts.site;
+    if (!site) return null;
+    if (typeof normalizeSiteData === "function") normalizeSiteData(site);
+
+    var subName = String(opts.subContractor || "").trim();
+    var newSubName = String(opts.newSubContractor || "").trim();
+    var activeSub = newSubName
+      ? window.yathumAddSubContractor(site, newSubName)
+      : (subName ? window.yathumAddSubContractor(site, subName) : "General Site Team");
+
+    var mason = Number(opts.mason) || 0;
+    var helper = Number(opts.helper) || 0;
+    var sithalu = Number(opts.sithalu) || 0;
+    var masonRate = Number(opts.masonRate) || 0;
+    var helperRate = Number(opts.helperRate) || 0;
+    var sithaluRate = Number(opts.sithaluRate) || 0;
+    var lumpSum = Number(opts.lumpSum) || 0;
+    var extraAmt = Number(opts.extraAmt) || 0;
+    var paidAmt = opts.paidAmt !== undefined && opts.paidAmt !== null && opts.paidAmt !== ""
+      ? Number(opts.paidAmt) || 0
+      : null;
+
+    var calcWages = (mason * masonRate) + (helper * helperRate) + (sithalu * sithaluRate);
+    var baseTotal = lumpSum > 0 ? lumpSum : calcWages;
+    var totalSalary = baseTotal + extraAmt;
+    var finalPaid = paidAmt !== null ? paidAmt : totalSalary;
+
+    var photos = Array.isArray(opts.photos) ? opts.photos : [];
+    var videos = Array.isArray(opts.videos) ? opts.videos : [];
+    var primaryPhoto = photos.length ? photos[0].dataUrl : (opts.fallbackPhoto || site.coverPhoto);
+    var primaryVideo = videos.length ? videos[0].dataUrl : "";
+    var mediaNote = (photos.length || videos.length)
+      ? (" [" + photos.length + " Photo(s), " + videos.length + " Video(s)]")
+      : "";
+
+    var workText = (String(opts.work || "").trim() || ((opts.category || "Site Work") + " — " + activeSub)) + mediaNote;
+    var dateStr = typeof todayStr === "function" ? todayStr() : new Date().toISOString().slice(0, 10);
+    var byLabel = opts.by || (typeof state !== "undefined" && (state.activePhone || state.role)) || "Field";
+
+    if (!Array.isArray(site.dpr)) site.dpr = [];
+    site.dpr.unshift({
+      date: dateStr,
+      category: opts.category || "Daily Work & Salary",
+      team: activeSub,
+      subContractor: activeSub,
+      work: workText,
+      by: byLabel,
+      mason: mason,
+      helper: helper,
+      sithalu: sithalu,
+      cost: totalSalary,
+      photo: primaryPhoto,
+      videoUrl: primaryVideo,
+      isVideo: !!primaryVideo,
+      photos: photos.map(function (p) { return p.dataUrl; }),
+      videos: videos.map(function (v) { return v.dataUrl; })
+    });
+
+    if (photos.length && photos[0].dataUrl) {
+      site.coverPhoto = photos[0].dataUrl;
+    }
+
+    if (opts.addLabourEntry !== false && (mason > 0 || helper > 0 || sithalu > 0 || totalSalary > 0)) {
+      if (!Array.isArray(site.labours)) site.labours = [];
+      site.labours.unshift({
+        id: "lb_sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        date: dateStr,
+        team: activeSub,
+        subContractor: activeSub,
+        phone: typeof digits === "function" ? digits(opts.phone || (typeof state !== "undefined" ? state.activePhone : "") || "") : "",
+        mason: mason,
+        helper: helper,
+        sithalu: sithalu,
+        masonRate: masonRate,
+        helperRate: helperRate,
+        sithaluRate: sithaluRate,
+        sqft: 0,
+        ratePerSqft: 0,
+        totalAmt: baseTotal,
+        addWorkDesc: String(opts.extraDesc || "").trim() || (extraAmt > 0 ? "Additional / Extra Salary" : ""),
+        addWorkAmt: extraAmt,
+        paidAmt: finalPaid,
+        allowSelfView: !!opts.allowSelfView,
+        work: workText
+      });
+    }
+
+    if (typeof buildWeeklyAutoSummaryForSite === "function") {
+      buildWeeklyAutoSummaryForSite(site);
+    }
+    if (typeof pushSharedFieldUpdate === "function") {
+      pushSharedFieldUpdate({
+        byRole: opts.byRole || (typeof state !== "undefined" ? state.role : "field"),
+        byPhone: opts.byPhone || (typeof state !== "undefined" ? state.activePhone : ""),
+        siteId: site.id,
+        siteTitle: site.title,
+        type: "work_salary",
+        category: (opts.category || "Work & Salary") + " (" + activeSub + ")",
+        work: workText,
+        mason: mason,
+        helper: helper,
+        sithalu: sithalu,
+        cost: totalSalary,
+        photo: primaryPhoto
+      });
+    }
+    if (typeof saveState === "function") saveState();
+
+    return {
+      subContractor: activeSub,
+      mason: mason,
+      helper: helper,
+      sithalu: sithalu,
+      totalSalary: totalSalary,
+      paidAmt: finalPaid,
+      pendingAmt: Math.max(0, totalSalary - finalPaid),
+      photoCount: photos.length,
+      videoCount: videos.length
+    };
+  };
+})();
       render();
     })();
   </script>
