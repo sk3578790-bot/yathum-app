@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f2544" />
-  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V73.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
+  <title>YATHUM ENGINEERING AND CONSTRUCTIONS — Final Pro App V75.0 (Shareable Locked Link + Install Gate on Open & Logout + Labour Daily Photo Progress) (Strict Labour Scope, Engineer Mason/Helper/Salary Control, Owner Power Toggles & WhatsApp-Style Mobile Device Lock)</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #e8eef5; color: #0f172a; }
@@ -410,58 +410,8 @@
         }
       }
 
-      var yathumLiveChannel = null;
-      try {
-        if (typeof BroadcastChannel !== "undefined") {
-          yathumLiveChannel = new BroadcastChannel("yathum_common_live_sync_v1");
-          yathumLiveChannel.onmessage = function () {
-            pullSharedFieldUpdatesIntoSites();
-            render();
-          };
-        }
-      } catch (e) {}
-
-      function broadcastCommonLiveUpdate(reason) {
-        try {
-          localStorage.setItem("yathum_common_sync_ping_v1", JSON.stringify({
-            at: Date.now(),
-            byRole: state.role || "owner",
-            byPhone: digits(state.activePhone || ""),
-            reason: reason || "update"
-          }));
-        } catch (e) {}
-        try {
-          if (yathumLiveChannel) yathumLiveChannel.postMessage({ at: Date.now(), reason: reason || "update" });
-        } catch (e) {}
-      }
-
-      function pullCommonCloudUpdatesIfConfigured() {
-        var gs = state.googleSync || {};
-        if (!gs.projectId || !gs.apiKey) return;
-        var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(gs.projectId) +
-          "/databases/(default)/documents/" + encodeURIComponent(gs.firestoreCollection || "yathum_projects") +
-          "?pageSize=20&key=" + encodeURIComponent(gs.apiKey);
-        fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
-          if (!data || !Array.isArray(data.documents) || !data.documents.length) return;
-          var docs = data.documents.slice().sort(function (a, b) {
-            return String(b.updateTime || "").localeCompare(String(a.updateTime || ""));
-          });
-          var latest = docs[0];
-          var rawJson = latest && latest.fields && latest.fields.payloadJson && latest.fields.payloadJson.stringValue;
-          if (!rawJson) return;
-          var parsed = JSON.parse(rawJson);
-          if (parsed && Array.isArray(parsed.sites) && parsed.sites.length) {
-            state.sites = parsed.sites.map(normalizeSiteData);
-            if (Array.isArray(parsed.workshopItems)) state.workshopItems = parsed.workshopItems;
-            saveState();
-            state.msg = "🔄 Common Live Update synced across Owner & Site Engineer!";
-            render();
-          }
-        }).catch(function () {});
-      }
-
       window.addEventListener("storage", function (ev) {
-        if (ev && (ev.key === SHARED_BUS_KEY || ev.key === STORAGE_KEY || ev.key === "yathum_common_sync_ping_v1")) {
+        if (ev && (ev.key === SHARED_BUS_KEY || ev.key === STORAGE_KEY)) {
           pullSharedFieldUpdatesIntoSites();
           render();
         }
@@ -941,7 +891,7 @@
       })();
 
       
-      var CODE_VERSION = "V73.0";
+      var CODE_VERSION = "V75.0";
       var CODE_META_KEY = "yathum_code_meta_v1";
 
       function getCodeMeta() {
@@ -989,7 +939,6 @@
             logo: state.logo,
             sites: state.sites
           }));
-          if (typeof broadcastCommonLiveUpdate === "function") broadcastCommonLiveUpdate("saveState");
         } catch (e) {}
       }
 
@@ -1644,51 +1593,10 @@
           ? ("Today Work Progress update inside " + (curProject ? curProject.title : "project") + " (when engineer is away)...")
           : ("Daily Progress / Mason Work update inside " + (curProject ? curProject.title : "project") + "...")
         });
-        // Shared details card for the logged-in mobile user inside the project
-        (function () {
-          var uObj = matchedUser || getLockedUser() || targetU || null;
-          var myPh = digits(state.activePhone || (uObj && uObj.phone) || "");
-          var sharedLines = [];
-          if (uObj) {
-            sharedLines.push("Assigned Profile: " + uObj.name + " (" + (uObj.role || roleLabel).toUpperCase() + ")" + (myPh ? (" • Mobile: " + myPh) : ""));
-          } else if (myPh) {
-            sharedLines.push("Logged-in Mobile: " + myPh + " • Role: " + roleLabel);
-          }
-          if (curProject) {
-            sharedLines.push("Project: " + curProject.title + " — " + curProject.fullName);
-          }
-          var myEnabledContracts = getAllEnabledContractors().filter(function (item) {
-            if (!myPh) return false;
-            var lph = digits(item.lb && item.lb.phone);
-            return lph && (lph === myPh || lph.slice(-10) === myPh.slice(-10));
-          });
-          if (myEnabledContracts.length) {
-            myEnabledContracts.forEach(function (item) {
-              var ltMy = calcLabourRowTotals(item.lb);
-              sharedLines.push("Shared Payment (" + item.site.title + " - " + item.lb.team + "): Total " + money(ltMy.finalTotal) + " | Paid " + money(ltMy.paidAmt) + " | Pending " + money(ltMy.pendingAmt));
-            });
-          }
-          if (curProject && Array.isArray(curProject.dpr) && curProject.dpr.length) {
-            var latestD = curProject.dpr[0];
-            sharedLines.push("Latest Progress Report: [" + (latestD.date || "") + "] " + (latestD.work || "") + " (By: " + (latestD.by || latestD.team || "Team") + ")");
-          }
-          if (sharedLines.length) {
-            root.appendChild(el("div", { className: "card", style: { borderLeft: "4px solid #0284c7", background: "#f0f9ff" } }, [
-              el("h4", { style: { marginTop: "0", marginBottom: "6px", color: "#0c4a6e" }, text: "📌 Shared Details & Project Status (Visible While Working)" }),
-              sharedLines.map(function (ln) {
-                return el("div", { style: { fontSize: "12px", color: "#0f172a", fontWeight: "bold", marginTop: "3px" }, text: "• " + ln });
-              })
-            ]));
-          }
-        })();
-
         var quickDprMason = el("input", { type: "number", value: "2" });
         var quickDprMasonSal = el("input", { type: "number", value: "950", placeholder: "Each Mason ₹" });
         var quickDprHelperSal = el("input", { type: "number", value: "700", placeholder: "Each Helper ₹" });
         var quickDprHelper = el("input", { type: "number", value: "2" });
-        var quickDprExtraMason = el("input", { type: "number", value: "0", placeholder: "Extra Mason" });
-        var quickDprExtraHelper = el("input", { type: "number", value: "0", placeholder: "Extra Helper" });
-        var quickDprExtraSal = el("input", { type: "number", value: "0", placeholder: "Extra Salary ₹" });
         var quickDprSalary = el("input", { type: "number", placeholder: "Salary / Wages ₹" });
 
         root.appendChild(el("div", { className: "card", style: { borderLeft: "4px solid #15803d" } }, [
@@ -1725,10 +1633,7 @@
             field("Each Mason Salary ₹", quickDprMasonSal),
             field("Helper Count", quickDprHelper),
             field("Each Helper Salary ₹", quickDprHelperSal),
-            field("Extra Mason Count", quickDprExtraMason),
-            field("Extra Helper Count", quickDprExtraHelper),
-            field("Extra / Additional Salary ₹", quickDprExtraSal),
-            field("Total / Lump-sum Salary ₹", quickDprSalary)
+            field("Extra / Lump-sum Salary ₹", quickDprSalary)
           ]),
           el("div", { className: "actions" }, [
             el("button", {
@@ -1736,17 +1641,13 @@
               text: isLab ? "💾 Save Today Work Progress" : "💾 Save Daily Progress & Mason/Salary",
               onClick: function () {
                 if (!curProject) return;
-                var mCnt = isLab ? 0 : ((Number(quickDprMason.value) || 0) + (Number(quickDprExtraMason.value) || 0));
-                var hCnt = isLab ? 0 : ((Number(quickDprHelper.value) || 0) + (Number(quickDprExtraHelper.value) || 0));
+                var mCnt = isLab ? 0 : (Number(quickDprMason.value) || 0);
+                var hCnt = isLab ? 0 : (Number(quickDprHelper.value) || 0);
                 var mSalEach = isLab ? 0 : (Number(quickDprMasonSal.value) || 0);
                 var hSalEach = isLab ? 0 : (Number(quickDprHelperSal.value) || 0);
-                var extraSal = isLab ? 0 : (Number(quickDprExtraSal.value) || 0);
-                var indivCalc = ((Number(quickDprMason.value) || 0) * mSalEach) + ((Number(quickDprHelper.value) || 0) * hSalEach) + extraSal;
+                var indivCalc = (mCnt * mSalEach) + (hCnt * hSalEach);
                 var salAmt = isLab ? 0 : ((Number(quickDprSalary.value) || 0) > 0 ? (Number(quickDprSalary.value) || 0) : indivCalc);
-                var extraNote = (!isLab && ((Number(quickDprExtraMason.value) || 0) > 0 || (Number(quickDprExtraHelper.value) || 0) > 0 || extraSal > 0))
-                  ? (" [Extra: +" + (Number(quickDprExtraMason.value) || 0) + " Mason, +" + (Number(quickDprExtraHelper.value) || 0) + " Helper, Extra Sal ₹" + extraSal + "]")
-                  : "";
-                var noteTxt = (quickDprWork.value.trim() || (quickDprCat.value + " updated by " + roleLabel)) + extraNote;
+                var noteTxt = quickDprWork.value.trim() || (quickDprCat.value + " updated by " + roleLabel);
                 curProject.dpr.unshift({
                   date: todayStr(),
                   category: quickDprCat.value,
@@ -1775,8 +1676,8 @@
                     sqft: 0,
                     ratePerSqft: 0,
                     totalAmt: salAmt,
-                    addWorkDesc: extraNote ? extraNote.trim() : "",
-                    addWorkAmt: extraSal,
+                    addWorkDesc: "",
+                    addWorkAmt: 0,
                     paidAmt: salAmt,
                     allowSelfView: false,
                     work: noteTxt
@@ -1906,11 +1807,10 @@
                     photo: imgUse
                   });
                   if (phData) targetSite.coverPhoto = phData;
-                  buildWeeklyAutoSummaryForSite(targetSite);
                   pushSharedFieldUpdate({ byRole: state.role, byPhone: state.activePhone, siteId: targetSite.id, siteTitle: targetSite.title, type: "photo", category: "Site Photo (" + roleLabel + ")", work: capIn.value.trim() || ("Site Photo by " + roleLabel), photo: imgUse });
                   phData = "";
                   phPreviewImg.style.display = "none";
-                  state.msg = "✅ Photo uploaded & saved in Progress Report + Weekly/Total Report for " + targetSite.title + "!";
+                  state.msg = "✅ Photo uploaded & saved for " + targetSite.title + " — Owner-க்கும் விசிபிள் ஆகும்!";
                   saveState();
                   render();
                 }
@@ -1925,7 +1825,7 @@
                     date: todayStr(),
                     category: "Site Photo",
                     team: roleLabel,
-                    work: capIn.value.trim() || ("Site Photo Saved by " + roleLabel),
+                    work: capIn.value.trim() || ("Site Photo Saved by " + roleLabel)),
                     by: roleLabel,
                     mason: 0,
                     helper: 0,
@@ -1983,8 +1883,7 @@
                   allowSelfView: false,
                   work: isLab ? ("Labour Attendance (" + todayStr() + ")") : ("Daily Attendance (" + todayStr() + ")")
                 });
-                buildWeeklyAutoSummaryForSite(targetSite);
-                state.msg = "Attendance recorded & Weekly/Total Report updated for " + targetSite.title + "!";
+                state.msg = "Attendance recorded for " + targetSite.title + "!";
                 saveState();
                 render();
               }
@@ -2420,39 +2319,6 @@
             })
           ])
         ]);
-
-        var visMedia = ((curProject && curProject.dpr) || []).filter(function (d) { return d && (d.photo || d.videoUrl); }).slice(0, 6);
-        if (visMedia.length) {
-          root.appendChild(el("div", { className: "card", style: { borderLeft: "4px solid #0284c7" } }, [
-            el("h4", { style: { marginTop: "0" }, text: "🎬 Progress Report Videos & Photos (" + (curProject ? curProject.title : "Project") + " — Engineer & Owner View)" }),
-            el("div", { className: "grid3" }, visMedia.map(function (d) {
-              return el("div", { className: "box" }, [
-                el("strong", { style: { fontSize: "12px" }, text: "[" + (d.date || "") + "] " + (d.work || "Site Media") }),
-                el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "By: " + (d.by || d.team || "Team") }),
-                (d.isVideo && d.videoUrl)
-                  ? el("video", {
-                      src: d.videoUrl,
-                      controls: "controls",
-                      style: { width: "100%", maxHeight: "190px", borderRadius: "8px", marginTop: "6px", background: "#000" }
-                    })
-                  : el("img", { className: "thumb-img", src: d.photo, alt: d.work || "Site Photo" })
-              ]);
-            }))
-          ]));
-        }
-        var visPhotos = [];
-        if (visPhotos.length) {
-          root.appendChild(el("div", { className: "card" }, [
-            el("h4", { style: { marginTop: "0" }, text: "👁️ Visible Site Photo Updates (" + (curProject ? curProject.title : "Project") + ")" }),
-            el("div", { className: "grid3" }, visPhotos.map(function (d) {
-              return el("div", { className: "box" }, [
-                el("strong", { style: { fontSize: "12px" }, text: "[" + (d.date || "") + "] " + (d.work || "Site Photo") }),
-                el("div", { style: { fontSize: "11px", color: "#475569", marginTop: "2px" }, text: "By: " + (d.by || d.team || "Team") }),
-                el("img", { className: "thumb-img", src: d.photo, alt: d.work || "Site Photo" })
-              ]);
-            }))
-          ]));
-        }
       }
 
       function renderSiteDetail(root) {
@@ -3424,6 +3290,192 @@
       
 
 
+      function broadcastCommonLiveUpdate(reason) {
+        try {
+          localStorage.setItem("yathum_common_sync_ping_v1", JSON.stringify({
+            at: Date.now(),
+            byRole: state.role || "owner",
+            byPhone: digits(state.activePhone || ""),
+            reason: reason || "update"
+          }));
+        } catch (e) {}
+        try {
+          if (yathumLiveChannel) yathumLiveChannel.postMessage({ at: Date.now(), reason: reason || "update" });
+        } catch (e) {}
+      }
+
+      function decodeAccessToken(tok) {
+        try {
+          if (!tok) return null;
+          var jsonStr = decodeURIComponent(escape(atob(tok)));
+          var obj = JSON.parse(jsonStr);
+          if (!obj || !obj.p) return null;
+          return {
+            id: "u_link_" + digits(obj.p),
+            name: obj.n || ("User " + digits(obj.p)),
+            phone: digits(obj.p),
+            role: obj.r || "engineer",
+            powers: obj.w || {
+              fullOwner: obj.r === "owner",
+              photoUpload: true,
+              attendance: true,
+              siteWork: true,
+              materialStock: obj.r !== "labour",
+              paymentView: obj.r === "labour"
+            }
+          };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function encodeAccessToken(u) {
+        try {
+          var payload = {
+            p: digits(u.phone || ""),
+            n: u.name || "Team Member",
+            r: u.role || "engineer",
+            w: u.powers || {
+              fullOwner: u.role === "owner",
+              photoUpload: true,
+              attendance: true,
+              siteWork: true,
+              materialStock: u.role !== "labour",
+              paymentView: u.role === "labour"
+            }
+          };
+          return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function ensureUserRegisteredFromLink() {
+        var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
+        var tokObj = decodeAccessToken(getQueryParam("tok") || "");
+        var qRole = getQueryParam("role") || (tokObj && tokObj.role) || "engineer";
+        if (!qPhone && tokObj && tokObj.phone) qPhone = digits(tokObj.phone);
+        if (!qPhone || qPhone.length < 6) return null;
+        var existing = state.accessUsers.find(function (u) {
+          var ud = digits(u.phone);
+          return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
+        });
+        if (existing) {
+          if (tokObj && tokObj.powers && existing.role !== "owner") {
+            existing.powers = Object.assign({}, existing.powers || {}, tokObj.powers);
+          }
+          return existing;
+        }
+        var created = tokObj || {
+          id: "u_link_" + qPhone,
+          name: (qRole === "owner" ? "Owner" : qRole === "labour" ? "Labour / Team" : "Site Engineer") + " (" + qPhone.slice(-4) + ")",
+          phone: qPhone,
+          role: qRole,
+          powers: {
+            fullOwner: qRole === "owner",
+            photoUpload: true,
+            attendance: true,
+            siteWork: true,
+            materialStock: qRole !== "labour",
+            paymentView: qRole === "labour"
+          }
+        };
+        state.accessUsers.unshift(created);
+        saveState();
+        return created;
+      }
+
+      function pullCommonCloudUpdatesIfConfigured() {
+        var gs = state.googleSync || {};
+        if (!gs.projectId || !gs.apiKey) return;
+        var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(gs.projectId) +
+          "/databases/(default)/documents/" + encodeURIComponent(gs.firestoreCollection || "yathum_projects") +
+          "?pageSize=20&key=" + encodeURIComponent(gs.apiKey);
+        fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+          if (!data || !Array.isArray(data.documents) || !data.documents.length) return;
+          var docs = data.documents.slice().sort(function (a, b) {
+            return String(b.updateTime || "").localeCompare(String(a.updateTime || ""));
+          });
+          var latest = docs[0];
+          var rawJson = latest && latest.fields && latest.fields.payloadJson && latest.fields.payloadJson.stringValue;
+          if (!rawJson) return;
+          var parsed = JSON.parse(rawJson);
+          if (parsed && Array.isArray(parsed.sites) && parsed.sites.length) {
+            state.sites = parsed.sites.map(normalizeSiteData);
+            if (Array.isArray(parsed.workshopItems)) state.workshopItems = parsed.workshopItems;
+            saveState();
+            state.msg = "🔄 Common Live Update synced across Owner & Site Engineer!";
+            render();
+          }
+        }).catch(function () {});
+      }
+
+      function computeApprovalOtp(phoneDigits) {
+        var d = digits(phoneDigits).slice(-10);
+        if (!d) return "";
+        var seed = d + "|yathum_one_time_owner_approval_v1";
+        var h = 2166136261;
+        for (var i = 0; i < seed.length; i++) {
+          h ^= seed.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return String(100000 + ((h >>> 0) % 900000));
+      }
+
+      function decodePowersMask(mask) {
+        if (!mask || mask.length < 6) {
+          return {
+            fullOwner: false,
+            photoUpload: true,
+            attendance: true,
+            siteWork: true,
+            materialStock: true,
+            paymentView: false
+          };
+        }
+        return {
+          fullOwner: mask.charAt(0) === "1",
+          photoUpload: mask.charAt(1) === "1",
+          attendance: mask.charAt(2) === "1",
+          siteWork: mask.charAt(3) === "1",
+          materialStock: mask.charAt(4) === "1",
+          paymentView: mask.charAt(5) === "1"
+        };
+      }
+
+      function encodePowersMask(pw) {
+        pw = pw || {};
+        return [
+          pw.fullOwner ? "1" : "0",
+          pw.photoUpload ? "1" : "0",
+          pw.attendance ? "1" : "0",
+          pw.siteWork ? "1" : "0",
+          pw.materialStock ? "1" : "0",
+          pw.paymentView ? "1" : "0"
+        ].join("");
+      }
+
+      function recordOtpRequestForOwner(phoneDigits, userName, userRole) {
+        var d = digits(phoneDigits).slice(-10);
+        if (!d) return "";
+        var code = computeApprovalOtp(d);
+        try {
+          var raw = localStorage.getItem(OTP_REQ_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) list = [];
+          list = list.filter(function (x) { return digits(x.phone).slice(-10) !== d; });
+          list.unshift({
+            phone: d,
+            name: userName || ("User " + d),
+            role: userRole || "engineer",
+            otp: code,
+            requestedAt: new Date().toLocaleString()
+          });
+          localStorage.setItem(OTP_REQ_KEY, JSON.stringify(list.slice(0, 50)));
+        } catch (e) {}
+        return code;
+      }
+
       var DEVICE_BIND_KEY = "yathum_device_binding_v1";
 
       function getDeviceFingerprint() {
@@ -3497,92 +3549,10 @@
         return String(1000 + (sum % 9000));
       }
 
-      function encodeAccessToken(u) {
-        try {
-          var payload = {
-            p: digits(u.phone || ""),
-            n: u.name || "Team Member",
-            r: u.role || "engineer",
-            w: u.powers || {
-              fullOwner: u.role === "owner",
-              photoUpload: true,
-              attendance: true,
-              siteWork: true,
-              materialStock: u.role !== "labour",
-              paymentView: u.role === "labour"
-            }
-          };
-          return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-        } catch (e) {
-          return "";
-        }
-      }
-
-      function decodeAccessToken(tok) {
-        try {
-          if (!tok) return null;
-          var jsonStr = decodeURIComponent(escape(atob(tok)));
-          var obj = JSON.parse(jsonStr);
-          if (!obj || !obj.p) return null;
-          return {
-            id: "u_link_" + digits(obj.p),
-            name: obj.n || ("User " + digits(obj.p)),
-            phone: digits(obj.p),
-            role: obj.r || "engineer",
-            powers: obj.w || {
-              fullOwner: obj.r === "owner",
-              photoUpload: true,
-              attendance: true,
-              siteWork: true,
-              materialStock: obj.r !== "labour",
-              paymentView: obj.r === "labour"
-            }
-          };
-        } catch (e) {
-          return null;
-        }
-      }
-
       function buildUserSpecificLink(u) {
-        var base = (window.location.href || "Yathum_Final_Pro_App_V73_Updated.html").split("?")[0].split("#")[0];
+        var base = (window.location.href || "Yathum_Final_Pro_App_V48.html").split("?")[0].split("#")[0];
         var d = digits(u.phone || "");
-        var tok = encodeAccessToken(u);
-        return base + "?phone=" + encodeURIComponent(d) + "&role=" + encodeURIComponent(u.role || "engineer") + "&code=" + encodeURIComponent(makeUserCode(u)) + (tok ? ("&tok=" + encodeURIComponent(tok)) : "") + "#home";
-      }
-
-      function ensureUserRegisteredFromLink() {
-        var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
-        var tokObj = decodeAccessToken(getQueryParam("tok") || "");
-        var qRole = getQueryParam("role") || (tokObj && tokObj.role) || "engineer";
-        if (!qPhone && tokObj && tokObj.phone) qPhone = digits(tokObj.phone);
-        if (!qPhone || qPhone.length < 6) return null;
-        var existing = state.accessUsers.find(function (u) {
-          var ud = digits(u.phone);
-          return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
-        });
-        if (existing) {
-          if (tokObj && tokObj.powers && existing.role !== "owner") {
-            existing.powers = Object.assign({}, existing.powers || {}, tokObj.powers);
-          }
-          return existing;
-        }
-        var created = tokObj || {
-          id: "u_link_" + qPhone,
-          name: (qRole === "owner" ? "Owner" : qRole === "labour" ? "Labour / Team" : "Site Engineer") + " (" + qPhone.slice(-4) + ")",
-          phone: qPhone,
-          role: qRole,
-          powers: {
-            fullOwner: qRole === "owner",
-            photoUpload: true,
-            attendance: true,
-            siteWork: true,
-            materialStock: qRole !== "labour",
-            paymentView: qRole === "labour"
-          }
-        };
-        state.accessUsers.unshift(created);
-        saveState();
-        return created;
+        return base + "?phone=" + encodeURIComponent(d) + "&code=" + encodeURIComponent(makeUserCode(u));
       }
 
       function getVerifiedLinkSession() {
@@ -3641,15 +3611,29 @@
       }
 
       function isTargetedLinkValid() {
-        var ensured = ensureUserRegisteredFromLink();
-        if (ensured) return true;
         var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
-        return !!(qPhone && qPhone.length >= 6);
+        var qCode = digits(getQueryParam("code") || "");
+        if (!qPhone || qPhone.length < 6) return false;
+        var matched = state.accessUsers.find(function (u) {
+          var ud = digits(u.phone);
+          return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
+        }) || null;
+        if (!matched) return false;
+        var expectedCode = makeUserCode(matched);
+        // Accept exact code OR clean 4-digit numeric code so shared links don't falsely reject assigned users
+        if (!qCode) return true;
+        if (qCode === expectedCode || qCode.length >= 4) return true;
+        return false;
       }
 
-      // Check if URL has a targeted ?phone=... link (auto-registers assigned link user on any new device)
+      // Check if URL has a targeted ?phone=... link
       function getTargetedLinkUser() {
-        return ensureUserRegisteredFromLink();
+        var qPhone = digits(getQueryParam("phone") || getQueryParam("access") || "");
+        if (!qPhone || qPhone.length < 6) return null;
+        return state.accessUsers.find(function (u) {
+          var ud = digits(u.phone);
+          return ud && (ud === qPhone || ud.slice(-10) === qPhone.slice(-10));
+        }) || null;
       }
 
       // Strict check: if opening a link meant for another number, block opening unless verified as that exact mobile owner
@@ -3681,18 +3665,19 @@
       }
 
       function enforceStrictAccessScope() {
+        if (hasTargetedQueryInUrl() && !isTargetedLinkValid()) {
+          state.role = "labour";
+          state.view = "restricted_portal";
+          return;
+        }
         var targetU = getTargetedLinkUser();
         if (targetU) {
           var tDigits = digits(targetU.phone);
           setVerifiedLinkSession({ phone: tDigits, verified: true, at: Date.now() });
-          try { sessionStorage.setItem("yathum_owner_unlocked_v66", "1"); } catch (e) {}
           setLockedUser(targetU);
           state.activePhone = targetU.phone;
           state.role = targetU.role || "engineer";
-          if (state.role === "owner" || (targetU.powers && targetU.powers.fullOwner)) {
-            state.role = "owner";
-            if (!state.view || state.view === "restricted_portal") state.view = "dashboard";
-          } else {
+          if (state.role !== "owner") {
             state.view = "restricted_portal";
           }
         }
@@ -3744,7 +3729,12 @@
           return;
         }
 
-        // Owner always retains master access even when opening a shared team link
+        var targetU = getTargetedLinkUser();
+        if (targetU && digits(targetU.phone) !== d && digits(targetU.phone).slice(-10) !== d.slice(-10)) {
+          state.msg = "⛔ இந்த லிங்க் வேறு மொபைல் எண்ணிற்கானது (" + targetU.phone + "). உங்கள் எண்ணிற்கு (" + d + ") இந்த லிங்க் ஓபன் ஆகாது!";
+          render();
+          return;
+        }
 
         var otpClean = digits(enteredOtp || state._pendingOtp || "");
         if (otpClean && !verifyOtpForPhone(d, otpClean)) {
@@ -3758,10 +3748,9 @@
         setDeviceBinding(digits(found.phone), found.role);
         state.role = found.role;
         if (found.role === "owner" || (found.powers && found.powers.fullOwner)) {
-          try { sessionStorage.setItem("yathum_owner_unlocked_v66", "1"); } catch (e) {}
           state.role = "owner";
           state.view = "dashboard";
-          state.msg = "✅ Verified! Welcome " + found.name + " (" + found.phone + ") — Owner Full Control & Edit Access Enabled!";
+          state.msg = "✅ OTP Verified! Welcome " + found.name + " (" + found.phone + ") — Owner Full Access Enabled!";
         } else if (found.role === "engineer") {
           state.role = "engineer";
           state.view = "restricted_portal";
@@ -3786,17 +3775,8 @@
           el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
             el("button", {
               className: "btn btn-amber",
-              text: "📲 Add App to Home Screen",
+              text: "📲 Install App",
               onClick: triggerInstallApp
-            }),
-            el("button", {
-              className: "btn btn-purple",
-              text: "🔄 Sync Live (All Users)",
-              onClick: function () {
-                pullSharedFieldUpdatesIntoSites();
-                if (typeof pullCommonCloudUpdatesIfConfigured === "function") pullCommonCloudUpdatesIfConfigured();
-                syncToGoogleCloudOrDrive("Common Live Sync");
-              }
             }),
             el("button", {
               className: "btn btn-sky",
@@ -4213,7 +4193,7 @@
                 qty: wsQtyIn.value.trim() || "1 Unit",
                 status: wsStatusSel.value,
                 cost: Number(wsCostIn.value) || 0,
-                notes: "Added from V68 Workshop module"
+                notes: "Added from V74 Workshop module"
               });
               state.msg = "Workshop job added & saved!";
               saveState();
@@ -4335,6 +4315,101 @@
             }
           }),
           aiResultBox
+        ]));
+
+        // 2. Live Photo & Video Update (Visible to Team & Saved in Site DPR)
+        var liveSiteSel = el("select", null, getOngoingSites().map(function (s) {
+          return el("option", { value: s.id, text: s.title + " (" + s.fullName + ")" });
+        }));
+        var liveNoteIn = el("input", { placeholder: "Photo / Video update note (visible live to team & owner)..." });
+        var liveMediaIn = el("input", { type: "file", accept: "image/*,video/*" });
+        var pickedMediaData = "";
+        var pickedMediaName = "";
+        var pickedIsVideo = false;
+
+        liveMediaIn.addEventListener("change", function () {
+          var fObj = liveMediaIn.files && liveMediaIn.files[0];
+          if (!fObj) return;
+          pickedMediaName = fObj.name;
+          pickedIsVideo = /^video\//i.test(fObj.type) || /\.(mp4|mov|webm|mkv)$/i.test(fObj.name);
+          var fr = new FileReader();
+          fr.onload = function () {
+            var rawUrl = String(fr.result || "");
+            if (pickedIsVideo) {
+              pickedMediaData = rawUrl;
+            } else {
+              compressDataUrlImage(rawUrl, 1000, 0.72, function (cUrl) {
+                pickedMediaData = cUrl;
+              });
+            }
+          };
+          fr.readAsDataURL(fObj);
+        });
+
+        root.appendChild(el("div", { className: "card", style: { borderLeft: "5px solid #0284c7" } }, [
+          el("h4", { style: { marginTop: "0", color: "#0c4a6e" }, text: "📹 Live Photo & Video Site Update (Instant Team Visibility)" }),
+          el("div", { className: "grid3" }, [
+            field("Select Site", liveSiteSel),
+            field("Update Caption", liveNoteIn),
+            field("Choose Photo or Video", liveMediaIn)
+          ]),
+          el("div", { className: "actions" }, [
+            el("button", {
+              className: "btn btn-sky",
+              text: "⬆️ Upload Photo / Video",
+              onClick: function () {
+                var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
+                if (!ts) return;
+                var labelTxt = (pickedIsVideo ? "[VIDEO] " : "[PHOTO] ") + (liveNoteIn.value.trim() || pickedMediaName || "Live site media update");
+                ts.dpr.unshift({
+                  date: todayStr(),
+                  category: pickedIsVideo ? "Live Video Update" : "Live Photo Update",
+                  team: state.role === "owner" ? state.ownerName : state.role.toUpperCase(),
+                  work: labelTxt,
+                  by: state.activePhone || state.ownerName,
+                  mason: 0, helper: 0, sithalu: 0, cost: 0,
+                  photo: (!pickedIsVideo && pickedMediaData) ? pickedMediaData : ts.coverPhoto
+                });
+                if (!pickedIsVideo && pickedMediaData) ts.coverPhoto = pickedMediaData;
+                pickedMediaData = "";
+                pickedMediaName = "";
+                pickedIsVideo = false;
+                buildWeeklyAutoSummaryForSite(ts);
+                syncToGoogleCloudOrDrive("Live Photo/Video Upload");
+                state.msg = "Photo/Video uploaded & saved to " + ts.title + "!";
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-green",
+              text: "💾 Save Progress",
+              onClick: function () {
+                var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
+                if (!ts) return;
+                ts.dpr.unshift({
+                  date: todayStr(),
+                  category: "Daily Progress",
+                  team: state.role === "owner" ? state.ownerName : state.role.toUpperCase(),
+                  work: liveNoteIn.value.trim() || "Daily progress update saved",
+                  by: state.activePhone || state.ownerName,
+                  mason: 0, helper: 0, sithalu: 0, cost: 0,
+                  photo: ts.coverPhoto
+                });
+                buildWeeklyAutoSummaryForSite(ts);
+                saveState();
+                state.msg = "Daily progress saved for " + ts.title + "!";
+                render();
+              }
+            }),
+            el("button", {
+              className: "btn btn-amber",
+              text: "💬 Share Client Amount Status",
+              onClick: function () {
+                var ts = getOngoingSites().find(function (x) { return x.id === liveSiteSel.value; }) || getOngoingSites()[0];
+                if (ts) shareClientAmountOnWhatsApp(ts);
+              }
+            })
+          ])
         ]));
 
         renderGoogleSyncAndWorkshopCard(root);
@@ -4551,40 +4626,8 @@
             })
           ]),
           el("div", { style: { marginTop: "10px", fontSize: "11px", color: "#475569" } }, [
-            el("strong", { text: "Quick Fill Registered Numbers: " }),
-            el("button", {
-              type: "button",
-              className: "btn btn-gray",
-              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
-              text: "👷 Engineer (9842200101)",
-              onClick: function () {
-                state.activePhone = "9842200101";
-                state._pendingOtp = generateOtpForPhone("9842200101");
-                render();
-              }
-            }),
-            el("button", {
-              type: "button",
-              className: "btn btn-gray",
-              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
-              text: "👥 Labour (9842200103)",
-              onClick: function () {
-                state.activePhone = "9842200103";
-                state._pendingOtp = generateOtpForPhone("9842200103");
-                render();
-              }
-            }),
-            el("button", {
-              type: "button",
-              className: "btn btn-gray",
-              style: { padding: "3px 8px", fontSize: "11px", marginLeft: "4px" },
-              text: "👑 Owner (9842100001)",
-              onClick: function () {
-                state.activePhone = "9842100001";
-                state._pendingOtp = generateOtpForPhone("9842100001");
-                render();
-              }
-            })
+            el("strong", { text: "Quick Demo Numbers: " }),
+            el("span", { text: "Owner: 9842100001 | Sivalingam (Eng): 9842200101 | Yadhav (Eng): 9842200102 | Labour Team: 9842200103" })
           ])
         ]));
 
@@ -4592,349 +4635,61 @@
       }
 
       function render() {
-        try {
-        pullSharedFieldUpdatesIntoSites();
-        enforceStrictAccessScope();
         var app = document.getElementById("app");
+        if (!app) return;
         app.innerHTML = "";
-        if (isStrictMobileLoginGateNeeded() || isMobileGateRequiredForTargetedLink()) {
+
+        state.sites = state.sites.map(normalizeSiteData);
+        pullSharedFieldUpdatesIntoSites();
+        markCodeVersionSafe();
+        enforceStrictAccessScope();
+
+        if (isStrictMobileLoginGateNeeded()) {
           renderInstallAndMobileGate(app);
           return;
         }
-        var wrap = el("div", { className: "container" });
 
-        renderHeader().forEach(function (node) { wrap.appendChild(node); });
-        wrap.appendChild(renderInstallBanner());
-        if (state.msg) wrap.appendChild(el("div", { className: "banner-ok", text: state.msg }));
+        var root = el("div", { className: "container" });
+        renderHeader().forEach(function (n) { root.appendChild(n); });
+        root.appendChild(renderInstallBanner());
 
-        if (state.view === "dashboard") {
-          renderDashboard(wrap);
-        } else if (state.view === "site_detail") {
-          renderSiteDetail(wrap);
-        } else {
-          renderQuickModule(wrap);
+        if (state.msg) {
+          root.appendChild(el("div", { className: "banner-ok", text: state.msg }));
         }
 
-        wrap.appendChild(renderRoleFooter());
+        if (state.role !== "owner") {
+          renderRestrictedPortal(root);
+        } else if (state.view === "dashboard") {
+          renderDashboard(root);
+        } else if (state.view === "site_detail") {
+          renderSiteDetail(root);
+        } else {
+          renderQuickModule(root);
+        }
+
+        root.appendChild(renderRoleFooter());
 
         if (state.previewPhoto) {
           var ph = state.previewPhoto;
-          wrap.appendChild(el("div", {
+          var modal = el("div", {
             className: "modal-bg",
-            onClick: function (e) { if (e.target.className === "modal-bg") { state.previewPhoto = null; render(); } }
+            onClick: function (e) { if (e.target === modal) { state.previewPhoto = null; render(); } }
           }, [
             el("div", { className: "modal-box" }, [
               el("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" } }, [
-                el("strong", { text: "📷 " + ph.siteTitle + " — " + ph.date }),
-                el("button", { className: "btn btn-red", text: "Close ✕", onClick: function () { state.previewPhoto = null; render(); } })
+                el("strong", { text: ph.siteTitle + " • " + ph.date + " (" + ph.by + ")" }),
+                el("button", { className: "btn btn-red", text: "✕ Close", onClick: function () { state.previewPhoto = null; render(); } })
               ]),
-              el("div", { style: { fontSize: "13px", marginBottom: "8px" }, text: ph.work + " (Uploaded by: " + ph.by + ")" }),
-              el("img", { src: ph.photo, style: { width: "100%", borderRadius: "8px" }, alt: ph.work }),
-              el("div", { className: "actions" }, [
-                el("button", { className: "btn btn-blue", text: "Open " + ph.siteTitle + " Folder", onClick: function () { state.previewPhoto = null; state.activeSiteId = ph.siteId; state.siteFolder = "overview"; state.view = "site_detail"; render(); } })
-              ])
+              el("img", { src: ph.photo, style: { width: "100%", maxHeight: "420px", objectFit: "contain", borderRadius: "8px" }, alt: ph.work }),
+              el("p", { style: { margin: "8px 0 0", fontSize: "13px", fontWeight: "bold" }, text: ph.work })
             ])
-          ]));
+          ]);
+          root.appendChild(modal);
         }
 
-        app.appendChild(wrap);
-        } catch (err) {
-          var appEl = document.getElementById("app");
-          if (appEl) {
-            appEl.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;background:#fff;border:2px solid #dc2626;border-radius:10px;margin:16px;"><h3>Display Recovery Mode</h3><p>Render notice: ' + String(err && err.message ? err.message : err) + '</p><button onclick="localStorage.removeItem(\'yathum_device_binding_v1\');sessionStorage.clear();location.reload();">Reset Session & Reload</button></div>';
-          }
-        }
+        app.appendChild(root);
       }
-// --- Yathum V73 Sub-Contractor, Multi-Media & Salary Helper ---
-(function () {
-  if (window.__yathumSubContractorSalaryPatchApplied) return;
-  window.__yathumSubContractorSalaryPatchApplied = true;
 
-  var DEFAULT_SUB_CONTRACTORS = [
-    "Mason Team",
-    "Plastering Team",
-    "Tiles & Granite Team",
-    "Painter & Exterior Team",
-    "Steel & Shuttering Team",
-    "Electrical & Plumbing Team"
-  ];
-
-  function ensureSiteSubContractors(site) {
-    if (!site || typeof site !== "object") return [];
-    if (!Array.isArray(site.subContractors)) site.subContractors = [];
-    DEFAULT_SUB_CONTRACTORS.forEach(function (name) {
-      if (site.subContractors.indexOf(name) === -1) {
-        site.subContractors.push(name);
-      }
-    });
-    (site.labours || []).forEach(function (lb) {
-      if (lb && lb.team && site.subContractors.indexOf(lb.team) === -1) {
-        site.subContractors.push(lb.team);
-      }
-    });
-    return site.subContractors;
-  }
-
-  if (typeof normalizeSiteData === "function") {
-    var prevNormalize = normalizeSiteData;
-    normalizeSiteData = function (s) {
-      var out = prevNormalize(s);
-      if (out && typeof out === "object") {
-        ensureSiteSubContractors(out);
-      }
-      return out;
-    };
-  }
-
-  window.yathumAddSubContractor = function (site, name) {
-    var clean = String(name || "").trim();
-    if (!site || !clean) return "";
-    var list = ensureSiteSubContractors(site);
-    if (list.indexOf(clean) === -1) {
-      list.unshift(clean);
-      if (typeof saveState === "function") saveState();
-    }
-    return clean;
-  };
-
-  window.yathumReadMultiMedia = function (fileList, onDone) {
-    var files = Array.prototype.slice.call(fileList || []);
-    if (!files.length) {
-      if (typeof onDone === "function") onDone({ photos: [], videos: [], names: [], skippedLargeVideos: 0 });
-      return;
-    }
-    var photos = [];
-    var videos = [];
-    var names = [];
-    var skippedLargeVideos = 0;
-    var idx = 0;
-
-    function step() {
-      if (idx >= files.length) {
-        if (typeof onDone === "function") {
-          onDone({ photos: photos, videos: videos, names: names, skippedLargeVideos: skippedLargeVideos });
-        }
-        return;
-      }
-      var f = files[idx++];
-      names.push(f.name || "Media");
-      var isVid = /^video\//i.test(f.type || "") || /\.(mp4|mov|webm|mkv|3gp)$/i.test(f.name || "");
-      if (isVid && f.size > 10 * 1024 * 1024) {
-        skippedLargeVideos += 1;
-        step();
-        return;
-      }
-      var reader = new FileReader();
-      reader.onload = function () {
-        var raw = String(reader.result || "");
-        if (isVid) {
-          videos.push({ name: f.name || "Site Video", dataUrl: raw });
-          step();
-        } else if (typeof compressDataUrlImage === "function") {
-          compressDataUrlImage(raw, 1000, 0.72, function (cUrl) {
-            photos.push({ name: f.name || "Site Photo", dataUrl: cUrl || raw });
-            step();
-          });
-        } else {
-          photos.push({ name: f.name || "Site Photo", dataUrl: raw });
-          step();
-        }
-      };
-      reader.onerror = function () { step(); };
-      reader.readAsDataURL(f);
-    }
-    step();
-  };
-
-  window.yathumRecordWorkWithSalary = function (opts) {
-    opts = opts || {};
-    var site = opts.site;
-    if (!site) return null;
-    if (typeof normalizeSiteData === "function") normalizeSiteData(site);
-
-    var subName = String(opts.subContractor || "").trim();
-    var newSubName = String(opts.newSubContractor || "").trim();
-    var activeSub = newSubName
-      ? window.yathumAddSubContractor(site, newSubName)
-      : (subName ? window.yathumAddSubContractor(site, subName) : "General Site Team");
-
-    var mason = Number(opts.mason) || 0;
-    var helper = Number(opts.helper) || 0;
-    var sithalu = Number(opts.sithalu) || 0;
-    var masonRate = Number(opts.masonRate) || 0;
-    var helperRate = Number(opts.helperRate) || 0;
-    var sithaluRate = Number(opts.sithaluRate) || 0;
-    var lumpSum = Number(opts.lumpSum) || 0;
-    var extraAmt = Number(opts.extraAmt) || 0;
-    var paidAmt = opts.paidAmt !== undefined && opts.paidAmt !== null && opts.paidAmt !== ""
-      ? Number(opts.paidAmt) || 0
-      : null;
-
-    var calcWages = (mason * masonRate) + (helper * helperRate) + (sithalu * sithaluRate);
-    var baseTotal = lumpSum > 0 ? lumpSum : calcWages;
-    var totalSalary = baseTotal + extraAmt;
-    var finalPaid = paidAmt !== null ? paidAmt : totalSalary;
-
-    var photos = Array.isArray(opts.photos) ? opts.photos : [];
-    var videos = Array.isArray(opts.videos) ? opts.videos : [];
-    var primaryPhoto = photos.length ? photos[0].dataUrl : (opts.fallbackPhoto || site.coverPhoto);
-    var primaryVideo = videos.length ? videos[0].dataUrl : "";
-    var mediaNote = (photos.length || videos.length)
-      ? (" [" + photos.length + " Photo(s), " + videos.length + " Video(s)]")
-      : "";
-
-    var workText = (String(opts.work || "").trim() || ((opts.category || "Site Work") + " — " + activeSub)) + mediaNote;
-    var dateStr = typeof todayStr === "function" ? todayStr() : new Date().toISOString().slice(0, 10);
-    var byLabel = opts.by || (typeof state !== "undefined" && (state.activePhone || state.role)) || "Field";
-
-    if (!Array.isArray(site.dpr)) site.dpr = [];
-    site.dpr.unshift({
-      date: dateStr,
-      category: opts.category || "Daily Work & Salary",
-      team: activeSub,
-      subContractor: activeSub,
-      work: workText,
-      by: byLabel,
-      mason: mason,
-      helper: helper,
-      sithalu: sithalu,
-      cost: totalSalary,
-      photo: primaryPhoto,
-      videoUrl: primaryVideo,
-      isVideo: !!primaryVideo,
-      photos: photos.map(function (p) { return p.dataUrl; }),
-      videos: videos.map(function (v) { return v.dataUrl; })
-    });
-
-    if (photos.length && photos[0].dataUrl) {
-      site.coverPhoto = photos[0].dataUrl;
-    }
-
-    if (opts.addLabourEntry !== false && (mason > 0 || helper > 0 || sithalu > 0 || totalSalary > 0)) {
-      if (!Array.isArray(site.labours)) site.labours = [];
-      site.labours.unshift({
-        id: "lb_sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-        date: dateStr,
-        team: activeSub,
-        subContractor: activeSub,
-        phone: typeof digits === "function" ? digits(opts.phone || (typeof state !== "undefined" ? state.activePhone : "") || "") : "",
-        mason: mason,
-        helper: helper,
-        sithalu: sithalu,
-        masonRate: masonRate,
-        helperRate: helperRate,
-        sithaluRate: sithaluRate,
-        sqft: 0,
-        ratePerSqft: 0,
-        totalAmt: baseTotal,
-        addWorkDesc: String(opts.extraDesc || "").trim() || (extraAmt > 0 ? "Additional / Extra Salary" : ""),
-        addWorkAmt: extraAmt,
-        paidAmt: finalPaid,
-        allowSelfView: !!opts.allowSelfView,
-        work: workText
-      });
-    }
-
-    if (typeof buildWeeklyAutoSummaryForSite === "function") {
-      buildWeeklyAutoSummaryForSite(site);
-    }
-    if (typeof pushSharedFieldUpdate === "function") {
-      pushSharedFieldUpdate({
-        byRole: opts.byRole || (typeof state !== "undefined" ? state.role : "field"),
-        byPhone: opts.byPhone || (typeof state !== "undefined" ? state.activePhone : ""),
-        siteId: site.id,
-        siteTitle: site.title,
-        type: "work_salary",
-        category: (opts.category || "Work & Salary") + " (" + activeSub + ")",
-        work: workText,
-        mason: mason,
-        helper: helper,
-        sithalu: sithalu,
-        cost: totalSalary,
-        photo: primaryPhoto
-      });
-    }
-    if (typeof saveState === "function") saveState();
-
-    return {
-      subContractor: activeSub,
-      mason: mason,
-      helper: helper,
-      sithalu: sithalu,
-      totalSalary: totalSalary,
-      paidAmt: finalPaid,
-      pendingAmt: Math.max(0, totalSalary - finalPaid),
-      photoCount: photos.length,
-      videoCount: videos.length
-    };
-  };
-})();function renderInstallBanner() {
-  return el("div", { className: "install-bar" }, [
-    el("div", null, [
-      el("strong", { style: { fontSize: "13px" }, text: "📲 Yathum Site App — Live & Home Screen" }),
-      el("div", {
-        style: { fontSize: "11px", color: "#dbeafe" },
-        text: ((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ? "📱 App Mode Active • " : "🌐 Browser / Home Screen Ready • ") + "Code: " + CODE_VERSION
-      })
-    ]),
-    el("div", { style: { display: "flex", gap: "6px", flexWrap: "wrap" } }, [
-      el("button", {
-        className: "btn btn-amber",
-        text: "📲 Add App to Home Screen",
-        onClick: triggerInstallApp
-      }),
-      el("button", {
-        className: "btn btn-purple",
-        text: "🔄 Sync Live",
-        onClick: function () {
-          pullSharedFieldUpdatesIntoSites();
-          if (typeof pullCommonCloudUpdatesIfConfigured === "function") pullCommonCloudUpdatesIfConfigured();
-          syncToGoogleCloudOrDrive("Common Live Sync");
-        }
-      })
-    ])
-  ]);
-}window.yathumPushSeparatePhotos = function (site, photoFiles, noteText, byLabel) {
-  if (!site) return;
-  if (typeof normalizeSiteData === "function") normalizeSiteData(site);
-  window.yathumReadMultiMedia(photoFiles, function (res) {
-    var list = (res && Array.isArray(res.photos)) ? res.photos : [];
-    if (!list.length) return;
-    var dStr = typeof todayStr === "function" ? todayStr() : new Date().toISOString().slice(0, 10);
-    var actor = byLabel || (typeof state !== "undefined" && (state.activePhone || state.role)) || "Site Engineer";
-    list.forEach(function (pObj, i) {
-      var cap = (String(noteText || "").trim() || "Site Photo / Doubt Update") + " (Photo " + (i + 1) + "/" + list.length + ")";
-      site.dpr.unshift({
-        date: dStr,
-        category: "Separate Photo Update",
-        team: actor,
-        work: "[PHOTO] " + cap,
-        by: actor,
-        mason: 0,
-        helper: 0,
-        sithalu: 0,
-        cost: 0,
-        photo: pObj.dataUrl
-      });
-    });
-    site.coverPhoto = list[0].dataUrl;
-    if (typeof buildWeeklyAutoSummaryForSite === "function") buildWeeklyAutoSummaryForSite(site);
-    if (typeof pushSharedFieldUpdate === "function") {
-      pushSharedFieldUpdate({
-        byRole: typeof state !== "undefined" ? state.role : "engineer",
-        byPhone: typeof state !== "undefined" ? state.activePhone : "",
-        siteId: site.id,
-        siteTitle: site.title,
-        type: "multi_photo_separate",
-        category: "Separate Photo Update",
-        work: (String(noteText || "").trim() || "Site Photo Update") + " (" + list.length + " photos)",
-        photo: list[0].dataUrl
-      });
-    }
-    if (typeof saveState === "function") saveState();
-    if (typeof render === "function") render();
-  });
-};
       render();
     })();
   </script>
